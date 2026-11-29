@@ -15,13 +15,12 @@ function ownerProfileEditForm(p){
     <div class="field"><label>Phone</label><input data-f="phone" type="tel" value="${esc(p.phone||'')}"></div>
     <div class="field"><label>Email</label><input data-f="email" type="email" value="${esc(p.email||'')}"></div>`;
 }
-function renderList(){
-  const el=document.getElementById('list');
+function settingsPageHtml(){
   const o=data.owner; const ownerSet=!!(o.name||o.address);
   const tab=ui.ownerTab||'edit';
   const activeId=data.owner._id||null;
   let ownerBody='';
-  if(ui.ownerOpen){
+  {
     const tabBtn=(t,lbl)=>`<button class="small ${tab===t?'primary':''}" style="border-radius:12px" onclick="ui.ownerTab='${t}';renderList()">${lbl}</button>`;
     ownerBody=`<div style="margin-top:10px;border-top:1px solid var(--line);padding-top:10px">
       <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">${tabBtn('edit','Active')}&nbsp;${tabBtn('saved','Saved ('+data.ownerProfiles.length+')')}&nbsp;${tabBtn('backup','Backup')}</div>`;
@@ -75,17 +74,41 @@ function renderList(){
     }
     ownerBody+=`</div>`;
   }
-  const ownerPanel=`<div class="panel" style="margin-bottom:12px">
-    <div style="display:flex;justify-content:space-between;align-items:center;cursor:pointer" onclick="ui.ownerOpen=!ui.ownerOpen;render()">
-      <div><div class="sec-no">Owner profile</div><div style="font-weight:600;font-size:14px;margin-top:2px">${ownerSet?esc(o.name||'(name not set)'):'Not set — add your details'}</div>${ownerSet&&o.address?`<div style="font-size:12px;color:var(--muted)">${esc(o.address)}</div>`:''}</div>
-      <span style="font-size:18px;color:var(--muted)">${ui.ownerOpen?'▲':'▼'}</span>
-    </div>${ownerBody}
-  </div>`;
-  el.innerHTML = ownerPanel +
-    `<div class="sec-no" style="margin-bottom:8px">Saved screenings</div>` +
-    (data.screenings.length? data.screenings.map(s=>{ const e=evaluate(s);
-      return `<div class="item ${s.id===ui.id&&ui.view!=='agreement'?'active':''}" onclick="openScreening('${s.id}')"><div class="t">${esc(s.applicant.name||'Unnamed applicant')}</div><div class="m">${esc(s.rental.property||'No property entered')}</div><div style="margin-top:5px">${outChip(e.final)}${s.agreement&&s.agreement.generatedAt?`<span class="chip" style="background:var(--ink);margin-left:4px">Lease</span>`:''}</div></div>`;
-    }).join('') : `<p class="hint">Nothing yet.</p>`);
+  return `<h1 class="page-h">Settings</h1>
+  <div class="panel"><div class="sec-no">Owner profile</div><div style="font-weight:600;margin:2px 0 0">${ownerSet?esc(o.name||'(name not set)'):'Not set: add your details'}</div>${ownerSet&&o.address?`<div class="hint" style="margin:0">${esc(o.address)}</div>`:''}${ownerBody}</div>
+  <div class="panel"><div class="sec-no">Support LEASE</div><p class="hint" style="margin:4px 0 8px">LEASE is free and has no ads. If it saved you a paid check, you can chip in.</p><a href="https://www.buymeacoffee.com/haritum1989" target="_blank" rel="noopener">Buy me a coffee ↗</a></div>`;
+}
+const NAV_ITEMS=[['home','#/home','Home'],['rentals','#/rentals','Rentals'],['applicants','#/applicants','Applicants'],['notices','#/notices','Notices'],['settings','#/settings/edit','Settings']];
+function renderNav(){
+  const sec=navSection(ui);
+  const count={rentals:(data.units||[]).length, applicants:data.screenings.length};
+  const link=(k,href,label,cls)=>`<a class="${cls}" href="${href}"${sec===k?' aria-current="page"':''}>${label}${cls==='nav-i'&&count[k]?`<span class="nav-n">${count[k]}</span>`:''}</a>`;
+  const side=document.getElementById('list'); if(side) side.innerHTML=`<nav class="sidenav" aria-label="Main">${NAV_ITEMS.map(([k,h,l])=>link(k,h,l,'nav-i')).join('')}</nav>`;
+  const tabs=document.getElementById('tabs'); if(tabs) tabs.innerHTML=NAV_ITEMS.map(([k,h,l])=>link(k,h,k==='settings'?'More':l,'')).join('');
+}
+// Settings sub-tabs and owner edits call renderList(); keep that working now that settings lives in the main pane.
+function renderList(){ renderNav(); if(ui.view==='settings'){ renderMain(); syncRoute(); } }
+function applicantsPageHtml(){
+  const list=data.screenings.length?`<div class="rowlist">${data.screenings.map(s=>{ const e=evaluate(s);
+    return `<a class="r" href="#/applicants/${esc(s.id)}" style="color:inherit;text-decoration:none"><div><div class="t">${esc(s.applicant.name||'Unnamed applicant')}</div><div class="m">${esc(s.rental.property||'No rental address yet')}</div></div><div>${outChip(e.final)}</div></a>`; }).join('')}</div>`
+    :`<p class="hint">No applicants yet. Start a screening when someone applies, or try the sample to see how it works.</p>`;
+  return `<h1 class="page-h">Applicants</h1>
+    <div class="actions" style="margin-bottom:12px"><button class="primary" onclick="newScreening()">+ New screening</button><button onclick="sampleScreening()">Try a sample</button></div>${list}`;
+}
+function rentalsPageHtml(){
+  const units=data.units||[], props=data.properties||[];
+  if(!units.length) return `<h1 class="page-h">Rentals</h1><p class="hint">No rentals yet. A rental appears here when a screening has a rental address. Adding a rental directly is coming in the next update.</p>`;
+  const today=new Date().toISOString().slice(0,10);
+  const row=u=>{
+    const ts=(data.tenancies||[]).filter(t=>t.unitId===u.id&&tenancyStatus(t,today)!=='ended');
+    const t=ts.find(x=>tenancyStatus(x,today)==='current')||ts[0];
+    const who=t?t.tenants.map(x=>x.name).filter(Boolean).join(', ')||'Tenant':'Vacant';
+    const st=t?(tenancyStatus(t,today)==='upcoming'?'Starts '+fmtDate(t.start):'Current tenancy'):'No tenancy';
+    return `<div class="r"><div><div class="t">${esc(u.label)} · ${esc(who)}</div><div class="m">${esc(st)}</div></div></div>`;
+  };
+  return `<h1 class="page-h">Rentals</h1>`+props.map(p=>{ const us=units.filter(u=>u.propertyId===p.id); if(!us.length) return '';
+    return `<div class="sec-no" style="margin:16px 0 4px">${esc(p.address)}</div><div class="rowlist">${us.map(row).join('')}</div>`; }).join('')
+    +`<p class="hint" style="margin-top:12px">Unit pages with rent tracking are coming in the next update.</p>`;
 }
 function setOwner(field,val){
   data.owner[field]=val; save();
@@ -186,7 +209,7 @@ function applyImportedData(imported){
   let next; try{ next=migrateV1(imported); }catch(e){ throw new Error('Unrecognised format'); }
   if(!confirm('This will replace all current data (screenings, rentals and owner profiles) with the backup. Continue?')) return false;
   if(!replaceData(next)) return false;
-  ui={view:'home',id:null,confirmDelete:null,ownerOpen:false,ownerTab:'edit'}; render();
+  ui={view:'home',id:null,confirmDelete:null,ownerTab:'edit'}; render();
   toast('Backup imported — '+(data.screenings.length)+' screening'+(data.screenings.length!==1?'s':'')+' loaded');
   return true;
 }
@@ -194,7 +217,7 @@ function importBackup(file){
   if(!file) return;
   const reader=new FileReader(); reader.onload=e=>{
     const text=String(e.target.result||''); const kind=backupKind(text);
-    if(kind==='encrypted'){ ui.pendingImport={name:file.name,text}; ui.ownerOpen=true; ui.ownerTab='backup'; render(); const f=document.getElementById('bk-unlock'); if(f) f.focus(); return; }
+    if(kind==='encrypted'){ ui.pendingImport={name:file.name,text}; ui.view='settings'; ui.ownerTab='backup'; render(); const f=document.getElementById('bk-unlock'); if(f) f.focus(); return; }
     if(kind==='unsupported_version'){ toast('This backup was made by a newer version of LEASE. Reload the page and try again.'); return; }
     if(kind!=='plain'){ toast('Could not read backup: this is not a LEASE backup file'); return; }
     try{ const parsed=JSON.parse(text); applyImportedData(parsed.data||parsed); }

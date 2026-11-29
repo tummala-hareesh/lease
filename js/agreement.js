@@ -41,7 +41,7 @@ function renderAgreement(el){
     <h2 style="font-size:22px;margin:2px 0 6px">Residential Tenancy Agreement</h2>
     <p class="hint">${esc(r.property||'No property entered')} · ${a.name||'Unnamed applicant'}</p>
     <p class="hint" style="margin-top:2px">Official blank form: <a href="https://forms.mgcs.gov.on.ca/en/dataset/047-2229" target="_blank" rel="noopener noreferrer">forms.mgcs.gov.on.ca/en/dataset/047-2229</a></p>
-    ${ownerMissing?`<div class="note" style="margin-top:10px">Owner profile is incomplete — landlord fields will be blank. <button class="small" onclick="ui.ownerOpen=true;render()">Fill in owner details</button></div>`:''}
+    ${ownerMissing?`<div class="note" style="margin-top:10px">Owner profile is incomplete — landlord fields will be blank. <button class="small" onclick="go('settings',{ownerTab:'edit'})">Fill in owner details</button></div>`:''}
 
     <h3 style="margin-top:22px">Section 1 — Parties to the Agreement</h3>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:8px">
@@ -50,7 +50,7 @@ function renderAgreement(el){
         <div><b>${esc(o.name||'—')}</b></div>
         <div style="font-size:13px;color:var(--muted)">${esc(o.address||'—')}</div>
         <div style="font-size:13px;color:var(--muted)">${[o.phone,o.email].filter(Boolean).map(esc).join(' · ')||'—'}</div>
-        <p class="hint" style="margin-top:4px"><button class="small" onclick="ui.ownerOpen=true;render()">Edit owner profile ↑</button></p>
+        <p class="hint" style="margin-top:4px"><button class="small" onclick="go('settings',{ownerTab:'edit'})">Edit owner profile ↑</button></p>
         <div class="field" style="margin-top:8px"><label>Co-landlord name (if any)</label><input type="text" value="${esc(ag.coLandlord||'')}" placeholder="Optional" onchange="setAgreement('coLandlord',this.value)"></div>
       </div>
       <div>

@@ -2,6 +2,10 @@
 function inp(path,label,type,val,extra){ return `<div class="field"><label>${label}</label><input type="${type||'text'}" value="${esc(val)}" ${extra||''} onchange="setv('${path}',this.value)"></div>`; }
 function renderMain(){
   const el=document.getElementById('main');
+  if(ui.view==='settings'){ el.innerHTML=settingsPageHtml(); return; }
+  if(ui.view==='applicants'){ el.innerHTML=applicantsPageHtml(); return; }
+  if(ui.view==='rentals'){ el.innerHTML=rentalsPageHtml(); return; }
+  if(ui.view==='notices'){ renderNotices(el); return; }
   if(ui.view==='home'||!cur()){
     const ownerSet=!!(data.owner.name||data.owner.address);
     el.innerHTML = `
@@ -30,7 +34,7 @@ function renderMain(){
       <div class="sec-no" style="margin-bottom:4px">Step 1 — Before you begin</div>
       <div style="font-family:'Source Serif 4',Georgia,serif;font-size:16px;font-weight:600;margin-bottom:6px">Add your Owner Profile</div>
       <p style="font-size:13px;color:var(--muted);margin:0 0 10px">Your Owner Profile stores your legal name, property address, phone and email. It pre-fills your lease and notices. <strong style="color:var(--ink)">Create one profile per rental unit</strong> — if you own multiple properties, each unit gets its own profile.</p>
-      <button class="primary" onclick="ui.ownerOpen=true;ui.ownerTab='edit';render();document.getElementById('list').scrollIntoView({behavior:'smooth'})">Add Owner Profile →</button>
+      <button class="primary" onclick="go('settings',{ownerTab:'edit'})">Add Owner Profile →</button>
     </div>`:''}
     <div class="panel">${privacyBannerHtml()}<h3>Start a new screening</h3>
       <p class="hint">Add the applicant, upload their documents, lock your criteria, record each check, and download a PDF report.</p>
@@ -72,7 +76,7 @@ function renderEditor(el){
               ${isActive?'':`<button class="small primary" onclick="useOwnerForScreening('${p.id}')">Use</button>`}
             </div>`;
           }).join('')}</div>
-        </div>`:`<p class="hint" style="margin:0 0 8px">No saved owner profiles. <button class="small" onclick="ui.ownerOpen=true;ui.ownerTab='saved';render()">Add a profile →</button></p>`;
+        </div>`:`<p class="hint" style="margin:0 0 8px">No saved owner profiles. <button class="small" onclick="ui.view='settings';ui.ownerTab='saved';render()">Add a profile →</button></p>`;
         return pickerHtml;
       })()}
       <div class="row">${inp('rental.property','Rental property / unit address','text',s.rental.property)}${inp('rental.rent','Asking monthly rent ($)','number',s.rental.rent,'min="0" step="0.01"')}${inp('rental.moveIn','Intended move-in','date',s.rental.moveIn)}</div>

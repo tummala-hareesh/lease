@@ -1,6 +1,6 @@
 /* ======================= STATE ======================= */
 let data = { screenings:[], owner:{name:'',address:'',phone:'',email:''}, ownerProfiles:[] };
-let ui = { view:'home', id:null, confirmDelete:null, ownerOpen:false, ownerTab:'edit', editingProfileId:null, noticeForm:null, noticeData:null, noticeQ1:'', noticeQ2:'' };
+let ui = { view:'home', id:null, confirmDelete:null, ownerTab:'edit', editingProfileId:null, noticeForm:null, noticeData:null, noticeQ1:'', noticeQ2:'' };
 const STEPS=[{n:1,l:'Setup'},{n:2,l:'Documents'},{n:3,l:'Checks'},{n:4,l:'Result'}];
 function stepInfo(s){
   const e=evaluate(s); const done=DIMS.filter(d=>dimStatus(s,d.key)!=='unchecked').length; const anyConcern=DIMS.some(d=>dimStatus(s,d.key)==='concern');
