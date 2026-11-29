@@ -150,3 +150,17 @@ test('next date when nothing is due soon', () => {
   const nx = D.nextDate(d, '2026-12-01');
   assert.equal(nx.due, '2027-08-03'); // serve N1 by: 2027-11-01 minus 90 days
 });
+
+test('unpaid rent is a "now" item dated from the oldest unpaid month, linking to the unit', () => {
+  const d = base();
+  const arrearsOf = () => ({ rentOwing: 3500, rows: [{ due: '2026-10-01', owing: 0 }, { due: '2026-11-01', owing: 1500 }, { due: '2026-12-01', owing: 2000 }] });
+  const it = D.attentionItems(d, '2026-12-05', { arrearsOf }).find(i => i.kind === 'rent_unpaid');
+  assert.equal(it.bucket, 'now'); assert.equal(it.due, '2026-11-01');
+  assert.match(it.title, /\$3,500 rent unpaid since Nov 1, 2026/);
+  assert.equal(it.action.href, '#/rentals/u1');
+});
+
+test('lease-only records are never "applicants to review"', () => {
+  const d = base(); d.screenings = [{ id: 'z', createdAt: '2026-11-30T00:00:00Z', leaseOnly: true }];
+  assert.ok(!D.attentionItems(d, '2026-12-01', { outcomeOf: () => 'incomplete' }).some(i => i.kind === 'applicants'));
+});

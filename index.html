@@ -135,7 +135,7 @@ input,select,textarea{font-size:16px}
 </style>
 </head>
 <body>
-<header class="top noprint"><a class="brand-link" href="#/home" aria-label="LEASE, go to Home"><span class="wordmark">LEASE</span><span class="tagline">Screen · Sign · Serve · Ontario</span></a><div class="newwrap"><button id="new-btn" class="primary" aria-haspopup="true" aria-expanded="false" aria-controls="new-menu" onclick="toggleNewMenu()">+ New</button><div id="new-menu" class="newmenu" role="menu" hidden><button role="menuitem" onclick="closeNewMenu();newScreening()">Screening</button><button role="menuitem" onclick="closeNewMenu();go('notices',{noticeForm:null,noticeQ1:'',noticeQ2:'',noticeData:null})">LTB notice</button><button role="menuitem" onclick="closeNewMenu();sampleScreening()">Sample screening</button></div></div></header>
+<header class="top noprint"><a class="brand-link" href="#/home" aria-label="LEASE, go to Home"><span class="wordmark">LEASE</span><span class="tagline">Screen · Sign · Serve · Ontario</span></a><div class="newwrap"><button id="new-btn" class="primary" aria-haspopup="true" aria-expanded="false" aria-controls="new-menu" onclick="toggleNewMenu()">+ New</button><div id="new-menu" class="newmenu" role="menu" hidden><button role="menuitem" onclick="closeNewMenu();newScreening()">Screening</button><button role="menuitem" onclick="closeNewMenu();go('notices',{noticeForm:null,noticeQ1:'',noticeQ2:'',noticeData:null,noticeTenancyId:null})">LTB notice</button><button role="menuitem" onclick="closeNewMenu();sampleScreening()">Sample screening</button></div></div></header>
 <div class="layout"><aside id="list" class="noprint"></aside><main id="main"></main></div>
 <nav id="tabs" class="tabs noprint" aria-label="Main"></nav>
 <div class="toast" id="toast"></div>
@@ -164,6 +164,9 @@ input,select,textarea{font-size:16px}
 <script src="js/pulse.js"></script>
 <script src="js/backup.js"></script>
 <script src="js/deadlines.js"></script>
+<script src="js/rentals.js"></script>
+<script src="js/ledger.js"></script>
+<script src="js/ui-rentals.js"></script>
 <script src="js/router.js"></script>
 <script src="js/main.js"></script>
 </body>

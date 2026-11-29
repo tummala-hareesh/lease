@@ -31,7 +31,7 @@ function renderAgreement(el){
   const lastGen=ag.generatedAt?`<span style="font-size:12px;color:var(--muted);margin-left:12px">Last generated ${esc(fmtDT(ag.generatedAt))}</span>`:'';
   el.innerHTML=`
   <div class="actions noprint" style="align-items:center;flex-wrap:wrap;gap:8px">
-    <button onclick="ui.view='edit';goStep(4);render()">← Back to result</button>
+    ${s.leaseOnly&&s.unitId?`<a class="button-link" href="#/rentals/${esc(s.unitId)}">← Back to rental</a>`:`<button onclick="ui.view='edit';goStep(4);render()">← Back to result</button>`}
     <button class="primary" onclick="downloadLeasePdf()" title="Generate PDF from current form data">${ag.generatedAt?'Re-generate PDF':'Generate PDF'} (Form 2229E)</button>
     ${ag.generatedAt?`<button onclick="window.print()">Print</button>`:''}
     ${lastGen}
@@ -563,7 +563,10 @@ function downloadLeasePdf(){
   const s=cur(); if(!s) return;
   const doc=buildLeasePdf(); if(!doc){ toast('PDF library not loaded (offline?)'); return; }
   if(!s.agreement) s.agreement={};
-  s.agreement.generatedAt=nowISO(); s.updatedAt=nowISO(); save(); renderList(); render();
+  s.agreement.generatedAt=nowISO(); s.updatedAt=nowISO();
+  const hadTenancy=!!s.tenancyId; const t=ensureTenancyForScreening(data,s,uid);
+  save(); renderList(); render();
+  if(t&&!hadTenancy) toast('Added to Rentals: '+(s.rental.property||'rental'));
   const nm=(s.applicant.name||'tenant').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
   doc.save('lease-'+nm+'-'+todayISO()+'.pdf'); toast('Lease PDF downloaded');
   sendPulse('lease_downloaded');

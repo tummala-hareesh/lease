@@ -4,7 +4,7 @@ function renderMain(){
   const el=document.getElementById('main');
   if(ui.view==='settings'){ el.innerHTML=settingsPageHtml(); return; }
   if(ui.view==='applicants'){ el.innerHTML=applicantsPageHtml(); return; }
-  if(ui.view==='rentals'){ el.innerHTML=rentalsPageHtml(); return; }
+  if(ui.view==='rentals'){ const u=ui.unitId&&(data.units||[]).find(x=>x.id===ui.unitId); el.innerHTML=u?unitPageHtml(u):rentalsPageHtml(); return; }
   if(ui.view==='notices'){ renderNotices(el); return; }
   if(ui.view==='home'||!cur()){ el.innerHTML=homePageHtml(); return; }
   if(ui.view==='report'){ renderReport(el); return; }

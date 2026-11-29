@@ -90,7 +90,8 @@ function applyRoute(hash){
   const r=parseRoute(hash);
   const patch=uiFromRoute(r, routeHas());
   const missing=patch.missing; delete patch.missing;
-  if(patch.view!=='notices'||patch.noticeForm!==ui.noticeForm){ ui.noticeData=null; }
+  if(patch.view!=='notices'||patch.noticeForm!==ui.noticeForm){ ui.noticeData=null; ui.noticeTenancyId=null; }
+  ui.unitForm=null;
   Object.assign(ui, patch);
   if(missing) toast(missing==='rental'?'That rental no longer exists.':'That screening no longer exists.');
   else if(r.unknown) toast('That page doesn\'t exist. Showing Home.');
@@ -115,6 +116,6 @@ function focusMainHeading(){
   const m=document.getElementById('main'); if(!m||!m.querySelector) return;
   const h=m.querySelector('h1,h2,h3'); if(h){ h.setAttribute('tabindex','-1'); h.focus({preventScroll:true}); }
 }
-function go(view, extra){ Object.assign(ui, {view}, extra||{}); render(); window.scrollTo(0,0); focusMainHeading(); }
+function go(view, extra){ Object.assign(ui, {view, unitForm:null}, extra||{}); render(); window.scrollTo(0,0); focusMainHeading(); }
 
 if (typeof module !== 'undefined' && module.exports) module.exports = { parseRoute, formatRoute, routeFromUi, uiFromRoute, navSection, pageTitle };
