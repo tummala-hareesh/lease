@@ -66,11 +66,7 @@ function renderList(){
       }
 
     } else if(tab==='backup'){
-      ownerBody+=`<p class="hint" style="margin-bottom:8px">Exports everything: all screenings, all owner profiles, and the active owner. The file name includes the date and time.</p>
-      <div style="display:flex;flex-direction:column;gap:8px">
-        <button class="small primary" onclick="exportBackup()">Export backup (JSON)</button>
-        <label class="small" style="display:inline-block;padding:4px 9px;font-size:13px;border:1px solid var(--ink);border-radius:3px;cursor:pointer;text-align:center">Import backup (JSON)<input type="file" accept=".json,application/json" style="display:none" onchange="importBackup(this.files[0])"></label>
-      </div>
+      ownerBody+=backupTabHtml()+`
       <div style="margin-top:12px;border-top:1px solid var(--line);padding-top:10px">
         <div class="sec-no">Privacy</div>
         <label class="consent" style="margin-top:4px"><input type="checkbox" ${pulseOn()?'checked':''} onchange="setPulse(this.checked)"> Anonymous usage counts</label>
@@ -146,23 +142,71 @@ function deleteOwnerProfile(id){
   if(data.owner._id===id){ data.owner={name:'',address:'',phone:'',email:''}; }
   ui.editingProfileId=null; save(); renderList(); toast('Profile deleted');
 }
+function backupTabHtml(){
+  const age=backupAgeDays(data.lastBackupAt||null);
+  const last=age===null?'Never backed up':(age===0?'Last backup today':'Last backup '+age+' day'+(age===1?'':'s')+' ago');
+  const pending=ui.pendingImport?`<div style="margin-top:10px;border-top:1px solid var(--line);padding-top:10px">
+      <div class="sec-no">Unlock backup</div>
+      <p class="hint" style="margin:4px 0 8px">${esc(ui.pendingImport.name)} is encrypted. Enter the passphrase you chose when you made it.</p>
+      <div class="field"><label for="bk-unlock">Passphrase</label><input id="bk-unlock" type="password" autocomplete="current-password"></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="small primary" onclick="importEncryptedBackup()">Unlock and import</button><button class="small" onclick="ui.pendingImport=null;renderList()">Cancel</button></div>
+    </div>`:'';
+  return `<p class="hint" style="margin-bottom:8px">Everything is saved only in this browser. A backup file lets you restore it on a new phone or computer, or after clearing your browser. <b>${esc(last)}.</b></p>
+      <div class="field"><label for="bk-pass">Passphrase (at least 8 characters)</label><input id="bk-pass" type="password" autocomplete="new-password"></div>
+      <div class="field"><label for="bk-pass2">Type it again</label><input id="bk-pass2" type="password" autocomplete="new-password"></div>
+      <p class="hint" style="margin:0 0 8px">If you forget the passphrase the backup cannot be opened. Nobody can recover it.</p>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <button class="small primary" onclick="exportEncryptedBackup()">Export encrypted backup</button>
+        <label class="small" style="display:inline-block;padding:4px 9px;font-size:13px;border:1px solid var(--ink);border-radius:3px;cursor:pointer;text-align:center">Import backup<input type="file" accept=".json,application/json" style="display:none" onchange="importBackup(this.files[0]);this.value=''"></label>
+        <button class="small" style="border-color:var(--line);color:var(--muted)" onclick="exportBackup()">Export without encryption (readable file with applicant details)</button>
+      </div>${pending}`;
+}
+function backupFileName(kind){ return 'lease-backup-'+kind+'-'+new Date().toISOString().slice(0,16).replace('T','-').replace(':','-')+'.json'; }
+function downloadText(text, name){
+  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));
+  a.download=name; document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },500);
+}
+function markBackedUp(){ data.lastBackupAt=nowISO(); save(); renderList(); }
+async function exportEncryptedBackup(){
+  const p1=(document.getElementById('bk-pass')||{}).value||'', p2=(document.getElementById('bk-pass2')||{}).value||'';
+  if(p1!==p2){ toast('The two passphrases do not match'); return; }
+  try{
+    toast('Encrypting…');
+    const text=await encryptBackup(data, p1);
+    downloadText(text, backupFileName('encrypted')); markBackedUp(); toast('Encrypted backup saved. Keep the passphrase somewhere safe.');
+  }catch(e){ toast(e.code?e.message:'Could not make the backup: '+e.message); }
+}
 function exportBackup(){
-  const ts=new Date().toISOString().slice(0,16).replace('T','-').replace(':','-');
-  const payload=JSON.stringify({exportedAt:new Date().toISOString(),version:1,data},null,2);
-  const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([payload],{type:'application/json'}));
-  a.download='tenant-screening-backup-'+ts+'.json'; document.body.appendChild(a); a.click();
-  setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },500); toast('Backup exported');
+  if(!confirm('This file is not encrypted: anyone who opens it can read applicant names, incomes and documents details. Export anyway?')) return;
+  downloadText(JSON.stringify({exportedAt:new Date().toISOString(),version:1,data},null,2), backupFileName('plain'));
+  markBackedUp(); toast('Backup exported');
+}
+function applyImportedData(imported){
+  if(!imported||!Array.isArray(imported.screenings)) throw new Error('Unrecognised format');
+  if(!confirm('This will replace all current data (screenings and owner profiles) with the backup. Continue?')) return false;
+  data=imported; if(!data.owner) data.owner={name:'',address:'',phone:'',email:''}; if(!data.ownerProfiles) data.ownerProfiles=[];
+  save(); ui={view:'home',id:null,confirmDelete:null,ownerOpen:false,ownerTab:'edit'}; render();
+  toast('Backup imported — '+(data.screenings.length)+' screening'+(data.screenings.length!==1?'s':'')+' loaded');
+  return true;
 }
 function importBackup(file){
   if(!file) return;
   const reader=new FileReader(); reader.onload=e=>{
-    try{
-      const parsed=JSON.parse(e.target.result);
-      const imported=parsed.data||parsed;
-      if(!imported.screenings||!Array.isArray(imported.screenings)) throw new Error('Unrecognised format');
-      if(!confirm('This will replace all current data (screenings and owner profiles) with the backup. Continue?')) return;
-      data=imported; if(!data.owner) data.owner={name:'',address:'',phone:'',email:''}; if(!data.ownerProfiles) data.ownerProfiles=[];
-      save(); ui={view:'home',id:null,confirmDelete:null,ownerOpen:false,ownerTab:'edit'}; render(); toast('Backup imported — '+(data.screenings.length)+' screening'+(data.screenings.length!==1?'s':'')+' loaded');
-    }catch(err){ toast('Could not read backup: '+err.message); }
+    const text=String(e.target.result||''); const kind=backupKind(text);
+    if(kind==='encrypted'){ ui.pendingImport={name:file.name,text}; ui.ownerOpen=true; ui.ownerTab='backup'; render(); const f=document.getElementById('bk-unlock'); if(f) f.focus(); return; }
+    if(kind==='unsupported_version'){ toast('This backup was made by a newer version of LEASE. Reload the page and try again.'); return; }
+    if(kind!=='plain'){ toast('Could not read backup: this is not a LEASE backup file'); return; }
+    try{ const parsed=JSON.parse(text); applyImportedData(parsed.data||parsed); }
+    catch(err){ toast('Could not read backup: '+err.message); }
   }; reader.readAsText(file);
+}
+async function importEncryptedBackup(){
+  const pend=ui.pendingImport; if(!pend) return;
+  const pass=(document.getElementById('bk-unlock')||{}).value||'';
+  try{
+    toast('Unlocking…');
+    const imported=await decryptBackup(pend.text, pass);
+    ui.pendingImport=null;
+    if(!applyImportedData(imported)) renderList();
+  }catch(e){ toast(e.code?e.message:'Could not read backup: '+e.message); }
 }
