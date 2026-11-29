@@ -6,41 +6,7 @@ function renderMain(){
   if(ui.view==='applicants'){ el.innerHTML=applicantsPageHtml(); return; }
   if(ui.view==='rentals'){ el.innerHTML=rentalsPageHtml(); return; }
   if(ui.view==='notices'){ renderNotices(el); return; }
-  if(ui.view==='home'||!cur()){
-    const ownerSet=!!(data.owner.name||data.owner.address);
-    el.innerHTML = `
-    <div class="panel" style="border-left:4px solid var(--gold);margin-bottom:16px">
-      <div style="font-family:'Source Serif 4',Georgia,serif;font-size:20px;font-weight:700;margin-bottom:8px">LEASE — Landlord Essentials</div>
-      <div style="font-size:14px;color:var(--muted);margin-bottom:14px">Built by an Ontario small landlord, for Ontario small landlords. No account. No fees. Your data never leaves this browser.</div>
-      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px">
-        <div style="background:var(--raised);border:1px solid var(--line);border-radius:3px;padding:11px">
-          <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px">Screen</div>
-          <div style="font-weight:600;font-size:13px;margin-bottom:3px">Screen applicants</div>
-          <div style="font-size:12px;color:var(--muted)">Upload documents, auto-fill checks, get a PDF decision report.</div>
-        </div>
-        <div style="background:var(--raised);border:1px solid var(--line);border-radius:3px;padding:11px">
-          <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px">Lease</div>
-          <div style="font-weight:600;font-size:13px;margin-bottom:3px">Generate the lease</div>
-          <div style="font-size:12px;color:var(--muted)">Ontario Standard Lease Form 2229E, pre-filled. Download as PDF.</div>
-        </div>
-        <div style="background:var(--raised);border:1px solid var(--line);border-radius:3px;padding:11px">
-          <div style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;margin-bottom:3px">Notices</div>
-          <div style="font-weight:600;font-size:13px;margin-bottom:3px">File LTB notices</div>
-          <div style="font-size:12px;color:var(--muted)">N4, N5, N7, N8, N12, N13 — wizard with official Tribunals Ontario links.</div>
-        </div>
-      </div>
-    </div>
-    ${!ownerSet?`<div class="panel" style="border-left:4px solid var(--amber);margin-bottom:16px">
-      <div class="sec-no" style="margin-bottom:4px">Step 1 — Before you begin</div>
-      <div style="font-family:'Source Serif 4',Georgia,serif;font-size:16px;font-weight:600;margin-bottom:6px">Add your Owner Profile</div>
-      <p style="font-size:13px;color:var(--muted);margin:0 0 10px">Your Owner Profile stores your legal name, property address, phone and email. It pre-fills your lease and notices. <strong style="color:var(--ink)">Create one profile per rental unit</strong> — if you own multiple properties, each unit gets its own profile.</p>
-      <button class="primary" onclick="go('settings',{ownerTab:'edit'})">Add Owner Profile →</button>
-    </div>`:''}
-    <div class="panel">${privacyBannerHtml()}<h3>Start a new screening</h3>
-      <p class="hint">Add the applicant, upload their documents, lock your criteria, record each check, and download a PDF report.</p>
-      <div class="actions"><button class="primary" onclick="newScreening()">+ New screening</button><button onclick="sampleScreening()">Try a sample</button></div></div>`;
-    return;
-  }
+  if(ui.view==='home'||!cur()){ el.innerHTML=homePageHtml(); return; }
   if(ui.view==='report'){ renderReport(el); return; }
   if(ui.view==='agreement'){ renderAgreement(el); return; }
   if(ui.view==='notices'){ renderNotices(el); return; }
