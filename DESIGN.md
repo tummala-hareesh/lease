@@ -148,6 +148,8 @@ IBM Plex Mono, --t-xs, uppercase, letter-spacing .08em, color --muted.
 
 | Date | Decision | Rationale |
 |---|---|---|
+| 2026-11-29 | Document risk check shows a band (low/medium/high) with points and evidence, worded "things to verify", never a fraud score | Honest about what software can tell; same rules for every applicant |
+| 2026-11-29 | Unit page = current tenancy, rent ledger, notices, history fold on one scroll | Monthly rent check in one tap from Rentals |
 | 2026-11-29 | Navigation: desktop sidebar Home · Rentals · Applicants · Notices · Settings; phone bottom tabs Home · Rentals · Applicants · Notices · More; `+ New` in the header | Notices one tap away in a stressful moment; Settings (owner profile, backup, privacy, support) moved out of the sidebar accordion |
 | 2026-11-29 | Rentals is a flat list of units grouped under property headings | 1–4 unit owners: property is a heading, not a destination |
 | 2026-11-29 | Form fields 16px | iPhone Safari zooms into any field under 16px |
