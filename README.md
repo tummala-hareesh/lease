@@ -17,12 +17,21 @@ Vercel > Project > Settings > Environment Variables, then redeploy:
 The function limits each IP to 20 searches an hour and only answers requests from your own site. Search APIs have
 their own quotas and prices: check your plan.
 
+## Optional: anonymous usage counts (`/api/pulse`)
+Tells the maintainer whether finished reports replace paid screening checks. The app sends only
+`{"event": "report_downloaded" | "lease_downloaded" | "notice_downloaded"}`, plus the answer to one optional question
+after the first report download of each screening. The function stores monthly counters only: no IP, cookie, id, timestamp
+or applicant data. Users can switch it off under Owner profile > Backup > Privacy. To turn it on, add an Upstash Redis
+database (Vercel > Storage > Marketplace > Upstash, which sets `KV_REST_API_URL` and `KV_REST_API_TOKEN`) and a long
+random `PULSE_READ_KEY`. Read the counts with `curl "https://<your-site>/api/pulse?key=<PULSE_READ_KEY>"`.
+Without these variables the function does nothing.
+
 ## Third-party loads (no applicant data in any of them)
 cdnjs (jsPDF, pdf.js), jsDelivr (tesseract.js OCR, loaded only when a photo or scan is added), Google Fonts,
 Ontario Open Data (public LTB catalogue).
 
 ## Tests
-The document readers (ID, payslip, bank statement) are tested in Node 18+ with no install:
+The document readers (ID, payslip, bank statement) and the usage counter are tested in Node 18+ with no install:
 `node --test tests/*.test.js`. The tests load the extractor block straight out of `index.html` and run it against
 synthetic fixtures in `tests/fixtures/` (no real applicant data). Tests marked todo are known gaps.
 

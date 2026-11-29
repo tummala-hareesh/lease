@@ -67,6 +67,12 @@ td{padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}
 .finding b{font-family:'IBM Plex Mono',monospace;font-size:11px;margin-right:6px;text-transform:uppercase}
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;border-radius:4px;opacity:0;pointer-events:none;transition:opacity .2s}
 .toast.show{opacity:1}
+.pulse{position:fixed;right:18px;bottom:18px;max-width:340px;background:var(--raised);border:1px solid var(--line);border-left:4px solid var(--ink);border-radius:4px;padding:12px 14px;box-shadow:0 4px 14px rgba(28,43,57,.12);z-index:50}
+.pulse .sec-no{margin-bottom:4px}
+.pulse .pulse-q{font-size:14px;font-weight:600;margin:0 0 8px}
+.pulse .pulse-b{display:flex;flex-direction:column;gap:6px}
+.pulse .pulse-b button{text-align:left}
+@media print{.pulse{display:none!important}}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
 a{color:var(--ink)}
 
@@ -359,6 +365,11 @@ function renderList(){
       <div style="display:flex;flex-direction:column;gap:8px">
         <button class="small primary" onclick="exportBackup()">Export backup (JSON)</button>
         <label class="small" style="display:inline-block;padding:4px 9px;font-size:13px;border:1px solid var(--ink);border-radius:3px;cursor:pointer;text-align:center">Import backup (JSON)<input type="file" accept=".json,application/json" style="display:none" onchange="importBackup(this.files[0])"></label>
+      </div>
+      <div style="margin-top:12px;border-top:1px solid var(--line);padding-top:10px">
+        <div class="sec-no">Privacy</div>
+        <label class="consent" style="margin-top:4px"><input type="checkbox" ${pulseOn()?'checked':''} onchange="setPulse(this.checked)"> Anonymous usage counts</label>
+        <p class="hint" style="margin:4px 0 0">Sends only "a report, lease or notice was downloaded" and your answer to one optional question, counted per month. Never applicant or personal data.</p>
       </div>`;
     }
     ownerBody+=`</div>`;
@@ -1482,6 +1493,7 @@ function downloadPdf(){
   const doc=buildPdf(m,J);
   const nm=(s.applicant.name||'applicant').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
   doc.save('screening-'+nm+'-'+todayISO()+'.pdf'); toast('PDF downloaded');
+  sendPulse('report_downloaded'); askPulse(s);
 }
 
 
@@ -3141,6 +3153,7 @@ function downloadLeasePdf(){
   s.agreement.generatedAt=nowISO(); s.updatedAt=nowISO(); save(); renderList(); render();
   const nm=(s.applicant.name||'tenant').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
   doc.save('lease-'+nm+'-'+todayISO()+'.pdf'); toast('Lease PDF downloaded');
+  sendPulse('lease_downloaded');
 }
 
 /* ======================= NOTICES (LTB) ======================= */
@@ -3494,7 +3507,46 @@ function downloadNoticePdf(formKey){
   const nm=(ui.noticeData&&ui.noticeData.tenantName?ui.noticeData.tenantName.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''):'tenant');
   doc.save(m.short.toLowerCase()+'-draft-'+nm+'-'+todayISO()+'.pdf');
   toast('Draft PDF downloaded — remember to file the official '+m.short+' form from Tribunals Ontario');
+  sendPulse('notice_downloaded');
 }
+
+/* ---------- usage pulse ---------- */
+// Anonymous aggregate counts (issue #3). Only {event, answer} is ever sent: never a name, score, file or id.
+const PULSE_EVENTS=['report_downloaded','lease_downloaded','notice_downloaded'];
+const PULSE_ANSWERS=['replaced_paid','alongside_paid','no_paid_planned'];
+function pulsePayload(enabled, event, answer){
+  if(!enabled || !PULSE_EVENTS.includes(event)) return null;
+  if(answer===undefined) return {event};
+  if(event!=='report_downloaded' || !PULSE_ANSWERS.includes(answer)) return null;
+  return {event, answer};
+}
+/* ---------- end usage pulse ---------- */
+function pulseOn(){ return !(data.settings && data.settings.pulse===false); }
+function setPulse(on){ if(!data.settings) data.settings={}; data.settings.pulse=!!on; save(); if(!on) closePulse(); toast(on?'Anonymous usage counts on':'Anonymous usage counts off'); }
+function sendPulse(event, answer){
+  try{
+    if(!/^https?:$/.test(location.protocol)) return;
+    const p=pulsePayload(pulseOn(), event, answer); if(!p) return;
+    fetch('/api/pulse',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},body:JSON.stringify(p)}).catch(()=>{});
+  }catch(e){}
+}
+function closePulse(){ const el=document.getElementById('pulse'); if(el) el.remove(); }
+function askPulse(s){
+  if(!s || s.pulseAsked || !pulseOn()) return;
+  s.pulseAsked=true; save(); closePulse();
+  const el=document.createElement('div'); el.id='pulse'; el.className='pulse noprint'; el.setAttribute('role','dialog'); el.setAttribute('aria-label','Quick anonymous question');
+  el.innerHTML=`<div class="sec-no">Quick, anonymous</div>
+    <p class="pulse-q">Did this report replace a paid screening check?</p>
+    <div class="pulse-b">
+      <button class="small" onclick="answerPulse('replaced_paid')">Yes, I skipped a paid check</button>
+      <button class="small" onclick="answerPulse('alongside_paid')">I'm paying for one too</button>
+      <button class="small" onclick="answerPulse('no_paid_planned')">I wasn't going to pay</button>
+      <button class="small" style="border-color:var(--line);color:var(--muted)" onclick="closePulse()">Skip</button>
+    </div>
+    <p class="hint" style="margin:8px 0 0">Only this answer and a monthly count are sent. No applicant or personal data.</p>`;
+  document.body.appendChild(el);
+}
+function answerPulse(a){ sendPulse('report_downloaded', a); closePulse(); toast('Thanks, noted'); }
 
 /* ======================= ROOT ======================= */
 function render(){ renderList(); renderMain(); }
