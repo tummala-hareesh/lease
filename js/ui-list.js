@@ -151,7 +151,8 @@ function backupTabHtml(){
       <div class="field"><label for="bk-unlock">Passphrase</label><input id="bk-unlock" type="password" autocomplete="current-password"></div>
       <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="small primary" onclick="importEncryptedBackup()">Unlock and import</button><button class="small" onclick="ui.pendingImport=null;renderList()">Cancel</button></div>
     </div>`:'';
-  return `<p class="hint" style="margin-bottom:8px">Everything is saved only in this browser. A backup file lets you restore it on a new phone or computer, or after clearing your browser. <b>${esc(last)}.</b></p>
+  const rescue=storeReadOnly?`<div class="note" style="margin-bottom:10px;border-left:4px solid var(--red)"><b>Your saved data could not be read.</b> Nothing was deleted. Export it as it is stored, then import a backup or contact support.<div style="margin-top:6px"><button class="small primary" onclick="exportStoredRaw()">Export saved data as stored</button></div></div>`:'';
+  return rescue+`<p class="hint" style="margin-bottom:8px">Everything is saved only in this browser. A backup file lets you restore it on a new phone or computer, or after clearing your browser. <b>${esc(last)}.</b></p>
       <div class="field"><label for="bk-pass">Passphrase (at least 8 characters)</label><input id="bk-pass" type="password" autocomplete="new-password"></div>
       <div class="field"><label for="bk-pass2">Type it again</label><input id="bk-pass2" type="password" autocomplete="new-password"></div>
       <p class="hint" style="margin:0 0 8px">If you forget the passphrase the backup cannot be opened. Nobody can recover it.</p>
@@ -182,10 +183,10 @@ function exportBackup(){
   markBackedUp(); toast('Backup exported');
 }
 function applyImportedData(imported){
-  if(!imported||!Array.isArray(imported.screenings)) throw new Error('Unrecognised format');
-  if(!confirm('This will replace all current data (screenings and owner profiles) with the backup. Continue?')) return false;
-  data=imported; if(!data.owner) data.owner={name:'',address:'',phone:'',email:''}; if(!data.ownerProfiles) data.ownerProfiles=[];
-  save(); ui={view:'home',id:null,confirmDelete:null,ownerOpen:false,ownerTab:'edit'}; render();
+  let next; try{ next=migrateV1(imported); }catch(e){ throw new Error('Unrecognised format'); }
+  if(!confirm('This will replace all current data (screenings, rentals and owner profiles) with the backup. Continue?')) return false;
+  if(!replaceData(next)) return false;
+  ui={view:'home',id:null,confirmDelete:null,ownerOpen:false,ownerTab:'edit'}; render();
   toast('Backup imported — '+(data.screenings.length)+' screening'+(data.screenings.length!==1?'s':'')+' loaded');
   return true;
 }

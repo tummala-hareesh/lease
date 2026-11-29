@@ -35,6 +35,13 @@ Without these variables the function does nothing.
 cdnjs (jsPDF, pdf.js), jsDelivr (tesseract.js OCR, loaded only when a photo or scan is added), Google Fonts,
 Ontario Open Data (public LTB catalogue).
 
+## Saved data and rollback
+Data lives in this browser's localStorage under `lease:v2`. On first load after the v2 upgrade, the old
+`tenantScreening:v1` data is migrated (rental addresses become properties and units, generated leases become
+tenancies) and the old key is kept. Every save also writes the old-format fields back to `tenantScreening:v1`, so
+redeploying an older version still shows current screenings and owner profiles. Unreadable saved data is never
+overwritten: the app goes read-only and offers an export of the data as stored (Owner profile > Backup).
+
 ## Tests
 The document readers (ID, payslip, bank statement), the LTB notice date and compensation rules (Bill 60) and the usage counter are tested in Node 18+ with no install:
 `node --test tests/*.test.js`. The pure modules (`js/extract.js`, `js/notice-rules.js`, `js/pulse-rules.js`)
