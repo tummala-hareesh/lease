@@ -76,6 +76,7 @@ function settingsPageHtml(){
   }
   return `<h1 class="page-h">Settings</h1>
   <div class="panel"><div class="sec-no">Owner profile</div><div style="font-weight:600;margin:2px 0 0">${ownerSet?esc(o.name||'(name not set)'):'Not set: add your details'}</div>${ownerSet&&o.address?`<div class="hint" style="margin:0">${esc(o.address)}</div>`:''}${ownerBody}</div>
+  ${agentPanelHtml()}
   <div class="panel"><div class="sec-no">Support LEASE</div><p class="hint" style="margin:4px 0 8px">LEASE is free and has no ads. If it saved you a paid check, you can chip in.</p><a href="https://www.buymeacoffee.com/haritum1989" target="_blank" rel="noopener">Buy me a coffee ↗</a></div>`;
 }
 const NAV_ITEMS=[['home','#/home','Home'],['rentals','#/rentals','Rentals'],['applicants','#/applicants','Applicants'],['notices','#/notices','Notices'],['settings','#/settings/edit','Settings']];

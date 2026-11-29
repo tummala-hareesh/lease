@@ -67,7 +67,7 @@ function renderEditor(el){
     ${dimNavHtml(s)}
     <fieldset ${locked?'':'disabled'}>${dimCardsHtml(s)}</fieldset>${dimNextHtml(s)}</div></div>
 
-  <div class="stp ${stp(4)}" data-step="4"><div class="panel"><div class="sec-no">4 · Result</div><h3>Outcome</h3><div id="outcome"></div></div></div>
+  <div class="stp ${stp(4)}" data-step="4">${riskCardHtml(s)}<div class="panel"><div class="sec-no">4 · Result</div><h3>Outcome</h3><div id="outcome"></div><div class="actions noprint" style="margin-top:10px"><button onclick="downloadRealtorPdf()">One-page summary for a landlord client (realtors)</button></div></div></div>
   ${stepFootHtml()}
   <div class="actions noprint" style="justify-content:flex-end;opacity:.85"><button class="small" onclick="duplicateScreening()">Duplicate details into new screening</button>
     <button class="small danger" onclick="removeScreening('${s.id}')">${ui.confirmDelete===s.id?'Click again to delete':'Delete'}</button></div>`;

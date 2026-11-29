@@ -2,6 +2,7 @@
 function reportModel(s){
   const e=evaluate(s);
   return {
+    risk:riskOf(s),
     id:s.id.toUpperCase(), generatedAt:nowISO(), applicant:s.applicant, rental:s.rental, criteria:s.criteria,
     outcome:{final:e.final, computed:e.computed, overridden:e.overridden, reasons:e.reasons.map(c=>REASONS[c]), flags:e.flags, missing:e.missing,
              justification:e.overridden?s.override.justification:'' },
@@ -181,6 +182,10 @@ function buildPdf(m, JsPDF){
     m.docs.list.forEach(x=>{ txt(x.type+' ('+x.fileName+(x.method==='ocr'?', '+(x.ocrLabel||'OCR'):'')+')',{size:9.5,bold:true,gap:1}); txt(x.summary||'-',{size:8.5,color:MUT,gap:3}); });
     m.docs.manual.forEach(x=>txt('[MANUAL] '+x.section+': '+x.state,{size:9,bold:true,color:COL.review}));
     m.docs.checks.forEach(c=>txt((c.lvl==='ok'?'[OK] ':c.lvl==='bad'?'[PROBLEM] ':c.lvl==='warn'?'[CHECK] ':'[NOTE] ')+c.txt,{size:9,color:c.lvl==='bad'?COL.not_met:INK}));
+    if(m.risk&&m.risk.band!=='none'){
+      txt('Document risk check: '+({low:'Low',medium:'Medium',high:'High'})[m.risk.band]+' ('+m.risk.score+' points; rules '+m.risk.version+'). '+m.risk.summary,{size:9.5,bold:true,gap:2});
+      m.risk.signals.forEach(x=>txt('['+x.points+' pt] '+x.title+(x.evidence?' - '+x.evidence:'')+(x.source&&x.source.url?' Source: '+x.source.url:''),{size:8.5,color:x.points>=4?COL.not_met:INK,gap:1}));
+    }
     txt('ID photo compared by owner: '+(m.docs.confirm.idPhoto?'yes':'no')+'. Employer confirmed directly: '+(m.docs.confirm.employer?'yes':'no')+'. Software reading of applicant-supplied files; not proof of authenticity.',{size:8.5,color:MUT});
   } else {
     section('Documents Read Automatically','7');
