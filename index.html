@@ -3158,16 +3158,38 @@ function downloadLeasePdf(){
 
 /* ======================= NOTICES (LTB) ======================= */
 const NOTICE_META = {
-  n4:        { short:'N4', title:'Notice to End a Tenancy Early for Non-Payment of Rent', cure:'Tenant has 14 days to pay in full or vacate', officialUrl:'https://tribunalsontario.ca/ltb/forms/' },
+  n4:        { short:'N4', title:'Notice to End a Tenancy Early for Non-Payment of Rent', cure:'Tenant has 7 days to pay in full or vacate (Bill 60, from Sept 21, 2026)', officialUrl:'https://tribunalsontario.ca/ltb/forms/' },
   n5:        { short:'N5', title:'Notice to End Tenancy For Interfering with Others, Damage or Overcrowding', cure:'Tenant has 7 days to remedy the problem (first notice)', officialUrl:'https://tribunalsontario.ca/ltb/forms/' },
   n7:        { short:'N7', title:'Notice to End Tenancy for Causing Serious Problems', cure:'No remedy period — serious safety issues only', officialUrl:'https://tribunalsontario.ca/ltb/forms/' },
   'n8-late': { short:'N8', title:'Notice to End Tenancy at End of Term — Persistent Late Payment', cure:'60 days notice; must be last day of rental period', officialUrl:'https://tribunalsontario.ca/ltb/forms/' },
   'n8-crowd':{ short:'N8', title:'Notice to End Tenancy at End of Term — Too Many Occupants', cure:'60 days notice; must be last day of rental period', officialUrl:'https://tribunalsontario.ca/ltb/forms/' },
-  n12:       { short:'N12', title:'Notice to End Tenancy Because Landlord, Purchaser or Family Member Requires the Unit', cure:'60 days notice + 1 month\'s rent compensation required', officialUrl:'https://tribunalsontario.ca/ltb/forms/' },
+  n12:       { short:'N12', title:'Notice to End Tenancy Because Landlord, Purchaser or Family Member Requires the Unit', cure:'At least 60 days notice; 1 month\'s rent compensation unless own-use with 120+ days notice (Bill 60)', officialUrl:'https://tribunalsontario.ca/ltb/forms/' },
   n13:       { short:'N13', title:'Notice to End Tenancy Because Landlord Wants to Demolish, Repair or Convert', cure:'120 days notice + 3 months\' rent compensation required', officialUrl:'https://tribunalsontario.ca/ltb/forms/' }
 };
 
-function addDays(dateISO, n){ const d=new Date(dateISO+'T12:00:00'); d.setDate(d.getDate()+n); return d.toISOString().slice(0,10); }
+/* ---------- notice rules ---------- */
+// Pure date and money rules for LTB notices. Tested in tests/notice-rules.test.js.
+// Bill 60 (Fighting Delays, Building Faster Act, 2025) changed these for notices given on or after 2026-09-21.
+const BILL60_DATE='2026-09-21';
+function addDays(dateISO, n){ const d=new Date(dateISO+'T00:00:00Z'); d.setUTCDate(d.getUTCDate()+n); return d.toISOString().slice(0,10); }
+function daysBetween(fromISO, toISO){ return Math.round((Date.parse(toISO+'T00:00:00Z')-Date.parse(fromISO+'T00:00:00Z'))/86400000); }
+// N4 (non-payment): 7 days for every tenancy from Bill 60; before it, 14 days for monthly/yearly tenancies.
+function n4Days(noticeDate){ return noticeDate&&noticeDate<BILL60_DATE?14:7; }
+function n4TermDate(noticeDate){ return noticeDate?addDays(noticeDate,n4Days(noticeDate)):''; }
+// N12: at least 60 days' notice, ending on the last day of a rental period.
+function n12MinTermDate(noticeDate){ return noticeDate?addDays(noticeDate,60):''; }
+// N12 compensation: one month's rent, except an own-use N12 (landlord or family) given on/after Bill 60
+// with a termination date at least 120 days after the notice. A purchaser's N12 always needs it.
+function n12Compensation({noticeDate, termDate, who}){
+  const days=noticeDate?(termDate?daysBetween(noticeDate,termDate):60):0;
+  const tooEarly=!!(noticeDate&&termDate&&days<60);
+  if(who==='purchaser') return {required:true, days, tooEarly, reason:'A purchaser\'s N12 always needs one month\'s rent compensation.'};
+  if(noticeDate&&noticeDate<BILL60_DATE) return {required:true, days, tooEarly, reason:'Notices given before Sept 21, 2026 always needed one month\'s rent compensation.'};
+  if(days>=120) return {required:false, days, tooEarly, reason:'No compensation needed: own-use notice with at least 120 days\' notice (Bill 60).'};
+  return {required:true, days, tooEarly, reason:'Under 120 days\' notice, so one month\'s rent compensation is required. Give at least 120 days and no compensation is needed.'};
+}
+/* ---------- end notice rules ---------- */
+const SERVICE_HINT='Count from the day the tenant receives it. If you mail it, it is deemed served 5 days after mailing; by courier, the next business day. Pick a termination date that allows for that.';
 
 function initNoticeData(){
   if(ui.noticeData) return;
@@ -3287,13 +3309,14 @@ function noticeFormBodyHtml(formKey){
     ${nf('rentalUnit','Rental unit address')}`;
 
   if(formKey==='n4'){
-    const termDate=nd.noticeDate?addDays(nd.noticeDate,14):'';
+    const termDate=n4TermDate(nd.noticeDate);
     html+=`<div class="row">${nf('rentAmount','Monthly rent ($)','number','min="0" step="0.01"')}${nf('noticeDate','Date of notice','date')}</div>
       <div class="row">${nf('periodFrom','Rent owed — from (date)','date')}${nf('periodTo','Rent owed — to (date)','date')}</div>
       ${nf('amountOwed','Total amount owed ($)','number','min="0" step="0.01"')}
       <div class="dim" style="background:#F8F5EF;margin-top:10px">
         <b style="font-family:'Source Serif 4',serif">Key dates</b>
-        ${kd('Termination date',termDate?fmtDate(termDate):null,'14 days from notice date')}
+        ${kd('Termination date',termDate?fmtDate(termDate):null,n4Days(nd.noticeDate)+' days from notice date')}
+        <p style="font-size:12px;color:var(--muted);margin:6px 0 0">${SERVICE_HINT}</p>
         <p style="font-size:13px;margin:8px 0 4px">The tenant must <b>pay in full</b> or vacate by the termination date. If they pay, this notice is void. If they don't, you may file an <b>L1 application</b> the following day.</p>
         <a href="https://tribunalsontario.ca/ltb/e-file/" target="_blank" rel="noopener noreferrer" style="font-size:12px">File L1 online at tribunalsontario.ca/ltb/e-file/ ↗</a>
       </div>`;
@@ -3329,9 +3352,10 @@ function noticeFormBodyHtml(formKey){
         <a href="https://tribunalsontario.ca/ltb/e-file/" target="_blank" rel="noopener noreferrer" style="font-size:12px">File L2 online at tribunalsontario.ca/ltb/e-file/ ↗</a>
       </div>`;
   } else if(formKey==='n12'){
-    const termDate=nd.noticeDate?addDays(nd.noticeDate,60):'';
+    const termDate=n12MinTermDate(nd.noticeDate);
     const comp=nd.rentAmount?money(nd.rentAmount):"1 month's rent";
-    html+=`${nf('noticeDate','Date of notice','date')}
+    const c=n12Compensation({noticeDate:nd.noticeDate, termDate:nd.n12TermDate, who:nd.whoMovesIn});
+    html+=`<div class="row">${nf('noticeDate','Date of notice','date')}${nf('n12TermDate','Termination date on the notice (optional)','date')}</div>
       <div class="field"><label>Who needs to move in?</label>
         <select onchange="setNF('whoMovesIn',this.value)">
           <option value="landlord" ${nd.whoMovesIn==='landlord'?'selected':''}>The landlord</option>
@@ -3342,8 +3366,10 @@ function noticeFormBodyHtml(formKey){
       <div class="dim" style="background:#F8F5EF;margin-top:10px">
         <b style="font-family:'Source Serif 4',serif">Key dates &amp; requirements</b>
         ${kd('Minimum termination date',termDate?fmtDate(termDate):null,'60 days, must be last day of rental period')}
-        <div class="note" style="margin:8px 0 4px;background:#FDE8E4;color:#7a1f12">⚠️ <b>Compensation required:</b> You must pay the tenant <b>${comp}</b> by the termination date, or offer a comparable unit.</div>
-        <p style="font-size:13px;margin:4px 0">The person moving in must <b>actually reside there for at least 12 months</b>. Bad-faith N12 evictions carry heavy penalties including up to 12 months' rent to the tenant.</p>
+        ${c.tooEarly?`<div class="note" style="margin:8px 0 4px;background:#FDE8E4;color:#7a1f12">⚠️ <b>Too early:</b> the termination date must be at least 60 days after the notice (earliest ${esc(fmtDate(termDate))}).</div>`:''}
+        ${c.required?`<div class="note" style="margin:8px 0 4px;background:#FDE8E4;color:#7a1f12">⚠️ <b>Compensation required:</b> pay the tenant <b>${comp}</b> by the termination date, or offer a unit they find acceptable. ${esc(c.reason)}</div>`
+          :`<div class="note" style="margin:8px 0 4px;border-left:4px solid var(--green)">✓ <b>No compensation needed.</b> ${esc(c.reason)} The termination date must still be the last day of a rental period.</div>`}
+        <p style="font-size:13px;margin:4px 0">The person moving in must <b>move in within 60 days of the termination date</b> (otherwise bad faith is presumed if the tenant files a T5) and <b>actually live there for at least 12 months</b>. Bad-faith N12 evictions carry heavy penalties.</p>
         <a href="https://tribunalsontario.ca/ltb/e-file/" target="_blank" rel="noopener noreferrer" style="font-size:12px">File L3 or L9 online at tribunalsontario.ca/ltb/e-file/ ↗</a>
       </div>`;
   } else if(formKey==='n13'){
@@ -3379,7 +3405,7 @@ function renderNotices(el){
       <div class="sec-no">LTB Notice — ${esc(m.short)}</div>
       <h3 style="margin-bottom:6px">${esc(m.short)} — ${esc(m.title)}</h3>
       <div class="note" style="border-left:4px solid var(--amber);margin-bottom:14px">
-        <b>Draft only.</b> This document is a reference to help you prepare. The legally valid notice is the <b>official Tribunals Ontario form</b> — use the "Get Official Form" button below. File that form, not this one.
+        <b>Draft only.</b> Rules as of Sept 21, 2026 (Bill 60). Information, not legal advice. This document is a reference to help you prepare. The legally valid notice is the <b>official Tribunals Ontario form</b> — use the "Get Official Form" button below. File that form, not this one.
       </div>
       <div id="notice-form-body">${noticeFormBodyHtml(ui.noticeForm)}</div>
       <div style="margin-top:20px;padding-top:14px;border-top:1px solid var(--line)">
@@ -3439,7 +3465,7 @@ function buildNoticePdf(formKey){
 
   section('Notice Details');
   if(formKey==='n4'){
-    const termDate=nd.noticeDate?addDays(nd.noticeDate,14):'';
+    const termDate=n4TermDate(nd.noticeDate);
     twoCol('Date of Notice',nd.noticeDate?fmtDate(nd.noticeDate):''  ,'Monthly Rent',nd.rentAmount?money(nd.rentAmount):'');
     twoCol('Rent Period From',nd.periodFrom?fmtDate(nd.periodFrom):'','Rent Period To',nd.periodTo?fmtDate(nd.periodTo):'');
     twoCol('Total Amount Owed',nd.amountOwed?money(nd.amountOwed):'' ,'Termination Date',termDate?fmtDate(termDate):'');
@@ -3466,15 +3492,17 @@ function buildNoticePdf(formKey){
     txt(nd.latePaymentHistory||'(not entered)',{size:9,color:MUT});
     txt('The termination date must be the last day of a rental period at least 60 days after this notice.',{size:9,color:MUT});
   } else if(formKey==='n12'){
-    const termDate=nd.noticeDate?addDays(nd.noticeDate,60):'';
+    const termDate=n12MinTermDate(nd.noticeDate);
+    const c=n12Compensation({noticeDate:nd.noticeDate, termDate:nd.n12TermDate, who:nd.whoMovesIn});
     const whoMap={landlord:'The landlord',purchaser:'A purchaser of the property',family:'A family member of the landlord'};
     twoCol('Date of Notice',nd.noticeDate?fmtDate(nd.noticeDate):'','Minimum Termination Date (60 days)',termDate?fmtDate(termDate):'');
     twoCol('Who Requires the Unit',whoMap[nd.whoMovesIn]||nd.whoMovesIn,'Relationship',nd.whoMovesIn==='family'?(nd.moveInRelationship||''):'n/a');
     const comp=nd.rentAmount?money(nd.rentAmount):"1 month's rent";
     y+=4; doc.setFont('helvetica','bold'); doc.setFontSize(10); doc.setTextColor(...RED);
-    doc.text('Compensation required: '+comp+' must be paid to the tenant by the termination date.',M,y); y+=16;
+    if(nd.n12TermDate){ doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(...MUT); doc.text('Termination date on the notice: '+fmtDate(nd.n12TermDate)+' ('+c.days+' days after the notice)',M,y); y+=14; doc.setFont('helvetica','bold'); doc.setFontSize(10); doc.setTextColor(...RED); }
+    doc.text(pdfClean(c.required?'Compensation required: '+comp+' must be paid to the tenant by the termination date.':'No compensation needed: own-use notice with at least 120 days notice (Bill 60).'),M,y,{maxWidth:W-M*2}); y+=16;
     doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.setTextColor(...MUT);
-    doc.text('The person moving in must actually reside in the unit for at least 12 months. Bad-faith evictions carry heavy penalties.',M,y,{maxWidth:W-M*2}); y+=20;
+    doc.text('The person moving in must move in within 60 days of the termination date and live in the unit for at least 12 months. Bad-faith evictions carry heavy penalties.',M,y,{maxWidth:W-M*2}); y+=20;
   } else if(formKey==='n13'){
     const termDate=nd.noticeDate?addDays(nd.noticeDate,120):'';
     const reasonMap={demolition:'Demolition',repair:'Extensive repairs requiring vacant unit',conversion:'Conversion to non-residential use'};

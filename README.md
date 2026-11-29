@@ -31,7 +31,7 @@ cdnjs (jsPDF, pdf.js), jsDelivr (tesseract.js OCR, loaded only when a photo or s
 Ontario Open Data (public LTB catalogue).
 
 ## Tests
-The document readers (ID, payslip, bank statement) and the usage counter are tested in Node 18+ with no install:
+The document readers (ID, payslip, bank statement), the LTB notice date and compensation rules (Bill 60) and the usage counter are tested in Node 18+ with no install:
 `node --test tests/*.test.js`. The tests load the extractor block straight out of `index.html` and run it against
 synthetic fixtures in `tests/fixtures/` (no real applicant data). Tests marked todo are known gaps.
 

@@ -19,4 +19,13 @@ function loadExtractors(htmlPath = path.join(__dirname, '..', 'index.html')) {
   return vm.runInNewContext(src, {}, { filename: 'index.html#extractors' });
 }
 
-module.exports = { loadExtractors };
+// Same idea for any other pure block: returns the named functions/constants found between two marker comments.
+function loadBlock(start, end, names, htmlPath = path.join(__dirname, '..', 'index.html')) {
+  const html = fs.readFileSync(htmlPath, 'utf8');
+  const a = html.indexOf(start), b = html.indexOf(end);
+  if (a < 0 || b < 0 || b <= a) throw new Error('markers not found: ' + start);
+  const src = html.slice(a, b) + '\n;({' + names.join(',') + '});';
+  return vm.runInNewContext(src, {}, { filename: 'index.html#block' });
+}
+
+module.exports = { loadExtractors, loadBlock };
