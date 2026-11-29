@@ -1,9 +1,14 @@
 # Tenant Screening v4 (Ontario)
 
-Static single-page app plus one small serverless function. No database. Applicant data stays in the visitor's browser.
+Static single-page app plus one small serverless function.
+
+## Code layout
+`index.html` holds the markup and styles and loads plain scripts from `js/` in order (no bundler, no build step).
+Classic scripts share one global scope, so `tests/split.test.js` fails if a name is declared in two files or an
+inline `onclick`/`onchange`/`oninput` calls a function no file defines. `js/main.js` starts the app and loads last. No database. Applicant data stays in the visitor's browser.
 
 ## Deploy (Vercel Hobby, free)
-1. Push this folder (index.html, vercel.json, api/, README.md) to a GitHub repo.
+1. Push this folder (index.html, js/, vercel.json, api/, README.md) to a GitHub repo.
 2. Vercel > Add New > Project > import it. Framework: Other. No build command. Deploy.
    CLI alternative: `npx vercel --prod` inside this folder.
 
@@ -32,8 +37,8 @@ Ontario Open Data (public LTB catalogue).
 
 ## Tests
 The document readers (ID, payslip, bank statement), the LTB notice date and compensation rules (Bill 60) and the usage counter are tested in Node 18+ with no install:
-`node --test tests/*.test.js`. The tests load the extractor block straight out of `index.html` and run it against
-synthetic fixtures in `tests/fixtures/` (no real applicant data). Tests marked todo are known gaps.
+`node --test tests/*.test.js`. The pure modules (`js/extract.js`, `js/notice-rules.js`, `js/pulse-rules.js`)
+export themselves to Node through a guard that does nothing in the browser, and run against synthetic fixtures in `tests/fixtures/` (no real applicant data). Tests marked todo are known gaps.
 
 ## Notes
 - Vercel's Hobby plan is for non-commercial use.

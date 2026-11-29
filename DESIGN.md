@@ -4,7 +4,7 @@
 - **What this is:** Free, private, browser-only Ontario landlord toolkit — screen applicants, generate the Standard Lease (Form 2229E), file LTB notices (N4/N5/N7/N8/N12/N13).
 - **Who it's for:** Ontario small landlords (1–5 units). Solo. Often checking their phone after a stressful call from a tenant.
 - **Space/industry:** Ontario residential tenancy — legal/compliance tooling for non-professionals.
-- **Project type:** Single HTML file web app. No build step, no backend, no accounts. All data in localStorage.
+- **Project type:** Static web app: `index.html` plus plain scripts in `js/` (split 2026-11-29). No build step, no accounts. All data in localStorage; `api/` holds two optional serverless helpers (employer search, anonymous usage counts).
 
 ## North Star
 > "A fellow landlord built this for me — it just gets it."

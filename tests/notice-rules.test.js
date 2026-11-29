@@ -4,10 +4,9 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { loadBlock } = require('./load-extractors');
+const { loadModule } = require('./load-extractors');
 
-const R = loadBlock('/* ---------- notice rules ---------- */', '/* ---------- end notice rules ---------- */',
-  ['BILL60_DATE', 'addDays', 'daysBetween', 'n4Days', 'n4TermDate', 'n12MinTermDate', 'n12Compensation']);
+const R = loadModule('notice-rules');
 
 test('Bill 60 in-force date', () => assert.equal(R.BILL60_DATE, '2026-09-21'));
 

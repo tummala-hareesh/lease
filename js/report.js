@@ -1,0 +1,222 @@
+/* ======================= REPORT MODEL ======================= */
+function reportModel(s){
+  const e=evaluate(s);
+  return {
+    id:s.id.toUpperCase(), generatedAt:nowISO(), applicant:s.applicant, rental:s.rental, criteria:s.criteria,
+    outcome:{final:e.final, computed:e.computed, overridden:e.overridden, reasons:e.reasons.map(c=>REASONS[c]), flags:e.flags, missing:e.missing,
+             justification:e.overridden?s.override.justification:'' },
+    dims:DIMS.map(d=>{ const ck=s.checks[d.key]||{}; const st=dimStatus(s,d.key); let detail='';
+      if(d.key==='credit') detail = (s.credit.score!==''?`Score ${s.credit.score} (minimum ${s.criteria.minCredit||'-'})`:'');
+      if(d.key==='income'){ const v=r2i(s); detail = (s.income.sufficient?`Income covers rent: ${s.income.sufficient==='yes'?'Yes':'No'}`:'')+(v!=null?`. Rent-to-income ${v}% (information only)`:''); if(s.income.monthly) detail += `. Monthly income ${money(s.income.monthly)}`+(s.income.basis?` (${s.income.basis})`:''); }
+      const src = d.key==='credit' ? (ck.source||'') : (ck.source||'');
+      return {key:d.key, short:d.short, name:d.name, status:st, source:src, date:ck.date||'', note:[detail, ck.note].filter(Boolean).join(' ').trim(), awaitingConsent:!consentOK(s,d)};
+    }),
+    consents:Object.keys(CONSENTS).map(k=>({label:CONSENTS[k], given:!!(s.consents[k]&&s.consents[k].given), at:s.consents[k]&&s.consents[k].at})),
+    applicantResponse:s.applicantResponse, docCheck:s.docCheck||null, sourceVerified:s.sourceVerified||{method:'',date:'',steps:[]},
+    ltbAuto:s.ltbAuto||null, ltbRec:ltbRecommendation(s.ltbAuto||null), prelim:prelimSummary(s),
+    docs:(s.docs&&s.docs.length)?{list:s.docs.map(d=>({type:DOC_TYPES[d.type],fileName:d.fileName,method:d.method,score:docScore(s,d),summary:docSummary(s,d),auth:d.auth?d.auth.tier:''})),checks:docChecks(s),confirm:s.docConfirm||{},manual:manualSummary(s)}:null,
+    attestation:s.attestation||{given:false,at:null}, verified:isSourceVerified(s),
+    stepsDone:((s.sourceVerified&&s.sourceVerified.steps)||[]).filter(Boolean).length, stepsTotal:LIVE_STEPS.length
+  };
+}
+function renderReport(el){
+  const s=cur(); const m=reportModel(s);
+  el.innerHTML=`<div class="actions noprint"><button onclick="ui.view='edit';render()">← Back to screening</button><button class="primary" onclick="downloadPdf()">Download PDF</button><button onclick="window.print()">Print</button></div>
+  <div class="panel">
+    <div class="sec-no">Tenant screening report · Ref ${m.id}</div>
+    <h2 style="font-size:26px;margin:2px 0 4px">${esc(m.applicant.name||'Unnamed applicant')}</h2>
+    <div class="hint">${esc(m.rental.property||'')} ${m.rental.rent?'· '+money(m.rental.rent)+'/month':''} · Generated ${esc(fmtDT(m.generatedAt))}</div>
+    ${m.outcome.final==='incomplete'?'<span class="stamp">DRAFT · INCOMPLETE</span>':''}
+    <div class="tiles">${m.dims.map(d=>`<div class="tile c-${d.status}">${d.short}<small>${STATUS_LABEL[d.status]}</small></div>`).join('')}</div>
+    <div class="outcome o-${m.outcome.final}"><div style="font-size:12px;color:var(--muted)">${m.outcome.overridden?'Owner decision (override)':'Result against locked criteria'}</div>
+      <div style="font-family:'Source Serif 4',serif;font-size:22px;font-weight:600">${OUTCOME_LABEL[m.outcome.final]}</div>
+      ${m.outcome.missing.length?`<p style="margin:6px 0 0">Still needed: ${m.outcome.missing.map(esc).join(', ')}</p>`:''}
+      ${m.outcome.reasons.length?`<ul style="margin:6px 0 0;padding-left:18px">${m.outcome.reasons.map(r=>`<li>${esc(r)}</li>`).join('')}</ul>`:''}
+      ${m.outcome.flags.length?`<p style="margin:6px 0 0">Concerns to review: ${m.outcome.flags.map(esc).join(', ')}</p>`:''}
+      ${m.outcome.justification?`<p style="margin:6px 0 0"><b>Justification:</b> ${esc(m.outcome.justification)}</p>`:''}</div>
+    <h3 style="margin-top:18px">Criteria</h3>
+    <p>${m.criteria.lockedAt?`Locked ${esc(fmtDT(m.criteria.lockedAt))} | Minimum credit score ${esc(m.criteria.minCredit)} | References required: ${m.criteria.refRequired?'Yes':'No'}`:'Not locked.'}</p>
+    <h3 style="margin-top:18px">Checks</h3>
+    <div class="tablewrap"><table><thead><tr><th>Dimension</th><th>Result</th><th>Source and date</th><th>Details</th></tr></thead><tbody>
+      ${m.dims.map(d=>`<tr><td>${esc(d.name)}</td><td>${chip(d.status)}</td><td>${esc(d.source||'-')}<br><span class="hint">${esc(d.date?fmtDate(d.date):'')}</span></td><td>${d.awaitingConsent?'<i>Consent not given</i>':esc(d.note||'')}</td></tr>`).join('')}
+    </tbody></table></div>
+    ${m.ltbAuto?`<h3 style="margin-top:18px">LTB open-data check</h3>
+      <p><span class="chip ${m.ltbAuto.flagged?'c-concern':'c-clear'}">${m.ltbAuto.flagged?'Flagged':'No adverse match'}</span> <span class="hint">${esc(fmtDT(m.ltbAuto.ranAt))}</span></p><p>${esc(m.ltbAuto.summary)}</p>
+      ${m.ltbAuto.matches.length?`<div class="tablewrap"><table><thead><tr><th>File</th><th>Application</th><th>Date</th><th>Match</th></tr></thead><tbody>${m.ltbAuto.matches.slice(0,10).map(x=>`<tr><td>${esc(x.file)}</td><td>${esc(x.appType)}</td><td>${esc(x.date)}</td><td>${x.addressMatch?'Name + address':'Name only'}</td></tr>`).join('')}</tbody></table></div>`:''}
+      ${m.ltbAuto.flagged&&m.ltbRec?`<div class="note"><b>${m.ltbRec.title}</b><ol style="margin:4px 0 0;padding-left:18px">${m.ltbRec.steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div>`:''}`:''}
+    ${(m.docCheck||m.sourceVerified.method||m.attestation.given)?`<h3 style="margin-top:18px">Credit report authenticity</h3>
+      ${m.docCheck?`<p><span class="chip ${TIER_CLASS[m.docCheck.tier]}">${TIER_LABEL[m.docCheck.tier]}</span> <span class="hint">${esc(m.docCheck.fileName)} · SHA-256 ${esc((m.docCheck.sha256||'').slice(0,16))} · ${esc(fmtDT(m.docCheck.checkedAt))}</span></p>${findingsHtml(m.docCheck.findings.filter(x=>x.level!=='info'))}`:''}
+      <p>${esc(attestLine(m))}</p>
+      <p>${esc(verifyLine(m))}</p>
+      <p class="hint">Automated checks for signs of editing. They are not proof of authenticity.</p>`:''}
+    ${m.prelim?`<h3 style="margin-top:18px">Employment: preliminary verification</h3>
+      <p><span class="chip ${m.prelim.result==='pass'?'c-clear':m.prelim.result==='fail'?'c-concern':'c-review'}">${({pass:'Preliminary pass',fail:'Documents disagree',inconclusive:'Inconclusive: employer email recommended'})[m.prelim.result]}</span> <b>${m.prelim.score}/100</b> <span class="hint">${esc(m.prelim.employer||'')} · ${esc(fmtDT(m.prelim.at))} · web search: ${esc(m.prelim.provider||'none')}</span></p>
+      ${m.prelim.signals.map(c=>`<span style="display:block">${c.st==='ok'?'✓':c.st==='bad'?'✕':c.st==='warn'?'!':'○'} ${esc(c.txt)}</span>`).join('')}
+      <p class="hint">Based on payslip data and public web results about the employer. Not confirmed with the employer unless stated in the Employment check above.</p>`:''}
+    ${m.docs?`<h3 style="margin-top:18px">Documents read automatically</h3>
+      <div class="tablewrap"><table><thead><tr><th>Document</th><th>Key details read</th></tr></thead><tbody>${m.docs.list.map(x=>`<tr><td>${esc(x.type)}<br><span class="hint">${esc(x.fileName)}${x.method==='ocr'?' · '+(x.ocrLabel||'OCR'):''}</span></td><td>${esc(x.summary||'-')}</td></tr>`).join('')}</tbody></table></div>
+      <p style="margin-top:8px">${m.docs.checks.map(c=>`<span style="display:block">${c.lvl==='ok'?'✓':c.lvl==='bad'?'✕':c.lvl==='warn'?'!':'i'} ${esc(c.txt)}</span>`).join('')}</p>
+      ${m.docs.manual.length?`<div class="note"><b>Manual verification and overrides</b>${m.docs.manual.map(x=>`<div>${esc(x.section)}: ${esc(x.state)}</div>`).join('')}</div>`:''}<p class="hint">Read by software from files the applicant supplied. ID photo compared by owner: ${m.docs.confirm.idPhoto?'yes':'no'}. Employer confirmed directly: ${m.docs.confirm.employer?'yes':'no'}. Not proof of authenticity.</p>`:''}
+    <h3 style="margin-top:18px">Consents</h3>
+    <div class="tablewrap"><table><tbody>${m.consents.map(c=>`<tr><td>${esc(c.label)}</td><td>${c.given?'Given '+esc(fmtDT(c.at)):'Not given'}</td></tr>`).join('')}</tbody></table></div>
+    ${m.applicantResponse?`<h3 style="margin-top:18px">Applicant's response</h3><p>${esc(m.applicantResponse)}</p>`:''}
+    <div class="note" style="margin-top:16px">Decision based only on the criteria locked before screening began. Rent-to-income is shown for information and is not a cut-off. Contains personal information; keep securely and delete when no longer needed. Not legal advice.</div>
+  </div>`;
+}
+
+/* ======================= PDF ======================= */
+function pdfClean(s){ return String(s==null?'':s).replace(/[—–]/g,'-').replace(/[“”]/g,'"').replace(/[‘’]/g,"'").replace(/≥/g,'>=').replace(/·/g,'|').replace(/[^\x20-\x7E\xA0-\xFF\n]/g,''); }
+function buildPdf(m, JsPDF){
+  const doc=new JsPDF({unit:'pt',format:'letter'}); const W=612,H=792,M=44,CW=W-2*M; let y=0;
+  const INK=[28,43,57], MUT=[107,102,89], LINE=[201,194,179];
+  const COL={clear:[63,107,84],concern:[154,51,36],unchecked:[138,133,118],na:[154,138,102],met:[63,107,84],not_met:[154,51,36],review:[184,134,63],incomplete:[138,133,118]};
+  const TINT={met:[228,238,232],not_met:[243,225,221],review:[246,236,214],incomplete:[236,233,225]};
+  const need=h=>{ if(y+h>H-56){ doc.addPage(); y=M; } };
+  const newPage=()=>{ doc.addPage(); y=M; };
+  function txt(str,o){ o=o||{}; const size=o.size||10, lh=o.lh||1.35, x=o.x==null?M:o.x, w=o.w||CW;
+    doc.setFont(o.font||'helvetica',o.bold?'bold':'normal'); doc.setFontSize(size); doc.setTextColor.apply(doc,o.color||INK);
+    const lines=doc.splitTextToSize(pdfClean(str),w);
+    lines.forEach(l=>{ need(size*lh); doc.text(l,x,y+size); y+=size*lh; }); y+=o.gap||0; return lines.length; }
+  function section(t,num){ need(40); y+=10;
+    if(num){ doc.setFont('helvetica','normal'); doc.setFontSize(8); doc.setTextColor.apply(doc,MUT); doc.text(pdfClean('§'+num),M,y+12); }
+    txt(t,{size:12,bold:true,font:'times',x:num?M+20:M,w:num?CW-20:CW});
+    doc.setDrawColor.apply(doc,LINE); doc.setLineWidth(0.8); doc.line(M,y,W-M,y); y+=8; }
+  function pageLabel(label){ doc.setFont('helvetica','bold'); doc.setFontSize(7); doc.setTextColor.apply(doc,MUT);
+    doc.text(pdfClean(label),W-M,M-6,{align:'right'}); }
+
+  // ── PAGE 1: Decision (sections 1–4) ────────────────────────────────────────
+  // §1 header band
+  doc.setFillColor.apply(doc,INK); doc.rect(0,0,W,84,'F');
+  doc.setTextColor(248,245,239); doc.setFont('times','bold'); doc.setFontSize(22); doc.text('LEASE — Screening Report',M,40);
+  doc.setFont('helvetica','normal'); doc.setFontSize(9); doc.text(pdfClean('Ontario residential tenancy | Ref '+m.id+' | Generated '+fmtDT(m.generatedAt)),M,60);
+  if(m.outcome.final==='incomplete'){ doc.setTextColor(217,183,122); doc.setFont('helvetica','bold'); doc.setFontSize(10); doc.text('DRAFT - INCOMPLETE',W-M-110,40); }
+  y=102;
+  // §1 applicant block
+  txt(m.applicant.name||'Unnamed applicant',{size:17,bold:true,font:'times'});
+  txt([m.rental.property, m.rental.rent?money(m.rental.rent)+' per month':'', m.rental.moveIn?'Move-in '+fmtDate(m.rental.moveIn):''].filter(Boolean).join('  |  '),{size:10,color:MUT});
+  txt([m.applicant.email,m.applicant.phone,m.applicant.address].filter(Boolean).join('  |  '),{size:9,color:MUT,gap:8});
+  // §1 scorecard tiles
+  const n=m.dims.length, gap=4, tw=(CW-gap*(n-1))/n; need(48);
+  m.dims.forEach((d,i)=>{ const x=M+i*(tw+gap); const c=COL[d.status]; doc.setFillColor.apply(doc,c); doc.roundedRect(x,y,tw,40,3,3,'F');
+    doc.setTextColor(255,255,255); doc.setFont('helvetica','bold'); doc.setFontSize(8); doc.text(pdfClean(d.short),x+tw/2,y+17,{align:'center'});
+    doc.setFont('helvetica','normal'); doc.setFontSize(6.5); doc.text(pdfClean(STATUS_LABEL[d.status]),x+tw/2,y+30,{align:'center'}); });
+  y+=52;
+  // §1 outcome box
+  const lines=[]; const ow=CW-30;
+  m.outcome.reasons.forEach(r=>lines.push('- '+r));
+  if(m.outcome.missing.length) lines.push('Still needed: '+m.outcome.missing.join(', '));
+  if(m.outcome.flags.length) lines.push('Concerns to review: '+m.outcome.flags.join(', '));
+  if(m.outcome.justification) lines.push('Owner justification: '+m.outcome.justification);
+  doc.setFont('helvetica','normal'); doc.setFontSize(9.5);
+  const wrapped=lines.map(l=>doc.splitTextToSize(pdfClean(l),ow)); const nl=wrapped.reduce((a,b)=>a+b.length,0);
+  const bh=44+nl*13; need(bh+6);
+  doc.setFillColor.apply(doc,TINT[m.outcome.final]); doc.rect(M,y,CW,bh,'F'); doc.setFillColor.apply(doc,COL[m.outcome.final]); doc.rect(M,y,6,bh,'F');
+  doc.setFont('helvetica','normal'); doc.setFontSize(8); doc.setTextColor.apply(doc,MUT);
+  doc.text(pdfClean(m.outcome.overridden?'OWNER DECISION (OVERRIDE OF COMPUTED RESULT)':'RESULT AGAINST LOCKED CRITERIA'),M+18,y+16);
+  doc.setFont('times','bold'); doc.setFontSize(18); doc.setTextColor.apply(doc,COL[m.outcome.final]); doc.text(pdfClean(OUTCOME_LABEL[m.outcome.final]),M+18,y+36);
+  let ty=y+52; doc.setFont('helvetica','normal'); doc.setFontSize(9.5); doc.setTextColor.apply(doc,INK);
+  wrapped.forEach(ls=>ls.forEach(l=>{ doc.text(l,M+18,ty); ty+=13; }));
+  y+=bh+8;
+  // §2 criteria
+  section('Criteria','2');
+  txt(m.criteria.lockedAt?('Locked '+fmtDT(m.criteria.lockedAt)+' before any check was recorded. Minimum credit score '+m.criteria.minCredit+'. References required: '+(m.criteria.refRequired?'Yes':'No')+'.'):'Criteria were not locked.',{size:10});
+  // §3 checks table
+  section('Checks','3');
+  const colW=[142,66,117,CW-345];
+  const cols=[M,M+150,M+222,M+345];
+  need(20); doc.setFont('helvetica','bold'); doc.setFontSize(7.5); doc.setTextColor.apply(doc,MUT);
+  ['DIMENSION','RESULT','SOURCE / DATE','DETAILS'].forEach((h,i)=>doc.text(h,cols[i],y+8)); y+=14;
+  m.dims.forEach(d=>{
+    doc.setFont('helvetica','normal'); doc.setFontSize(8.5);
+    const a=doc.splitTextToSize(pdfClean(d.name),colW[0]);
+    const b=doc.splitTextToSize(pdfClean([d.source||'-', d.date?fmtDate(d.date):''].filter(Boolean).join('\n')),colW[2]);
+    const c=doc.splitTextToSize(pdfClean(d.awaitingConsent?'Consent not given':(d.note||'')),colW[3]);
+    const rows=Math.max(a.length,b.length,c.length,2); const rh=rows*11+8; need(rh);
+    doc.setTextColor.apply(doc,INK); doc.setFont('helvetica','bold'); doc.text(a,cols[0],y+9); doc.setFont('helvetica','normal');
+    const st=STATUS_LABEL[d.status]; const cwid=doc.getTextWidth(st)+12;
+    doc.setFillColor.apply(doc,COL[d.status]); doc.roundedRect(cols[1],y+1,Math.max(cwid,50),12,6,6,'F');
+    doc.setTextColor(255,255,255); doc.setFont('helvetica','bold'); doc.setFontSize(7.5); doc.text(pdfClean(st),cols[1]+Math.max(cwid,50)/2,y+9.5,{align:'center'});
+    doc.setFont('helvetica','normal'); doc.setFontSize(8.5); doc.setTextColor.apply(doc,INK); doc.text(b,cols[2],y+9); doc.text(c,cols[3],y+9);
+    y+=rh; doc.setDrawColor.apply(doc,LINE); doc.setLineWidth(0.5); doc.line(M,y-3,W-M,y-3);
+  });
+  // §4 LTB open data
+  if(m.ltbAuto){
+    section('LTB Open-Data Check','4');
+    txt((m.ltbAuto.flagged?'Flagged: ':'No adverse match: ')+m.ltbAuto.summary,{size:9.5,bold:true,color:m.ltbAuto.flagged?COL.not_met:COL.met,gap:3});
+    m.ltbAuto.matches.slice(0,10).forEach(x=>txt('File '+x.file+' | '+x.appType+' | '+x.date+' | '+(x.addressMatch?'name + address':'name only'),{size:9}));
+    if(m.ltbAuto.flagged&&m.ltbRec){ txt(m.ltbRec.title+':',{size:9.5,bold:true}); m.ltbRec.steps.forEach(x=>txt('- '+x,{size:9})); }
+  }
+
+  // ── PAGE 2: Evidence (sections 5–10) ───────────────────────────────────────
+  newPage(); pageLabel('Page 2 — Evidence');
+  // §5 credit authenticity
+  if(m.docCheck || m.sourceVerified.method || m.attestation.given){
+    section('Credit Report Authenticity','5');
+    if(m.docCheck){
+      const TC={clean:COL.met,warn:COL.review,high:COL.not_met,unassessable:COL.incomplete};
+      txt('Result: '+TIER_LABEL[m.docCheck.tier],{size:10.5,bold:true,color:TC[m.docCheck.tier]});
+      txt('File: '+m.docCheck.fileName+'  |  SHA-256: '+(m.docCheck.sha256||'').slice(0,16)+'  |  Checked '+fmtDT(m.docCheck.checkedAt),{size:8.5,color:MUT,gap:3});
+      m.docCheck.findings.filter(x=>x.level!=='info').forEach(x=>txt('['+LEVEL_LABEL[x.level]+'] '+x.title+'. '+x.detail,{size:9,color:x.level==='high'?COL.not_met:INK}));
+    }
+    txt(attestLine(m),{size:9.5});
+    txt(verifyLine(m),{size:9.5,bold:true});
+    txt('Automated checks for signs of editing. They are not proof of authenticity.',{size:8.5,color:MUT});
+  } else {
+    section('Credit Report Authenticity','5');
+    txt('No authenticity check run.',{size:9.5,color:MUT});
+  }
+  // §6 employment preliminary
+  if(m.prelim){
+    section('Employment: Preliminary Verification','6');
+    txt(({pass:'Preliminary pass',fail:'Documents disagree',inconclusive:'Inconclusive: employer email recommended'})[m.prelim.result]+'  |  score '+m.prelim.score+'/100  |  '+(m.prelim.employer||'')+'  |  web search: '+(m.prelim.provider||'none'),{size:9.5,bold:true,color:m.prelim.result==='pass'?COL.met:m.prelim.result==='fail'?COL.not_met:COL.review});
+    m.prelim.signals.forEach(c=>txt((c.st==='ok'?'[OK] ':c.st==='bad'?'[PROBLEM] ':c.st==='warn'?'[CHECK] ':'[TO DO] ')+c.txt,{size:9,color:c.st==='bad'?COL.not_met:INK}));
+    txt('Based on payslip data and public web results about the employer. Not confirmed with the employer unless stated in the Employment check.',{size:8.5,color:MUT});
+  } else {
+    section('Employment: Preliminary Verification','6');
+    txt('Preliminary check not run.',{size:9.5,color:MUT});
+  }
+  // §7 documents
+  if(m.docs){
+    section('Documents Read Automatically','7');
+    m.docs.list.forEach(x=>{ txt(x.type+' ('+x.fileName+(x.method==='ocr'?', '+(x.ocrLabel||'OCR'):'')+')',{size:9.5,bold:true,gap:1}); txt(x.summary||'-',{size:8.5,color:MUT,gap:3}); });
+    m.docs.manual.forEach(x=>txt('[MANUAL] '+x.section+': '+x.state,{size:9,bold:true,color:COL.review}));
+    m.docs.checks.forEach(c=>txt((c.lvl==='ok'?'[OK] ':c.lvl==='bad'?'[PROBLEM] ':c.lvl==='warn'?'[CHECK] ':'[NOTE] ')+c.txt,{size:9,color:c.lvl==='bad'?COL.not_met:INK}));
+    txt('ID photo compared by owner: '+(m.docs.confirm.idPhoto?'yes':'no')+'. Employer confirmed directly: '+(m.docs.confirm.employer?'yes':'no')+'. Software reading of applicant-supplied files; not proof of authenticity.',{size:8.5,color:MUT});
+  } else {
+    section('Documents Read Automatically','7');
+    txt('No documents uploaded.',{size:9.5,color:MUT});
+  }
+  // §8 consents
+  section('Consents Recorded','8');
+  m.consents.forEach(c=>{ txt(c.label+':  '+(c.given?'Given '+fmtDT(c.at):'Not given'),{size:9.5,color:c.given?INK:MUT}); });
+  // §9 applicant response
+  section("Applicant's Response to Concerns",'9');
+  txt(m.applicantResponse||'No response recorded.',{size:10,color:m.applicantResponse?INK:MUT});
+  // §10 basis and handling
+  section('Basis and Handling','10');
+  txt('This result applies only the criteria locked before screening began, applied the same way to every applicant. Rent-to-income is shown for information and is not a cut-off. No information about protected grounds under the Ontario Human Rights Code was used. This report contains personal information: store it securely and delete it when no longer needed. It is not legal advice.',{size:9,color:MUT});
+
+  // ── FINAL PAGE: overflow lands here automatically via need() ───────────────
+  // (any section that overflows page 2 is pushed here by need(); if page 2 fits
+  //  everything, jsPDF simply won't add a third page and the footer loop below
+  //  handles however many pages were actually created)
+
+  // footers on every page
+  const pages=doc.getNumberOfPages();
+  const pageLabels=['Page 1 — Decision','Page 2 — Evidence'];
+  for(let p=1;p<=pages;p++){ doc.setPage(p);
+    doc.setDrawColor.apply(doc,LINE); doc.setLineWidth(0.5); doc.line(M,H-40,W-M,H-40);
+    doc.setFont('helvetica','normal'); doc.setFontSize(7.5); doc.setTextColor.apply(doc,MUT);
+    doc.text(pdfClean('Confidential — contains personal information | Ref '+m.id),M,H-28);
+    doc.text(pdfClean((p<=2?pageLabels[p-1]:'Page '+p+' — Continued')+' | '+p+' of '+pages),W-M,H-28,{align:'right'}); }
+  return doc;
+}
+function downloadPdf(){
+  const s=cur(); const m=reportModel(s);
+  const J = window.jspdf && window.jspdf.jsPDF;
+  if(!J){ toast('PDF library did not load (offline?). Using Print instead.'); window.print(); return; }
+  const doc=buildPdf(m,J);
+  const nm=(s.applicant.name||'applicant').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  doc.save('screening-'+nm+'-'+todayISO()+'.pdf'); toast('PDF downloaded');
+  sendPulse('report_downloaded'); askPulse(s);
+}
