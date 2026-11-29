@@ -4,7 +4,7 @@ origin: published            # fresh | in-between | published
 repo: tummala-hareesh/lease
 default_branch: main
 stack: [html]
-test_command: node --test tests/
+test_command: node --test tests/*.test.js
 # CLAUDE.md is the source of truth for conventions; agent-megastar reads it, never overwrites it.
 claude_md: null
 telegram:
