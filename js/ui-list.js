@@ -76,6 +76,7 @@ function settingsPageHtml(){
   }
   return `<h1 class="page-h">Settings</h1>
   <div class="panel"><div class="sec-no">Owner profile</div><div style="font-weight:600;margin:2px 0 0">${ownerSet?esc(o.name||'(name not set)'):'Not set: add your details'}</div>${ownerSet&&o.address?`<div class="hint" style="margin:0">${esc(o.address)}</div>`:''}${ownerBody}</div>
+  <div class="panel"><div class="sec-no">Guides</div><div class="rowlist" style="margin-top:6px"><a class="r" href="/guides/n4-7-day-rule" style="color:inherit"><div class="t">Your N4 now gives the tenant 7 days</div><span>→</span></a><a class="r" href="/guides/spot-fake-documents" style="color:inherit"><div class="t">15 signs a rental document was edited</div><span>→</span></a></div></div>
   ${agentPanelHtml()}
   <div class="panel"><div class="sec-no">Support LEASE</div><p class="hint" style="margin:4px 0 8px">LEASE is free and has no ads. If it saved you a paid check, you can chip in.</p><a href="https://www.buymeacoffee.com/haritum1989" target="_blank" rel="noopener">Buy me a coffee ↗</a></div>`;
 }
