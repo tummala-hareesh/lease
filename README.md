@@ -21,6 +21,11 @@ their own quotas and prices: check your plan.
 cdnjs (jsPDF, pdf.js), jsDelivr (tesseract.js OCR, loaded only when a photo or scan is added), Google Fonts,
 Ontario Open Data (public LTB catalogue).
 
+## Tests
+The document readers (ID, payslip, bank statement) are tested in Node 18+ with no install:
+`node --test tests/*.test.js`. The tests load the extractor block straight out of `index.html` and run it against
+synthetic fixtures in `tests/fixtures/` (no real applicant data). Tests marked todo are known gaps.
+
 ## Notes
 - Vercel's Hobby plan is for non-commercial use.
 - Rent Roll link removed in this copy. "Download result file" still works.
