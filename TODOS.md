@@ -1,12 +1,5 @@
 # TODOS
 
-## Applicant comparison per unit
-- **What:** Side-by-side table of all applicants for one unit, scored only on the locked criteria plus red flags.
-- **Why:** Soft market (rents down 25 months) means 4-6 applicants per vacancy; today you open screenings one by one.
-- **Pros:** Faster, fairer, consistent decisions. **Cons:** One more phone layout; must never rank on Human Rights Code grounds.
-- **Context:** Deferred in /plan-ceo-review 2026-11-29 (D3.6). Needs `screenings[].unitId` from the v2 model (Phase 1, T3/T6).
-- **Effort:** M (human) → S (CC). **Priority:** P2. **Depends on:** Phase 1 v2 model.
-
 ## Move to ES modules + strict CSP
 - **What:** Replace remaining inline `onclick/onchange/oninput` handlers with `data-action` delegation, switch to `type="module"`, then ship a CSP without `'unsafe-inline'`.
 - **Why:** Applicant documents are attacker-controlled text rendered via `innerHTML`; a strict CSP is the backstop if one `esc()` is ever missed.
