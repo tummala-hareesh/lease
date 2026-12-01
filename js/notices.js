@@ -37,16 +37,16 @@ function noticeResourceLinksHtml(){
     <div style="display:flex;flex-direction:column;gap:12px">
       <div><a href="https://tribunalsontario.ca/ltb/forms/" target="_blank" rel="noopener noreferrer" style="font-weight:600">LTB Forms Index ↗</a>
         <div style="font-size:12px;color:var(--muted);margin-top:1px">Official Tribunals Ontario LTB forms — always current</div>
-        <div style="font-size:11px;font-family:'IBM Plex Mono',monospace;color:var(--muted)">tribunalsontario.ca/ltb/forms/</div></div>
+        <div style="font-size:12px;font-family:'IBM Plex Mono',monospace;color:var(--muted)">tribunalsontario.ca/ltb/forms/</div></div>
       <div><a href="https://openroom.ca/tenant-screening/" target="_blank" rel="noopener noreferrer" style="font-weight:600">Openroom LTB Record Search ↗</a>
         <div style="font-size:12px;color:var(--muted);margin-top:1px">Free search: 7 years of Ontario LTB orders by tenant name</div>
-        <div style="font-size:11px;font-family:'IBM Plex Mono',monospace;color:var(--muted)">openroom.ca/tenant-screening/</div></div>
+        <div style="font-size:12px;font-family:'IBM Plex Mono',monospace;color:var(--muted)">openroom.ca/tenant-screening/</div></div>
       <div><a href="https://tribunalsontario.ca/ltb/e-file/" target="_blank" rel="noopener noreferrer" style="font-weight:600">Tribunals Ontario e-File Portal ↗</a>
         <div style="font-size:12px;color:var(--muted);margin-top:1px">File your LTB application online after serving the notice</div>
-        <div style="font-size:11px;font-family:'IBM Plex Mono',monospace;color:var(--muted)">tribunalsontario.ca/ltb/e-file/</div></div>
+        <div style="font-size:12px;font-family:'IBM Plex Mono',monospace;color:var(--muted)">tribunalsontario.ca/ltb/e-file/</div></div>
       <div><a href="https://www.ontario.ca/page/renting-ontario-your-rights" target="_blank" rel="noopener noreferrer" style="font-weight:600">Ontario Renting Rights Guide ↗</a>
         <div style="font-size:12px;color:var(--muted);margin-top:1px">Plain-language guide to landlord and tenant rights in Ontario</div>
-        <div style="font-size:11px;font-family:'IBM Plex Mono',monospace;color:var(--muted)">ontario.ca/page/renting-ontario-your-rights</div></div>
+        <div style="font-size:12px;font-family:'IBM Plex Mono',monospace;color:var(--muted)">ontario.ca/page/renting-ontario-your-rights</div></div>
     </div>
   </div>`;
 }
@@ -62,7 +62,7 @@ function resolveNoticeForm(q1,q2){
 function noticeWizardHtml(){
   const q1=ui.noticeQ1||'', q2=ui.noticeQ2||'';
   const btn=(key,icon,label,active)=>`<button onclick="ui.noticeQ1='${key}';ui.noticeQ2='';render()" style="text-align:left;padding:12px;border:2px solid ${active?'var(--ink)':'var(--line)'};border-radius:4px;background:${active?'var(--ink)':'var(--raised)'};color:${active?'#F8F5EF':'var(--ink)'};line-height:1.4;cursor:pointer"><span style="font-size:20px">${icon}</span><br><b style="font-size:14px">${label}</b></button>`;
-  const sbtn=(key,label,active)=>`<button onclick="ui.noticeQ2='${key}';render()" style="border:2px solid ${active?'var(--ink)':'var(--line)'};background:${active?'var(--ink)':'var(--raised)'};color:${active?'#F8F5EF':'var(--ink)'};padding:9px 14px;border-radius:3px;cursor:pointer;font-size:13px">${label}</button>`;
+  const sbtn=(key,label,active)=>`<button onclick="ui.noticeQ2='${key}';render()" style="border:2px solid ${active?'var(--ink)':'var(--line)'};background:${active?'var(--ink)':'var(--raised)'};color:${active?'#F8F5EF':'var(--ink)'};padding:9px 14px;border-radius:3px;cursor:pointer;font-size:14px">${label}</button>`;
 
   let html=`<div class="panel"><div class="sec-no">LTB Notices — Step 1</div>
     <h3 style="margin-bottom:4px">Which notice do you need?</h3>
@@ -104,7 +104,7 @@ function noticeWizardHtml(){
       <div style="font-size:12px;color:var(--muted)">Recommended form</div>
       <div style="font-family:'Source Serif 4',serif;font-size:20px;font-weight:600">${esc(m.short)}</div>
       <div style="font-size:14px;margin:2px 0 4px">${esc(m.title)}</div>
-      <div style="font-size:13px;color:var(--muted)">${esc(m.cure)}</div>
+      <div style="font-size:14px;color:var(--muted)">${esc(m.cure)}</div>
       <div class="actions" style="margin-top:10px">
         <button class="primary" onclick="ui.noticeData=null;ui.noticeForm='${formKey}';render()">Fill in ${esc(m.short)} details →</button>
       </div>
@@ -137,7 +137,7 @@ function noticeFormBodyHtml(formKey){
         <b style="font-family:'Source Serif 4',serif">Key dates</b>
         ${kd('Termination date',termDate?fmtDate(termDate):null,n4Days(nd.noticeDate)+' days from notice date')}
         <p style="font-size:12px;color:var(--muted);margin:6px 0 0">${SERVICE_HINT}</p>
-        <p style="font-size:13px;margin:8px 0 4px">The tenant must <b>pay in full</b> or vacate by the termination date. If they pay, this notice is void. If they don't, you may file an <b>L1 application</b> the following day.</p>
+        <p style="font-size:14px;margin:8px 0 4px">The tenant must <b>pay in full</b> or vacate by the termination date. If they pay, this notice is void. If they don't, you may file an <b>L1 application</b> the following day.</p>
         <a href="https://tribunalsontario.ca/ltb/e-file/" target="_blank" rel="noopener noreferrer" style="font-size:12px">File L1 online at tribunalsontario.ca/ltb/e-file/ ↗</a>
       </div>`;
   } else if(formKey==='n5'){
@@ -147,8 +147,8 @@ function noticeFormBodyHtml(formKey){
       <div class="dim" style="background:#F8F5EF;margin-top:10px">
         <b style="font-family:'Source Serif 4',serif">Key dates</b>
         ${kd('Earliest termination date',termDate?fmtDate(termDate):null,'20 days from notice, last day of rental period')}
-        <p style="font-size:13px;margin:8px 0 4px">The tenant has <b>7 days</b> to remedy the problem. If they do, this notice is void. If they don't, you can file an <b>L2 application</b>.</p>
-        <p style="font-size:13px;margin:4px 0">A second N5 within 6 months requires no remedy period.</p>
+        <p style="font-size:14px;margin:8px 0 4px">The tenant has <b>7 days</b> to remedy the problem. If they do, this notice is void. If they don't, you can file an <b>L2 application</b>.</p>
+        <p style="font-size:14px;margin:4px 0">A second N5 within 6 months requires no remedy period.</p>
         <a href="https://tribunalsontario.ca/ltb/e-file/" target="_blank" rel="noopener noreferrer" style="font-size:12px">File L2 online at tribunalsontario.ca/ltb/e-file/ ↗</a>
       </div>`;
   } else if(formKey==='n7'){
@@ -158,7 +158,7 @@ function noticeFormBodyHtml(formKey){
       <div class="dim" style="background:#F8F5EF;margin-top:10px">
         <b style="font-family:'Source Serif 4',serif">Key dates</b>
         ${kd('Termination date',termDate?fmtDate(termDate):null,'10 days from notice')}
-        <p style="font-size:13px;margin:8px 0 4px">N7 is for <b>serious safety issues only</b> — violence, illegal weapons, illegal drugs affecting safety. No remedy period. You can file an <b>L2 application immediately</b> after serving the notice.</p>
+        <p style="font-size:14px;margin:8px 0 4px">N7 is for <b>serious safety issues only</b> — violence, illegal weapons, illegal drugs affecting safety. No remedy period. You can file an <b>L2 application immediately</b> after serving the notice.</p>
         <a href="https://tribunalsontario.ca/ltb/e-file/" target="_blank" rel="noopener noreferrer" style="font-size:12px">File L2 online at tribunalsontario.ca/ltb/e-file/ ↗</a>
       </div>`;
   } else if(formKey==='n8-late'||formKey==='n8-crowd'){
@@ -168,7 +168,7 @@ function noticeFormBodyHtml(formKey){
       <div class="dim" style="background:#F8F5EF;margin-top:10px">
         <b style="font-family:'Source Serif 4',serif">Key dates</b>
         ${kd('Minimum termination date',termDate?fmtDate(termDate):null,'60 days from notice, must be last day of a rental period')}
-        ${formKey==='n8-late'?`<p style="font-size:13px;margin:8px 0 4px">N8 for persistent late payment requires a <b>pattern</b> — the Board looks for repeated late payments, generally 3 or more times. Document the history thoroughly.</p>`:''}
+        ${formKey==='n8-late'?`<p style="font-size:14px;margin:8px 0 4px">N8 for persistent late payment requires a <b>pattern</b> — the Board looks for repeated late payments, generally 3 or more times. Document the history thoroughly.</p>`:''}
         <a href="https://tribunalsontario.ca/ltb/e-file/" target="_blank" rel="noopener noreferrer" style="font-size:12px">File L2 online at tribunalsontario.ca/ltb/e-file/ ↗</a>
       </div>`;
   } else if(formKey==='n12'){
@@ -189,7 +189,7 @@ function noticeFormBodyHtml(formKey){
         ${c.tooEarly?`<div class="note" style="margin:8px 0 4px;background:#FDE8E4;color:#7a1f12">⚠️ <b>Too early:</b> the termination date must be at least 60 days after the notice (earliest ${esc(fmtDate(termDate))}).</div>`:''}
         ${c.required?`<div class="note" style="margin:8px 0 4px;background:#FDE8E4;color:#7a1f12">⚠️ <b>Compensation required:</b> pay the tenant <b>${comp}</b> by the termination date, or offer a unit they find acceptable. ${esc(c.reason)}</div>`
           :`<div class="note" style="margin:8px 0 4px;border-left:4px solid var(--green)">✓ <b>No compensation needed.</b> ${esc(c.reason)} The termination date must still be the last day of a rental period.</div>`}
-        <p style="font-size:13px;margin:4px 0">The person moving in must <b>move in within 60 days of the termination date</b> (otherwise bad faith is presumed if the tenant files a T5) and <b>actually live there for at least 12 months</b>. Bad-faith N12 evictions carry heavy penalties.</p>
+        <p style="font-size:14px;margin:4px 0">The person moving in must <b>move in within 60 days of the termination date</b> (otherwise bad faith is presumed if the tenant files a T5) and <b>actually live there for at least 12 months</b>. Bad-faith N12 evictions carry heavy penalties.</p>
         <a href="https://tribunalsontario.ca/ltb/e-file/" target="_blank" rel="noopener noreferrer" style="font-size:12px">File L3 or L9 online at tribunalsontario.ca/ltb/e-file/ ↗</a>
       </div>`;
   } else if(formKey==='n13'){
@@ -206,7 +206,7 @@ function noticeFormBodyHtml(formKey){
         <b style="font-family:'Source Serif 4',serif">Key dates &amp; requirements</b>
         ${kd('Minimum termination date',termDate?fmtDate(termDate):null,'120 days, must be last day of rental period')}
         <div class="note" style="margin:8px 0 4px;background:#FDE8E4;color:#7a1f12">⚠️ <b>Compensation required:</b> You must pay the tenant <b>${comp3}</b>, or offer a comparable replacement unit.</div>
-        ${nd.workReason==='repair'?`<p style="font-size:13px;margin:4px 0">For repairs: you must have the necessary permits, and the work must genuinely require the unit to be vacant. The tenant has a <b>right of first refusal</b> to return when repairs are complete.</p>`:''}
+        ${nd.workReason==='repair'?`<p style="font-size:14px;margin:4px 0">For repairs: you must have the necessary permits, and the work must genuinely require the unit to be vacant. The tenant has a <b>right of first refusal</b> to return when repairs are complete.</p>`:''}
         <a href="https://tribunalsontario.ca/ltb/e-file/" target="_blank" rel="noopener noreferrer" style="font-size:12px">File your application online at tribunalsontario.ca/ltb/e-file/ ↗</a>
       </div>`;
   }
@@ -220,7 +220,7 @@ function renderNotices(el){
   }
   initNoticeData();
   const m=NOTICE_META[ui.noticeForm];
-  el.innerHTML=`<div style="margin-bottom:12px"><button onclick="ui.noticeForm=null;render()" style="font-size:13px">← Back to wizard</button></div>
+  el.innerHTML=`<div style="margin-bottom:12px"><button onclick="ui.noticeForm=null;render()" style="font-size:14px">← Back to wizard</button></div>
     <div class="panel">
       <div class="sec-no">LTB Notice — ${esc(m.short)}</div>
       <h3 style="margin-bottom:6px">${esc(m.short)} — ${esc(m.title)}</h3>
@@ -233,7 +233,7 @@ function renderNotices(el){
         <div style="display:flex;flex-direction:column;gap:10px">
           <div>
             <a href="${esc(m.officialUrl)}" target="_blank" rel="noopener noreferrer"><button class="primary">Get Official ${esc(m.short)} Form ↗</button></a>
-            <div style="font-size:11px;font-family:'IBM Plex Mono',monospace;color:var(--muted);margin-top:3px">tribunalsontario.ca/ltb/forms/</div>
+            <div style="font-size:12px;font-family:'IBM Plex Mono',monospace;color:var(--muted);margin-top:3px">tribunalsontario.ca/ltb/forms/</div>
             <div style="font-size:12px;color:var(--muted);margin-top:1px">Download the official form from Tribunals Ontario — this is the one you serve on the tenant.</div>
           </div>
           <div>

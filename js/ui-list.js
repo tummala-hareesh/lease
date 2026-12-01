@@ -52,10 +52,10 @@ function settingsPageHtml(){
             </div>`;
           }
           return `<div style="border:1px solid ${isActive?'var(--ink)':'var(--line)'};border-left:4px solid ${isActive?'var(--ink)':'var(--line)'};border-radius:3px;padding:8px 10px;margin-bottom:6px">
-            <div style="font-weight:600;font-size:13px">${esc(p.name||'(unnamed)')}${isActive?` <span class="chip" style="background:var(--ink);font-size:10px;padding:1px 6px">Active</span>`:''}</div>
+            <div style="font-weight:600;font-size:14px">${esc(p.name||'(unnamed)')}${isActive?` <span class="chip" style="background:var(--ink);font-size:12px;padding:1px 6px">Active</span>`:''}</div>
             <div style="font-size:12px;color:var(--muted);margin:2px 0">${esc(p.address||'—')}</div>
             <div style="font-size:12px;color:var(--muted)">${[p.phone,p.email].filter(Boolean).map(esc).join(' · ')||''}</div>
-            <div style="font-size:11px;color:var(--muted);margin-top:2px">${p.savedAt?'Saved '+fmtDate(p.savedAt):''}</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:2px">${p.savedAt?'Saved '+fmtDate(p.savedAt):''}</div>
             <div style="display:flex;gap:6px;margin-top:7px">
               <button class="small primary" onclick="loadOwnerProfile('${p.id}')">Set active</button>
               <button class="small" onclick="ui.editingProfileId='${p.id}';renderList()">Edit</button>
@@ -194,7 +194,7 @@ function backupTabHtml(){
       <p class="hint" style="margin:0 0 8px">If you forget the passphrase the backup cannot be opened. Nobody can recover it.</p>
       <div style="display:flex;flex-direction:column;gap:8px">
         <button class="small primary" onclick="exportEncryptedBackup()">Export encrypted backup</button>
-        <label class="small" style="display:inline-block;padding:4px 9px;font-size:13px;border:1px solid var(--ink);border-radius:3px;cursor:pointer;text-align:center">Import backup<input type="file" accept=".json,application/json" style="display:none" onchange="importBackup(this.files[0]);this.value=''"></label>
+        <label class="small" style="display:inline-block;padding:4px 9px;font-size:14px;border:1px solid var(--ink);border-radius:3px;cursor:pointer;text-align:center">Import backup<input type="file" accept=".json,application/json" style="display:none" onchange="importBackup(this.files[0]);this.value=''"></label>
         <button class="small" style="border-color:var(--line);color:var(--muted)" onclick="exportBackup()">Export without encryption (readable file with applicant details)</button>
       </div>${pending}`;
 }

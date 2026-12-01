@@ -23,14 +23,14 @@ function renderEditor(el){
 
     ${/* ── A: Applicant ─────────────────────────────── */``}
     <div style="border-left:3px solid var(--gold);padding-left:12px;margin:14px 0 10px">
-      <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:8px">A · Applicant</div>
+      <div style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:8px">A · Applicant</div>
       <div class="row">${inp('applicant.name','Full name','text',s.applicant.name)}${inp('applicant.email','Email','email',s.applicant.email)}${inp('applicant.phone','Phone','tel',s.applicant.phone)}</div>
       <p class="hint" style="margin:4px 0 0">Do not record age, family status, disability, source of income, or other protected grounds.</p>
     </div>
 
     ${/* ── B: Rental Property & Owner ────────────────── */``}
     <div style="border-left:3px solid var(--ink);padding-left:12px;margin:14px 0 10px">
-      <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:8px">B · Rental property &amp; owner</div>
+      <div style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:8px">B · Rental property &amp; owner</div>
       ${(()=>{
         const profs=data.ownerProfiles; const activeId=data.owner._id||null;
         const pickerHtml=profs.length?`<div style="margin-bottom:10px">
@@ -38,7 +38,7 @@ function renderEditor(el){
           <div style="display:flex;flex-direction:column;gap:5px">${profs.map(p=>{
             const isActive=activeId&&activeId===p.id;
             return `<div style="display:flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid ${isActive?'var(--ink)':'var(--line)'};border-left:3px solid ${isActive?'var(--ink)':'var(--line)'};border-radius:3px;background:${isActive?'#fff':'var(--raised)'}">
-              <div style="flex:1;min-width:0"><div style="font-weight:600;font-size:13px">${esc(p.name||'(unnamed)')}${isActive?` <span style="font-family:'IBM Plex Mono',monospace;font-size:10px;color:var(--green);font-weight:700">✓ Active</span>`:''}</div><div style="font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.address||'—')}</div></div>
+              <div style="flex:1;min-width:0"><div style="font-weight:600;font-size:14px">${esc(p.name||'(unnamed)')}${isActive?` <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--green);font-weight:700">✓ Active</span>`:''}</div><div style="font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.address||'—')}</div></div>
               ${isActive?'':`<button class="small primary" onclick="useOwnerForScreening('${p.id}')">Use</button>`}
             </div>`;
           }).join('')}</div>
@@ -50,7 +50,7 @@ function renderEditor(el){
 
     ${/* ── C: Screening Criteria ─────────────────────── */``}
     <div style="border-left:3px solid ${locked?'var(--green)':'var(--red)'};padding-left:12px;margin:14px 0 0">
-      <div style="font-family:'IBM Plex Mono',monospace;font-size:11px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:8px">C · Screening criteria</div>
+      <div style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:8px">C · Screening criteria</div>
       <p class="hint" style="margin:0 0 8px">Lock criteria before any check — every applicant is measured against the same standard. Once locked they cannot be changed.</p>
       ${locked?`<span class="stamp">LOCKED ${esc(fmtDT(s.criteria.lockedAt))}</span>
         <p style="margin:8px 0 0;font-size:14px">Min credit score: <b>${esc(s.criteria.minCredit)}</b> &nbsp;·&nbsp; References required: <b>${s.criteria.refRequired?'Yes':'No'}</b></p>`:
@@ -80,8 +80,8 @@ function refsBodyHtml(s){
 
   // stat pill (same pattern as income)
   const stat=(label,val)=>val?`<div style="background:#F8F5EF;border:1px solid var(--line);border-radius:4px;padding:6px 10px;min-width:110px">
-    <div class="hint" style="margin:0 0 2px;font-size:11px">${esc(label)}</div>
-    <b style="font-size:13px">${esc(String(val))}</b>
+    <div class="hint" style="margin:0 0 2px;font-size:12px">${esc(label)}</div>
+    <b style="font-size:14px">${esc(String(val))}</b>
   </div>`:'';
 
   // ── Part 1: docs ──
@@ -91,7 +91,7 @@ function refsBodyHtml(s){
       const f=ls.f;
       return `<div class="doccheck" style="border-style:solid;margin-bottom:8px">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px">
-          <b style="font-size:13px">Previous lease</b>
+          <b style="font-size:14px">Previous lease</b>
           <span class="badge">${esc(ls.fileName)}</span>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -131,7 +131,7 @@ function refsBodyHtml(s){
     </div></div>
   </div>`;
 
-  return `<div style="margin-bottom:4px"><b style="font-size:13px">Part 1 — From uploaded documents</b></div>`
+  return `<div style="margin-bottom:4px"><b style="font-size:14px">Part 1 — From uploaded documents</b></div>`
     +docsHtml+part2Btn+part2Html+resultRow;
 }
 function toggleRefsPart2(){ const s=cur(); if(!s) return; s.refs=s.refs||{}; s.refs.part2Open=!s.refs.part2Open; s.updatedAt=nowISO(); save(); render(); }
@@ -143,8 +143,8 @@ function employmentBodyHtml(s){
   const consentOk=!!(s.consents&&s.consents.employment&&s.consents.employment.given);
 
   const stat=(label,val,sub)=>val?`<div style="background:#F8F5EF;border:1px solid var(--line);border-radius:4px;padding:6px 10px;min-width:110px">
-    <div class="hint" style="margin:0 0 2px;font-size:11px">${esc(label)}</div>
-    <b style="font-size:13px">${esc(String(val))}</b>${sub?`<span class="hint" style="margin:0 0 0 5px;font-size:11px">${esc(sub)}</span>`:''}
+    <div class="hint" style="margin:0 0 2px;font-size:12px">${esc(label)}</div>
+    <b style="font-size:14px">${esc(String(val))}</b>${sub?`<span class="hint" style="margin:0 0 0 5px;font-size:12px">${esc(sub)}</span>`:''}
   </div>`:'';
 
   // ── Part 1: docs summary ──
@@ -152,7 +152,7 @@ function employmentBodyHtml(s){
   if(lt||ps.length){
     const ltCard=lt?`<div class="doccheck" style="border-style:solid;margin-bottom:8px">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px">
-        <b style="font-size:13px">${esc(lt.f.employer||'Employer not read')} — Employment letter</b>
+        <b style="font-size:14px">${esc(lt.f.employer||'Employer not read')} — Employment letter</b>
         <span class="badge">${esc(lt.fileName)}${lt.f.letterDate?' · '+lt.f.letterDate:''}</span>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -170,7 +170,7 @@ function employmentBodyHtml(s){
       const flags=[['cpp',plaus.cpp],['ei',plaus.ei],['tax',plaus.tax]].filter(([,x])=>x&&x.st==='off');
       return `<div class="doccheck" style="border-style:solid;margin-bottom:8px">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px">
-          <b style="font-size:13px">${esc(f.employer||'Employer not read')} — Paystub</b>
+          <b style="font-size:14px">${esc(f.employer||'Employer not read')} — Paystub</b>
           <span class="badge">${esc(p.fileName)}${f.payDate?' · '+f.payDate:''}</span>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -192,9 +192,9 @@ function employmentBodyHtml(s){
       crossCheck=`<div class="hint" style="margin:0 0 8px;color:${color}">${same===true?'✓ Employer name agrees on letter and paystub':same===false?'⚠ Employer name differs between letter and paystub':'○ Employer names not compared'}</div>`;
     }
 
-    docsHtml=`<div style="margin-bottom:4px"><b style="font-size:13px">Part 1 — From uploaded documents</b></div>`+ltCard+psCards+crossCheck;
+    docsHtml=`<div style="margin-bottom:4px"><b style="font-size:14px">Part 1 — From uploaded documents</b></div>`+ltCard+psCards+crossCheck;
   } else {
-    docsHtml=`<div style="margin-bottom:4px"><b style="font-size:13px">Part 1 — From uploaded documents</b></div>
+    docsHtml=`<div style="margin-bottom:4px"><b style="font-size:14px">Part 1 — From uploaded documents</b></div>
       <div class="hint" style="margin:0 0 8px">No employment letter or paystubs uploaded yet. Upload them in Documents (step 2).</div>`;
   }
 
@@ -231,8 +231,8 @@ function incomeBodyHtml(s){
 
   // helper: read-only stat pill
   const stat=(label,val,sub)=>val!=null?`<div style="background:#F8F5EF;border:1px solid var(--line);border-radius:4px;padding:6px 10px;min-width:120px">
-    <div class="hint" style="margin:0 0 2px;font-size:11px">${esc(label)}</div>
-    <b style="font-size:14px">${esc(String(val))}</b>${sub?`<span class="hint" style="margin:0 0 0 5px;font-size:11px">${esc(sub)}</span>`:''}
+    <div class="hint" style="margin:0 0 2px;font-size:12px">${esc(label)}</div>
+    <b style="font-size:14px">${esc(String(val))}</b>${sub?`<span class="hint" style="margin:0 0 0 5px;font-size:12px">${esc(sub)}</span>`:''}
   </div>`:'';
 
   // ── paystub section ──
@@ -246,7 +246,7 @@ function incomeBodyHtml(s){
       const flags=[plaus.cpp,plaus.ei,plaus.tax].filter(x=>x&&x.st==='off').map(x=>Object.keys(plaus).find(k=>plaus[k]===x));
       return `<div class="doccheck" style="border-style:solid;margin-bottom:8px">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px">
-          <b style="font-size:13px">${esc(f.employer||'Employer not read')} — Paystub</b>
+          <b style="font-size:14px">${esc(f.employer||'Employer not read')} — Paystub</b>
           <span class="badge">${esc(p.fileName)}${f.payDate?' · '+f.payDate:''}</span>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px">
@@ -266,7 +266,7 @@ function incomeBodyHtml(s){
         ${flags.length?`<div class="hint" style="margin:0;color:var(--amber)">⚠ Payroll plausibility: ${flags.join(', ')} deduction(s) differ from expected. Check the original.</div>`:''}
       </div>`;
     }).join('');
-    psHtml=`<div style="margin-bottom:4px"><b style="font-size:13px">Paystubs (${ps.length})</b></div>${rows}`;
+    psHtml=`<div style="margin-bottom:4px"><b style="font-size:14px">Paystubs (${ps.length})</b></div>${rows}`;
   }
 
   // ── employment letter section ──
@@ -275,7 +275,7 @@ function incomeBodyHtml(s){
     const f=lt.f;
     ltHtml=`<div class="doccheck" style="border-style:solid;margin-bottom:8px">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:6px">
-        <b style="font-size:13px">${esc(f.employer||'Employer not read')} — Employment letter</b>
+        <b style="font-size:14px">${esc(f.employer||'Employer not read')} — Employment letter</b>
         <span class="badge">${esc(lt.fileName)}${f.letterDate?' · '+f.letterDate:''}</span>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -296,7 +296,7 @@ function incomeBodyHtml(s){
     const src=noa||t4; const f=src.f; const kind=noa?'CRA Notice of Assessment':'T4 slip';
     const inc=noa?f.totalIncome:f.employment;
     taxHtml=`<div class="doccheck" style="border-style:solid;margin-bottom:8px">
-      <b style="font-size:13px">${kind}${f.year?' ('+f.year+')':''}</b>
+      <b style="font-size:14px">${kind}${f.year?' ('+f.year+')':''}</b>
       <span class="hint" style="margin:0 0 6px 8px">${esc(src.fileName)}</span>
       <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px">
         ${stat(noa?'Total income':'Employment income',inc!=null?fmtMoney(inc):null,'prior year')}
@@ -314,7 +314,7 @@ function incomeBodyHtml(s){
   if(est){
     estBanner=`<div style="background:#EEF7EE;border:1px solid var(--green);border-radius:4px;padding:8px 12px;margin-bottom:10px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
       <span style="font-size:15px;font-weight:700">${fmtMoney(est.monthly)}<span style="font-size:12px;font-weight:400;color:var(--muted)">/month estimated gross</span></span>
-      ${rent?`<span style="font-size:13px">Rent-to-income: <b id="r2i">${r2iVal!=null?r2iVal+'%  ('+money(rent)+' rent ÷ '+money(monthly)+' income / month)':'—'}</b> <span class="hint" style="margin:0">(information only)</span></span>`:'<span class="hint" style="margin:0" id="r2i"></span>'}
+      ${rent?`<span style="font-size:14px">Rent-to-income: <b id="r2i">${r2iVal!=null?r2iVal+'%  ('+money(rent)+' rent ÷ '+money(monthly)+' income / month)':'—'}</b> <span class="hint" style="margin:0">(information only)</span></span>`:'<span class="hint" style="margin:0" id="r2i"></span>'}
       <span class="hint" style="margin:0;flex-basis:100%">Source: ${esc(est.basis)}</span>
     </div>`;
   }
@@ -450,15 +450,15 @@ function searchPackHtml(s,key){
   return `<div class="doccheck" style="border-style:solid"><b>${p.title}</b>
     <p class="hint" style="margin:4px 0 8px">${p.intro}</p>
     ${key==='police'?`<pre style="white-space:pre-wrap;font:12px/1.5 'IBM Plex Mono',monospace;background:#fff;border:1px solid var(--line);padding:10px;max-height:200px;overflow:auto;margin:0 0 8px">${esc(packText(s,key))}</pre>`:
-    `<div style="background:#fff;border:1px solid var(--line);border-radius:3px;padding:8px 10px;margin-bottom:8px;font-size:13px">
+    `<div style="background:#fff;border:1px solid var(--line);border-radius:3px;padding:8px 10px;margin-bottom:8px;font-size:14px">
       <div><span class="sec-no">Search these names</span></div>${names.length?names.map(n=>`<div style="font-family:'IBM Plex Mono',monospace">${esc(n)}</div>`).join(''):'<div class="hint">Add the applicant name in step 1.</div>'}
       <div class="row" style="margin-top:8px">${inp('pack.prev','Previous names or spellings (separate with ;)','text',(s.pack&&s.pack.prev)||'')}${inp('pack.dob','Date of birth (to compare on records)','date',(s.pack&&s.pack.dob)||'')}</div></div>`}
-    <ol style="margin:0 0 8px;padding-left:18px;font-size:13px">${p.steps.map(x=>`<li>${x}</li>`).join('')}</ol>
+    <ol style="margin:0 0 8px;padding-left:18px;font-size:14px">${p.steps.map(x=>`<li>${x}</li>`).join('')}</ol>
     <div class="actions noprint" style="margin:6px 0">
       <button onclick="copyPack('${key}')">${key==='police'?'Copy request to applicant':'Copy search details'}</button>
       ${dm.link?`<button class="primary" onclick="openSearch('${key}','${dm.link[1]}')">Open ${esc(dm.link[0])} ↗</button>`:''}
       <label class="small" style="display:inline-block;border:1px solid var(--ink);border-radius:3px;padding:4px 9px;cursor:pointer">Add the result file<input type="file" multiple accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/*" style="display:none" onchange="packAddFiles(this.files);this.value=''"></label></div>
-    <div style="font-size:13px">${done(true)}Consent recorded ${s.consents&&s.consents[dm.consent]&&s.consents[dm.consent].at?esc(fmtDT(s.consents[dm.consent].at)):''}<br>${key==='police'?'':done(opened)+(opened?'Official search opened '+esc(fmtDT(opened)):'Official search not opened yet')+'<br>'}${done(has)}${has?'Result added':'Result not added yet'}</div>
+    <div style="font-size:14px">${done(true)}Consent recorded ${s.consents&&s.consents[dm.consent]&&s.consents[dm.consent].at?esc(fmtDT(s.consents[dm.consent].at)):''}<br>${key==='police'?'':done(opened)+(opened?'Official search opened '+esc(fmtDT(opened)):'Official search not opened yet')+'<br>'}${done(has)}${has?'Result added':'Result not added yet'}</div>
     <p class="hint" style="margin:8px 0 0"><b>Reminder:</b> ${p.use}</p></div>`;
 }
 function liveR2I(){ const s=cur(); const el=document.getElementById('r2i'); if(!el) return; const inp=document.querySelector('input[onchange*="income.monthly"]'); const i=Number(inp.value), r=Number(s.rental.rent); el.textContent=(r>0&&i>0)?Math.round(r/i*100)+'%  ('+money(r)+' rent ÷ '+money(i)+' income / month)':'enter monthly rent (step 1) and monthly income above'; }
