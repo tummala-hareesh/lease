@@ -4,7 +4,7 @@
 - **What this is:** Free, private, browser-only Ontario landlord toolkit — screen applicants, generate the Standard Lease (Form 2229E), file LTB notices (N4/N5/N7/N8/N12/N13).
 - **Who it's for:** Ontario small landlords (1–5 units). Solo. Often checking their phone after a stressful call from a tenant.
 - **Space/industry:** Ontario residential tenancy — legal/compliance tooling for non-professionals.
-- **Project type:** Single HTML file web app. No build step, no backend, no accounts. All data in localStorage.
+- **Project type:** Static web app: `index.html` plus plain scripts in `js/` (split 2026-11-29). No build step, no accounts. All data in localStorage; `api/` holds two optional serverless helpers (employer search, anonymous usage counts).
 
 ## North Star
 > "A fellow landlord built this for me — it just gets it."
@@ -148,6 +148,9 @@ IBM Plex Mono, --t-xs, uppercase, letter-spacing .08em, color --muted.
 
 | Date | Decision | Rationale |
 |---|---|---|
+| 2026-11-29 | Navigation: desktop sidebar Home · Rentals · Applicants · Notices · Settings; phone bottom tabs Home · Rentals · Applicants · Notices · More; `+ New` in the header | Notices one tap away in a stressful moment; Settings (owner profile, backup, privacy, support) moved out of the sidebar accordion |
+| 2026-11-29 | Rentals is a flat list of units grouped under property headings | 1–4 unit owners: property is a heading, not a destination |
+| 2026-11-29 | Form fields 16px | iPhone Safari zooms into any field under 16px |
 | 2026-10-21 | Instrument Sans replaces IBM Plex Sans as body font | Warmer than IBM Plex Sans; reinforces 'peer-built' north star without sacrificing structure |
 | 2026-10-21 | Gold (#D9B77A) established as the single interactive accent | Creates a recognisable visual language unique to LEASE; gold is restricted to interactive elements only (accessibility) |
 | 2026-10-21 | Industrial/Utilitarian with warm humanity aesthetic chosen | Matches 'serious legal tool built by a real landlord' — not a government portal, not a startup SaaS |
