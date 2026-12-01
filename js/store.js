@@ -151,4 +151,4 @@ function storeStartupMessage(){
 }
 function onStorageEvent(e){ if(e.key===STORE_V2_KEY&&e.newValue) reloadFromStorage('Updated from another tab.'); }
 
-if (typeof module !== 'undefined' && module.exports) module.exports = { STORE_V1_KEY, STORE_V2_KEY, migrateV1, projectToV1, splitAddress, tenancyStatus, isStale };
+if (typeof module !== 'undefined' && module.exports) module.exports = { STORE_V1_KEY, STORE_V2_KEY, migrateV1, projectToV1, splitAddress, addrKey, rentNumber, tenancyStatus, isStale };

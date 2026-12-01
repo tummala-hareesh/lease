@@ -31,7 +31,7 @@ function renderAgreement(el){
   const lastGen=ag.generatedAt?`<span style="font-size:12px;color:var(--muted);margin-left:12px">Last generated ${esc(fmtDT(ag.generatedAt))}</span>`:'';
   el.innerHTML=`
   <div class="actions noprint" style="align-items:center;flex-wrap:wrap;gap:8px">
-    <button onclick="ui.view='edit';goStep(4);render()">← Back to result</button>
+    ${s.leaseOnly&&s.unitId?`<a class="button-link" href="#/rentals/${esc(s.unitId)}">← Back to rental</a>`:`<button onclick="ui.view='edit';goStep(4);render()">← Back to result</button>`}
     <button class="primary" onclick="downloadLeasePdf()" title="Generate PDF from current form data">${ag.generatedAt?'Re-generate PDF':'Generate PDF'} (Form 2229E)</button>
     ${ag.generatedAt?`<button onclick="window.print()">Print</button>`:''}
     ${lastGen}
@@ -48,16 +48,16 @@ function renderAgreement(el){
       <div>
         <div class="sec-no" style="margin-bottom:6px">Landlord</div>
         <div><b>${esc(o.name||'—')}</b></div>
-        <div style="font-size:13px;color:var(--muted)">${esc(o.address||'—')}</div>
-        <div style="font-size:13px;color:var(--muted)">${[o.phone,o.email].filter(Boolean).map(esc).join(' · ')||'—'}</div>
+        <div style="font-size:14px;color:var(--muted)">${esc(o.address||'—')}</div>
+        <div style="font-size:14px;color:var(--muted)">${[o.phone,o.email].filter(Boolean).map(esc).join(' · ')||'—'}</div>
         <p class="hint" style="margin-top:4px"><button class="small" onclick="go('settings',{ownerTab:'edit'})">Edit owner profile ↑</button></p>
         <div class="field" style="margin-top:8px"><label>Co-landlord name (if any)</label><input type="text" value="${esc(ag.coLandlord||'')}" placeholder="Optional" onchange="setAgreement('coLandlord',this.value)"></div>
       </div>
       <div>
         <div class="sec-no" style="margin-bottom:6px">Tenant</div>
         <div><b>${esc(a.name||'—')}</b></div>
-        <div style="font-size:13px;color:var(--muted)">${esc(a.email||'—')}</div>
-        <div style="font-size:13px;color:var(--muted)">${esc(a.phone||'—')}</div>
+        <div style="font-size:14px;color:var(--muted)">${esc(a.email||'—')}</div>
+        <div style="font-size:14px;color:var(--muted)">${esc(a.phone||'—')}</div>
         <p class="hint" style="margin-top:4px">From applicant section (Step 1).</p>
         <div class="field" style="margin-top:8px"><label>Additional tenants (names, one per line)</label><textarea rows="2" placeholder="Optional" onchange="setAgreement('additionalTenants',this.value)">${esc(ag.additionalTenants||'')}</textarea></div>
       </div>
@@ -80,8 +80,8 @@ function renderAgreement(el){
     <p class="hint">Address where the landlord can receive notices from the tenant. Defaults to the owner profile address.</p>
     <div class="field"><label>Address for serving notices</label><input type="text" value="${esc(ag.landlordNoticeAddress||o.address||'')}" placeholder="Street address for notices" onchange="setAgreement('landlordNoticeAddress',this.value)"></div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
-      <div><div class="sec-no" style="margin-bottom:4px">Phone</div><div style="font-size:13px">${esc(o.phone||'—')}</div></div>
-      <div><div class="sec-no" style="margin-bottom:4px">Email</div><div style="font-size:13px">${esc(o.email||'—')}</div></div>
+      <div><div class="sec-no" style="margin-bottom:4px">Phone</div><div style="font-size:14px">${esc(o.phone||'—')}</div></div>
+      <div><div class="sec-no" style="margin-bottom:4px">Email</div><div style="font-size:14px">${esc(o.email||'—')}</div></div>
     </div>
     <p class="hint" style="margin-top:4px">Phone and email are from the owner profile.</p>
 
@@ -157,21 +157,21 @@ function renderAgreement(el){
     <p class="hint">Landlord insurance does not cover the tenant's possessions. Even if not required, insurance is strongly recommended for tenants.</p>
 
     <h3 style="margin-top:20px">Section 12 — Changes to the Rental Unit</h3>
-    <p style="font-size:13px;color:var(--muted);line-height:1.5;margin:6px 0">Under the <i>Residential Tenancies Act</i>, a tenant may install decorative items such as pictures without the landlord's permission, but may not make other alterations, additions or repairs without consent. The tenant must restore the unit to the original condition on vacating, except for reasonable wear and tear.</p>
+    <p style="font-size:14px;color:var(--muted);line-height:1.5;margin:6px 0">Under the <i>Residential Tenancies Act</i>, a tenant may install decorative items such as pictures without the landlord's permission, but may not make other alterations, additions or repairs without consent. The tenant must restore the unit to the original condition on vacating, except for reasonable wear and tear.</p>
     <div class="field"><label>Additional terms about changes (optional)</label><input type="text" value="${esc(ag.changesNotes||'')}" placeholder="e.g. Tenant may paint with landlord approval and must repaint on vacating" onchange="setAgreement('changesNotes',this.value)"></div>
 
     <h3 style="margin-top:20px">Section 13 — Maintenance and Repairs</h3>
-    <p style="font-size:13px;color:var(--muted);line-height:1.5;margin:6px 0">The landlord is responsible for maintaining the unit in a good state of repair, complying with health, safety, housing, and maintenance standards. The tenant must keep the unit clean and repair damage caused by the tenant or their guests. The tenant must notify the landlord of any repairs needed promptly.</p>
+    <p style="font-size:14px;color:var(--muted);line-height:1.5;margin:6px 0">The landlord is responsible for maintaining the unit in a good state of repair, complying with health, safety, housing, and maintenance standards. The tenant must keep the unit clean and repair damage caused by the tenant or their guests. The tenant must notify the landlord of any repairs needed promptly.</p>
 
     <h3 style="margin-top:20px">Section 14 — Assignment and Subletting</h3>
-    <p style="font-size:13px;color:var(--muted);line-height:1.5;margin:6px 0">The tenant may assign or sublet the rental unit only with the landlord's consent. The landlord may not arbitrarily or unreasonably withhold consent to a sublet. If the landlord does not respond within 7 days of a written sublet request, the landlord is deemed to have given consent.</p>
+    <p style="font-size:14px;color:var(--muted);line-height:1.5;margin:6px 0">The tenant may assign or sublet the rental unit only with the landlord's consent. The landlord may not arbitrarily or unreasonably withhold consent to a sublet. If the landlord does not respond within 7 days of a written sublet request, the landlord is deemed to have given consent.</p>
 
     <h3 style="margin-top:20px">Section 15 — Additional Terms</h3>
     <p class="hint">Both parties agree to the additional terms below. Additional terms cannot take away any rights or responsibilities under the <i>Residential Tenancies Act, 2006</i>. Any such terms are void. Both parties must sign or initial any handwritten additions.</p>
     <div class="field"><textarea rows="5" placeholder="e.g. No pets. Tenant responsible for snow removal on front walk. Tenant may not sublet." onchange="setAgreement('additionalTerms',this.value)">${esc(ag.additionalTerms||'')}</textarea></div>
 
     <h3 style="margin-top:20px">Section 16 — Changes to this Agreement</h3>
-    <p style="font-size:13px;color:var(--muted);line-height:1.5;margin:6px 0">Changes to this agreement can only be made if both parties agree. Any agreed changes must be made in writing and signed by both parties. A change to this agreement that takes away a right or responsibility under the <i>Residential Tenancies Act, 2006</i> is void.</p>
+    <p style="font-size:14px;color:var(--muted);line-height:1.5;margin:6px 0">Changes to this agreement can only be made if both parties agree. Any agreed changes must be made in writing and signed by both parties. A change to this agreement that takes away a right or responsibility under the <i>Residential Tenancies Act, 2006</i> is void.</p>
 
     <h3 style="margin-top:20px">Section 17 — Signatures</h3>
     <p class="hint">Both parties must sign. The landlord must provide the tenant with a copy of the signed lease within 21 days. Each party must retain a copy.</p>
@@ -179,16 +179,16 @@ function renderAgreement(el){
       <div>
         <div class="sec-no">Landlord</div>
         <div style="border-bottom:1px solid var(--ink);height:48px;margin:10px 0 4px"></div>
-        <div style="font-size:13px">${esc(o.name||'____________________')}</div>
+        <div style="font-size:14px">${esc(o.name||'____________________')}</div>
         <div style="font-size:12px;color:var(--muted)">Date: ____________________</div>
-        ${ag.coLandlord?`<div style="margin-top:10px"><div class="sec-no">Co-landlord</div><div style="border-bottom:1px solid var(--ink);height:48px;margin:10px 0 4px"></div><div style="font-size:13px">${esc(ag.coLandlord)}</div><div style="font-size:12px;color:var(--muted)">Date: ____________________</div></div>`:''}
+        ${ag.coLandlord?`<div style="margin-top:10px"><div class="sec-no">Co-landlord</div><div style="border-bottom:1px solid var(--ink);height:48px;margin:10px 0 4px"></div><div style="font-size:14px">${esc(ag.coLandlord)}</div><div style="font-size:12px;color:var(--muted)">Date: ____________________</div></div>`:''}
       </div>
       <div>
         <div class="sec-no">Tenant</div>
         <div style="border-bottom:1px solid var(--ink);height:48px;margin:10px 0 4px"></div>
-        <div style="font-size:13px">${esc(a.name||'____________________')}</div>
+        <div style="font-size:14px">${esc(a.name||'____________________')}</div>
         <div style="font-size:12px;color:var(--muted)">Date: ____________________</div>
-        ${ag.additionalTenants?(ag.additionalTenants.split('\n').filter(n=>n.trim()).map(n=>`<div style="margin-top:10px"><div class="sec-no">Additional tenant</div><div style="border-bottom:1px solid var(--ink);height:48px;margin:10px 0 4px"></div><div style="font-size:13px">${esc(n.trim())}</div><div style="font-size:12px;color:var(--muted)">Date: ____________________</div></div>`).join('')):''}
+        ${ag.additionalTenants?(ag.additionalTenants.split('\n').filter(n=>n.trim()).map(n=>`<div style="margin-top:10px"><div class="sec-no">Additional tenant</div><div style="border-bottom:1px solid var(--ink);height:48px;margin:10px 0 4px"></div><div style="font-size:14px">${esc(n.trim())}</div><div style="font-size:12px;color:var(--muted)">Date: ____________________</div></div>`).join('')):''}
       </div>
     </div>
 
@@ -563,7 +563,10 @@ function downloadLeasePdf(){
   const s=cur(); if(!s) return;
   const doc=buildLeasePdf(); if(!doc){ toast('PDF library not loaded (offline?)'); return; }
   if(!s.agreement) s.agreement={};
-  s.agreement.generatedAt=nowISO(); s.updatedAt=nowISO(); save(); renderList(); render();
+  s.agreement.generatedAt=nowISO(); s.updatedAt=nowISO();
+  const hadTenancy=!!s.tenancyId; const t=ensureTenancyForScreening(data,s,uid);
+  save(); renderList(); render();
+  if(t&&!hadTenancy) toast('Added to Rentals: '+(s.rental.property||'rental'));
   const nm=(s.applicant.name||'tenant').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
   doc.save('lease-'+nm+'-'+todayISO()+'.pdf'); toast('Lease PDF downloaded');
   sendPulse('lease_downloaded');

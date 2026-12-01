@@ -21,11 +21,11 @@ function settingsPageHtml(){
   const activeId=data.owner._id||null;
   let ownerBody='';
   {
-    const tabBtn=(t,lbl)=>`<button class="small ${tab===t?'primary':''}" style="border-radius:12px" onclick="ui.ownerTab='${t}';renderList()">${lbl}</button>`;
+    const tabBtn=(t,lbl)=>`<button class="small ${(tab==='saved'?'saved':'edit')===t?'primary':''}" style="border-radius:12px" onclick="ui.ownerTab='${t}';renderList()">${lbl}</button>`;
     ownerBody=`<div style="margin-top:10px;border-top:1px solid var(--line);padding-top:10px">
-      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">${tabBtn('edit','Active')}&nbsp;${tabBtn('saved','Saved ('+data.ownerProfiles.length+')')}&nbsp;${tabBtn('backup','Backup')}</div>`;
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">${tabBtn('edit','Active')}&nbsp;${tabBtn('saved','Saved ('+data.ownerProfiles.length+')')}</div>`;
 
-    if(tab==='edit'){
+    if(tab!=='saved'){
       const savedAt=o._savedAt?`<span style="color:var(--green);font-size:12px;font-weight:600">✓ Saved ${esc(fmtDT(o._savedAt))}</span>`:'';
       ownerBody+=ownerActiveForm(o,
         `<button id="owner-save-btn" class="small primary" onclick="saveOwnerProfile()" ${ownerSet?'':'disabled'}>Save to profiles</button>${savedAt}`
@@ -52,10 +52,10 @@ function settingsPageHtml(){
             </div>`;
           }
           return `<div style="border:1px solid ${isActive?'var(--ink)':'var(--line)'};border-left:4px solid ${isActive?'var(--ink)':'var(--line)'};border-radius:3px;padding:8px 10px;margin-bottom:6px">
-            <div style="font-weight:600;font-size:13px">${esc(p.name||'(unnamed)')}${isActive?` <span class="chip" style="background:var(--ink);font-size:10px;padding:1px 6px">Active</span>`:''}</div>
+            <div style="font-weight:600;font-size:14px">${esc(p.name||'(unnamed)')}${isActive?` <span class="chip" style="background:var(--ink);font-size:12px;padding:1px 6px">Active</span>`:''}</div>
             <div style="font-size:12px;color:var(--muted);margin:2px 0">${esc(p.address||'—')}</div>
             <div style="font-size:12px;color:var(--muted)">${[p.phone,p.email].filter(Boolean).map(esc).join(' · ')||''}</div>
-            <div style="font-size:11px;color:var(--muted);margin-top:2px">${p.savedAt?'Saved '+fmtDate(p.savedAt):''}</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:2px">${p.savedAt?'Saved '+fmtDate(p.savedAt):''}</div>
             <div style="display:flex;gap:6px;margin-top:7px">
               <button class="small primary" onclick="loadOwnerProfile('${p.id}')">Set active</button>
               <button class="small" onclick="ui.editingProfileId='${p.id}';renderList()">Edit</button>
@@ -64,24 +64,31 @@ function settingsPageHtml(){
         }).join('');
       }
 
-    } else if(tab==='backup'){
-      ownerBody+=backupTabHtml()+`
-      <div style="margin-top:12px;border-top:1px solid var(--line);padding-top:10px">
-        <div class="sec-no">Privacy</div>
-        <label class="consent" style="margin-top:4px"><input type="checkbox" ${pulseOn()?'checked':''} onchange="setPulse(this.checked)"> Anonymous usage counts</label>
-        <p class="hint" style="margin:4px 0 0">Sends only "a report, lease or notice was downloaded" and your answer to one optional question, counted per month. Never applicant or personal data.</p>
-      </div>`;
     }
     ownerBody+=`</div>`;
   }
   return `<h1 class="page-h">Settings</h1>
-  <div class="panel"><div class="sec-no">Owner profile</div><div style="font-weight:600;margin:2px 0 0">${ownerSet?esc(o.name||'(name not set)'):'Not set: add your details'}</div>${ownerSet&&o.address?`<div class="hint" style="margin:0">${esc(o.address)}</div>`:''}${ownerBody}</div>
-  <div class="panel"><div class="sec-no">Support LEASE</div><p class="hint" style="margin:4px 0 8px">LEASE is free and has no ads. If it saved you a paid check, you can chip in.</p><a href="https://www.buymeacoffee.com/haritum1989" target="_blank" rel="noopener">Buy me a coffee ↗</a></div>`;
+  ${yourDataPanelHtml()}
+  <div class="panel"><h2 class="panel-h">Owner profile</h2><div style="font-weight:600;margin:2px 0 0">${ownerSet?esc(o.name||'(name not set)'):'Not set: add your details'}</div>${ownerSet&&o.address?`<div class="hint" style="margin:0">${esc(o.address)}</div>`:''}${ownerBody}</div>
+  ${agentPanelHtml()}
+  <p class="hint" style="margin:8px 0 0">LEASE is free and has no ads. If it saved you a paid check, you can <a href="https://www.buymeacoffee.com/haritum1989" target="_blank" rel="noopener">chip in ↗</a>.</p>`;
+}
+function yourDataPanelHtml(){
+  const age=backupAgeDays(data.lastBackupAt||null);
+  const stale=age===null||age>30;
+  const stamp=age===null?'Never backed up':(age===0?'Backed up today':'Backed up '+age+' day'+(age===1?'':'s')+' ago');
+  return `<section class="panel" id="your-data" aria-labelledby="your-data-h">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:8px"><h2 class="panel-h" id="your-data-h">Your data</h2><span class="stamp"${stale?'':' style="border-color:var(--green);color:var(--green)"'}>${esc(stamp)}</span></div>
+    ${backupTabHtml()}
+    <div style="margin-top:12px;border-top:1px solid var(--line);padding-top:10px">
+      <label class="consent" style="margin-top:4px"><input type="checkbox" ${pulseOn()?'checked':''} onchange="setPulse(this.checked)"> Send anonymous usage counts</label>
+      <p class="hint" style="margin:4px 0 0">Only "a report, lease or notice was downloaded" and your answer to one optional question, counted per month. Never applicant or personal data.</p>
+    </div></section>`;
 }
 const NAV_ITEMS=[['home','#/home','Home'],['rentals','#/rentals','Rentals'],['applicants','#/applicants','Applicants'],['notices','#/notices','Notices'],['settings','#/settings/edit','Settings']];
 function renderNav(){
   const sec=navSection(ui);
-  const count={rentals:(data.units||[]).length, applicants:data.screenings.length};
+  const count={rentals:(data.units||[]).length, applicants:data.screenings.filter(s=>!s.leaseOnly).length};
   const link=(k,href,label,cls)=>`<a class="${cls}" href="${href}"${sec===k?' aria-current="page"':''}>${label}${cls==='nav-i'&&count[k]?`<span class="nav-n">${count[k]}</span>`:''}</a>`;
   const side=document.getElementById('list'); if(side) side.innerHTML=`<nav class="sidenav" aria-label="Main">${NAV_ITEMS.map(([k,h,l])=>link(k,h,l,'nav-i')).join('')}</nav>`;
   const tabs=document.getElementById('tabs'); if(tabs) tabs.innerHTML=NAV_ITEMS.map(([k,h,l])=>link(k,h,k==='settings'?'More':l,'')).join('');
@@ -89,16 +96,18 @@ function renderNav(){
 // Settings sub-tabs and owner edits call renderList(); keep that working now that settings lives in the main pane.
 function renderList(){ renderNav(); if(ui.view==='settings'){ renderMain(); syncRoute(); } }
 function applicantsPageHtml(){
-  const list=data.screenings.length?`<div class="rowlist">${data.screenings.map(s=>{ const e=evaluate(s);
+  const ss=data.screenings.filter(s=>!s.leaseOnly);
+  const list=ss.length?`<div class="rowlist">${ss.map(s=>{ const e=evaluate(s);
     return `<a class="r" href="#/applicants/${esc(s.id)}" style="color:inherit;text-decoration:none"><div><div class="t">${esc(s.applicant.name||'Unnamed applicant')}</div><div class="m">${esc(s.rental.property||'No rental address yet')}</div></div><div>${outChip(e.final)}</div></a>`; }).join('')}</div>`
     :`<p class="hint">No applicants yet. Start a screening when someone applies, or try the sample to see how it works.</p>`;
   return `<h1 class="page-h">Applicants</h1>
     <div class="actions" style="margin-bottom:12px"><button class="primary" onclick="newScreening()">+ New screening</button><button onclick="sampleScreening()">Try a sample</button></div>${list}`;
 }
+function privacyLineHtml(){ return `<p class="privacy-line">${lineIcon('lock',18)}<span>Stored in this browser only. Files you upload are read on this device and never sent anywhere.</span></p>`; }
 const HOME_BUCKETS=[['now','Needs you now','c-concern'],['month','This month','c-review'],['later','Coming up','c-unchecked']];
 function homePageHtml(){
   const today=todayISO();
-  if(!data.screenings.length&&!(data.units||[]).length){
+  if(!data.screenings.some(s=>!s.leaseOnly)&&!(data.units||[]).length){
     const ownerSet=!!(data.owner.name&&data.owner.address);
     return `<h1 class="page-h">Get started</h1>
       <p class="hint" style="margin:0 0 12px">LEASE keeps your rentals, applicants, leases and notices in this browser. No account, no fees.</p>
@@ -107,36 +116,19 @@ function homePageHtml(){
         <div class="r"><div><div class="t">2 · Screen an applicant</div><div class="m">Upload their documents, lock your criteria, get a PDF decision report.</div></div><button class="primary" onclick="newScreening()">Start</button></div>
         <div class="r"><div><div class="t">3 · Not sure yet?</div><div class="m">Walk through a sample applicant first. You can delete it after.</div></div><button onclick="sampleScreening()">Try a sample</button></div>
       </div>
-      <div style="margin-top:16px">${privacyBannerHtml()}</div>`;
+      ${privacyLineHtml()}`;
   }
-  const items=attentionItems(data,today,{outcomeOf:s=>evaluate(s).final});
+  const opts={outcomeOf:s=>evaluate(s).final, arrearsOf:t=>arrears(t,data.ledger||[],today)};
+  const items=attentionItems(data,today,opts);
   const row=i=>`<div class="r"><div><div class="t">${esc(i.title)}</div><div class="m">${esc(i.detail)}</div></div>`+
     (i.action?`<a class="button-link" href="${esc(i.action.href)}"${i.action.external?' target="_blank" rel="noopener noreferrer"':''}>${esc(i.action.label)}${i.action.external?' ↗':' →'}</a>`:'')+`</div>`;
   let body=HOME_BUCKETS.map(([b,label,cls])=>{ const xs=items.filter(i=>i.bucket===b); if(!xs.length) return '';
     return `<div style="display:flex;align-items:center;gap:8px;margin:16px 0 4px"><span class="sec-no">${label}</span><span class="chip ${cls}">${xs.length}</span></div><div class="rowlist">${xs.map(row).join('')}</div>`; }).join('');
-  if(!body){ const nx=nextDate(data,today,{outcomeOf:s=>evaluate(s).final});
+  if(!body){ const nx=nextDate(data,today,opts);
     body=`<div class="panel" style="margin-top:8px"><div class="t" style="font-weight:600">Nothing needs you right now.</div>${nx?`<p class="hint" style="margin:4px 0 0">Next: ${esc(nx.title)}. ${esc(nx.detail.split('.')[0])}.</p>`:''}</div>`; }
   return `<h1 class="page-h">Home</h1>${body}<p class="hint" style="margin-top:20px">Dates follow the Residential Tenancies Act as of Sept 21, 2026. Information, not legal advice.</p>`;
 }
 function setUnitExempt(id,v){ const u=(data.units||[]).find(x=>x.id===id); if(!u) return; u.rentControlExempt=v==='yes'?true:v==='no'?false:null; save(); render(); toast('Saved'); }
-function rentalsPageHtml(){
-  const units=data.units||[], props=data.properties||[];
-  if(!units.length) return `<h1 class="page-h">Rentals</h1><p class="hint">No rentals yet. A rental appears here when a screening has a rental address. Adding a rental directly is coming in the next update.</p>`;
-  const today=new Date().toISOString().slice(0,10);
-  const row=u=>{
-    const ts=(data.tenancies||[]).filter(t=>t.unitId===u.id&&tenancyStatus(t,today)!=='ended');
-    const t=ts.find(x=>tenancyStatus(x,today)==='current')||ts[0];
-    const who=t?t.tenants.map(x=>x.name).filter(Boolean).join(', ')||'Tenant':'Vacant';
-    const st=t?(tenancyStatus(t,today)==='upcoming'?'Starts '+fmtDate(t.start):'Current tenancy'):'No tenancy';
-    const ex=u.rentControlExempt===true?'yes':u.rentControlExempt===false?'no':'';
-    return `<div class="r" style="flex-wrap:wrap"><div><div class="t">${esc(u.label)} · ${esc(who)}</div><div class="m">${esc(st)}</div></div>
-      <div class="field" style="margin:0;min-width:220px"><label for="ex-${esc(u.id)}">Rent-increase guideline</label><select id="ex-${esc(u.id)}" onchange="setUnitExempt('${esc(u.id)}',this.value)">
-        <option value=""${ex===''?' selected':''}>Not sure yet</option><option value="no"${ex==='no'?' selected':''}>Applies (lived in before Nov 15, 2018)</option><option value="yes"${ex==='yes'?' selected':''}>Exempt (first lived in after Nov 15, 2018)</option></select></div></div>`;
-  };
-  return `<h1 class="page-h">Rentals</h1>`+props.map(p=>{ const us=units.filter(u=>u.propertyId===p.id); if(!us.length) return '';
-    return `<div class="sec-no" style="margin:16px 0 4px">${esc(p.address)}</div><div class="rowlist">${us.map(row).join('')}</div>`; }).join('')
-    +`<p class="hint" style="margin-top:12px">Unit pages with rent tracking are coming in the next update.</p>`;
-}
 function setOwner(field,val){
   data.owner[field]=val; save();
   const ownerSet=!!(data.owner.name||data.owner.address);
@@ -193,8 +185,6 @@ function deleteOwnerProfile(id){
   ui.editingProfileId=null; save(); renderList(); toast('Profile deleted');
 }
 function backupTabHtml(){
-  const age=backupAgeDays(data.lastBackupAt||null);
-  const last=age===null?'Never backed up':(age===0?'Last backup today':'Last backup '+age+' day'+(age===1?'':'s')+' ago');
   const pending=ui.pendingImport?`<div style="margin-top:10px;border-top:1px solid var(--line);padding-top:10px">
       <div class="sec-no">Unlock backup</div>
       <p class="hint" style="margin:4px 0 8px">${esc(ui.pendingImport.name)} is encrypted. Enter the passphrase you chose when you made it.</p>
@@ -202,13 +192,13 @@ function backupTabHtml(){
       <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="small primary" onclick="importEncryptedBackup()">Unlock and import</button><button class="small" onclick="ui.pendingImport=null;renderList()">Cancel</button></div>
     </div>`:'';
   const rescue=storeReadOnly?`<div class="note" style="margin-bottom:10px;border-left:4px solid var(--red)"><b>Your saved data could not be read.</b> Nothing was deleted. Export it as it is stored, then import a backup or contact support.<div style="margin-top:6px"><button class="small primary" onclick="exportStoredRaw()">Export saved data as stored</button></div></div>`:'';
-  return rescue+`<p class="hint" style="margin-bottom:8px">Everything is saved only in this browser. A backup file lets you restore it on a new phone or computer, or after clearing your browser. <b>${esc(last)}.</b></p>
+  return rescue+`<p class="hint" style="margin-bottom:8px">Everything is saved only in this browser. A backup file is the only way to restore it on a new phone or computer, or after clearing your browser.</p>
       <div class="field"><label for="bk-pass">Passphrase (at least 8 characters)</label><input id="bk-pass" type="password" autocomplete="new-password"></div>
       <div class="field"><label for="bk-pass2">Type it again</label><input id="bk-pass2" type="password" autocomplete="new-password"></div>
       <p class="hint" style="margin:0 0 8px">If you forget the passphrase the backup cannot be opened. Nobody can recover it.</p>
       <div style="display:flex;flex-direction:column;gap:8px">
         <button class="small primary" onclick="exportEncryptedBackup()">Export encrypted backup</button>
-        <label class="small" style="display:inline-block;padding:4px 9px;font-size:13px;border:1px solid var(--ink);border-radius:3px;cursor:pointer;text-align:center">Import backup<input type="file" accept=".json,application/json" style="display:none" onchange="importBackup(this.files[0]);this.value=''"></label>
+        <label class="small" style="display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 12px;font-size:14px;border:1px solid var(--ink);border-radius:3px;cursor:pointer">Import backup<input type="file" accept=".json,application/json" style="display:none" onchange="importBackup(this.files[0]);this.value=''"></label>
         <button class="small" style="border-color:var(--line);color:var(--muted)" onclick="exportBackup()">Export without encryption (readable file with applicant details)</button>
       </div>${pending}`;
 }

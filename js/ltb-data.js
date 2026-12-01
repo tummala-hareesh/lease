@@ -116,7 +116,7 @@ async function runLtbCheck(){
   s.checks=s.checks||{}; s.checks.ltb={status:sum.status,source:'LTB Open Data Catalogue (Order Catalogue CSV)',date:todayISO(),note:sum.text};
   s.updatedAt=nowISO(); save(); render(); toast(sum.flagged?'Flagged: review the matches below':'LTB check complete');
 }
-function searchLinksHtml(){ return `<div style="margin-top:6px">${SEARCH_LINKS.map(l=>`<div class="finding"><a href="${esc(l.url)}" target="_blank" rel="noopener"><b style="text-transform:none;font-family:inherit;font-size:13px">${esc(l.name)} ↗</b></a> <span style="color:var(--muted)">${esc(l.note)}</span></div>`).join('')}</div>`; }
+function searchLinksHtml(){ return `<div style="margin-top:6px">${SEARCH_LINKS.map(l=>`<div class="finding"><a href="${esc(l.url)}" target="_blank" rel="noopener"><b style="text-transform:none;font-family:inherit;font-size:14px">${esc(l.name)} ↗</b></a> <span style="color:var(--muted)">${esc(l.note)}</span></div>`).join('')}</div>`; }
 function ltbPanelHtml(s){
   const a=s.ltbAuto, m=LTB.meta;
   let h=`<div class="doccheck"><b>Free automatic check: LTB Order Catalogue</b>

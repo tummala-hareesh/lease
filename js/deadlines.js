@@ -52,11 +52,14 @@ function attentionCandidates(d, today, opts){
   const units=d.units||[], tens=d.tenancies||[];
   for(const t of tens){
     const st=tenancyStatusDL(t,today); if(st==='ended') continue;
-    const u=units.find(x=>x.id===t.unitId)||{label:'Rental'}; const name=unitName(d,u);
+    const u=units.find(x=>x.id===t.unitId)||{label:'Rental'}; const name=unitName(d,u); const unitHref='#/rentals/'+(u.id||'');
+    if(st==='current'&&o.arrearsOf){ const a=o.arrearsOf(t); const first=a&&a.rows.find(r=>r.owing>0);
+      if(first) out.push({kind:'rent_unpaid', unitId:u.id, due:first.due, title:name+': '+dlMoney(a.rentOwing)+' rent unpaid since '+dlNice(first.due),
+        detail:'Record the payment if it came in. If not, an N4 gives the tenant 7 days to pay (14 if served before Sept 21, 2026 for monthly rent).', action:{label:'Open rent', href:unitHref}}); }
     const who=(t.tenants||[]).map(x=>x.name).filter(Boolean).join(', ');
     if(st==='upcoming'&&dlDaysBetween(today,t.start)<=14){
       out.push({kind:'tenancy_start', unitId:u.id, due:t.start, title:name+': tenancy starts '+dlNice(t.start),
-        detail:(who?who+'. ':'')+'Give the tenant a signed copy of the lease within 21 days and record the first rent.', action:{label:'Open rentals', href:'#/rentals'}});
+        detail:(who?who+'. ':'')+'Give the tenant a signed copy of the lease within 21 days and record the first rent.', action:{label:'Open rental', href:unitHref}});
     }
     const r=rentIncrease(t,u,today);
     if(r){
@@ -70,10 +73,10 @@ function attentionCandidates(d, today, opts){
     }
     if(st==='current'&&u.id&&u.rentControlExempt==null&&!out.some(i=>i.kind==='exempt_unknown'&&i.unitId===u.id)){
       out.push({kind:'exempt_unknown', unitId:u.id, due:today, title:name+': does the rent-increase guideline apply?',
-        detail:'Units first lived in after Nov 15, 2018 are exempt from the guideline cap. Set this once so rent-increase dates show the right limit.', action:{label:'Set in Rentals', href:'#/rentals'}});
+        detail:'Units first lived in after Nov 15, 2018 are exempt from the guideline cap. Set this once so rent-increase dates show the right limit.', action:{label:'Set it', href:unitHref}});
     }
   }
-  const waiting=(d.screenings||[]).filter(s=>!s.tenancyId&&s.createdAt&&dlDaysBetween(String(s.createdAt).slice(0,10),today)<=60
+  const waiting=(d.screenings||[]).filter(s=>!s.leaseOnly&&!s.tenancyId&&s.createdAt&&dlDaysBetween(String(s.createdAt).slice(0,10),today)<=60
     &&o.outcomeOf&&['incomplete','review'].includes(o.outcomeOf(s)));
   if(waiting.length) out.push({kind:'applicants', due:today, title:waiting.length+' applicant'+(waiting.length===1?'':'s')+' to review',
     detail:'Screenings that are incomplete or flagged for your review.', action:{label:'Open applicants', href:'#/applicants'}});

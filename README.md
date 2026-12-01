@@ -1,6 +1,21 @@
-# Tenant Screening v4 (Ontario)
+# LEASE: Ontario landlord toolkit
 
-Static single-page app plus one small serverless function.
+Free, private, browser-only toolkit for Ontario landlords with a few units. Static app plus two small optional
+serverless functions. No account, no database: everything is saved in the visitor's browser, with an encrypted
+backup file for moving between devices.
+
+## What it does
+- **Home**: what needs attention, with Ontario dates: unpaid rent, N1 rent-increase windows (12 months, 90 days'
+  notice, guideline cap or exempt), fixed terms ending (continue month to month), tenancies starting, applicants
+  to review, backup age.
+- **Rentals**: properties and units; each unit page holds the current tenancy, a rent ledger (paid / partial /
+  NSF fees kept apart from rent), recorded rent increases, notices drafted, and history.
+- **Applicants**: screening workflow (locked criteria, consents, documents read on the device, checks, PDF
+  report), a document risk check (evidence-linked signals, low/medium/high, never a "fraud" score), a one-page
+  summary for a realtor's landlord client, and the Ontario Standard Lease (2229E).
+- **Notices**: LTB notice drafts (N4, N5, N7, N8, N12, N13) with Bill 60 rules (N4 7 days; N12 compensation);
+  an N4 can be filled straight from the ledger.
+- **Guides**: `/guides/n4-7-day-rule`, `/guides/spot-fake-documents` (static, dated, sourced).
 
 ## Code layout
 `index.html` holds the markup and styles and loads plain scripts from `js/` in order (no bundler, no build step).
@@ -50,6 +65,11 @@ overwritten: the app goes read-only and offers an export of the data as stored (
 The document readers (ID, payslip, bank statement), the LTB notice date and compensation rules (Bill 60) and the usage counter are tested in Node 18+ with no install:
 `node --test tests/*.test.js`. The pure modules (`js/extract.js`, `js/notice-rules.js`, `js/pulse-rules.js`)
 export themselves to Node through a guard that does nothing in the browser, and run against synthetic fixtures in `tests/fixtures/` (no real applicant data). Tests marked todo are known gaps.
+
+## Yearly upkeep
+- Each summer, add the next year's rent-increase guideline to `RENT_GUIDELINES` in `js/deadlines.js`.
+- Re-check the guides' "Last checked" dates and the LTB form versions when rules change.
+- `vercel.json` sends a report-only Content Security Policy; watch the browser console before enforcing it.
 
 ## Notes
 - Vercel's Hobby plan is for non-commercial use.
