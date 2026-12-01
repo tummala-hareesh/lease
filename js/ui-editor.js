@@ -180,7 +180,7 @@ function employmentBodyHtml(s){
           ${stat('Net pay',f.net!=null?fmtMoney(f.net):null)}
           ${stat('Monthly gross',f.monthly!=null?fmtMoney(f.monthly):null,'est.')}
         </div>
-        ${flags.length?`<div class="hint" style="margin:4px 0 0;color:var(--amber)">⚠ Payroll: ${flags.map(([k])=>k.toUpperCase()).join(', ')} deduction(s) differ from expected.</div>`:''}
+        ${flags.length?`<div class="hint" style="margin:4px 0 0;color:var(--amber)">${lineIcon('alert',14)} Payroll: ${flags.map(([k])=>k.toUpperCase()).join(', ')} deduction(s) differ from expected.</div>`:''}
       </div>`;
     }).join('');
 
@@ -189,7 +189,7 @@ function employmentBodyHtml(s){
     if(lt&&ps.length){
       const same=orgSame(lt.f.employer,ps[0].f.employer);
       const color=same===true?'var(--green)':same===false?'var(--red)':'var(--muted)';
-      crossCheck=`<div class="hint" style="margin:0 0 8px;color:${color}">${same===true?'✓ Employer name agrees on letter and paystub':same===false?'⚠ Employer name differs between letter and paystub':'○ Employer names not compared'}</div>`;
+      crossCheck=`<div class="hint" style="margin:0 0 8px;color:${color}">${same===true?'✓ Employer name agrees on letter and paystub':same===false?lineIcon('alert',14)+' Employer name differs between letter and paystub':'○ Employer names not compared'}</div>`;
     }
 
     docsHtml=`<div style="margin-bottom:4px"><b style="font-size:14px">Part 1 — From uploaded documents</b></div>`+ltCard+psCards+crossCheck;
@@ -259,11 +259,11 @@ function incomeBodyHtml(s){
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:${flags.length?'6':'0'}px">
           ${stat('Employee',f.employee||null)}
           ${stat('Period',f.periodStart&&f.periodEnd?f.periodStart+' → '+f.periodEnd:f.periodEnd||null)}
-          ${stat('CPP deducted',f.cpp!=null?fmtMoney(f.cpp):null,plaus.cpp&&plaus.cpp.st==='off'?'⚠ expected ~'+fmtMoney(plaus.cpp.exp):null)}
-          ${stat('EI deducted',f.ei!=null?fmtMoney(f.ei):null,plaus.ei&&plaus.ei.st==='off'?'⚠ expected ~'+fmtMoney(plaus.ei.exp):null)}
+          ${stat('CPP deducted',f.cpp!=null?fmtMoney(f.cpp):null,plaus.cpp&&plaus.cpp.st==='off'?'Check: expected ~'+fmtMoney(plaus.cpp.exp):null)}
+          ${stat('EI deducted',f.ei!=null?fmtMoney(f.ei):null,plaus.ei&&plaus.ei.st==='off'?'Check: expected ~'+fmtMoney(plaus.ei.exp):null)}
           ${stat('Income tax',f.tax!=null?fmtMoney(f.tax):null)}
         </div>
-        ${flags.length?`<div class="hint" style="margin:0;color:var(--amber)">⚠ Payroll plausibility: ${flags.join(', ')} deduction(s) differ from expected. Check the original.</div>`:''}
+        ${flags.length?`<div class="hint" style="margin:0;color:var(--amber)">${lineIcon('alert',14)} Payroll plausibility: ${flags.join(', ')} deduction(s) differ from expected. Check the original.</div>`:''}
       </div>`;
     }).join('');
     psHtml=`<div style="margin-bottom:4px"><b style="font-size:14px">Paystubs (${ps.length})</b></div>${rows}`;
@@ -358,7 +358,7 @@ function creditBodyHtml(s){
   const partA=`<div class="doccheck" style="border-style:solid;margin-bottom:10px">
     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap">
       <div><b>Option A — Applicant-supplied report</b> <span class="badge" style="background:var(--green);color:#fff">Free · $0</span></div>
-      <label style="display:flex;align-items:center;gap:5px;cursor:pointer"><input type="radio" name="creditMode_${s.id}" value="applicant" ${mode==='applicant'?'checked':''} onchange="setCreditMode('applicant')"> Use this option</label>
+      <label class="check-row"><input type="radio" name="creditMode_${s.id}" value="applicant" ${mode==='applicant'?'checked':''} onchange="setCreditMode('applicant')"> Use this option</label>
     </div>
     <p class="hint" style="margin:4px 0 8px">Ask the applicant to upload their own Equifax or TransUnion PDF from Documents (step 2). No cost. Authenticity is checked in-browser.</p>
     ${autoDoc?`<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px">
@@ -375,7 +375,7 @@ function creditBodyHtml(s){
   const partB=`<div class="doccheck" style="border-style:solid">
     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap">
       <div><b>Option B — Owner-initiated credit pull</b> <span class="badge" style="background:var(--amber);color:#333">${costNote}</span></div>
-      <label style="display:flex;align-items:center;gap:5px;cursor:pointer"><input type="radio" name="creditMode_${s.id}" value="owner" ${mode==='owner'?'checked':''} onchange="setCreditMode('owner')"> Use this option</label>
+      <label class="check-row"><input type="radio" name="creditMode_${s.id}" value="owner" ${mode==='owner'?'checked':''} onchange="setCreditMode('owner')"> Use this option</label>
     </div>
     <p class="hint" style="margin:4px 0 8px">You pull directly from a bureau or screening provider. Requires applicant consent and your own account with the provider. Average cost ~$25 per applicant.</p>
     <div class="row"><div class="field"><label>Provider</label><select onchange="setCreditProvider(this.value)">
@@ -457,7 +457,7 @@ function searchPackHtml(s,key){
     <div class="actions noprint" style="margin:6px 0">
       <button onclick="copyPack('${key}')">${key==='police'?'Copy request to applicant':'Copy search details'}</button>
       ${dm.link?`<button class="primary" onclick="openSearch('${key}','${dm.link[1]}')">Open ${esc(dm.link[0])} ↗</button>`:''}
-      <label class="small" style="display:inline-block;border:1px solid var(--ink);border-radius:3px;padding:4px 9px;cursor:pointer">Add the result file<input type="file" multiple accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/*" style="display:none" onchange="packAddFiles(this.files);this.value=''"></label></div>
+      <label class="file-btn">Add the result file<input type="file" multiple accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/*" style="display:none" onchange="packAddFiles(this.files);this.value=''"></label></div>
     <div style="font-size:14px">${done(true)}Consent recorded ${s.consents&&s.consents[dm.consent]&&s.consents[dm.consent].at?esc(fmtDT(s.consents[dm.consent].at)):''}<br>${key==='police'?'':done(opened)+(opened?'Official search opened '+esc(fmtDT(opened)):'Official search not opened yet')+'<br>'}${done(has)}${has?'Result added':'Result not added yet'}</div>
     <p class="hint" style="margin:8px 0 0"><b>Reminder:</b> ${p.use}</p></div>`;
 }
@@ -476,7 +476,7 @@ function screeningHeaderHtml(s){
   const rent=Number(s.rental.rent);
   const meta=[s.rental.property, rent>0?'$'+rent.toLocaleString('en-CA')+'/month':'', s.criteria.lockedAt?'Criteria locked '+fmtDate(s.criteria.lockedAt):'Criteria not locked yet'].filter(Boolean);
   return `<div class="scr-head">
-    <nav class="crumbs noprint" aria-label="Breadcrumb"><a href="#/applicants">Applicants</a> <span aria-hidden="true">›</span> <span>${esc(name)}</span></nav>
+    <nav class="crumbs noprint" aria-label="Breadcrumb"><a class="tap-link" href="#/applicants">Applicants</a> <span aria-hidden="true">›</span> <span>${esc(name)}</span></nav>
     <h1 class="page-h" style="margin:2px 0 2px">${esc(name)}</h1>
     <div class="hint" style="margin:0 0 10px">${meta.map(esc).join(' · ')}</div>
     ${s.sample?`<div class="note noprint">Sample applicant: every step is filled in so you can see how it works. Delete it when you are done.</div>`:''}

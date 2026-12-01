@@ -118,7 +118,7 @@ function setAttestation(on){ const s=cur(); s.attestation=on?{given:true,at:nowI
 function stepsHtml(s){
   const sv=s.sourceVerified||{}; if(sv.method!==VERIFY_METHODS[1]) return '';
   const st=sv.steps||[]; const done=LIVE_STEPS.filter((_,i)=>st[i]).length;
-  return `<div class="consent" style="display:block"><b>Live verification checklist (${done} of ${LIVE_STEPS.length})</b>${LIVE_STEPS.map((t,i)=>`<label style="display:flex;gap:8px;align-items:flex-start;margin-top:6px"><input type="checkbox" style="width:auto;margin-top:3px" ${st[i]?'checked':''} onchange="toggleStep(${i},this.checked)"> ${t}</label>`).join('')}<div class="hint" style="margin:6px 0 0">Verification counts only when every step is ticked.</div></div>`;
+  return `<div class="consent" style="display:block"><b>Live verification checklist (${done} of ${LIVE_STEPS.length})</b>${LIVE_STEPS.map((t,i)=>`<label class="check-row"><input type="checkbox" style="width:auto;margin-top:3px" ${st[i]?'checked':''} onchange="toggleStep(${i},this.checked)"> ${t}</label>`).join('')}<div class="hint" style="margin:6px 0 0">Verification counts only when every step is ticked.</div></div>`;
 }
 function verifyLine(m){
   if(m.verified) return 'Verified at the source: '+m.sourceVerified.method+' ('+fmtDate(m.sourceVerified.date)+').';

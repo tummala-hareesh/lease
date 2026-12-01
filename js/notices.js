@@ -129,7 +129,7 @@ function noticeFormBodyHtml(formKey){
         ${kd('Termination date',termDate?fmtDate(termDate):null,n4Days(nd.noticeDate)+' days from notice date')}
         <p style="font-size:12px;color:var(--muted);margin:6px 0 0">${SERVICE_HINT}</p>
         <p style="font-size:14px;margin:8px 0 4px">The tenant must <b>pay in full</b> or vacate by the termination date. If they pay, this notice is void. If they don't, you may file an <b>L1 application</b> the following day.</p>
-        <a href="https://tribunalsontario.ca/ltb/e-file/" target="_blank" rel="noopener noreferrer" style="font-size:12px">File L1 online at tribunalsontario.ca/ltb/e-file/ ↗</a>
+        <a class="tap-link" href="https://tribunalsontario.ca/ltb/e-file/" target="_blank" rel="noopener noreferrer" style="font-size:14px">File L1 online at tribunalsontario.ca/ltb/e-file/ ↗</a>
       </div>`;
   } else if(formKey==='n5'){
     const termDate=nd.noticeDate?addDays(nd.noticeDate,20):'';
@@ -140,7 +140,7 @@ function noticeFormBodyHtml(formKey){
         ${kd('Earliest termination date',termDate?fmtDate(termDate):null,'20 days from notice, last day of rental period')}
         <p style="font-size:14px;margin:8px 0 4px">The tenant has <b>7 days</b> to remedy the problem. If they do, this notice is void. If they don't, you can file an <b>L2 application</b>.</p>
         <p style="font-size:14px;margin:4px 0">A second N5 within 6 months requires no remedy period.</p>
-        <a href="https://tribunalsontario.ca/ltb/e-file/" target="_blank" rel="noopener noreferrer" style="font-size:12px">File L2 online at tribunalsontario.ca/ltb/e-file/ ↗</a>
+        <a class="tap-link" href="https://tribunalsontario.ca/ltb/e-file/" target="_blank" rel="noopener noreferrer" style="font-size:14px">File L2 online at tribunalsontario.ca/ltb/e-file/ ↗</a>
       </div>`;
   } else if(formKey==='n7'){
     const termDate=nd.noticeDate?addDays(nd.noticeDate,10):'';
@@ -150,7 +150,7 @@ function noticeFormBodyHtml(formKey){
         <b style="font-family:'Source Serif 4',serif">Key dates</b>
         ${kd('Termination date',termDate?fmtDate(termDate):null,'10 days from notice')}
         <p style="font-size:14px;margin:8px 0 4px">N7 is for <b>serious safety issues only</b> — violence, illegal weapons, illegal drugs affecting safety. No remedy period. You can file an <b>L2 application immediately</b> after serving the notice.</p>
-        <a href="https://tribunalsontario.ca/ltb/e-file/" target="_blank" rel="noopener noreferrer" style="font-size:12px">File L2 online at tribunalsontario.ca/ltb/e-file/ ↗</a>
+        <a class="tap-link" href="https://tribunalsontario.ca/ltb/e-file/" target="_blank" rel="noopener noreferrer" style="font-size:14px">File L2 online at tribunalsontario.ca/ltb/e-file/ ↗</a>
       </div>`;
   } else if(formKey==='n8-late'||formKey==='n8-crowd'){
     const termDate=nd.noticeDate?addDays(nd.noticeDate,60):'';
@@ -160,7 +160,7 @@ function noticeFormBodyHtml(formKey){
         <b style="font-family:'Source Serif 4',serif">Key dates</b>
         ${kd('Minimum termination date',termDate?fmtDate(termDate):null,'60 days from notice, must be last day of a rental period')}
         ${formKey==='n8-late'?`<p style="font-size:14px;margin:8px 0 4px">N8 for persistent late payment requires a <b>pattern</b> — the Board looks for repeated late payments, generally 3 or more times. Document the history thoroughly.</p>`:''}
-        <a href="https://tribunalsontario.ca/ltb/e-file/" target="_blank" rel="noopener noreferrer" style="font-size:12px">File L2 online at tribunalsontario.ca/ltb/e-file/ ↗</a>
+        <a class="tap-link" href="https://tribunalsontario.ca/ltb/e-file/" target="_blank" rel="noopener noreferrer" style="font-size:14px">File L2 online at tribunalsontario.ca/ltb/e-file/ ↗</a>
       </div>`;
   } else if(formKey==='n12'){
     const termDate=n12MinTermDate(nd.noticeDate);
@@ -177,11 +177,11 @@ function noticeFormBodyHtml(formKey){
       <div class="dim" style="background:#F8F5EF;margin-top:10px">
         <b style="font-family:'Source Serif 4',serif">Key dates &amp; requirements</b>
         ${kd('Minimum termination date',termDate?fmtDate(termDate):null,'60 days, must be last day of rental period')}
-        ${c.tooEarly?`<div class="note" style="margin:8px 0 4px;background:#FDE8E4;color:#7a1f12">⚠️ <b>Too early:</b> the termination date must be at least 60 days after the notice (earliest ${esc(fmtDate(termDate))}).</div>`:''}
-        ${c.required?`<div class="note" style="margin:8px 0 4px;background:#FDE8E4;color:#7a1f12">⚠️ <b>Compensation required:</b> pay the tenant <b>${comp}</b> by the termination date, or offer a unit they find acceptable. ${esc(c.reason)}</div>`
+        ${c.tooEarly?`<div class="note" style="margin:8px 0 4px;background:#FDE8E4;color:#7a1f12">${lineIcon('alert',16)} <b>Too early:</b> the termination date must be at least 60 days after the notice (earliest ${esc(fmtDate(termDate))}).</div>`:''}
+        ${c.required?`<div class="note" style="margin:8px 0 4px;background:#FDE8E4;color:#7a1f12">${lineIcon('alert',16)} <b>Compensation required:</b> pay the tenant <b>${comp}</b> by the termination date, or offer a unit they find acceptable. ${esc(c.reason)}</div>`
           :`<div class="note" style="margin:8px 0 4px;border-left:4px solid var(--green)">✓ <b>No compensation needed.</b> ${esc(c.reason)} The termination date must still be the last day of a rental period.</div>`}
         <p style="font-size:14px;margin:4px 0">The person moving in must <b>move in within 60 days of the termination date</b> (otherwise bad faith is presumed if the tenant files a T5) and <b>actually live there for at least 12 months</b>. Bad-faith N12 evictions carry heavy penalties.</p>
-        <a href="https://tribunalsontario.ca/ltb/e-file/" target="_blank" rel="noopener noreferrer" style="font-size:12px">File L3 or L9 online at tribunalsontario.ca/ltb/e-file/ ↗</a>
+        <a class="tap-link" href="https://tribunalsontario.ca/ltb/e-file/" target="_blank" rel="noopener noreferrer" style="font-size:14px">File L3 or L9 online at tribunalsontario.ca/ltb/e-file/ ↗</a>
       </div>`;
   } else if(formKey==='n13'){
     const termDate=nd.noticeDate?addDays(nd.noticeDate,120):'';
@@ -196,9 +196,9 @@ function noticeFormBodyHtml(formKey){
       <div class="dim" style="background:#F8F5EF;margin-top:10px">
         <b style="font-family:'Source Serif 4',serif">Key dates &amp; requirements</b>
         ${kd('Minimum termination date',termDate?fmtDate(termDate):null,'120 days, must be last day of rental period')}
-        <div class="note" style="margin:8px 0 4px;background:#FDE8E4;color:#7a1f12">⚠️ <b>Compensation required:</b> You must pay the tenant <b>${comp3}</b>, or offer a comparable replacement unit.</div>
+        <div class="note" style="margin:8px 0 4px;background:#FDE8E4;color:#7a1f12">${lineIcon('alert',16)} <b>Compensation required:</b> You must pay the tenant <b>${comp3}</b>, or offer a comparable replacement unit.</div>
         ${nd.workReason==='repair'?`<p style="font-size:14px;margin:4px 0">For repairs: you must have the necessary permits, and the work must genuinely require the unit to be vacant. The tenant has a <b>right of first refusal</b> to return when repairs are complete.</p>`:''}
-        <a href="https://tribunalsontario.ca/ltb/e-file/" target="_blank" rel="noopener noreferrer" style="font-size:12px">File your application online at tribunalsontario.ca/ltb/e-file/ ↗</a>
+        <a class="tap-link" href="https://tribunalsontario.ca/ltb/e-file/" target="_blank" rel="noopener noreferrer" style="font-size:14px">File your application online at tribunalsontario.ca/ltb/e-file/ ↗</a>
       </div>`;
   }
   return html;
