@@ -343,7 +343,7 @@ function buildNoticePdf(formKey){
 function downloadNoticePdf(formKey){
   const m=NOTICE_META[formKey];
   const doc=buildNoticePdf(formKey); if(!doc){ toast('PDF library not loaded'); return; }
-  const nm=(ui.noticeData&&ui.noticeData.tenantName?ui.noticeData.tenantName.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''):'tenant');
+  const nm=fileSlug(ui.noticeData&&ui.noticeData.tenantName,'tenant');
   doc.save(m.short.toLowerCase()+'-draft-'+nm+'-'+todayISO()+'.pdf');
   toast('Draft PDF downloaded — remember to file the official '+m.short+' form from Tribunals Ontario');
   recordNoticeDraft(formKey);

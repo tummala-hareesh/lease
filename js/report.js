@@ -66,7 +66,7 @@ function renderReport(el){
 }
 
 /* ======================= PDF ======================= */
-function pdfClean(s){ return String(s==null?'':s).replace(/[—–]/g,'-').replace(/[“”]/g,'"').replace(/[‘’]/g,"'").replace(/≥/g,'>=').replace(/·/g,'|').replace(/[^\x20-\x7E\xA0-\xFF\n]/g,''); }
+function pdfClean(s){ return String(s==null?'':s).replace(/[—–]/g,'-').replace(/[“”]/g,'"').replace(/[‘’]/g,"'").replace(/≥/g,'>=').replace(/·/g,'|').replace(/[\x00-\x09\x0B-\x1F\x7F]/g,''); }  // other scripts are drawn by js/pdf-unicode.js
 function buildPdf(m, JsPDF){
   const doc=new JsPDF({unit:'pt',format:'letter'}); const W=612,H=792,M=44,CW=W-2*M; let y=0;
   const INK=[28,43,57], MUT=[107,102,89], LINE=[201,194,179];
@@ -221,7 +221,7 @@ function downloadPdf(){
   const J = window.jspdf && window.jspdf.jsPDF;
   if(!J){ toast('PDF library did not load (offline?). Using Print instead.'); window.print(); return; }
   const doc=buildPdf(m,J);
-  const nm=(s.applicant.name||'applicant').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  const nm=fileSlug(s.applicant.name,'applicant');
   doc.save('screening-'+nm+'-'+todayISO()+'.pdf'); toast('PDF downloaded');
   sendPulse('report_downloaded'); askPulse(s);
 }

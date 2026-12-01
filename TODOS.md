@@ -20,11 +20,6 @@
 - **Context:** If wanted, add an `ltbNameTokens` in ltb-data.js with a test for "John Smith Jr" vs an order naming "John Smith".
 - **Effort:** S. **Priority:** P3.
 
-## Non-Latin names in PDFs
-- **What:** Embed a Unicode font subset so tenant names in Punjabi, Tamil, Chinese and other scripts print in the report, lease, notice and summary PDFs.
-- **Why:** `pdfClean` keeps Latin-1 only; other scripts are dropped from PDFs today.
-- **Effort:** M → S (CC). **Priority:** P2.
-
 ## Verify LTB form versions
 - **What:** Confirm on tribunalsontario.ca the current N4/N5/N12/N13/L1 versions and the reported Nov 30, 2026 cutover for old forms; update the notice drafts' wording if needed.
 - **Priority:** P1 (do before serving notices).
