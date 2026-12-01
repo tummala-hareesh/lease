@@ -116,6 +116,9 @@ input,select,textarea{font-size:16px}
 .nav-i:hover{background:var(--raised);border-left-color:var(--line)}
 .nav-i[aria-current=page]{background:var(--raised);border-left-color:var(--gold);font-weight:600}
 .nav-i:focus-visible,.tabs a:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
+/* Route changes move focus to the page heading for screen readers; the heading is not a control, so no ring. */
+h1[tabindex="-1"]:focus,h2[tabindex="-1"]:focus,h3[tabindex="-1"]:focus{outline:none}
+button:focus-visible,a:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .nav-n{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted)}
 .tabs{display:none}
 .page-h{font-size:22px;margin:0 0 12px}
