@@ -27,9 +27,9 @@ Warmth alongside authority. Not a government compliance portal. Not a startup Sa
 ### Type scale
 | Token | Size | Usage |
 |---|---|---|
-| --t-xs  | 11px | Mono labels, field labels, chip text, footnotes |
-| --t-sm  | 13px | Hints, secondary text, table cells, small buttons |
-| --t-md  | 15px | Body default |
+| --t-xs  | 12px | Mono labels, field labels, chip text, footnotes (the minimum: nothing smaller) |
+| --t-sm  | 14px | Hints, secondary text, table cells, small buttons |
+| --t-md  | 16px | Body default |
 | --t-lg  | 18px | Panel headings (h3) |
 | --t-xl  | 22px | Brand name, section headings (h2) |
 | --t-2xl | 28px | Display/hero text |
@@ -148,6 +148,12 @@ IBM Plex Mono, --t-xs, uppercase, letter-spacing .08em, color --muted.
 
 | Date | Decision | Rationale |
 |---|---|---|
+| 2026-11-30 | Text minimum 12px, body 16px; every button, field and pill at least 44px tall | Phone users after a stressful tenant call (design review F8) |
+| 2026-11-30 | Line SVG icons (stroke, currentColor) instead of emoji; Notices options show their form codes | Emoji clashed with the ink-and-paper direction; form numbers help landlords who already know them |
+| 2026-11-30 | Settings opens with "Your data" (backup stamp, export, import); realtor block folded | Data lives only in the browser, so backup is the one thing that must be findable |
+| 2026-11-30 | Every screening step shows the applicant's name, address and rent; one primary button per screen | Several applicants per unit: never act on the wrong one; the next step is never ambiguous |
+| 2026-11-30 | Full privacy explanation only on Documents (where files are added); one line elsewhere | Says it once, at the moment it matters |
+| 2026-11-30 | Footer text #A9B6C2 on ink (≈7:1); headings focused by route changes draw no outline | AA contrast for the trust line; no "broken box" on every tab change |
 | 2026-11-29 | Document risk check shows a band (low/medium/high) with points and evidence, worded "things to verify", never a fraud score | Honest about what software can tell; same rules for every applicant |
 | 2026-11-29 | Unit page = current tenancy, rent ledger, notices, history fold on one scroll | Monthly rent check in one tap from Rentals |
 | 2026-11-29 | Navigation: desktop sidebar Home · Rentals · Applicants · Notices · Settings; phone bottom tabs Home · Rentals · Applicants · Notices · More; `+ New` in the header | Notices one tap away in a stressful moment; Settings (owner profile, backup, privacy, support) moved out of the sidebar accordion |

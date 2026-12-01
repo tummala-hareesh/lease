@@ -220,7 +220,7 @@ function manualBannerHtml(s,key){
 
 /* ---------- section checklists (check marks) ---------- */
 const MK={ok:['✓','var(--green)'],warn:['!','var(--amber)'],bad:['✕','var(--red)'],todo:['○','#8a8576'],info:['i','var(--muted)']};
-function marksHtml(list){ return list.length?`<div class="marks" style="margin:8px 0">${list.map(c=>`<div style="display:flex;gap:8px;padding:2px 0;font-size:13.5px"><span style="flex:none;width:17px;height:17px;border-radius:9px;background:${MK[c.st][1]};color:#fff;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center">${MK[c.st][0]}</span><span>${esc(c.txt)}</span></div>`).join('')}</div>`:''; }
+function marksHtml(list){ return list.length?`<div class="marks" style="margin:8px 0">${list.map(c=>`<div style="display:flex;gap:8px;padding:2px 0;font-size:14px"><span style="flex:none;width:17px;height:17px;border-radius:9px;background:${MK[c.st][1]};color:#fff;font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center">${MK[c.st][0]}</span><span>${esc(c.txt)}</span></div>`).join('')}</div>`:''; }
 function sectionChecks(s,key){
   const D=s.docs||[], by=t=>D.filter(d=>d.type===t), out=[], add=(st,txt)=>out.push({st,txt}); const dm=DIMS.find(x=>x.key===key);
   const conf=s.docConfirm||{}; const status=dimStatus(s,key);
@@ -428,7 +428,7 @@ async function applyDocs(){
 /* ---------- panel ---------- */
 function privacyBannerHtml(){
   return `<div role="note" style="background:#E3EFE7;border:2px solid var(--green);border-radius:4px;padding:12px 14px;margin:0 0 12px">
-    <div style="font-weight:700;font-size:16px;color:#1f4a35">🔒 Your uploaded data stays in your browser at all times.</div>
+    <div style="font-weight:700;font-size:16px;color:#1f4a35;display:flex;align-items:center;gap:8px">${lineIcon('lock',18)}Your uploaded data stays in your browser at all times.</div>
     <div style="margin-top:4px"><b>Uploaded files are never transmitted to any server and the files themselves are never saved.</b> They are read on this device and discarded. Only the extracted fields (names, amounts, dates) are kept, in this browser's own storage on your device, until you delete the screening. They are not sent to us or anyone else.</div>
     <div class="hint" style="margin:6px 0 0">The only things that leave your device are public lookups that contain no applicant data: the employer's name and city for the web search, and downloads of the OCR and PDF tools and the public LTB catalogue.</div></div>`;
 }
@@ -442,7 +442,7 @@ function docCardHtml(s,d){
     else if(sp.t==='result') input=`<select onchange="setDocField('${d.id}','${sp.k}',this.value)"><option value="">not found</option>${Object.keys(RESULT_LABEL).map(k=>`<option value="${k}" ${d.f[sp.k]===k?'selected':''}>${RESULT_LABEL[k]}</option>`).join('')}</select>`;
     else if(sp.t==='freq') input=`<select onchange="setDocField('${d.id}','${sp.k}',this.value)"><option value="">not found</option>${Object.keys(FREQ_LABEL).map(k=>`<option value="${k}" ${d.f[sp.k]===k?'selected':''}>${FREQ_LABEL[k]}</option>`).join('')}</select>`;
     else input=`<input type="text" value="${esc(v==null?'':v)}" placeholder="not found" style="${(v==null||v==='')?'border-color:var(--amber)':''}" onchange="setDocField('${d.id}','${sp.k}',this.value)">`;
-    return `<div><div class="hint" style="margin:0 0 2px;text-transform:uppercase;font-size:11px;letter-spacing:.04em;display:flex;justify-content:space-between;gap:6px"><span>${esc(sp.l)}${sp.c?' *':''}</span><span>${c!=null?`<b style="color:${confColor(c)}">${c}%</b>`:''}</span></div>${input}${edited?`<div class="hint" style="margin:2px 0 0;color:var(--amber)">Edited by you (was ${esc(String(edited.from===''?'blank':edited.from))}) <a href="#" onclick="resetDocField('${d.id}','${sp.k}');return false">undo</a></div>`:''}</div>`;
+    return `<div><div class="hint" style="margin:0 0 2px;text-transform:uppercase;font-size:12px;letter-spacing:.04em;display:flex;justify-content:space-between;gap:6px"><span>${esc(sp.l)}${sp.c?' *':''}</span><span>${c!=null?`<b style="color:${confColor(c)}">${c}%</b>`:''}</span></div>${input}${edited?`<div class="hint" style="margin:2px 0 0;color:var(--amber)">Edited by you (was ${esc(String(edited.from===''?'blank':edited.from))}) <a href="#" onclick="resetDocField('${d.id}','${sp.k}');return false">undo</a></div>`:''}</div>`;
   }).join('');
   const marks=docChecks(s).filter(c=>c.ids.includes(d.id)).map(c=>({st:c.lvl,txt:c.txt}));
   const coll=DOC_ST.cardCollapsed.has(d.id);
@@ -522,13 +522,13 @@ function docChecklistHtml(s){
   const detail=r=>{ const D=(s.docs||[]).filter(d=>d.type===r.type); if(!D.length) return r.altHave?'covered':'added'; const f=D[0].f||{}; const n=D.length>1?D.length+' files · ':'';
     const m={id:()=>f.expiry?'expires '+f.expiry:'', paystub:()=>{ const ds=D.map(d=>d.f.payDate).filter(Boolean).sort(); return ds.length?'latest '+ds[ds.length-1]:''; }, credit:()=>(f.score!=null?'score '+f.score:'')+(f.reportDate?' · '+f.reportDate:''), bank:()=>f.periodStart?f.periodStart+' to '+f.periodEnd:'', letter:()=>f.employer||'', lease:()=>f.end?'ends '+f.end:'', noa:()=>f.year?'tax year '+f.year:'', t4:()=>f.year?'tax year '+f.year:'', osb:()=>(RESULT_LABEL[f.result]||'')+(f.date?' · '+f.date:''), court:()=>(RESULT_LABEL[f.result]||'')+(f.date?' · '+f.date:''), police:()=>(RESULT_LABEL[f.result]||'')+(f.date?' · '+f.date:'')};
     const x=(m[r.type]||(()=>''))(); return n+(x||'added'); };
-  const row=r=>{ const ok=r.have||r.altHave; const dot=`<span style="display:inline-flex;flex:none;width:18px;height:18px;border-radius:50%;border:2px solid ${ok?(r.low?'var(--amber)':'var(--green)'):'var(--line)'};background:${ok?(r.low?'var(--amber)':'var(--green)'):'#fff'};color:#fff;font-size:11px;font-weight:700;align-items:center;justify-content:center">${ok?(r.low?'!':'✓'):''}</span>`;
+  const row=r=>{ const ok=r.have||r.altHave; const dot=`<span style="display:inline-flex;flex:none;width:18px;height:18px;border-radius:50%;border:2px solid ${ok?(r.low?'var(--amber)':'var(--green)'):'var(--line)'};background:${ok?(r.low?'var(--amber)':'var(--green)'):'#fff'};color:#fff;font-size:12px;font-weight:700;align-items:center;justify-content:center">${ok?(r.low?'!':'✓'):''}</span>`;
     const uploadBtn=`<label style="display:inline-flex;align-items:center;gap:3px;padding:3px 8px;font-size:12px;font-weight:600;border:1px solid var(--ink);border-radius:3px;cursor:pointer;background:${ok?'transparent':'var(--ink)'};color:${ok?'var(--ink)':'#F8F5EF'};white-space:nowrap;flex-shrink:0">${ok?'Add more':'Upload'}<input type="file" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.bmp,application/pdf,image/*" style="display:none" onchange="readDocFilesTab(this.files,'${r.type}');this.value=''"></label>`;
     return `<li style="display:flex;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line)">${dot}<span style="${ok?'':'font-weight:600'};flex:1;min-width:0">${esc(short[r.type]||r.name)}</span><span class="hint" style="margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px">${ok?(r.low?'check it · ':'')+esc(detail(r)):esc(r.feeds.map(k=>DIM_NAME[k]).join(', '))}</span>${uploadBtn}</li>`; };
   return `<div class="doclist" style="margin:10px 0 14px;border:1px solid var(--line);border-radius:4px;background:#fff;padding:10px 12px">
     <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px"><b>Must-have documents</b><span class="badge" style="margin:0">${haveN} of ${need.length} added</span></div>
     <ul style="list-style:none;margin:0;padding:0">${need.map(row).join('')}</ul>
-    <details style="margin-top:8px"><summary style="cursor:pointer;font-size:13px;color:var(--muted)">Also helpful (${more.length})</summary><ul style="list-style:none;margin:4px 0 0;padding:0">${more.map(r=>{ const ok=r.have||r.altHave; const dot=`<span style="display:inline-flex;flex:none;width:14px;height:14px;border-radius:50%;border:2px solid ${ok?'var(--green)':'var(--line)'};background:${ok?'var(--green)':'#fff'};color:#fff;font-size:9px;font-weight:700;align-items:center;justify-content:center">${ok?'✓':''}</span>`; return `<li style="display:flex;gap:8px;align-items:center;padding:4px 0">${dot}<span style="flex:1">${esc(short[r.type]||r.name)}</span><span class="hint" style="margin:0">${ok?esc(detail(r)):esc(r.feeds.map(k=>DIM_NAME[k]).join(', '))}</span></li>`; }).join('')}</ul></details></div>`;
+    <details style="margin-top:8px"><summary style="cursor:pointer;font-size:14px;color:var(--muted)">Also helpful (${more.length})</summary><ul style="list-style:none;margin:4px 0 0;padding:0">${more.map(r=>{ const ok=r.have||r.altHave; const dot=`<span style="display:inline-flex;flex:none;width:14px;height:14px;border-radius:50%;border:2px solid ${ok?'var(--green)':'var(--line)'};background:${ok?'var(--green)':'#fff'};color:#fff;font-size:12px;font-weight:700;align-items:center;justify-content:center">${ok?'✓':''}</span>`; return `<li style="display:flex;gap:8px;align-items:center;padding:4px 0">${dot}<span style="flex:1">${esc(short[r.type]||r.name)}</span><span class="hint" style="margin:0">${ok?esc(detail(r)):esc(r.feeds.map(k=>DIM_NAME[k]).join(', '))}</span></li>`; }).join('')}</ul></details></div>`;
 }
 function docsPanelHtml(s){
   const D=s.docs||[]; const conf=s.docConfirm||{};
@@ -558,13 +558,13 @@ function docsPanelHtml(s){
     return cards+xchk+inc;
   })();
 
-  return `<div class="panel"><div class="sec-no">3 · Documents</div><h3>Read documents automatically</h3>
+  return `<div class="panel"><div class="sec-no">2 · Documents</div><h2 class="panel-h">Read documents automatically</h2>
     ${privacyBannerHtml()}
     <p class="hint">Upload each document using the button on its tab. Photos and scanned PDFs are read with OCR in-browser — nothing leaves your device.</p>
     ${docNavHtml(s)}
     <div style="display:flex;align-items:center;gap:8px;margin:8px 0 4px;flex-wrap:wrap">
       ${tab!=='all'?uploadRow:''}
-      <div ondragover="event.preventDefault()" ondrop="onDocDrop(event)" style="flex:1;min-width:160px;border:1px dashed var(--line);border-radius:4px;padding:6px 12px;font-size:13px;color:var(--muted);text-align:center">Drag &amp; drop here</div>
+      <div ondragover="event.preventDefault()" ondrop="onDocDrop(event)" style="flex:1;min-width:160px;border:1px dashed var(--line);border-radius:4px;padding:6px 12px;font-size:14px;color:var(--muted);text-align:center">Drag &amp; drop here</div>
       <span class="badge" style="white-space:nowrap">${D.length}/${MAX_DOCS} docs</span>
     </div>
     <div id="docBusy" class="hint" style="min-height:18px">${DOC_ST.busy?'Reading...':''}</div>
@@ -575,7 +575,7 @@ function docsPanelHtml(s){
       <p class="hint">Documents show what the applicant provided. ID photo comparison is your own verification step — the app won't mark Identity clear without it.</p>
       <div class="actions noprint"><button class="primary" onclick="applyDocs()">Apply to the checks below</button></div></div>`:''}
     ${DOC_ST.applied.length?`<div class="note"><b>Applied:</b><ul style="margin:4px 0 0;padding-left:18px">${DOC_ST.applied.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
-    <details style="margin-top:10px"><summary style="cursor:pointer;font-size:13px;color:var(--muted)">Document checklist</summary>${docChecklistHtml(s)}</details>
+    <details style="margin-top:10px"><summary style="cursor:pointer;font-size:14px;color:var(--muted)">Document checklist</summary>${docChecklistHtml(s)}</details>
   </div>`;
 }
 

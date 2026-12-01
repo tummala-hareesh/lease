@@ -14,12 +14,6 @@
 - **Context:** Deferred in /plan-eng-review 2026-11-29 (E-D1). Phase 1 uses classic scripts; new v2 views already use delegation, so this finishes the old views (screening stepper, report, agreement).
 - **Effort:** L (human) → M (CC). **Priority:** P3. **Depends on:** Phase 1 complete.
 
-## Raise small text on legacy screens
-- **What:** Bring old screens' 12–13px text (100 uses) and 15px body to the new 16px body scale.
-- **Why:** Readability on phones; new Phase 1 screens already use 16px, so old screens will look inconsistent.
-- **Context:** Deferred in /plan-design-review 2026-11-29. Do it with the ES-modules/CSP pass that touches the same views.
-- **Effort:** M → S (CC). **Priority:** P3. **Depends on:** Phase 1.
-
 ## LTB name search ignores name suffixes (Jr, Sr, II, III)
 - **What:** Decide whether the LTB order search should drop suffixes like "Jr" before matching first/last names.
 - **Why:** `js/ltb-data.js` once had its own `nameTokens` that dropped them, but `js/extract.js`'s version always overrode it, so LTB search has always kept suffixes. Found by the duplicate-name test in the file split (2026-11-29).
