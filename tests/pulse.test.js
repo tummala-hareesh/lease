@@ -127,12 +127,9 @@ test('only INCR on allowed keys ever reaches the store', async () => {
   assert.ok(store.calls.every(c => c[0] === 'INCR'));
 });
 
-// The app side: the payload builder lives between two markers in index.html.
+// The app side: the payload builder is the pure module js/pulse-rules.js.
 function loadPulseClient() {
-  const html = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
-  const a = html.indexOf('/* ---------- usage pulse ---------- */'), b = html.indexOf('/* ---------- end usage pulse ---------- */');
-  if (a < 0 || b <= a) throw new Error('usage pulse markers not found in index.html');
-  return vm.runInNewContext(html.slice(a, b) + '\n;({pulsePayload});', {}, { filename: 'index.html#pulse' });
+  return require(path.join(__dirname, '..', 'js', 'pulse-rules.js'));
 }
 
 test('app payload carries only event and answer', () => {
