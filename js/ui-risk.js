@@ -30,6 +30,6 @@ function downloadRealtorPdf(){
   const s=cur(); if(!s) return; let m;
   try{ m=realtorSummary(realtorInput(s)); }catch(e){ toast(e.message); if(e.code==='agent_required') go('settings',{ownerTab:'edit'}); return; }
   const J=window.jspdf&&window.jspdf.jsPDF; if(!J){ toast('PDF library did not load (offline?).'); return; }
-  const nm=(s.applicant.name||'applicant').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  const nm=fileSlug(s.applicant.name,'applicant');
   buildRealtorPdf(m,J).save('summary-'+nm+'-'+todayISO()+'.pdf'); toast('Summary PDF downloaded');
 }

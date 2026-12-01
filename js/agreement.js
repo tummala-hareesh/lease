@@ -567,7 +567,7 @@ function downloadLeasePdf(){
   const hadTenancy=!!s.tenancyId; const t=ensureTenancyForScreening(data,s,uid);
   save(); renderList(); render();
   if(t&&!hadTenancy) toast('Added to Rentals: '+(s.rental.property||'rental'));
-  const nm=(s.applicant.name||'tenant').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  const nm=fileSlug(s.applicant.name,'tenant');
   doc.save('lease-'+nm+'-'+todayISO()+'.pdf'); toast('Lease PDF downloaded');
   sendPulse('lease_downloaded');
 }
