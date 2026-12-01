@@ -14,8 +14,11 @@ function riskCardHtml(s){
 function agentOf(){ return (data.settings&&data.settings.agent)||{}; }
 function agentPanelHtml(){
   const a=agentOf(); const f=(k,l,t)=>`<div class="field"><label for="ag-${k}">${l}</label><input id="ag-${k}" type="${t||'text'}" value="${esc(a[k]||'')}" onchange="setAgent('${k}',this.value)"></div>`;
-  return `<div class="panel"><div class="sec-no">For realtors (optional)</div><p class="hint" style="margin:4px 0 8px">Fill this in to give landlord clients a one-page summary of an applicant's checks. Your name, registration and brokerage go on it, as RECO requires.</p>
-    ${f('name','Your name')}${f('reco','RECO registration number')}${f('brokerage','Brokerage name')}<div class="row">${f('phone','Phone','tel')}${f('email','Email','email')}</div></div>`;
+  const filled=Object.values(a).some(v=>v);
+  return `<details class="panel"${filled?' open':''}>
+    <summary class="panel-sum"><span class="panel-h">For realtors</span> <span class="hint">· optional one-page summary for a landlord client</span></summary>
+    <p class="hint" style="margin:8px 0">Your name, registration and brokerage go on the summary, as RECO requires.</p>
+    ${f('name','Your name')}${f('reco','RECO registration number')}${f('brokerage','Brokerage name')}<div class="row">${f('phone','Phone','tel')}${f('email','Email','email')}</div></details>`;
 }
 function setAgent(k,v){ if(!data.settings) data.settings={}; data.settings.agent=Object.assign({},agentOf(),{[k]:String(v).trim().slice(0,120)}); save(); }
 function realtorInput(s){

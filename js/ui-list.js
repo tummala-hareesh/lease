@@ -21,11 +21,11 @@ function settingsPageHtml(){
   const activeId=data.owner._id||null;
   let ownerBody='';
   {
-    const tabBtn=(t,lbl)=>`<button class="small ${tab===t?'primary':''}" style="border-radius:12px" onclick="ui.ownerTab='${t}';renderList()">${lbl}</button>`;
+    const tabBtn=(t,lbl)=>`<button class="small ${(tab==='saved'?'saved':'edit')===t?'primary':''}" style="border-radius:12px" onclick="ui.ownerTab='${t}';renderList()">${lbl}</button>`;
     ownerBody=`<div style="margin-top:10px;border-top:1px solid var(--line);padding-top:10px">
-      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">${tabBtn('edit','Active')}&nbsp;${tabBtn('saved','Saved ('+data.ownerProfiles.length+')')}&nbsp;${tabBtn('backup','Backup')}</div>`;
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">${tabBtn('edit','Active')}&nbsp;${tabBtn('saved','Saved ('+data.ownerProfiles.length+')')}</div>`;
 
-    if(tab==='edit'){
+    if(tab!=='saved'){
       const savedAt=o._savedAt?`<span style="color:var(--green);font-size:12px;font-weight:600">✓ Saved ${esc(fmtDT(o._savedAt))}</span>`:'';
       ownerBody+=ownerActiveForm(o,
         `<button id="owner-save-btn" class="small primary" onclick="saveOwnerProfile()" ${ownerSet?'':'disabled'}>Save to profiles</button>${savedAt}`
@@ -64,21 +64,26 @@ function settingsPageHtml(){
         }).join('');
       }
 
-    } else if(tab==='backup'){
-      ownerBody+=backupTabHtml()+`
-      <div style="margin-top:12px;border-top:1px solid var(--line);padding-top:10px">
-        <div class="sec-no">Privacy</div>
-        <label class="consent" style="margin-top:4px"><input type="checkbox" ${pulseOn()?'checked':''} onchange="setPulse(this.checked)"> Anonymous usage counts</label>
-        <p class="hint" style="margin:4px 0 0">Sends only "a report, lease or notice was downloaded" and your answer to one optional question, counted per month. Never applicant or personal data.</p>
-      </div>`;
     }
     ownerBody+=`</div>`;
   }
   return `<h1 class="page-h">Settings</h1>
-  <div class="panel"><div class="sec-no">Owner profile</div><div style="font-weight:600;margin:2px 0 0">${ownerSet?esc(o.name||'(name not set)'):'Not set: add your details'}</div>${ownerSet&&o.address?`<div class="hint" style="margin:0">${esc(o.address)}</div>`:''}${ownerBody}</div>
-  <div class="panel"><div class="sec-no">Guides</div><div class="rowlist" style="margin-top:6px"><a class="r" href="/guides/n4-7-day-rule" style="color:inherit"><div class="t">Your N4 now gives the tenant 7 days</div><span>→</span></a><a class="r" href="/guides/spot-fake-documents" style="color:inherit"><div class="t">15 signs a rental document was edited</div><span>→</span></a></div></div>
+  ${yourDataPanelHtml()}
+  <div class="panel"><h2 class="panel-h">Owner profile</h2><div style="font-weight:600;margin:2px 0 0">${ownerSet?esc(o.name||'(name not set)'):'Not set: add your details'}</div>${ownerSet&&o.address?`<div class="hint" style="margin:0">${esc(o.address)}</div>`:''}${ownerBody}</div>
   ${agentPanelHtml()}
-  <div class="panel"><div class="sec-no">Support LEASE</div><p class="hint" style="margin:4px 0 8px">LEASE is free and has no ads. If it saved you a paid check, you can chip in.</p><a href="https://www.buymeacoffee.com/haritum1989" target="_blank" rel="noopener">Buy me a coffee ↗</a></div>`;
+  <p class="hint" style="margin:8px 0 0">LEASE is free and has no ads. If it saved you a paid check, you can <a href="https://www.buymeacoffee.com/haritum1989" target="_blank" rel="noopener">chip in ↗</a>.</p>`;
+}
+function yourDataPanelHtml(){
+  const age=backupAgeDays(data.lastBackupAt||null);
+  const stale=age===null||age>30;
+  const stamp=age===null?'Never backed up':(age===0?'Backed up today':'Backed up '+age+' day'+(age===1?'':'s')+' ago');
+  return `<section class="panel" id="your-data" aria-labelledby="your-data-h">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:8px"><h2 class="panel-h" id="your-data-h">Your data</h2><span class="stamp"${stale?'':' style="border-color:var(--green);color:var(--green)"'}>${esc(stamp)}</span></div>
+    ${backupTabHtml()}
+    <div style="margin-top:12px;border-top:1px solid var(--line);padding-top:10px">
+      <label class="consent" style="margin-top:4px"><input type="checkbox" ${pulseOn()?'checked':''} onchange="setPulse(this.checked)"> Send anonymous usage counts</label>
+      <p class="hint" style="margin:4px 0 0">Only "a report, lease or notice was downloaded" and your answer to one optional question, counted per month. Never applicant or personal data.</p>
+    </div></section>`;
 }
 const NAV_ITEMS=[['home','#/home','Home'],['rentals','#/rentals','Rentals'],['applicants','#/applicants','Applicants'],['notices','#/notices','Notices'],['settings','#/settings/edit','Settings']];
 function renderNav(){
@@ -179,8 +184,6 @@ function deleteOwnerProfile(id){
   ui.editingProfileId=null; save(); renderList(); toast('Profile deleted');
 }
 function backupTabHtml(){
-  const age=backupAgeDays(data.lastBackupAt||null);
-  const last=age===null?'Never backed up':(age===0?'Last backup today':'Last backup '+age+' day'+(age===1?'':'s')+' ago');
   const pending=ui.pendingImport?`<div style="margin-top:10px;border-top:1px solid var(--line);padding-top:10px">
       <div class="sec-no">Unlock backup</div>
       <p class="hint" style="margin:4px 0 8px">${esc(ui.pendingImport.name)} is encrypted. Enter the passphrase you chose when you made it.</p>
@@ -188,13 +191,13 @@ function backupTabHtml(){
       <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="small primary" onclick="importEncryptedBackup()">Unlock and import</button><button class="small" onclick="ui.pendingImport=null;renderList()">Cancel</button></div>
     </div>`:'';
   const rescue=storeReadOnly?`<div class="note" style="margin-bottom:10px;border-left:4px solid var(--red)"><b>Your saved data could not be read.</b> Nothing was deleted. Export it as it is stored, then import a backup or contact support.<div style="margin-top:6px"><button class="small primary" onclick="exportStoredRaw()">Export saved data as stored</button></div></div>`:'';
-  return rescue+`<p class="hint" style="margin-bottom:8px">Everything is saved only in this browser. A backup file lets you restore it on a new phone or computer, or after clearing your browser. <b>${esc(last)}.</b></p>
+  return rescue+`<p class="hint" style="margin-bottom:8px">Everything is saved only in this browser. A backup file is the only way to restore it on a new phone or computer, or after clearing your browser.</p>
       <div class="field"><label for="bk-pass">Passphrase (at least 8 characters)</label><input id="bk-pass" type="password" autocomplete="new-password"></div>
       <div class="field"><label for="bk-pass2">Type it again</label><input id="bk-pass2" type="password" autocomplete="new-password"></div>
       <p class="hint" style="margin:0 0 8px">If you forget the passphrase the backup cannot be opened. Nobody can recover it.</p>
       <div style="display:flex;flex-direction:column;gap:8px">
         <button class="small primary" onclick="exportEncryptedBackup()">Export encrypted backup</button>
-        <label class="small" style="display:inline-block;padding:4px 9px;font-size:14px;border:1px solid var(--ink);border-radius:3px;cursor:pointer;text-align:center">Import backup<input type="file" accept=".json,application/json" style="display:none" onchange="importBackup(this.files[0]);this.value=''"></label>
+        <label class="small" style="display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 12px;font-size:14px;border:1px solid var(--ink);border-radius:3px;cursor:pointer">Import backup<input type="file" accept=".json,application/json" style="display:none" onchange="importBackup(this.files[0]);this.value=''"></label>
         <button class="small" style="border-color:var(--line);color:var(--muted)" onclick="exportBackup()">Export without encryption (readable file with applicant details)</button>
       </div>${pending}`;
 }
