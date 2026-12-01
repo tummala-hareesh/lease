@@ -125,7 +125,29 @@ function unitPageHtml(u){
     ten+=`<div class="panel"><div class="sec-no">Notices drafted</div>${ns.length?`<div class="rowlist">${ns.slice().reverse().map(n=>`<div class="r"><div class="t">${esc(n.form.toUpperCase())}</div><div class="m">Dated ${esc(fmtDate(n.noticeDate))}${n.terminationDate?' · termination '+esc(fmtDate(n.terminationDate)):''}</div></div>`).join('')}</div>`:'<p class="hint">None yet.</p>'}</div>`;
   }
   const hist=past.length?`<details class="panel"><summary class="sec-no" style="cursor:pointer">History (${past.length})</summary><div class="rowlist" style="margin-top:6px">${past.map(x=>`<div class="r"><div><div class="t">${esc(x.tenants.map(y=>y.name).join(', '))}</div><div class="m">${esc(fmtDate(x.start))} – ${x.endedOn?esc(fmtDate(x.endedOn)):'(upcoming)'}</div></div></div>`).join('')}</div></details>`:'';
-  return head+ten+hist;
+  return head+ten+(t?'':unitApplicantsHtml(u))+hist;
+}
+// Applicants for one unit, side by side (#19). Only the locked-criteria results and red flags: no scores, income or
+// other personal details, and no ranking. Applicants stay in the order they were added.
+function unitApplicantsHtml(u){
+  const ss=(data.screenings||[]).filter(s=>s.unitId===u.id&&!s.leaseOnly).sort((a,b)=>(a.createdAt||'')<(b.createdAt||'')?-1:1);
+  if(!ss.length) return '';
+  const rows=ss.map(s=>{ const e=evaluate(s); return {s, e, st:Object.fromEntries(DIMS.map(d=>[d.key,dimStatus(s,d.key)]))}; });
+  const chip=v=>`<span class="chip c-${esc(v)}">${esc(STATUS_LABEL[v]||v)}</span>`;
+  const out=r=>esc(OUTCOME_LABEL[r.e.final]||'');
+  const flags=r=>r.e.flags.length?`${r.e.flags.length} · ${esc(r.e.flags.join(', '))}`:'None';
+  const name=r=>`<a href="#" onclick="openScreening('${esc(r.s.id)}');return false">${esc(r.s.applicant.name||'Unnamed applicant')}</a>`;
+  const table=`<div class="tablewrap cmp-table"><table><thead><tr><th></th>${rows.map(r=>`<th>${name(r)}</th>`).join('')}</tr></thead><tbody>
+    <tr><td><b>Result</b></td>${rows.map(r=>`<td><b>${out(r)}</b></td>`).join('')}</tr>
+    ${DIMS.map(d=>`<tr><td>${esc(d.short)}</td>${rows.map(r=>`<td>${chip(r.st[d.key])}</td>`).join('')}</tr>`).join('')}
+    <tr><td>Red flags</td>${rows.map(r=>`<td>${flags(r)}</td>`).join('')}</tr></tbody></table></div>`;
+  const cards=`<div class="cmp-cards">${rows.map(r=>`<div class="cmp-card"><div class="t">${name(r)}</div>
+    <div class="rowlist"><div class="r"><div class="m">Result</div><div class="t">${out(r)}</div></div>
+    ${DIMS.map(d=>`<div class="r"><div class="m">${esc(d.short)}</div><div>${chip(r.st[d.key])}</div></div>`).join('')}
+    <div class="r"><div class="m">Red flags</div><div>${flags(r)}</div></div></div></div>`).join('')}</div>`;
+  return `<div class="panel"><h2 class="panel-h">Applicants for this unit</h2>
+    <p class="hint" style="margin:4px 0 10px">Compared only on the criteria you locked and red flags. Screenings started from this unit appear here.</p>
+    ${table}${cards}</div>`;
 }
 function screenForUnit(unitId){
   const u=data.units.find(x=>x.id===unitId); if(!u) return;
