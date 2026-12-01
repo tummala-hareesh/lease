@@ -1,5 +1,4 @@
 /* ======================= CONFIG ======================= */
-const STORE_KEY = 'tenantScreening:v1';
 const REASONS = {
   credit_below_threshold:'Credit score below the minimum set in the locked criteria',
   income_insufficient:'Owner assessed that income does not cover the rent',
