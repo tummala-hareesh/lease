@@ -60,8 +60,16 @@ async function loadLtbFile(file){
 }
 async function initLtbMeta(){ try{ LTB.meta=(await idbGet('ltbMeta'))||null; if(LTB.meta) render(); }catch(e){} }
 function normText(s){ return String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase(); }
-// nameTokens comes from extract.js. An LTB-only version that also dropped Jr/Sr/II/III was defined here but was
-// always overridden by the later one in the single-file build, so it never ran. Removed in the split; see TODOS.md.
+// LTB search ignores name suffixes so "John Smith Jr" is searched as John Smith (not surname "Jr"), and an order
+// for "John Smith Jr" matches applicant "John Smith". A suffix difference is flagged: it could be a relative (#23).
+const NAME_SUFFIXES=new Set(['jr','sr','ii','iii','iv']);
+function ltbNameTokens(x){ return nameTokens(x).map(t=>t.replace(/\.$/,'')).filter(t=>t&&!NAME_SUFFIXES.has(t)); }
+function nameSuffix(x){ const s=nameTokens(x).map(t=>t.replace(/\.$/,'')).filter(t=>NAME_SUFFIXES.has(t)); return s.length?s[s.length-1]:''; }
+function suffixNote(appName,orderName){
+  const a=nameSuffix(appName), o=nameSuffix(orderName); if(a===o) return '';
+  const show=x=>x?(x.length<=2?x[0].toUpperCase()+x.slice(1):x.toUpperCase()):'none';
+  return 'Order says '+show(o)+', applicant '+show(a)+': could be a relative';
+}
 function addrParts(a){ const t=normText(a).replace(/[^a-z0-9\s]/g,' ').split(/\s+/).filter(Boolean); const num=t.find(x=>/^\d+[a-z]?$/.test(x)); const st=t.find(x=>/^[a-z]{3,}$/.test(x)&&!['unit','apt','suite','street','avenue','road','drive'].includes(x)); return {num,st,tokens:new Set(t)}; }
 function addrMatch(appAddr,recAddrs){ const a=addrParts(appAddr); if(!a.num||!a.st) return false; return recAddrs.some(r=>{ if(!r) return false; const p=addrParts(r); return p.tokens.has(a.num)&&p.tokens.has(a.st); }); }
 function classifyApp(text){
@@ -72,17 +80,17 @@ function classifyApp(text){
   return {kind, arrears:/\bL\s?-?(1|9|10)\b/i.test(t)};
 }
 function searchLtb(records,name,address){
-  const t=nameTokens(name); if(t.length<2) return {error:'Enter the applicant\'s first and last name first.'};
+  const t=ltbNameTokens(name); if(t.length<2) return {error:'Enter the applicant\'s first and last name first.'};
   const first=t[0], last=t[t.length-1]; const out=[];
   for(const r of records){
-    let role=null;
+    let role=null, note='';
     for(const [k,lab] of [['t','Tenant'],['ft','Former tenant'],['st','Sub-tenant'],['oc','Occupant']]){
       const v=r[k]; if(!v) continue; const nv=normText(v); if(!nv.includes(first)||!nv.includes(last)) continue;
-      const set=new Set(nameTokens(v)); if(set.has(first)&&set.has(last)){ role=lab; break; }
+      const set=new Set(ltbNameTokens(v)); if(set.has(first)&&set.has(last)){ role=lab; note=suffixNote(name,v); break; }
     }
     if(!role) continue;
     const c=classifyApp(r.at+' '+r.ap);
-    out.push({file:r.f,appType:r.at||r.ap,date:r.d,address:r.ua||r.ca,role,addressMatch:addrMatch(address,[r.ua,r.ca]),kind:c.kind,arrears:c.arrears,url:r.u});
+    out.push({file:r.f,appType:r.at||r.ap,date:r.d,address:r.ua||r.ca,role,addressMatch:addrMatch(address,[r.ua,r.ca]),kind:c.kind,arrears:c.arrears,url:r.u,suffixNote:note});
   }
   return {matches:out};
 }
@@ -128,7 +136,7 @@ function ltbPanelHtml(s){
     <button class="primary" ${(!m||LTB.busy)?'disabled':''} onclick="runLtbCheck()">Run LTB check for ${esc(s.applicant.name||'applicant')}</button>`;
   if(a){
     h+=`<div style="margin-top:12px"><span class="chip ${a.flagged?'c-concern':'c-clear'}">${a.flagged?'Flagged':'No adverse match'}</span> <span class="badge">${esc(fmtDT(a.ranAt))}</span><p style="margin:6px 0">${esc(a.summary)}</p>`;
-    if(a.matches.length) h+=`<div class="tablewrap"><table><thead><tr><th>File</th><th>Application</th><th>Date</th><th>Role</th><th>Address</th><th>Match</th><th></th></tr></thead><tbody>${a.matches.map(x=>`<tr><td>${esc(x.file)}</td><td>${esc(x.appType)}${x.arrears?' <span class="chip c-concern">arrears</span>':''}</td><td>${esc(x.date)}</td><td>${esc(x.role)}</td><td>${esc(x.address)}</td><td>${x.addressMatch?'Name + address':'Name only'}</td><td>${x.url?`<a href="${esc(x.url)}" target="_blank" rel="noopener">PDF ↗</a>`:''}</td></tr>`).join('')}</tbody></table></div>${a.total>a.matches.length?`<p class="hint">Showing ${a.matches.length} of ${a.total}.</p>`:''}`;
+    if(a.matches.length) h+=`<div class="tablewrap"><table><thead><tr><th>File</th><th>Application</th><th>Date</th><th>Role</th><th>Address</th><th>Match</th><th></th></tr></thead><tbody>${a.matches.map(x=>`<tr><td>${esc(x.file)}</td><td>${esc(x.appType)}${x.arrears?' <span class="chip c-concern">arrears</span>':''}</td><td>${esc(x.date)}</td><td>${esc(x.role)}</td><td>${esc(x.address)}</td><td>${x.addressMatch?'Name + address':'Name only'}${x.suffixNote?`<div class="hint" style="margin:2px 0 0">${esc(x.suffixNote)}</div>`:''}</td><td>${x.url?`<a href="${esc(x.url)}" target="_blank" rel="noopener">PDF ↗</a>`:''}</td></tr>`).join('')}</tbody></table></div>${a.total>a.matches.length?`<p class="hint">Showing ${a.matches.length} of ${a.total}.</p>`:''}`;
     const rec=ltbRecommendation(a);
     h+=`<div class="note" style="${a.flagged?'':'background:#E4EEE8;color:#244634'}"><b>${rec.title}</b><ol style="margin:4px 0 0;padding-left:18px">${rec.steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div>
       <div class="sec-no" style="margin-top:8px">Where to search next</div>${searchLinksHtml()}</div>`;
