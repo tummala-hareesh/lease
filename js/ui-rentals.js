@@ -99,11 +99,11 @@ function unitPageHtml(u){
   const today=todayISO(), t=currentTenancy(data,u.id,today);
   const past=(data.tenancies||[]).filter(x=>x.unitId===u.id&&x!==t).sort((a,b)=>a.start<b.start?1:-1);
   const head=`<p style="margin:0 0 8px"><a href="#/rentals">← Rentals</a></p><h1 class="page-h">${esc(u.label)} · ${esc(propertyOf(u).address)}</h1>
-    <div style="margin-bottom:12px">${exemptSelect(u)}</div>`;
+    <div class="panel"><div class="sec-no">Unit details</div><div style="margin-top:8px;max-width:420px">${exemptSelect(u)}</div></div>`;
   let ten;
   if(!t){
     ten=`<div class="panel"><div class="sec-no">Tenancy</div><p style="margin:6px 0 10px">Vacant.</p>
-      <div class="actions"><button class="primary" onclick="ui.unitForm='tenancy';render()">Add the tenant</button><button onclick="screenForUnit('${esc(u.id)}')">Screen an applicant</button></div></div>`+(ui.unitForm==='tenancy'?tenancyForm(null,u.id):'');
+      ${ui.unitForm==='tenancy'?'':`<div class="actions"><button class="primary" onclick="ui.unitForm='tenancy';render()">Add the tenant</button><button onclick="screenForUnit('${esc(u.id)}')">Screen an applicant</button></div>`}</div>`+(ui.unitForm==='tenancy'?tenancyForm(null,u.id):'');
   } else {
     const st=tenancyStatus(t,today), rent=rentOn(t,today);
     const kv=(k,v)=>`<div class="r"><div class="m">${k}</div><div class="t" style="text-align:right">${v}</div></div>`;

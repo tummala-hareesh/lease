@@ -14,6 +14,14 @@ function stepInfo(s){
   };
 }
 function smartStep(s){ const i=stepInfo(s); if(!s.applicant.name||!s.rental.property||!s.criteria.lockedAt) return 1; if(i[3].c===''||i[3].c==='part') return (s.docs||[]).length?3:2; return 4; }
+const LINE_ICONS={
+  rent:'<rect x="3" y="6" width="18" height="12" rx="1"/><circle cx="12" cy="12" r="2.5"/><path d="M6 9v6M18 9v6"/>',
+  damage:'<path d="M3 21h18"/><path d="M5 21V9l7-5 7 5v12"/><path d="M10 21v-6h4v6"/><path d="M14 9l-3 3"/>',
+  home:'<path d="M4 10l8-6 8 6v10H4z"/><path d="M10 14h4M12 12l2 2-2 2"/>',
+  calendar:'<rect x="4" y="5" width="16" height="16" rx="1"/><path d="M4 10h16M9 3v4M15 3v4M8 14h2M14 14h2M8 17h2"/>',
+  lock:'<rect x="4" y="11" width="16" height="10" rx="1"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'
+};
+function lineIcon(name,size){ const z=size||24; return `<svg width="${z}" height="${z}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${LINE_ICONS[name]}</svg>`; }
 function stepperHtml(s){
   const i=stepInfo(s);
   return `<ol class="steps" role="list">${STEPS.map(st=>`<li><button class="stbtn ${i[st.n].c} ${ui.step===st.n?'on':''}" aria-current="${ui.step===st.n?'step':'false'}" onclick="goStep(${st.n})"><span class="n">${i[st.n].c==='done'?'✓':(i[st.n].c==='skip'?'–':st.n)}</span> <span class="l">${st.l}</span><span class="s">${esc(i[st.n].t)}</span></button></li>`).join('')}</ol>`;

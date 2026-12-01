@@ -428,7 +428,7 @@ async function applyDocs(){
 /* ---------- panel ---------- */
 function privacyBannerHtml(){
   return `<div role="note" style="background:#E3EFE7;border:2px solid var(--green);border-radius:4px;padding:12px 14px;margin:0 0 12px">
-    <div style="font-weight:700;font-size:16px;color:#1f4a35">🔒 Your uploaded data stays in your browser at all times.</div>
+    <div style="font-weight:700;font-size:16px;color:#1f4a35;display:flex;align-items:center;gap:8px">${lineIcon('lock',18)}Your uploaded data stays in your browser at all times.</div>
     <div style="margin-top:4px"><b>Uploaded files are never transmitted to any server and the files themselves are never saved.</b> They are read on this device and discarded. Only the extracted fields (names, amounts, dates) are kept, in this browser's own storage on your device, until you delete the screening. They are not sent to us or anyone else.</div>
     <div class="hint" style="margin:6px 0 0">The only things that leave your device are public lookups that contain no applicant data: the employer's name and city for the web search, and downloads of the OCR and PDF tools and the public LTB catalogue.</div></div>`;
 }

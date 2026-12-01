@@ -103,6 +103,7 @@ function applicantsPageHtml(){
   return `<h1 class="page-h">Applicants</h1>
     <div class="actions" style="margin-bottom:12px"><button class="primary" onclick="newScreening()">+ New screening</button><button onclick="sampleScreening()">Try a sample</button></div>${list}`;
 }
+function privacyLineHtml(){ return `<p class="privacy-line">${lineIcon('lock',18)}<span>Stored in this browser only. Files you upload are read on this device and never sent anywhere.</span></p>`; }
 const HOME_BUCKETS=[['now','Needs you now','c-concern'],['month','This month','c-review'],['later','Coming up','c-unchecked']];
 function homePageHtml(){
   const today=todayISO();
@@ -115,7 +116,7 @@ function homePageHtml(){
         <div class="r"><div><div class="t">2 · Screen an applicant</div><div class="m">Upload their documents, lock your criteria, get a PDF decision report.</div></div><button class="primary" onclick="newScreening()">Start</button></div>
         <div class="r"><div><div class="t">3 · Not sure yet?</div><div class="m">Walk through a sample applicant first. You can delete it after.</div></div><button onclick="sampleScreening()">Try a sample</button></div>
       </div>
-      <div style="margin-top:16px">${privacyBannerHtml()}</div>`;
+      ${privacyLineHtml()}`;
   }
   const opts={outcomeOf:s=>evaluate(s).final, arrearsOf:t=>arrears(t,data.ledger||[],today)};
   const items=attentionItems(data,today,opts);
