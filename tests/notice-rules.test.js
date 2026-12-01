@@ -71,3 +71,45 @@ test('N12 with a termination date earlier than 60 days is flagged as too early',
   const c = R.n12Compensation({ noticeDate: '2026-12-01', termDate: '2027-01-15', who: 'landlord' });
   assert.equal(c.tooEarly, true);
 });
+
+// Issue #18: checked against the Tribunals Ontario operational update of 2026-09-21
+// (tribunalsontario.ca/2026/09/21/ltb-operational-update-legislative-changes-at-the-landlord-and-tenant-board-effective-september-21-2026/).
+test('LTB form cutover: old versions refused from 2026-11-30; rules checked 2026-12-01', () => {
+  assert.equal(R.FORMS_CUTOVER_DATE, '2026-11-30');
+  assert.equal(R.RULES_CHECKED_ON, '2026-12-01');
+});
+
+test('forms updated on 2026-09-21 include every form the app drafts except N7', () => {
+  for (const f of ['N4', 'N5', 'N8', 'N12', 'N13', 'L1', 'L2']) assert.ok(R.formUpdatedSep21(f), f);
+  assert.equal(R.formUpdatedSep21('N7'), false);
+});
+
+test('persistent late: rent received more than 7 days late, 3 times within 6 months', () => {
+  const rows = [
+    { due: '2026-01-01', paidOn: '2026-01-09' }, // 8 days late
+    { due: '2026-02-01', paidOn: '2026-02-08' }, // 7 days: not late
+    { due: '2026-03-01', paidOn: '2026-03-10' },
+    { due: '2026-06-01', paidOn: '2026-06-15' },
+  ];
+  const r = R.persistentLate(rows);
+  assert.deepEqual(r.late.map(x => x.due), ['2026-01-01', '2026-03-01', '2026-06-01']);
+  assert.equal(r.maxInSixMonths, 3);
+  assert.equal(r.meets, true);
+});
+
+test('persistent late: 3 late payments spread over more than 6 months do not meet the test', () => {
+  const rows = [
+    { due: '2026-01-01', paidOn: '2026-01-20' },
+    { due: '2026-04-01', paidOn: '2026-04-20' },
+    { due: '2026-07-01', paidOn: '2026-07-20' },
+  ];
+  const r = R.persistentLate(rows);
+  assert.equal(r.maxInSixMonths, 2);
+  assert.equal(r.meets, false);
+});
+
+test('persistent late: unpaid periods are not counted (that is an N4, not an N8)', () => {
+  const r = R.persistentLate([{ due: '2026-01-01', paidOn: '' }, { due: '2026-02-01' }]);
+  assert.equal(r.late.length, 0);
+  assert.equal(r.meets, false);
+});

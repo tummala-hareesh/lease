@@ -5,9 +5,16 @@ const NOTICE_META = {
   n7:        { short:'N7', title:'Notice to End Tenancy for Causing Serious Problems', cure:'No remedy period — serious safety issues only', officialUrl:'https://tribunalsontario.ca/ltb/forms/' },
   'n8-late': { short:'N8', title:'Notice to End Tenancy at End of Term — Persistent Late Payment', cure:'60 days notice; must be last day of rental period', officialUrl:'https://tribunalsontario.ca/ltb/forms/' },
   'n8-crowd':{ short:'N8', title:'Notice to End Tenancy at End of Term — Too Many Occupants', cure:'60 days notice; must be last day of rental period', officialUrl:'https://tribunalsontario.ca/ltb/forms/' },
-  n12:       { short:'N12', title:'Notice to End Tenancy Because Landlord, Purchaser or Family Member Requires the Unit', cure:'At least 60 days notice; 1 month\'s rent compensation unless own-use with 120+ days notice (Bill 60)', officialUrl:'https://tribunalsontario.ca/ltb/forms/' },
+  n12:       { short:'N12', title:'Notice to End Tenancy Because Landlord, Purchaser or Family Member Requires the Unit', cure:'At least 60 days notice; 1 month\'s rent compensation unless own-use (landlord or family, not for a purchaser) with 120+ days notice (Bill 60)', officialUrl:'https://tribunalsontario.ca/ltb/forms/' },
   n13:       { short:'N13', title:'Notice to End Tenancy Because Landlord Wants to Demolish, Repair or Convert', cure:'120 days notice + 3 months\' rent compensation required', officialUrl:'https://tribunalsontario.ca/ltb/forms/' }
 };
+
+// Shown on every notice: the LTB refuses old form versions from FORMS_CUTOVER_DATE (js/notice-rules.js).
+function noticeCutoverHtml(){
+  const forms=['N4','N5','N8','N12','N13','L1','L2'].filter(formUpdatedSep21); // the forms this app drafts or files
+  return `<p style="margin:8px 0 0"><b>Use the current form.</b> Tribunals Ontario updated ${esc(forms.join(', '))} on ${esc(fmtDate(BILL60_DATE))} and refuses older versions from ${esc(fmtDate(FORMS_CUTOVER_DATE))}. Download it fresh each time; do not reuse a saved copy.</p>
+    <span style="display:block;font-size:12px;color:var(--muted);margin-top:4px">Rules checked against Tribunals Ontario on ${esc(fmtDate(RULES_CHECKED_ON))}.</span>`;
+}
 
 const SERVICE_HINT='Count from the day the tenant receives it. If you mail it, it is deemed served 5 days after mailing; by courier, the next business day. Pick a termination date that allows for that.';
 
@@ -108,6 +115,20 @@ function noticeWizardHtml(){
   return html;
 }
 
+// N8 persistent late payment: the LTB test, and the count from the unit's rent ledger when the notice was started from a unit.
+function n8LateHtml(){
+  let check='';
+  const t=ui.noticeTenancyId&&(data.tenancies||[]).find(x=>x.id===ui.noticeTenancyId);
+  if(t){
+    const r=persistentLate(arrears(t,data.ledger||[],todayISO()).rows);
+    const n=r.late.length;
+    check=r.meets
+      ?`<div class="note" style="margin:8px 0 4px;border-left:4px solid var(--green)">✓ <b>From your rent ledger: ${n} late payment${n===1?'':'s'}</b>, ${r.maxInSixMonths} within 6 months. This meets the LTB test.</div>`
+      :`<div class="note" style="margin:8px 0 4px;background:#FDE8E4;color:#7a1f12">${lineIcon('alert',16)} <b>From your rent ledger: ${n} late payment${n===1?'':'s'}</b>, at most ${r.maxInSixMonths} within 6 months. This does not meet the LTB test yet.</div>`;
+  }
+  return `<p style="font-size:14px;margin:8px 0 4px">The LTB treats rent as <b>persistently late</b> when it is received <b>more than 7 days</b> after the due date, at least <b>3 times within 6 months</b>. A payment you applied to other money owed (such as arrears) does not count as late. List each late date.</p>${check}`;
+}
+
 function noticeFormBodyHtml(formKey){
   initNoticeData();
   const nd=ui.noticeData;
@@ -129,6 +150,7 @@ function noticeFormBodyHtml(formKey){
         ${kd('Termination date',termDate?fmtDate(termDate):null,n4Days(nd.noticeDate)+' days from notice date')}
         <p style="font-size:12px;color:var(--muted);margin:6px 0 0">${SERVICE_HINT}</p>
         <p style="font-size:14px;margin:8px 0 4px">The tenant must <b>pay in full</b> or vacate by the termination date. If they pay, this notice is void. If they don't, you may file an <b>L1 application</b> the following day.</p>
+        <p style="font-size:14px;margin:4px 0">At the L1 hearing, a tenant who wants to raise other issues must first pay you <b>half of the rent arrears</b> you claimed, at least 7 days before the hearing (applications filed on or after Sept 21, 2026).</p>
         <a class="tap-link" href="https://tribunalsontario.ca/ltb/e-file/" target="_blank" rel="noopener noreferrer" style="font-size:14px">File L1 online at tribunalsontario.ca/ltb/e-file/ ↗</a>
       </div>`;
   } else if(formKey==='n5'){
@@ -159,7 +181,7 @@ function noticeFormBodyHtml(formKey){
       <div class="dim" style="background:#F8F5EF;margin-top:10px">
         <b style="font-family:'Source Serif 4',serif">Key dates</b>
         ${kd('Minimum termination date',termDate?fmtDate(termDate):null,'60 days from notice, must be last day of a rental period')}
-        ${formKey==='n8-late'?`<p style="font-size:14px;margin:8px 0 4px">N8 for persistent late payment requires a <b>pattern</b> — the Board looks for repeated late payments, generally 3 or more times. Document the history thoroughly.</p>`:''}
+        ${formKey==='n8-late'?n8LateHtml():''}
         <a class="tap-link" href="https://tribunalsontario.ca/ltb/e-file/" target="_blank" rel="noopener noreferrer" style="font-size:14px">File L2 online at tribunalsontario.ca/ltb/e-file/ ↗</a>
       </div>`;
   } else if(formKey==='n12'){
@@ -217,6 +239,7 @@ function renderNotices(el){
       <h3 style="margin-bottom:6px">${esc(m.short)} — ${esc(m.title)}</h3>
       <div class="note" style="border-left:4px solid var(--amber);margin-bottom:14px">
         <b>Draft only.</b> Rules as of Sept 21, 2026 (Bill 60). Information, not legal advice. This document is a reference to help you prepare. The legally valid notice is the <b>official Tribunals Ontario form</b> — use the "Get Official Form" button below. File that form, not this one.
+        ${noticeCutoverHtml()}
       </div>
       <div id="notice-form-body">${noticeFormBodyHtml(ui.noticeForm)}</div>
       <div style="margin-top:20px;padding-top:14px;border-top:1px solid var(--line)">
@@ -327,7 +350,7 @@ function buildNoticePdf(formKey){
   }
 
   section('Next Steps');
-  txt('1. Download the official '+m.short+' form: tribunalsontario.ca/ltb/forms/',{size:9});
+  txt('1. Download a fresh copy of the official '+m.short+' form: tribunalsontario.ca/ltb/forms/ (older versions are refused from '+fmtDate(FORMS_CUTOVER_DATE)+')',{size:9});
   txt('2. Complete and serve the official form on the tenant by an acceptable method.',{size:9});
   txt('3. After the termination date (if unresolved), file your application: tribunalsontario.ca/ltb/e-file/',{size:9});
   txt('4. Search for past LTB orders against this tenant (free): openroom.ca/tenant-screening/',{size:9});
