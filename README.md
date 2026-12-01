@@ -5,7 +5,11 @@ Static single-page app plus one small serverless function.
 ## Code layout
 `index.html` holds the markup and styles and loads plain scripts from `js/` in order (no bundler, no build step).
 Classic scripts share one global scope, so `tests/split.test.js` fails if a name is declared in two files or an
-inline `onclick`/`onchange`/`oninput` calls a function no file defines. `js/main.js` starts the app and loads last. No database. Applicant data stays in the visitor's browser.
+inline `onclick`/`onchange`/`oninput` calls a function no file defines. `js/main.js` starts the app and loads last.
+
+Every screen has an address (`#/home`, `#/rentals`, `#/applicants/<id>/step/2`, `#/applicants/<id>/report`,
+`#/applicants/<id>/lease`, `#/notices/n4`, `#/settings/backup`), so Back, refresh and bookmarks work.
+`js/router.js` maps addresses to screen state; buttons still set `ui` and call `render()`, which updates the address. No database. Applicant data stays in the visitor's browser.
 
 ## Deploy (Vercel Hobby, free)
 1. Push this folder (index.html, js/, vercel.json, api/, README.md) to a GitHub repo.
