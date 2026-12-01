@@ -67,7 +67,7 @@ td{padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}
 .finding b{font-family:'IBM Plex Mono',monospace;font-size:12px;margin-right:6px;text-transform:uppercase}
 .toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:9px 16px;border-radius:4px;opacity:0;pointer-events:none;transition:opacity .2s}
 .toast.show{opacity:1}
-.pulse{position:fixed;right:18px;bottom:18px;max-width:340px;background:var(--raised);border:1px solid var(--line);border-left:4px solid var(--ink);border-radius:4px;padding:12px 14px;box-shadow:0 4px 14px rgba(28,43,57,.12);z-index:50}
+.pulse{position:fixed;right:18px;bottom:18px;max-width:min(340px,calc(100vw - 36px));box-sizing:border-box;background:var(--raised);border:1px solid var(--line);border-left:4px solid var(--ink);border-radius:4px;padding:12px 14px;box-shadow:0 4px 14px rgba(28,43,57,.12);z-index:50}
 .pulse .sec-no{margin-bottom:4px}
 .pulse .pulse-q{font-size:14px;font-weight:600;margin:0 0 8px}
 .pulse .pulse-b{display:flex;flex-direction:column;gap:6px}
@@ -157,6 +157,8 @@ details[open]>.panel-sum::before{transform:rotate(45deg)}
   body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}
   .stfoot{position:sticky;bottom:calc(57px + env(safe-area-inset-bottom));z-index:5;background:var(--paper);border-top:1px solid var(--line);padding:8px 0;margin-bottom:12px}
   .tagline{display:none}
+  .pulse{bottom:calc(57px + 12px + env(safe-area-inset-bottom))}
+  .toast{bottom:calc(57px + 12px + env(safe-area-inset-bottom));z-index:40}
 }
 .button-link{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:3px;color:var(--ink);text-decoration:none;white-space:nowrap;font-weight:500}
 .button-link:hover{border-color:var(--ink)}.button-link:focus-visible{outline:2px solid var(--gold)}
