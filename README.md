@@ -5,7 +5,11 @@ Static single-page app plus one small serverless function.
 ## Code layout
 `index.html` holds the markup and styles and loads plain scripts from `js/` in order (no bundler, no build step).
 Classic scripts share one global scope, so `tests/split.test.js` fails if a name is declared in two files or an
-inline `onclick`/`onchange`/`oninput` calls a function no file defines. `js/main.js` starts the app and loads last. No database. Applicant data stays in the visitor's browser.
+inline `onclick`/`onchange`/`oninput` calls a function no file defines. `js/main.js` starts the app and loads last.
+
+Every screen has an address (`#/home`, `#/rentals`, `#/applicants/<id>/step/2`, `#/applicants/<id>/report`,
+`#/applicants/<id>/lease`, `#/notices/n4`, `#/settings/backup`), so Back, refresh and bookmarks work.
+`js/router.js` maps addresses to screen state; buttons still set `ui` and call `render()`, which updates the address. No database. Applicant data stays in the visitor's browser.
 
 ## Deploy (Vercel Hobby, free)
 1. Push this folder (index.html, js/, vercel.json, api/, README.md) to a GitHub repo.
@@ -34,6 +38,13 @@ Without these variables the function does nothing.
 ## Third-party loads (no applicant data in any of them)
 cdnjs (jsPDF, pdf.js), jsDelivr (tesseract.js OCR, loaded only when a photo or scan is added), Google Fonts,
 Ontario Open Data (public LTB catalogue).
+
+## Saved data and rollback
+Data lives in this browser's localStorage under `lease:v2`. On first load after the v2 upgrade, the old
+`tenantScreening:v1` data is migrated (rental addresses become properties and units, generated leases become
+tenancies) and the old key is kept. Every save also writes the old-format fields back to `tenantScreening:v1`, so
+redeploying an older version still shows current screenings and owner profiles. Unreadable saved data is never
+overwritten: the app goes read-only and offers an export of the data as stored (Owner profile > Backup).
 
 ## Tests
 The document readers (ID, payslip, bank statement), the LTB notice date and compensation rules (Bill 60) and the usage counter are tested in Node 18+ with no install:

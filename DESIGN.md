@@ -148,6 +148,9 @@ IBM Plex Mono, --t-xs, uppercase, letter-spacing .08em, color --muted.
 
 | Date | Decision | Rationale |
 |---|---|---|
+| 2026-11-29 | Navigation: desktop sidebar Home · Rentals · Applicants · Notices · Settings; phone bottom tabs Home · Rentals · Applicants · Notices · More; `+ New` in the header | Notices one tap away in a stressful moment; Settings (owner profile, backup, privacy, support) moved out of the sidebar accordion |
+| 2026-11-29 | Rentals is a flat list of units grouped under property headings | 1–4 unit owners: property is a heading, not a destination |
+| 2026-11-29 | Form fields 16px | iPhone Safari zooms into any field under 16px |
 | 2026-10-21 | Instrument Sans replaces IBM Plex Sans as body font | Warmer than IBM Plex Sans; reinforces 'peer-built' north star without sacrificing structure |
 | 2026-10-21 | Gold (#D9B77A) established as the single interactive accent | Creates a recognisable visual language unique to LEASE; gold is restricted to interactive elements only (accessibility) |
 | 2026-10-21 | Industrial/Utilitarian with warm humanity aesthetic chosen | Matches 'serious legal tool built by a real landlord' — not a government portal, not a startup SaaS |
