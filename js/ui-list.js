@@ -95,6 +95,30 @@ function applicantsPageHtml(){
   return `<h1 class="page-h">Applicants</h1>
     <div class="actions" style="margin-bottom:12px"><button class="primary" onclick="newScreening()">+ New screening</button><button onclick="sampleScreening()">Try a sample</button></div>${list}`;
 }
+const HOME_BUCKETS=[['now','Needs you now','c-concern'],['month','This month','c-review'],['later','Coming up','c-unchecked']];
+function homePageHtml(){
+  const today=todayISO();
+  if(!data.screenings.length&&!(data.units||[]).length){
+    const ownerSet=!!(data.owner.name&&data.owner.address);
+    return `<h1 class="page-h">Get started</h1>
+      <p class="hint" style="margin:0 0 12px">LEASE keeps your rentals, applicants, leases and notices in this browser. No account, no fees.</p>
+      <div class="rowlist">
+        <div class="r"><div><div class="t">1 · Add your owner details${ownerSet?' ✓':''}</div><div class="m">Your legal name and address for service fill in leases and notices.</div></div><a class="button-link" href="#/settings/edit">${ownerSet?'Edit':'Add'} →</a></div>
+        <div class="r"><div><div class="t">2 · Screen an applicant</div><div class="m">Upload their documents, lock your criteria, get a PDF decision report.</div></div><button class="primary" onclick="newScreening()">Start</button></div>
+        <div class="r"><div><div class="t">3 · Not sure yet?</div><div class="m">Walk through a sample applicant first. You can delete it after.</div></div><button onclick="sampleScreening()">Try a sample</button></div>
+      </div>
+      <div style="margin-top:16px">${privacyBannerHtml()}</div>`;
+  }
+  const items=attentionItems(data,today,{outcomeOf:s=>evaluate(s).final});
+  const row=i=>`<div class="r"><div><div class="t">${esc(i.title)}</div><div class="m">${esc(i.detail)}</div></div>`+
+    (i.action?`<a class="button-link" href="${esc(i.action.href)}"${i.action.external?' target="_blank" rel="noopener noreferrer"':''}>${esc(i.action.label)}${i.action.external?' ↗':' →'}</a>`:'')+`</div>`;
+  let body=HOME_BUCKETS.map(([b,label,cls])=>{ const xs=items.filter(i=>i.bucket===b); if(!xs.length) return '';
+    return `<div style="display:flex;align-items:center;gap:8px;margin:16px 0 4px"><span class="sec-no">${label}</span><span class="chip ${cls}">${xs.length}</span></div><div class="rowlist">${xs.map(row).join('')}</div>`; }).join('');
+  if(!body){ const nx=nextDate(data,today,{outcomeOf:s=>evaluate(s).final});
+    body=`<div class="panel" style="margin-top:8px"><div class="t" style="font-weight:600">Nothing needs you right now.</div>${nx?`<p class="hint" style="margin:4px 0 0">Next: ${esc(nx.title)}. ${esc(nx.detail.split('.')[0])}.</p>`:''}</div>`; }
+  return `<h1 class="page-h">Home</h1>${body}<p class="hint" style="margin-top:20px">Dates follow the Residential Tenancies Act as of Sept 21, 2026. Information, not legal advice.</p>`;
+}
+function setUnitExempt(id,v){ const u=(data.units||[]).find(x=>x.id===id); if(!u) return; u.rentControlExempt=v==='yes'?true:v==='no'?false:null; save(); render(); toast('Saved'); }
 function rentalsPageHtml(){
   const units=data.units||[], props=data.properties||[];
   if(!units.length) return `<h1 class="page-h">Rentals</h1><p class="hint">No rentals yet. A rental appears here when a screening has a rental address. Adding a rental directly is coming in the next update.</p>`;
@@ -104,7 +128,10 @@ function rentalsPageHtml(){
     const t=ts.find(x=>tenancyStatus(x,today)==='current')||ts[0];
     const who=t?t.tenants.map(x=>x.name).filter(Boolean).join(', ')||'Tenant':'Vacant';
     const st=t?(tenancyStatus(t,today)==='upcoming'?'Starts '+fmtDate(t.start):'Current tenancy'):'No tenancy';
-    return `<div class="r"><div><div class="t">${esc(u.label)} · ${esc(who)}</div><div class="m">${esc(st)}</div></div></div>`;
+    const ex=u.rentControlExempt===true?'yes':u.rentControlExempt===false?'no':'';
+    return `<div class="r" style="flex-wrap:wrap"><div><div class="t">${esc(u.label)} · ${esc(who)}</div><div class="m">${esc(st)}</div></div>
+      <div class="field" style="margin:0;min-width:220px"><label for="ex-${esc(u.id)}">Rent-increase guideline</label><select id="ex-${esc(u.id)}" onchange="setUnitExempt('${esc(u.id)}',this.value)">
+        <option value=""${ex===''?' selected':''}>Not sure yet</option><option value="no"${ex==='no'?' selected':''}>Applies (lived in before Nov 15, 2018)</option><option value="yes"${ex==='yes'?' selected':''}>Exempt (first lived in after Nov 15, 2018)</option></select></div></div>`;
   };
   return `<h1 class="page-h">Rentals</h1>`+props.map(p=>{ const us=units.filter(u=>u.propertyId===p.id); if(!us.length) return '';
     return `<div class="sec-no" style="margin:16px 0 4px">${esc(p.address)}</div><div class="rowlist">${us.map(row).join('')}</div>`; }).join('')
