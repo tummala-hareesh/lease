@@ -16,10 +16,11 @@ function renderEditor(el){
   const s=cur(); const locked=!!s.criteria.lockedAt;
   if(!ui.step) ui.step=smartStep(s); if(!ui.dim) ui.dim='identity'; if(!DOC_ST.docTab) DOC_ST.docTab='all';
   el.innerHTML = `
+  ${screeningHeaderHtml(s)}
   <div class="stepper noprint"><div id="stepper">${stepperHtml(s)}</div></div>
 
   <div class="stp ${stp(1)}" data-step="1"><div class="panel">
-    <div class="sec-no">1 · Setup</div><h3>Applicant, property &amp; criteria</h3>
+    <div class="sec-no">1 · Setup</div><h2 class="panel-h">Applicant, property &amp; criteria</h2>
 
     ${/* ── A: Applicant ─────────────────────────────── */``}
     <div style="border-left:3px solid var(--gold);padding-left:12px;margin:14px 0 10px">
@@ -61,16 +62,15 @@ function renderEditor(el){
   </div></div>
 
   ${stepWrap(2,docsPanelHtml(s))}
-  <div class="stp ${stp(3)}" data-step="3"><div class="panel"><div class="sec-no">3 · Checks</div><h3>Checks, one at a time</h3>
+  <div class="stp ${stp(3)}" data-step="3"><div class="panel"><div class="sec-no">3 · Checks</div><h2 class="panel-h">Checks, one at a time</h2>
     <p class="hint">${locked?'Record each check. Tick the consent first where one is needed.':'Lock the criteria in Setup to unlock the checks.'}</p>
     ${locked?'':`<div class="note">Criteria are not locked yet. <button class="small" onclick="goStep(1)">Go to Setup</button></div>`}
     ${dimNavHtml(s)}
     <fieldset ${locked?'':'disabled'}>${dimCardsHtml(s)}</fieldset>${dimNextHtml(s)}</div></div>
 
-  <div class="stp ${stp(4)}" data-step="4">${riskCardHtml(s)}<div class="panel"><div class="sec-no">4 · Result</div><h3>Outcome</h3><div id="outcome"></div><div class="actions noprint" style="margin-top:10px"><button onclick="downloadRealtorPdf()">One-page summary for a landlord client (realtors)</button></div></div></div>
+  <div class="stp ${stp(4)}" data-step="4">${riskCardHtml(s)}<div class="panel"><div class="sec-no">4 · Result</div><h2 class="panel-h">Outcome</h2><div id="outcome"></div></div></div>
   ${stepFootHtml()}
-  <div class="actions noprint" style="justify-content:flex-end;opacity:.85"><button class="small" onclick="duplicateScreening()">Duplicate details into new screening</button>
-    <button class="small danger" onclick="removeScreening('${s.id}')">${ui.confirmDelete===s.id?'Click again to delete':'Delete'}</button></div>`;
+  ${screeningToolsHtml(s)}`;
   refreshLive();
 }
 function refsBodyHtml(s){
@@ -471,6 +471,23 @@ function refreshLive(){
   const o=document.getElementById('outcome'); if(o) o.innerHTML=outcomeHtml(s);
   renderList();
 }
+function screeningHeaderHtml(s){
+  const name=s.applicant.name||'New applicant';
+  const rent=Number(s.rental.rent);
+  const meta=[s.rental.property, rent>0?'$'+rent.toLocaleString('en-CA')+'/month':'', s.criteria.lockedAt?'Criteria locked '+fmtDate(s.criteria.lockedAt):'Criteria not locked yet'].filter(Boolean);
+  return `<div class="scr-head">
+    <nav class="crumbs noprint" aria-label="Breadcrumb"><a href="#/applicants">Applicants</a> <span aria-hidden="true">›</span> <span>${esc(name)}</span></nav>
+    <h1 class="page-h" style="margin:2px 0 2px">${esc(name)}</h1>
+    <div class="hint" style="margin:0 0 10px">${meta.map(esc).join(' · ')}</div>
+    ${s.sample?`<div class="note noprint">Sample applicant: every step is filled in so you can see how it works. Delete it when you are done.</div>`:''}
+  </div>`;
+}
+function screeningToolsHtml(s){
+  const go="ui.view='notices';ui.noticeForm=null;ui.noticeQ1='';ui.noticeQ2='';render();window.scrollTo(0,0)";
+  return `<div class="tools-row noprint"><span class="sec-no">During the tenancy</span>
+    <div class="tools-links"><button class="link-btn" onclick="${go}">LTB notices</button><button class="link-btn" onclick="downloadRealtorPdf()">Realtor summary</button><button class="link-btn" onclick="duplicateScreening()">Copy to a new screening</button></div></div>
+  <div class="danger-row noprint"><button class="small danger" onclick="removeScreening('${s.id}')">${ui.confirmDelete===s.id?'Click again to delete':'Delete this screening'}</button></div>`;
+}
 function outcomeHtml(s){
   const e=evaluate(s);
   const tiles=DIMS.map(d=>{ const st=dimStatus(s,d.key); return `<div class="tile c-${st}">${d.short}<small>${STATUS_LABEL[st]}</small></div>`; }).join('');
@@ -495,8 +512,5 @@ function outcomeHtml(s){
       ${hasLease?`<span class="hint">Lease generated ${esc(fmtDT(ag.generatedAt))}. </span>`:''}
       <div class="actions"><button class="primary" onclick="ui.view='agreement';render();window.scrollTo(0,0)">${hasLease?'Edit lease agreement':'Generate lease agreement →'}</button></div></div>`;
   }
-  h+=`<div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line)"><div class="sec-no">If a problem arises during the tenancy</div>
-    <p class="hint">Notices help you serve the right LTB form — N4 for unpaid rent, N5 for damage, N12 to move family in, and more.</p>
-    <div class="actions"><button onclick="ui.view='notices';ui.noticeForm=null;ui.noticeQ1='';ui.noticeQ2='';render();window.scrollTo(0,0)">LTB Notices wizard →</button></div></div>`;
   return h;
 }

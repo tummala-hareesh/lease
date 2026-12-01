@@ -558,7 +558,7 @@ function docsPanelHtml(s){
     return cards+xchk+inc;
   })();
 
-  return `<div class="panel"><div class="sec-no">3 · Documents</div><h3>Read documents automatically</h3>
+  return `<div class="panel"><div class="sec-no">2 · Documents</div><h2 class="panel-h">Read documents automatically</h2>
     ${privacyBannerHtml()}
     <p class="hint">Upload each document using the button on its tab. Photos and scanned PDFs are read with OCR in-browser — nothing leaves your device.</p>
     ${docNavHtml(s)}

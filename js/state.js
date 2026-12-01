@@ -8,7 +8,7 @@ function stepInfo(s){
   const docs=(s.docs||[]).length;
   return {
     1:{c:(a&&s.criteria.lockedAt)?'done':(a?'part':''),t:s.criteria.lockedAt?'Criteria locked':(a?'Lock criteria':'Applicant needed')},
-    2:{c:docs?'done':'',t:docs?docs+' read':'Optional'},
+    2:{c:docs?'done':(done?'skip':''),t:docs?docs+' read':(done?'Skipped':'Optional')},
     3:{c:DIMS.filter(d=>isMust(s,d)).every(d=>dimStatus(s,d.key)!=='unchecked')?(anyConcern?'warn':'done'):(done?'part':''),t:(()=>{ const mu=DIMS.filter(d=>isMust(s,d)); const md=mu.filter(d=>dimStatus(s,d.key)!=='unchecked').length; return 'Must haves '+md+'/'+mu.length+(anyConcern?' · concern':''); })()},
     4:{c:e.final==='incomplete'?'':(e.final==='met'?'done':(e.final==='not_met'?'warn':'part')),t:OUTCOME_LABEL[e.final]||''}
   };
@@ -16,7 +16,7 @@ function stepInfo(s){
 function smartStep(s){ const i=stepInfo(s); if(!s.applicant.name||!s.rental.property||!s.criteria.lockedAt) return 1; if(i[3].c===''||i[3].c==='part') return (s.docs||[]).length?3:2; return 4; }
 function stepperHtml(s){
   const i=stepInfo(s);
-  return `<ol class="steps" role="list">${STEPS.map(st=>`<li><button class="stbtn ${i[st.n].c} ${ui.step===st.n?'on':''}" aria-current="${ui.step===st.n?'step':'false'}" onclick="goStep(${st.n})"><span class="n">${i[st.n].c==='done'?'✓':st.n}</span> <span class="l">${st.l}</span><span class="s">${esc(i[st.n].t)}</span></button></li>`).join('')}</ol>`;
+  return `<ol class="steps" role="list">${STEPS.map(st=>`<li><button class="stbtn ${i[st.n].c} ${ui.step===st.n?'on':''}" aria-current="${ui.step===st.n?'step':'false'}" onclick="goStep(${st.n})"><span class="n">${i[st.n].c==='done'?'✓':(i[st.n].c==='skip'?'–':st.n)}</span> <span class="l">${st.l}</span><span class="s">${esc(i[st.n].t)}</span></button></li>`).join('')}</ol>`;
 }
 function goStep(n){ ui.step=Math.max(1,Math.min(4,n)); render(); window.scrollTo({top:0,behavior:'smooth'}); }
 function goDim(k){ ui.dim=k; render(); }
@@ -42,7 +42,7 @@ function dimNextHtml(s){
 }
 function stepFootHtml(){
   const n=ui.step; const prev=STEPS[n-2], next=STEPS[n];
-  return `<div class="stfoot noprint"><div>${prev?`<button onclick="goStep(${n-1})">← ${prev.l}</button>`:''}</div><div style="display:flex;gap:8px;flex-wrap:wrap">${n===4?`<button class="primary" onclick="ui.view='report';render();window.scrollTo(0,0)">View report and download PDF</button>`:''}${next?`<button class="primary" onclick="goStep(${n+1})">Next: ${next.l} →</button>`:''}</div></div>`;
+  return `<div class="stfoot noprint"><div>${prev?`<button onclick="goStep(${n-1})">← ${prev.l}</button>`:''}</div><div style="display:flex;gap:8px;flex-wrap:wrap">${n===4?`<button class="${evaluate(cur()).final==='met'?'':'primary'}" onclick="ui.view='report';render();window.scrollTo(0,0)">View report and download PDF</button>`:''}${next?`<button class="primary" onclick="goStep(${n+1})">Next: ${next.l} →</button>`:''}</div></div>`;
 }
 function uid(){ return Math.random().toString(36).slice(2,10); }
 function nowISO(){ return new Date().toISOString(); }
@@ -78,7 +78,8 @@ function sampleScreening(){
     court:{status:'clear',source:'Ontario Courts Public Portal (Toronto region)',date:t,note:''},
     bankruptcy:{status:'clear',source:'OSB Bankruptcy and Insolvency search',date:t,note:''}};
   s.credit={score:'702'}; s.income={monthly:'6400',sufficient:'yes'};
-  data.screenings.unshift(s); save(); ui={view:'edit',id:s.id,confirmDelete:null}; render();
+  s.sample=true;
+  data.screenings.unshift(s); save(); ui={view:'edit',id:s.id,confirmDelete:null,step:1}; render();
 }
 function setPath(obj,path,val){ const p=path.split('.'); let o=obj; for(let i=0;i<p.length-1;i++){ if(o[p[i]]==null) o[p[i]]={}; o=o[p[i]]; } o[p[p.length-1]]=val; }
 function setv(path,val){ const s=cur(); if(!s) return; setPath(s,path,val); s.updatedAt=nowISO(); save(); refreshLive(); }
