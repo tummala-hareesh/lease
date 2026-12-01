@@ -442,7 +442,7 @@ function docCardHtml(s,d){
     else if(sp.t==='result') input=`<select onchange="setDocField('${d.id}','${sp.k}',this.value)"><option value="">not found</option>${Object.keys(RESULT_LABEL).map(k=>`<option value="${k}" ${d.f[sp.k]===k?'selected':''}>${RESULT_LABEL[k]}</option>`).join('')}</select>`;
     else if(sp.t==='freq') input=`<select onchange="setDocField('${d.id}','${sp.k}',this.value)"><option value="">not found</option>${Object.keys(FREQ_LABEL).map(k=>`<option value="${k}" ${d.f[sp.k]===k?'selected':''}>${FREQ_LABEL[k]}</option>`).join('')}</select>`;
     else input=`<input type="text" value="${esc(v==null?'':v)}" placeholder="not found" style="${(v==null||v==='')?'border-color:var(--amber)':''}" onchange="setDocField('${d.id}','${sp.k}',this.value)">`;
-    return `<div><div class="hint" style="margin:0 0 2px;text-transform:uppercase;font-size:12px;letter-spacing:.04em;display:flex;justify-content:space-between;gap:6px"><span>${esc(sp.l)}${sp.c?' *':''}</span><span>${c!=null?`<b style="color:${confColor(c)}">${c}%</b>`:''}</span></div>${input}${edited?`<div class="hint" style="margin:2px 0 0;color:var(--amber)">Edited by you (was ${esc(String(edited.from===''?'blank':edited.from))}) <a href="#" onclick="resetDocField('${d.id}','${sp.k}');return false">undo</a></div>`:''}</div>`;
+    return `<div><div class="hint" style="margin:0 0 2px;text-transform:uppercase;font-size:12px;letter-spacing:.04em;display:flex;justify-content:space-between;gap:6px"><span>${esc(sp.l)}${sp.c?' *':''}</span><span>${c!=null?`<b style="color:${confColor(c)}">${c}%</b>`:''}</span></div>${input}${edited?`<div class="hint" style="margin:2px 0 0;color:var(--amber)">Edited by you (was ${esc(String(edited.from===''?'blank':edited.from))}) <a class="tap-link" href="#" onclick="resetDocField('${d.id}','${sp.k}');return false">undo</a></div>`:''}</div>`;
   }).join('');
   const marks=docChecks(s).filter(c=>c.ids.includes(d.id)).map(c=>({st:c.lvl,txt:c.txt}));
   const coll=DOC_ST.cardCollapsed.has(d.id);
@@ -452,7 +452,7 @@ function docCardHtml(s,d){
       <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0">
         <b>${esc(DOC_TYPES[d.type])}</b> ${d.type==='other'?'':confChip(sc)}
         <span class="badge" style="max-width:220px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(d.fileName)} · ${d.method==='ocr'?'read by '+(d.ocrLabel||'OCR')+' (engine '+(d.conf!=null?d.conf:'?')+'%)':'text read'}</span>
-        ${coll&&alertDot?`<span style="color:var(--amber);font-size:12px">⚠</span>`:''}
+        ${coll&&alertDot?`<span style="color:var(--amber);display:inline-flex" role="img" aria-label="Needs review" title="Needs review">${lineIcon('alert',14)}</span>`:''}
       </div>
       <div class="actions noprint" style="display:flex;gap:6px;align-items:center">
         <button class="small" onclick="toggleDocCard('${d.id}')">${coll?'Expand ▾':'Collapse ▴'}</button>
@@ -523,7 +523,7 @@ function docChecklistHtml(s){
     const m={id:()=>f.expiry?'expires '+f.expiry:'', paystub:()=>{ const ds=D.map(d=>d.f.payDate).filter(Boolean).sort(); return ds.length?'latest '+ds[ds.length-1]:''; }, credit:()=>(f.score!=null?'score '+f.score:'')+(f.reportDate?' · '+f.reportDate:''), bank:()=>f.periodStart?f.periodStart+' to '+f.periodEnd:'', letter:()=>f.employer||'', lease:()=>f.end?'ends '+f.end:'', noa:()=>f.year?'tax year '+f.year:'', t4:()=>f.year?'tax year '+f.year:'', osb:()=>(RESULT_LABEL[f.result]||'')+(f.date?' · '+f.date:''), court:()=>(RESULT_LABEL[f.result]||'')+(f.date?' · '+f.date:''), police:()=>(RESULT_LABEL[f.result]||'')+(f.date?' · '+f.date:'')};
     const x=(m[r.type]||(()=>''))(); return n+(x||'added'); };
   const row=r=>{ const ok=r.have||r.altHave; const dot=`<span style="display:inline-flex;flex:none;width:18px;height:18px;border-radius:50%;border:2px solid ${ok?(r.low?'var(--amber)':'var(--green)'):'var(--line)'};background:${ok?(r.low?'var(--amber)':'var(--green)'):'#fff'};color:#fff;font-size:12px;font-weight:700;align-items:center;justify-content:center">${ok?(r.low?'!':'✓'):''}</span>`;
-    const uploadBtn=`<label style="display:inline-flex;align-items:center;gap:3px;padding:3px 8px;font-size:12px;font-weight:600;border:1px solid var(--ink);border-radius:3px;cursor:pointer;background:${ok?'transparent':'var(--ink)'};color:${ok?'var(--ink)':'#F8F5EF'};white-space:nowrap;flex-shrink:0">${ok?'Add more':'Upload'}<input type="file" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.bmp,application/pdf,image/*" style="display:none" onchange="readDocFilesTab(this.files,'${r.type}');this.value=''"></label>`;
+    const uploadBtn=`<label class="file-btn${ok?'':' primary'}">${ok?'Add more':'Upload'}<input type="file" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.bmp,application/pdf,image/*" style="display:none" onchange="readDocFilesTab(this.files,'${r.type}');this.value=''"></label>`;
     return `<li style="display:flex;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line)">${dot}<span style="${ok?'':'font-weight:600'};flex:1;min-width:0">${esc(short[r.type]||r.name)}</span><span class="hint" style="margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px">${ok?(r.low?'check it · ':'')+esc(detail(r)):esc(r.feeds.map(k=>DIM_NAME[k]).join(', '))}</span>${uploadBtn}</li>`; };
   return `<div class="doclist" style="margin:10px 0 14px;border:1px solid var(--line);border-radius:4px;background:#fff;padding:10px 12px">
     <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px"><b>Must-have documents</b><span class="badge" style="margin:0">${haveN} of ${need.length} added</span></div>
@@ -541,7 +541,7 @@ function docsPanelHtml(s){
 
   // upload button for the active tab type
   const tabInfo=DOC_LIST.find(r=>r.type===tab);
-  const uploadRow=tabInfo?`<label style="display:inline-flex;align-items:center;gap:4px;padding:4px 10px;font-size:12px;font-weight:600;border:1px solid var(--ink);border-radius:3px;cursor:pointer;background:var(--ink);color:#F8F5EF">
+  const uploadRow=tabInfo?`<label class="file-btn primary">
       Upload ${esc(DOC_SHORT[tab]||tabInfo.name)}<input type="file" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.bmp,application/pdf,image/*" style="display:none" onchange="readDocFiles(this.files,'${tab}');this.value=''"></label>`:'';
 
   // cross-checks scoped to the visible docs
@@ -551,7 +551,7 @@ function docsPanelHtml(s){
   // cards section
   const cardsHtml=(()=>{
     if(!D.length) return `<p class="hint" style="margin:12px 0">No documents uploaded yet — use the Upload button above or drag and drop a file here.</p>`;
-    if(!tabDocs.length) return `<p class="hint" style="margin:12px 0">No ${esc((tabInfo&&tabInfo.name)||tab)} uploaded yet.${tabInfo?` <label style="cursor:pointer;text-decoration:underline">Upload one now<input type="file" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.bmp,application/pdf,image/*" style="display:none" onchange="readDocFiles(this.files,'${tab}');this.value=''"></label>`:''}</p>`;
+    if(!tabDocs.length) return `<p class="hint" style="margin:12px 0">No ${esc((tabInfo&&tabInfo.name)||tab)} uploaded yet.${tabInfo?` <label class="file-btn">Upload one now<input type="file" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.bmp,application/pdf,image/*" style="display:none" onchange="readDocFiles(this.files,'${tab}');this.value=''"></label>`:''}</p>`;
     const cards=tabDocs.map(d=>docCardHtml(s,d)).join('');
     const xchk=visChecks.length?`<h4 style="margin:12px 0 6px;font-family:'Source Serif 4',serif">Cross-checks</h4>${marksHtml(visChecks.map(c=>({st:c.lvl,txt:c.txt})))}` :'';
     const inc=(tab==='all'||['paystub','letter','noa','t4'].includes(tab))&&est?`<div class="note"><b>Income estimate:</b> ${fmtMoney(est.monthly)}/month (${esc(est.basis)})${s.rental.rent?'. Rent-to-income '+Math.round(Number(s.rental.rent)/est.monthly*100)+'% (information only)':''}.</div>`:'';

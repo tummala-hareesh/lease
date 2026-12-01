@@ -26,7 +26,7 @@ function renderAgreement(el){
   Object.keys(D).forEach(k=>{ if(!(k in s.agreement)) s.agreement[k]=D[k]; });
   const ag=s.agreement; const o=data.owner; const a=s.applicant; const r=s.rental;
   const ownerMissing=!(o.name&&o.address);
-  const chk=(k,lbl)=>`<label style="display:flex;align-items:center;gap:7px;cursor:pointer;margin:4px 0"><input type="checkbox" ${ag[k]?'checked':''} onchange="setAgreement('${k}',this.checked)" style="width:auto"> ${lbl}</label>`;
+  const chk=(k,lbl)=>`<label class="check-row"><input type="checkbox" ${ag[k]?'checked':''} onchange="setAgreement('${k}',this.checked)" style="width:auto"> ${lbl}</label>`;
   const sel=(k,opts)=>`<select onchange="setAgreement('${k}',this.value)">${opts.map(([v,t])=>`<option value="${v}" ${String(ag[k])===String(v)?'selected':''}>${t}</option>`).join('')}</select>`;
   const lastGen=ag.generatedAt?`<span style="font-size:12px;color:var(--muted);margin-left:12px">Last generated ${esc(fmtDT(ag.generatedAt))}</span>`:'';
   el.innerHTML=`

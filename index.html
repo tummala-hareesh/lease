@@ -160,6 +160,11 @@ details[open]>.panel-sum::before{transform:rotate(45deg)}
 }
 .button-link{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:3px;color:var(--ink);text-decoration:none;white-space:nowrap;font-weight:500}
 .button-link:hover{border-color:var(--ink)}.button-link:focus-visible{outline:2px solid var(--gold)}
+/* Controls that are not buttons still get a 44px target (issue #14). */
+.file-btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 12px;font-size:14px;font-weight:600;border:1px solid var(--ink);border-radius:3px;cursor:pointer;white-space:nowrap;flex-shrink:0}
+.check-row{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}.check-row input{flex:none}
+.tap-link{display:inline-flex;align-items:center;min-height:44px}
+summary:not(.panel-sum){min-height:44px;padding:10px 0;cursor:pointer}
 @media print{.tabs,.newmenu{display:none!important}}
 </style>
 </head>
@@ -169,7 +174,7 @@ details[open]>.panel-sum::before{transform:rotate(45deg)}
 <nav id="tabs" class="tabs noprint" aria-label="Main"></nav>
 <div class="toast" id="toast"></div>
 <footer class="noprint" style="background:var(--ink);color:#B4C2CE;font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.04em;padding:14px 20px;display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center">
-  <span>LEASE · <a href="/guides/n4-7-day-rule" style="color:#E3E8ED">N4 7-day rule</a> · <a href="/guides/spot-fake-documents" style="color:#E3E8ED">Spot edited documents</a></span>
+  <span>LEASE · <a class="tap-link" href="/guides/n4-7-day-rule" style="color:#E3E8ED">N4 7-day rule</a> · <a class="tap-link" href="/guides/spot-fake-documents" style="color:#E3E8ED">Spot edited documents</a></span>
   <span style="color:#A9B6C2">Your data never leaves your browser &nbsp;·&nbsp; No account &nbsp;·&nbsp; No server &nbsp;·&nbsp; PIPEDA-compliant by design &nbsp;·&nbsp; Completely free, always</span>
 </footer>
 

@@ -98,7 +98,7 @@ function ledgerHtml(t){
 function unitPageHtml(u){
   const today=todayISO(), t=currentTenancy(data,u.id,today);
   const past=(data.tenancies||[]).filter(x=>x.unitId===u.id&&x!==t).sort((a,b)=>a.start<b.start?1:-1);
-  const head=`<p style="margin:0 0 8px"><a href="#/rentals">← Rentals</a></p><h1 class="page-h">${esc(u.label)} · ${esc(propertyOf(u).address)}</h1>
+  const head=`<p style="margin:0 0 8px"><a class="tap-link" href="#/rentals">← Rentals</a></p><h1 class="page-h">${esc(u.label)} · ${esc(propertyOf(u).address)}</h1>
     <div class="panel"><div class="sec-no">Unit details</div><div style="margin-top:8px;max-width:420px">${exemptSelect(u)}</div></div>`;
   let ten;
   if(!t){

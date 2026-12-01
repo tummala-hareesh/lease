@@ -198,7 +198,7 @@ function backupTabHtml(){
       <p class="hint" style="margin:0 0 8px">If you forget the passphrase the backup cannot be opened. Nobody can recover it.</p>
       <div style="display:flex;flex-direction:column;gap:8px">
         <button class="small primary" onclick="exportEncryptedBackup()">Export encrypted backup</button>
-        <label class="small" style="display:flex;align-items:center;justify-content:center;min-height:44px;padding:0 12px;font-size:14px;border:1px solid var(--ink);border-radius:3px;cursor:pointer">Import backup<input type="file" accept=".json,application/json" style="display:none" onchange="importBackup(this.files[0]);this.value=''"></label>
+        <label class="file-btn">Import backup<input type="file" accept=".json,application/json" style="display:none" onchange="importBackup(this.files[0]);this.value=''"></label>
         <button class="small" style="border-color:var(--line);color:var(--muted)" onclick="exportBackup()">Export without encryption (readable file with applicant details)</button>
       </div>${pending}`;
 }
