@@ -1,0 +1,206 @@
+{
+  "$defs": {
+    "Evidence": {
+      "additionalProperties": false,
+      "properties": {
+        "bbox": {
+          "anyOf": [
+            {
+              "description": "[x0, y0, x1, y1] in PDF points (or pixels for images), top-left origin",
+              "maxItems": 4,
+              "minItems": 4,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Bbox"
+        },
+        "docId": {
+          "title": "Docid",
+          "type": "string"
+        },
+        "page": {
+          "anyOf": [
+            {
+              "description": "1-based page number",
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Page"
+        },
+        "text": {
+          "default": "",
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "docId"
+      ],
+      "title": "Evidence",
+      "type": "object"
+    },
+    "Signal": {
+      "additionalProperties": false,
+      "description": "Result of one rule. Passed and abstained results are stored too (proof the same rules ran for everyone).",
+      "if": {
+        "properties": {
+          "status": {
+            "enum": [
+              "passed",
+              "abstained"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "properties": {
+        "assessability": {
+          "description": "unassessable: e.g. a photo where the original PDF is needed; not_run: selfHostOnly in browser",
+          "enum": [
+            "assessable",
+            "unassessable",
+            "not_run"
+          ],
+          "title": "Assessability",
+          "type": "string"
+        },
+        "evidence": {
+          "items": {
+            "$ref": "#/$defs/Evidence"
+          },
+          "title": "Evidence",
+          "type": "array"
+        },
+        "points": {
+          "maximum": 10,
+          "minimum": 0,
+          "title": "Points",
+          "type": "integer"
+        },
+        "question": {
+          "description": "What to ask the applicant",
+          "minLength": 1,
+          "title": "Question",
+          "type": "string"
+        },
+        "ruleId": {
+          "minLength": 1,
+          "title": "Ruleid",
+          "type": "string"
+        },
+        "ruleVersion": {
+          "minLength": 1,
+          "title": "Ruleversion",
+          "type": "string"
+        },
+        "sourceLink": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sourcelink"
+        },
+        "status": {
+          "enum": [
+            "fired",
+            "passed",
+            "abstained"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "ruleId",
+        "ruleVersion",
+        "status",
+        "points",
+        "title",
+        "question",
+        "assessability"
+      ],
+      "then": {
+        "properties": {
+          "points": {
+            "const": 0
+          }
+        }
+      },
+      "title": "Signal",
+      "type": "object"
+    }
+  },
+  "$id": "urn:lease:schema:Assessment",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Stage 7. A review-attention band and what is missing. No outcome field, by design.",
+  "properties": {
+    "band": {
+      "enum": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "title": "Band",
+      "type": "string"
+    },
+    "missing": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Missing",
+      "type": "array"
+    },
+    "rulesetVersion": {
+      "title": "Rulesetversion",
+      "type": "string"
+    },
+    "signals": {
+      "items": {
+        "$ref": "#/$defs/Signal"
+      },
+      "title": "Signals",
+      "type": "array"
+    }
+  },
+  "required": [
+    "rulesetVersion",
+    "band"
+  ],
+  "title": "Assessment",
+  "type": "object"
+}

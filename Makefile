@@ -1,0 +1,39 @@
+# LEASE one-click local tooling (ADR-003 "Local Python ecosystem"). Run from the repo root.
+#   make bench          uv venv + pytest for selfhost/ (no Docker)
+#   make selfhost       build + start the self-host API in Docker, wait for /health
+#   make selfhost-down  stop it
+#   make test           browser-app node tests + Python tests
+#   make schema         regenerate schema/*.json from the Pydantic contract
+
+UV       ?= uv
+NODE     ?= node
+COMPOSE  ?= docker compose -f selfhost/docker-compose.yml
+URL      ?= http://localhost:8000
+# After `uv sync`, call the venv directly (works even where a sandboxed uv cannot write to stdout).
+VENV_BIN := .venv/bin
+
+.PHONY: bench selfhost selfhost-down test schema
+
+bench:
+	cd selfhost && $(UV) sync && $(VENV_BIN)/pytest -q
+
+selfhost:
+	$(COMPOSE) up --build -d
+	@echo "Waiting for $(URL)/health ..."
+	@for i in $$(seq 1 60); do \
+	  if curl -fsS $(URL)/health >/dev/null 2>&1; then \
+	    curl -fsS $(URL)/health; echo; \
+	    echo "LEASE self-host is up: $(URL)/docs"; exit 0; \
+	  fi; sleep 2; \
+	done; \
+	echo "LEASE self-host did not become healthy in 120 s; logs:"; $(COMPOSE) logs --tail=50; exit 1
+
+selfhost-down:
+	$(COMPOSE) down
+
+test:
+	$(NODE) --test tests/*.test.js
+	$(MAKE) bench
+
+schema:
+	cd selfhost && $(UV) sync -q && $(VENV_BIN)/python scripts/export_schema.py

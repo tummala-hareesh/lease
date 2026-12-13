@@ -1,0 +1,105 @@
+{
+  "$id": "urn:lease:schema:Document",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "One admitted file (stage 0), typed by stage 1.",
+  "properties": {
+    "id": {
+      "minLength": 1,
+      "title": "Id",
+      "type": "string"
+    },
+    "pages": {
+      "anyOf": [
+        {
+          "minimum": 1,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Pages"
+    },
+    "pdfMeta": {
+      "anyOf": [
+        {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Producer, creator, dates, revision count, signed",
+      "title": "Pdfmeta"
+    },
+    "sha256": {
+      "pattern": "^[0-9a-f]{64}$",
+      "title": "Sha256",
+      "type": "string"
+    },
+    "source": {
+      "enum": [
+        "pdf_text",
+        "pdf_scan",
+        "image"
+      ],
+      "title": "Source",
+      "type": "string"
+    },
+    "type": {
+      "enum": [
+        "passport",
+        "drivers_licence",
+        "pr_card",
+        "payslip",
+        "bank_statement",
+        "employment_letter",
+        "credit_report",
+        "notice_of_assessment",
+        "t4",
+        "reference_letter",
+        "previous_lease",
+        "unknown"
+      ],
+      "title": "Type",
+      "type": "string"
+    },
+    "typeConfidence": {
+      "maximum": 1,
+      "minimum": 0,
+      "title": "Typeconfidence",
+      "type": "number"
+    }
+  },
+  "required": [
+    "id",
+    "type",
+    "typeConfidence",
+    "source",
+    "sha256"
+  ],
+  "title": "Document",
+  "type": "object"
+}

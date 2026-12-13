@@ -1,0 +1,64 @@
+{
+  "$id": "urn:lease:schema:Evidence",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "bbox": {
+      "anyOf": [
+        {
+          "description": "[x0, y0, x1, y1] in PDF points (or pixels for images), top-left origin",
+          "maxItems": 4,
+          "minItems": 4,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Bbox"
+    },
+    "docId": {
+      "title": "Docid",
+      "type": "string"
+    },
+    "page": {
+      "anyOf": [
+        {
+          "description": "1-based page number",
+          "minimum": 1,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Page"
+    },
+    "text": {
+      "default": "",
+      "title": "Text",
+      "type": "string"
+    }
+  },
+  "required": [
+    "docId"
+  ],
+  "title": "Evidence",
+  "type": "object"
+}

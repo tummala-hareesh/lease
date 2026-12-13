@@ -1,0 +1,29 @@
+[project]
+name = "lease-selfhost"
+version = "0.1.0"
+description = "LEASE self-hosted document pipeline and API: evidence and signals only, the landlord decides."
+requires-python = ">=3.11"
+# Permissive licences only (ADR-001 item 5): no AGPL/GPL/non-commercial components (e.g. no PyMuPDF).
+dependencies = [
+  "fastapi>=0.115",     # MIT
+  "pydantic>=2.11",     # MIT
+  "uvicorn>=0.30",      # BSD-3-Clause
+  "httpx>=0.27",        # BSD-3-Clause (webhook delivery)
+]
+
+[project.optional-dependencies]
+barcode = ["zxing-cpp>=2.2"]                    # Apache-2.0 (Ontario DL PDF417)
+ocr = ["rapidocr>=2.0", "onnxruntime>=1.18"]    # Apache-2.0 / MIT (PP-OCRv5 ONNX models)
+
+[dependency-groups]
+dev = ["pytest>=8", "httpx>=0.27"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+include = ["lease_pipeline*", "api*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

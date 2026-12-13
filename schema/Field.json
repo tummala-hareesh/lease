@@ -1,0 +1,150 @@
+{
+  "$id": "urn:lease:schema:Field",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "One extracted value, with where it was read and by what.",
+  "if": {
+    "properties": {
+      "editedByUser": {
+        "const": true
+      }
+    },
+    "required": [
+      "editedByUser"
+    ]
+  },
+  "properties": {
+    "bbox": {
+      "anyOf": [
+        {
+          "description": "[x0, y0, x1, y1] in PDF points (or pixels for images), top-left origin",
+          "maxItems": 4,
+          "minItems": 4,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "type": "array"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Bbox"
+    },
+    "confidence": {
+      "maximum": 1,
+      "minimum": 0,
+      "title": "Confidence",
+      "type": "number"
+    },
+    "docId": {
+      "title": "Docid",
+      "type": "string"
+    },
+    "editedByUser": {
+      "default": false,
+      "title": "Editedbyuser",
+      "type": "boolean"
+    },
+    "extractor": {
+      "description": "pdf_text | mrz | pdf417 | ocr | user, plus version",
+      "minLength": 1,
+      "title": "Extractor",
+      "type": "string"
+    },
+    "name": {
+      "minLength": 1,
+      "title": "Name",
+      "type": "string"
+    },
+    "originalValue": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "integer"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "What the extractor read before the user corrected it",
+      "title": "Originalvalue"
+    },
+    "page": {
+      "anyOf": [
+        {
+          "description": "1-based page number",
+          "minimum": 1,
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Page"
+    },
+    "value": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "integer"
+        },
+        {
+          "type": "number"
+        },
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Value"
+    }
+  },
+  "required": [
+    "docId",
+    "name",
+    "value",
+    "extractor",
+    "confidence"
+  ],
+  "then": {
+    "properties": {
+      "originalValue": {
+        "not": {
+          "type": "null"
+        }
+      }
+    },
+    "required": [
+      "originalValue"
+    ]
+  },
+  "title": "Field",
+  "type": "object"
+}
