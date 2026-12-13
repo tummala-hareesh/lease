@@ -8,6 +8,16 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const bench = require('./pipeline-bench.js');
 
+test('every extracted + normalized Field validates against schema/Field.json (one contract, ADR-001)', () => {
+  const { validate, schema } = require('./json-schema.js');
+  const S = schema('Field');
+  for (const t of ['payslip', 'bank_statement', 'passport', 'employment_letter', 'drivers_licence']) {
+    for (const c of bench.cases(t)) {
+      for (const f of bench.runCase(c)) assert.deepEqual(validate(f, S), [], `${c.id} ${f.name}`);
+    }
+  }
+});
+
 function typeSuite(docType, extractorIds) {
   const cs = bench.cases(docType);
   test(`${docType}: fixtures exist and every case has a text layer`, () => {
