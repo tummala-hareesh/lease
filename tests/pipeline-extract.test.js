@@ -60,3 +60,35 @@ test('photos abstain until OCR lands (needs OCR, confidence 0)', () => {
   const [f] = extract.run(photo, null);
   assert.deepEqual([f.name, f.value, f.confidence, f.extractor], ['mrz', null, 0, 'abstain/needs_ocr@0.1.0']);
 });
+
+typeSuite('employment_letter', ['pdf_text/employment_letter@0.1.0']);
+
+test('employment_letter: contact email and domain (free-mail info item, ADR-004)', () => {
+  const extract = require('../js/pipeline/extract.js');
+  const words = [];
+  ['March 2, 2026', 'This letter confirms that Ana Lima is employed by Corvid Labs Inc.',
+    'as a Analyst on a part-time basis since May 1, 2024.',
+    'Please contact hr@corvid-labs.example if you need to verify this information.'].forEach((line, i) => {
+    let x = 54.0;
+    for (const t of line.split(' ')) {
+      words.push({ text: t, x0: x, y0: 100.0 + 20 * i, x1: x + 5 * t.length, y1: 110.0 + 20 * i });
+      x += 5 * t.length + 2.5;
+    }
+  });
+  const fields = extract.EXTRACTORS.employment_letter('l', { pages: [{ page: 1, width: 612, height: 792, words }] });
+  const v = Object.fromEntries(fields.map((f) => [f.name, f.value]));
+  assert.equal(v.contactEmail, 'hr@corvid-labs.example');
+  assert.equal(v.contactDomain, 'corvid-labs.example');
+  assert.deepEqual([v.employee, v.employer, v.employmentType], ['Ana Lima', 'Corvid Labs Inc.', 'part-time']);
+});
+
+test('employment_letter: signer, contact phone and hours per week', () => {
+  for (const c of bench.cases('employment_letter')) {
+    const v = Object.fromEntries(bench.runCase(c).map((f) => [f.name, f.value]));
+    const emp = JSON.parse(fs.readFileSync(require('node:path').join(c.base, 'persona.json'), 'utf8')).employers[0];
+    const i = emp.hrContact.indexOf(', ');
+    assert.deepEqual([v.signerName, v.signerTitle], [emp.hrContact.slice(0, i), emp.hrContact.slice(i + 2)], c.id);
+    assert.equal(v.contactPhone, emp.phone, c.id);
+    assert.equal(v.hoursPerWeek, emp.hoursPerWeek, c.id);
+  }
+});

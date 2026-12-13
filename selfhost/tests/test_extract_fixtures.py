@@ -11,7 +11,7 @@ import pytest
 from lease_pipeline import bench
 from lease_pipeline.contract import Field
 
-TYPES_DONE = ["payslip", "bank_statement", "passport"]
+TYPES_DONE = ["payslip", "bank_statement", "passport", "employment_letter"]
 
 
 def _cases(t):
@@ -97,3 +97,33 @@ def test_photo_without_ocr_abstains_with_reason():
     scan = photo.model_copy(update={"source": "pdf_scan"})
     assert extract.run(scan, textlayer={"pages": [{"page": 1, "width": 612, "height": 792, "words": []}]})[0].value \
         is None
+
+
+@_cases("employment_letter")
+def test_employment_letter_fields_match_ground_truth(case):
+    got = bench.run_case(case)
+    assert bench.misses(case, got) == []
+    assert {f.extractor for f in got} == {"pdf_text/employment_letter@0.1.0"}
+    v = {f.name: f.value for f in got}
+    # signer and contact, for X-EMP-01 and the free-mail info item (ADR-004)
+    emp = json.loads((case.base / "persona.json").read_text())["employers"][0]
+    hr_name, _, hr_title = emp["hrContact"].partition(", ")
+    assert (v["signerName"], v["signerTitle"]) == (hr_name, hr_title)
+    assert v["contactPhone"] == emp["phone"]
+    assert v["hoursPerWeek"] == emp["hoursPerWeek"]
+
+
+def test_letter_contact_email_and_domain():
+    from lease_pipeline.extractors import letter
+    words = []
+    for i, line in enumerate(["March 2, 2026", "This letter confirms that Ana Lima is employed by Corvid Labs Inc.",
+                              "as a Analyst on a part-time basis since May 1, 2024.",
+                              "Please contact hr@corvid-labs.example if you need to verify this information."]):
+        x = 54.0
+        for t in line.split(" "):
+            words.append({"text": t, "x0": x, "y0": 100.0 + 20 * i, "x1": x + 5 * len(t), "y1": 110.0 + 20 * i})
+            x += 5 * len(t) + 2.5
+    v = {f.name: f.value for f in letter.extract("l", {"pages": [{"page": 1, "width": 612, "height": 792,
+                                                                    "words": words}]})}
+    assert v["contactEmail"] == "hr@corvid-labs.example" and v["contactDomain"] == "corvid-labs.example"
+    assert (v["employee"], v["employer"], v["employmentType"]) == ("Ana Lima", "Corvid Labs Inc.", "part-time")

@@ -254,7 +254,49 @@
     return out.fields;
   }
 
-  const EXTRACTORS = { payslip, bank_statement: bankStatement, passport };
+  /* ---------------- employment letter: sentence patterns over the running text, signer block by position --------- */
+  const LETTER = 'pdf_text/employment_letter@0.1.0';
+  const AMOUNT = String.raw`(\$\d[\d,]*(?:\.\d{2})?)`;
+  const PHONE = String.raw`(\(?\d{3}\)?[-. ]\d{3}[-. ]\d{4})`;
+  const EMAIL = /([A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,})/;
+  const SENTENCES = [
+    ['employee', /confirms? that (.+?) (?:is|has been|was) (?:employed|working)/i],
+    ['employer', /(?:employed by|working for|works for) (.+?) as an? /i],
+    ['jobTitle', /(?:employed by|working for|works for) .+? as an? (.+?)(?= on an? | since |, |\. |\.$)/i],
+    ['employmentType', / on an? ([a-z][a-z ,-]*?) basis/i],
+    ['startDate', new RegExp('(?:since|start date of|started on|starting) (' + DATE + ')', 'i')],
+    ['annualSalary', new RegExp('annual salary[^$]{0,60}?' + AMOUNT, 'i')],
+    ['annualSalary', new RegExp(AMOUNT + ' (?:per year|per annum|annually|a year)', 'i')],
+    ['hourlyRate', new RegExp('hourly rate[^$]{0,60}?' + AMOUNT, 'i')],
+    ['hourlyRate', new RegExp(AMOUNT + ' (?:per hour|an hour|/hour|/hr)', 'i')],
+    ['hoursPerWeek', /(\d+(?:\.\d+)?) hours (?:per|a) week/i],
+    ['contactName', /(?:please )?contact (.+?) at /i],
+    ['contactPhone', new RegExp('contact .{0,60}?' + PHONE, 'i')],
+    ['contactPhone', new RegExp(PHONE)],
+    ['contactEmail', EMAIL],
+  ];
+  const CLOSING = /^(?:Sincerely|Regards|Best regards|Kind regards|Yours truly|Yours sincerely),?$/i;
+
+  function employmentLetter(docId, layer) {
+    const out = makeOut(docId, LETTER);
+    const lines = buildLines(layer);
+    for (const ln of lines) if (L.DATE_RX.test(ln.text)) { out.put('letterDate', ln.text, ln.words); break; }
+    const text = L.makeText(lines);
+    for (const [name, rx] of SENTENCES) if (!out.has(name)) out.add(name, text.search(rx));
+    const h = text.search(EMAIL);
+    if (h) out.put('contactDomain', h.value.slice(h.value.indexOf('@') + 1).toLowerCase(), h.words);
+    for (let i = 0; i < lines.length; i++) {
+      const ln = lines[i];
+      if (!CLOSING.test(ln.text)) continue;
+      const sign = lines.slice(i + 1, i + 3).filter((x) => x.page === ln.page);
+      if (sign.length) out.put('signerName', sign[0].text, sign[0].words);
+      if (sign.length > 1 && sign[1].y0 - sign[0].y1 < 12) out.put('signerTitle', sign[1].text, sign[1].words);
+      break;
+    }
+    return out.fields;
+  }
+
+  const EXTRACTORS = { payslip, bank_statement: bankStatement, passport, employment_letter: employmentLetter };
 
   function abstain(doc, name) {
     return [{ docId: doc.id, name, value: null, page: null, bbox: null, extractor: NEEDS_OCR, confidence: 0.0,
