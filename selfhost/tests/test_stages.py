@@ -55,7 +55,8 @@ def test_normalize_removes_sin_by_name_and_by_shape():
     """ADR-005 5g: SIN never stored, whatever the field is called."""
     fields = [_f("sin", "046 454 286"), _f("social_insurance_number", "046454286"),
               _f("box_12", "046-454-286"), _f("employer", "Example Foods Ltd"), _f("net_pay", 2400.0)]
-    out = normalize.run(fields)
+    t4 = Document(id="d1", type="t4", type_confidence=1.0, source="pdf_text", sha256="0" * 64)
+    out = normalize.run(fields, [t4])  # box 12 of a T4 is the SIN box: dropped by document type
     assert [f.name for f in out] == ["employer", "net_pay"]
     dumped = str([f.model_dump() for f in out])
     assert not re.search(r"\d{3}[ -]?\d{3}[ -]?\d{3}", dumped)

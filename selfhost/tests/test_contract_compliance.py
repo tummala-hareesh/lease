@@ -59,5 +59,7 @@ def test_normalize_output_never_carries_a_sin():
     raw = [Field(doc_id="d1", name=n, value=v, extractor="ocr", confidence=0.9) for n, v in [
         ("sin", "046 454 286"), ("SIN", "046454286"), ("socialInsuranceNumber", "046454286"),
         ("tenant_sin", "x"), ("box_12", "046-454-286"), ("employer", "Example Foods Ltd")]]
-    out = normalize.run(raw)
+    from lease_pipeline.contract import Document
+    t4 = Document(id="d1", type="t4", type_confidence=1.0, source="pdf_text", sha256="0" * 64)
+    out = normalize.run(raw, [t4])
     assert [f.name for f in out] == ["employer"]
