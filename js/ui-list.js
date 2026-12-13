@@ -81,6 +81,7 @@ function yourDataPanelHtml(){
     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:8px"><h2 class="panel-h" id="your-data-h">Your data</h2><span class="stamp"${stale?'':' style="border-color:var(--green);color:var(--green)"'}>${esc(stamp)}</span></div>
     ${backupTabHtml()}
     ${retentionPanelHtml()}
+    ${auditPanelHtml()}
     <div style="margin-top:12px;border-top:1px solid var(--line);padding-top:10px">
       <label class="consent" style="margin-top:4px"><input type="checkbox" ${pulseOn()?'checked':''} onchange="setPulse(this.checked)"> Send anonymous usage counts</label>
       <p class="hint" style="margin:4px 0 0">Only "a report, lease or notice was downloaded" and your answer to one optional question, counted per month. Never applicant or personal data.</p>

@@ -111,10 +111,13 @@ async function readOne(s,file){
   const text=lines.join('\n'); const id=uid();
   const typeAuto=classifyDoc(text,fileName,lines);
   const type=(window._docHint&&typeAuto==='other')?window._docHint:typeAuto;
+  // ADR-005 5f: no consent for this document's purpose ─▶ drop everything read from it (nothing is stored).
+  const gate=consentGate(s,type); if(!gate.ok){ toast(gate.message); return; }
   const ex=extractDoc(type,lines,fileName,csvRows);
   const ocrLabel=method==='ocr'?ocrEngineLabel():null;
   const d={id,fileName,size:file.size,sha256:sha,type,typeAuto,method,conf,ocrLabel,readAt:nowISO(),f:ex.f,notes:ex.notes,guess:ex.guess||{},over:{},auth,nameHit:null};
   (s.docs||(s.docs=[])).push(d); DOC_MEM[id]={text,lines,csvRows,file};
+  logAudit({type:'document_admitted', ref:'screening:'+s.id, docType:type, sha256:sha||null});
   if(type==='id'&&!s.applicant.name&&ex.f.name) s.applicant.name=ex.f.name;
   if(type==='credit'&&ex.f.score!=null&&(s.credit.score===''||s.credit.score==null)){
     s.credit.score=String(ex.f.score);
@@ -133,10 +136,11 @@ async function readDocFiles(files,hintType){
   const arr=Array.from(files); const current=(s.docs||[]).length; const room=MAX_DOCS-current;
   if(room<=0){ toast('Maximum '+MAX_DOCS+' documents reached. Remove one to add more.'); return; }
   const toAdd=arr.slice(0,room); if(arr.length>room) toast('Adding '+room+' of '+arr.length+' files — '+MAX_DOCS+' document limit reached.');
+  if(hintType){ const g=consentGate(s,hintType); if(!g.ok){ toast(g.message); return; } }
   DOC_ST.busy=true; render();
   window._docHint=hintType||null;
   for(const file of toAdd){ try{ setBusy('Reading '+file.name+'...'); await readOne(s,file); }catch(e){ console.error(e); toast('Could not read '+file.name+(/Could not load/.test(e.message)?' (OCR-P and OCR-T both unavailable — check your connection)':'')); } }
-  window._docHint=null; DOC_ST.busy=false; s.updatedAt=nowISO(); save(); render();
+  window._docHint=null; DOC_ST.busy=false; auditSignalsRun(s); s.updatedAt=nowISO(); save(); render();
 }
 function onDocDrop(ev){ ev.preventDefault(); DOC_ST.docTab='all'; readDocFiles(ev.dataTransfer.files); }
 function removeDoc(id){ const s=cur(); if(!s) return; s.docs=(s.docs||[]).filter(d=>d.id!==id); delete DOC_MEM[id]; if(s.credit&&s.credit.autoFrom===id){ s.credit.score=''; s.credit.autoFrom=null; } s.updatedAt=nowISO(); save(); render(); }
@@ -359,9 +363,10 @@ function setDocField(id,k,raw){
   const prior=(d.over&&d.over[k])?d.over[k].from:(d.f[k]==null?'':d.f[k]);
   if(String(prior)===String(v==null?'':v)){ if(d.over&&d.over[k]) delete d.over[k]; d.f[k]=v==null?undefined:v; rederive(d); s.updatedAt=nowISO(); save(); render(); return; }
   d.over=d.over||{}; d.over[k]={from:prior,to:v==null?'':v,at:nowISO()}; d.f[k]=v==null?undefined:v; rederive(d);
+  logAudit({type:'field_corrected', ref:'screening:'+s.id, docType:d.type, field:k}); auditSignalsRun(s); // field name only (6a)
   s.updatedAt=nowISO(); save(); render(); toast('Value edited. It is flagged as an owner edit.');
 }
-function resetDocField(id,k){ const s=cur(); const d=(s.docs||[]).find(x=>x.id===id); if(!d||!d.over||!d.over[k]) return; const f=d.over[k].from; d.f[k]=(f===''||f==null)?undefined:f; delete d.over[k]; rederive(d); s.updatedAt=nowISO(); save(); render(); }
+function resetDocField(id,k){ const s=cur(); const d=(s.docs||[]).find(x=>x.id===id); if(!d||!d.over||!d.over[k]) return; const f=d.over[k].from; d.f[k]=(f===''||f==null)?undefined:f; delete d.over[k]; rederive(d); logAudit({type:'field_corrected', ref:'screening:'+s.id, docType:d.type, field:k, reset:true}); auditSignalsRun(s); s.updatedAt=nowISO(); save(); render(); }
 
 /* ---------- apply to checks ---------- */
 async function applyDocs(){
@@ -424,7 +429,7 @@ async function applyDocs(){
   if(idd&&idd.f.name){ if(!s.applicant.name){ s.applicant.name=idd.f.name; log.push('Applicant name filled in from the ID'); } else { const a=String(s.applicant.name).trim().toLowerCase(), b=String(idd.f.name).trim().toLowerCase(); if(a!==b&&nameMatch(s.applicant.name,idd.f.name)!=='mismatch'){ s.pack=s.pack||{}; const have=String(s.pack.prev||''); if(!have.toLowerCase().includes(b)){ s.pack.prev=(have?have+'; ':'')+idd.f.name; log.push('Name on the ID added as a name to search: '+idd.f.name); } } } }
   if(ls){ s.mail=s.mail||{}; const l0=s.mail.landlord||(s.mail.landlord={}); if(!l0.org&&ls.f.landlord) l0.org=ls.f.landlord; if(!l0.address&&ls.f.address) l0.address=ls.f.address; if(!l0.from&&ls.f.start) l0.from=ls.f.start; if(!l0.to&&ls.f.end) l0.to=ls.f.end; log.push('Rental history: landlord email panel prefilled from the lease. A lease is not a reference, so contact the landlord.'); }
   if(!log.length) log.push('Nothing to apply yet. Add documents first.');
-  DOC_ST.applied=log; s.updatedAt=nowISO(); save(); render(); toast('Applied to the checks');
+  DOC_ST.applied=log; auditSignalsRun(s); s.updatedAt=nowISO(); save(); render(); toast('Applied to the checks');
 }
 
 /* ---------- panel ---------- */

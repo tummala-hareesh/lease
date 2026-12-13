@@ -10,8 +10,8 @@ backup file for moving between devices.
   to review, backup age.
 - **Rentals**: properties and units; each unit page holds the current tenancy, a rent ledger (paid / partial /
   NSF fees kept apart from rent), recorded rent increases, notices drafted, and history.
-- **Applicants**: screening workflow (locked criteria, consents, documents read on the device, checks, PDF
-  report). LEASE never decides: it shows an evidence status ("5 of 6 complete · 2 signals to review") and the
+- **Applicants**: screening workflow (locked criteria, per-purpose consent, documents read on the device, checks,
+  evidence file). LEASE never decides: it shows an evidence status ("5 of 6 complete · 2 signals to review") and the
   landlord records their own decision and reason. Credit score is shown next to the stated minimum, not as a
   pass/fail; income is recorded only alongside credit, references and rental history, with no rent-to-income ratio
   (ADR-005, `tests/compliance.test.js`). Also a document risk check (evidence-linked signals, low/medium/high,
@@ -75,6 +75,29 @@ selected, 90 days after the landlord's recorded decision date the screening is r
 `retainedRecords` for 1 year, then removed. Each removal writes a receipt with counts to `auditLog`. Screenings
 linked to a tenancy and screenings with no decision are never removed automatically. Retention does not run when
 saved data could not be read. Removed data also leaves the `tenantScreening:v1` copy and later backups.
+
+Consent first (ADR-005 5f, `js/consent.js`): Setup > Applicant consent downloads a per-purpose consent form (identity,
+credit check, references and rental history, income, employment contact, public records; retention, the right to
+withdraw and to see one's information; no fee, no SIN). The landlord records consent received per purpose (date, and
+how: signed paper, e-signature or email). A document whose purpose has no recorded consent is not read: nothing from
+the file is kept. Screenings from before this change keep working: their old per-check consents map onto purposes.
+
+Audit log (ADR-006 6a, `js/audit.js`): append-only and hash-chained (SHA-256 of the previous hash and the event).
+It is **tamper-evident, not tamper-proof**: the data is in the landlord's own browser, so it shows that an entry was
+changed, removed or reordered after it was sealed; it cannot stop someone rewriting everything. Events: consent
+recorded or withdrawn, policy locked, document admitted (file hash and type), signals run (ruleset and rule ids),
+value corrected (field name only), decision recorded (that a reason exists, not its text), exports, retention
+receipts. No personal data. Callers append synchronously; hashing (WebCrypto, async) runs right after each save and
+before every export. Entries written before the chain existed are sealed once on load and never rewritten. Settings >
+Your data shows "Audit log: N events · chain verified ✓" (or where it breaks) and exports the log as JSON; the
+encrypted backup includes it. Opened as a local file (no WebCrypto), events wait unsealed until opened from the web.
+
+Evidence file (ADR-006 6b, `js/evidence.js`): the screening report is now the evidence file (screen, PDF, JSON):
+unit, policy version, ruleset `ON-2026.12`, the fixed disclaimer "Automated signals for review. Not a determination
+of authenticity.", completeness, fired signals with their evidence and a question each, a one-line passed/abstained
+summary, the landlord's own decision and reason, and the audit head hash. The realtor summary is the short variant,
+with no outcome. "Points to clarify" (6c) gives the applicant the questions and missing items only (PDF or text),
+with no points, bands or rule ids.
 
 ## Tests
 The document readers (ID, payslip, bank statement), the LTB notice date and compensation rules (Bill 60) and the usage counter are tested in Node 18+ with no install:

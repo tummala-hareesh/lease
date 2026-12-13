@@ -18,7 +18,7 @@
 //
 // v2 = the v1 fields the existing screens use (screenings, owner, ownerProfiles, settings, lastBackupAt)
 //    + schema, rev, updatedAt, properties[], units[], tenancies[], ledger[], notices[],
-//    + auditLog[] (append-only events, no personal data) and retainedRecords[] (ADR-005 5h minimal records), added
+//    + auditLog[] (append-only, hash-chained events, no personal data: js/audit.js) and retainedRecords[] (ADR-005 5h minimal records), added
 //      to older v2 data on load. units[].policies[] (ADR-005 5d) appear when a unit's screening policy is locked.
 // The lease stays in screening.agreement for now; a tenancy points at it through screeningId (one copy only).
 const STORE_V1_KEY='tenantScreening:v1', STORE_V2_KEY='lease:v2', STORE_SCHEMA=2;
@@ -130,6 +130,7 @@ function save(){
   catch(e){ data.rev--; toast('Not saved: this browser\'s storage is full. Export a backup, then delete old screenings.'); return false; }
   try{ localStorage.setItem(STORE_V1_KEY, JSON.stringify(projectToV1(data))); }
   catch(e){ console.warn('LEASE: rollback copy (v1) not written:', e && e.name); }
+  if(typeof queueAuditSeal==='function') queueAuditSeal(); // ADR-006 6a: hash new audit events (async), then save again
   return true;
 }
 // Replace everything (backup import). Keeps rev ahead of what is stored so save() doesn't treat it as stale.

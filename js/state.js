@@ -50,7 +50,7 @@ function dimNextHtml(s){
 }
 function stepFootHtml(){
   const n=ui.step; const prev=STEPS[n-2], next=STEPS[n];
-  return `<div class="stfoot noprint"><div>${prev?`<button onclick="goStep(${n-1})">← ${prev.l}</button>`:''}</div><div style="display:flex;gap:8px;flex-wrap:wrap">${n===4?`<button class="${needsReview(cur())?'primary':''}" onclick="ui.view='report';render();window.scrollTo(0,0)">View report and download PDF</button>`:''}${next?`<button class="primary" onclick="goStep(${n+1})">Next: ${next.l} →</button>`:''}</div></div>`;
+  return `<div class="stfoot noprint"><div>${prev?`<button onclick="goStep(${n-1})">← ${prev.l}</button>`:''}</div><div style="display:flex;gap:8px;flex-wrap:wrap">${n===4?`<button class="${needsReview(cur())?'primary':''}" onclick="ui.view='report';render();window.scrollTo(0,0)">View report (evidence file)</button>`:''}${next?`<button class="primary" onclick="goStep(${n+1})">Next: ${next.l} →</button>`:''}</div></div>`;
 }
 function uid(){ return Math.random().toString(36).slice(2,10); }
 function nowISO(){ return new Date().toISOString(); }
@@ -67,7 +67,7 @@ function blankScreening(){
     applicant:{name:'',email:'',phone:'',address:''},
     rental:{property:'',rent:'',moveIn:''},
     criteria:{minCredit:'',refRequired:true,lockedAt:null},
-    consents:{}, checks:{}, credit:{score:''}, income:{monthly:''},
+    consents:{}, consentPurposes:{}, checks:{}, credit:{score:''}, income:{monthly:''},
     decision:{text:'',date:''}, applicantResponse:'', docCheck:null, sourceVerified:{method:'',date:'',steps:[]}, attestation:{given:false,at:null}, docs:[], docConfirm:{idPhoto:false,employer:false}, manual:{}, prelim:null, prelimIn:{}, source:null, sentAt:null, ackAt:null, downloadedAt:null,
     agreement:{termType:'fixed',termEnd:'',rentDay:'1',rentMethod:'',includesHeat:false,includesWater:false,includesElectricity:false,parkingSpaces:'0',parkingCost:'',smokingAllowed:false,insuranceRequired:true,additionalTerms:'',generatedAt:null} };
 }
@@ -79,6 +79,7 @@ function sampleScreening(){
   s.criteria={minCredit:650,refRequired:true,lockedAt:nowISO()};
   ['credit','reference','public','employment'].forEach(k=>s.consents[k]={given:true,at:nowISO()});
   const t=todayISO();
+  CONSENT_PURPOSES.forEach(p=>s.consentPurposes[p.key]={date:t,how:'paper',recordedAt:nowISO()});
   s.checks={identity:{status:'clear',source:'Government photo ID sighted in person',date:t,note:'Ontario driver licence, name matches.'},
     employment:{status:'clear',source:'Employment letter',date:t,note:'Employed 3 years.'},
     references:{status:'clear',source:'Previous landlord',date:t,note:'Rent paid on time, no complaints.'},
@@ -96,7 +97,7 @@ function setvR(path,val){
   const m=path.match(/^checks\.(\w+)\.status$/); if(m && val!=='unchecked' && !(s.checks[m[1]].date)) s.checks[m[1]].date=todayISO();
   s.updatedAt=nowISO(); save(); render();
 }
-function toggleConsent(type,on){ const s=cur(); s.consents[type]= on?{given:true,at:nowISO()}:{given:false,at:null}; s.updatedAt=nowISO(); save(); render(); }
+function toggleConsent(type,on){ const s=cur(); toggleV1Consent(data,s,type,on,nowISO()); s.updatedAt=nowISO(); save(); render(); }
 // ADR-005 5d: a screening linked to a unit takes the unit's current policy; the first lock on a unit with no policy
 // creates its version 1. A screening not linked to a unit locks its own criteria, as before.
 function lockCriteria(){

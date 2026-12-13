@@ -12,7 +12,9 @@ function stubEl() {
     appendChild() {}, addEventListener() {}, querySelector: () => null, querySelectorAll: () => [], focus() {}, innerHTML: '' };
 }
 
-function loadApp() {
+// opts.crypto: give the page WebCrypto (Node's webcrypto) for tests of hashing (audit log, document sha256).
+function loadApp(opts) {
+  const o = opts || {};
   const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
   const srcs = [...html.matchAll(/<script src="(js\/[^"]+)"><\/script>/g)].map(m => m[1]).filter(s => s !== 'js/main.js');
   const store = {};
@@ -27,6 +29,7 @@ function loadApp() {
     addEventListener() {}, matchMedia: () => ({ matches: false, addEventListener() {} }),
     fetch: () => Promise.reject(new Error('no network in tests')),
   };
+  if (o.crypto) { ctx.crypto = o.crypto; ctx.isSecureContext = true; ctx.TextEncoder = TextEncoder; ctx.TextDecoder = TextDecoder; }
   ctx.window = ctx; ctx.self = ctx; ctx.globalThis = ctx;
   vm.createContext(ctx);
   // Classic scripts share one global scope: run them as one script so top-level let/const are visible to each other.
