@@ -9,3 +9,4 @@ __pycache__/
 *.egg-info/
 # Local-only real documents (never commit)
 .private-corpus/
+.claude/worktrees/
