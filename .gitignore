@@ -1,2 +1,11 @@
 PROJECT-SPECS.md
 .gstack/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+*.egg-info/
+# Local-only real documents (never commit)
+.private-corpus/
