@@ -109,7 +109,8 @@ Each rule has a test that fails if it regresses (same style as `tests/split.test
 - **5c Income gate.** Income fields locked until criteria include credit check, references and rental history.
   Remove the rent-to-income figure entirely and the "income covers rent" yes/no.
 - **5d Same rules for every applicant.** Criteria + required documents live on the unit/listing, locked before the
-  first applicant; changes create a new version for new applicants only, and are logged.
+  first applicant; changes create a new version for new applicants only, and are logged. Each required document
+  type counts as one evidence item, complete once a document of that type is read (decided 2026-12-13).
 - **5e No fees.** No fee/deposit field anywhere (test). Informational mention of government search fees is allowed.
 - **5f Consent first.** Browser: LEASE generates a per-purpose consent form for the applicant to sign; the landlord
   records it before documents of that type can be read. Self-host: consent screen on the applicant link.

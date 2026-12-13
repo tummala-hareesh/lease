@@ -34,6 +34,12 @@ function evaluate(s){
     if(v==='unchecked') missing.push(d.key==='identity'&&idExpired(s)?'Identity verification: ask for a current ID (the one supplied has expired)':d.name);
     else { complete++; if(v==='na') flags.push(d.name+': not provided'); }
   });
+  // Required documents from the unit policy (5d): one evidence item per type, complete once a document of that
+  // type has been read. Older and unlinked screenings have no requiredDocs and keep the count above.
+  if(Array.isArray(s.requiredDocs)){
+    const read=new Set((s.docs||[]).map(d=>d.type));
+    s.requiredDocs.forEach(t=>{ total++; if(read.has(t)) complete++; else missing.push('Document: '+((typeof DOC_TYPES!=='undefined'&&DOC_TYPES[t])||t)); });
+  }
   DIMS.forEach(d=>{ if(st(d.key)==='concern') flags.push(d.name); });
   if(s.docCheck && ['warn','high','unassessable'].includes(s.docCheck.tier) && !isSourceVerified(s)) flags.push('Credit report authenticity not confirmed');
   if(s.docCheck && !(s.attestation&&s.attestation.given)) flags.push('Applicant attestation for the credit report not recorded');
