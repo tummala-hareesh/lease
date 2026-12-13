@@ -97,14 +97,23 @@ function setvR(path,val){
   s.updatedAt=nowISO(); save(); render();
 }
 function toggleConsent(type,on){ const s=cur(); s.consents[type]= on?{given:true,at:nowISO()}:{given:false,at:null}; s.updatedAt=nowISO(); save(); render(); }
+// ADR-005 5d: a screening linked to a unit takes the unit's current policy; the first lock on a unit with no policy
+// creates its version 1. A screening not linked to a unit locks its own criteria, as before.
 function lockCriteria(){
-  const s=cur(); const mc=parseInt(s.criteria.minCredit,10);
+  const s=cur(); const st=policyState(data,s);
+  if(st.kind==='unit_policy_available'){ const p=applyUnitPolicy(data,s); s.updatedAt=nowISO(); save(); render(); toast('Screening under the unit policy, version '+p.version); return; }
+  const mc=parseInt(s.criteria.minCredit,10);
   if(!(mc>=300 && mc<=900)){ toast('Enter a minimum credit score between 300 and 900'); setTimeout(()=>{const f=document.getElementById('criteria-min-credit');if(f){f.style.borderColor='var(--red)';f.style.boxShadow='0 0 0 2px rgba(154,51,36,.2)';f.focus();setTimeout(()=>{f.style.borderColor='';f.style.boxShadow='';},2500);}},0); return; }
   if(!s.applicant.name.trim()){ toast('Enter the applicant name first'); return; }
+  if(st.kind==='unit_no_policy'){
+    try{ lockUnitPolicy(data,s.unitId,{minCredit:mc},nowISO()); }catch(e){ toast(e.message); return; }
+    applyUnitPolicy(data,s); s.updatedAt=nowISO(); save(); render(); toast('Criteria locked as version 1 of this unit\'s screening policy'); return;
+  }
   s.criteria.minCredit=mc; s.criteria.refRequired=true; s.criteria.lockedAt=nowISO(); s.updatedAt=nowISO(); save(); render(); toast('Criteria locked');
 }
 function duplicateScreening(){
   const s=cur(); const n=blankScreening(); n.applicant=JSON.parse(JSON.stringify(s.applicant)); n.rental=JSON.parse(JSON.stringify(s.rental));
+  if(s.unitId){ n.unitId=s.unitId; applyUnitPolicy(data,n); }
   data.screenings.unshift(n); save(); ui={view:'edit',id:n.id,confirmDelete:null}; render(); toast('New screening created with the same details');
 }
 function removeScreening(id){

@@ -17,7 +17,9 @@
 //               read-only; v1 untouched; offer export of the raw saved data
 //
 // v2 = the v1 fields the existing screens use (screenings, owner, ownerProfiles, settings, lastBackupAt)
-//    + schema, rev, updatedAt, properties[], units[], tenancies[], ledger[], notices[].
+//    + schema, rev, updatedAt, properties[], units[], tenancies[], ledger[], notices[],
+//    + auditLog[] (append-only events, no personal data) and retainedRecords[] (ADR-005 5h minimal records), added
+//      to older v2 data on load. units[].policies[] (ADR-005 5d) appear when a unit's screening policy is locked.
 // The lease stays in screening.agreement for now; a tenancy points at it through screeningId (one copy only).
 const STORE_V1_KEY='tenantScreening:v1', STORE_V2_KEY='lease:v2', STORE_SCHEMA=2;
 const V1_FIELDS=['screenings','owner','ownerProfiles','settings','lastBackupAt'];
@@ -45,10 +47,10 @@ function splitAddress(raw){
 
 function blankV2(now){
   return {schema:STORE_SCHEMA, rev:1, updatedAt:now, migratedFromV1At:null, lastBackupAt:null, settings:{},
-    owner:blankOwner(), ownerProfiles:[], screenings:[], properties:[], units:[], tenancies:[], ledger:[], notices:[]};
+    owner:blankOwner(), ownerProfiles:[], screenings:[], properties:[], units:[], tenancies:[], ledger:[], notices:[], auditLog:[], retainedRecords:[]};
 }
 function ensureV2Shape(d){
-  for(const k of ['screenings','ownerProfiles','properties','units','tenancies','ledger','notices']) if(!Array.isArray(d[k])) d[k]=[];
+  for(const k of ['screenings','ownerProfiles','properties','units','tenancies','ledger','notices','auditLog','retainedRecords']) if(!Array.isArray(d[k])) d[k]=[];
   if(!d.owner||typeof d.owner!=='object') d.owner=blankOwner();
   if(!d.settings||typeof d.settings!=='object') d.settings={};
   if(typeof d.rev!=='number') d.rev=1;

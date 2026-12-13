@@ -80,6 +80,7 @@ function yourDataPanelHtml(){
   return `<section class="panel" id="your-data" aria-labelledby="your-data-h">
     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:8px"><h2 class="panel-h" id="your-data-h">Your data</h2><span class="stamp"${stale?'':' style="border-color:var(--green);color:var(--green)"'}>${esc(stamp)}</span></div>
     ${backupTabHtml()}
+    ${retentionPanelHtml()}
     <div style="margin-top:12px;border-top:1px solid var(--line);padding-top:10px">
       <label class="consent" style="margin-top:4px"><input type="checkbox" ${pulseOn()?'checked':''} onchange="setPulse(this.checked)"> Send anonymous usage counts</label>
       <p class="hint" style="margin:4px 0 0">Only "a report, lease or notice was downloaded" and your answer to one optional question, counted per month. Never applicant or personal data.</p>
@@ -201,6 +202,42 @@ function backupTabHtml(){
         <label class="file-btn">Import backup<input type="file" accept=".json,application/json" style="display:none" onchange="importBackup(this.files[0]);this.value=''"></label>
         <button class="small" style="border-color:var(--line);color:var(--muted)" onclick="exportBackup()">Export without encryption (readable file with applicant details)</button>
       </div>${pending}`;
+}
+/* ---------- retention (ADR-005 5h): runs on load and from Settings > Your data ---------- */
+function retentionPanelHtml(){
+  const sch=retentionSchedule(data,todayISO()), lines=scheduleLines(sch,fmtDate), kept=(data.retainedRecords||[]).length, rem=sch.reminders.length;
+  return `<div id="retention" style="margin-top:12px;border-top:1px solid var(--line);padding-top:10px">
+      <h3 style="margin:0 0 4px">Applicant files</h3>
+      <p class="hint" style="margin:0 0 6px">For applicants you did not select, ${RETENTION.reduceAfterDays} days after the decision you recorded LEASE deletes their personal details and keeps a minimal record (decision date, document types, which signals fired, policy version, whether you recorded a reason) for 1 year, then deletes it. Your selected tenant's file stays with the tenancy. Files with no decision are never deleted automatically.</p>
+      ${lines.length?`<ul style="margin:4px 0 6px;padding-left:20px">${lines.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>`:'<p style="margin:4px 0 6px">Nothing scheduled.</p>'}
+      ${kept?`<p class="hint" style="margin:0 0 6px">${kept} minimal record${kept===1?'':'s'} kept.</p>`:''}
+      ${rem?`<div class="note" style="margin:0 0 6px">${rem} applicant file${rem===1?' has':'s have'} no decision after ${RETENTION.reminderAfterDays} days. Record your decision and its date, or delete the file if you no longer need it.</div>`:''}
+      <button class="small" onclick="runRetentionNow()">Run retention now</button></div>`;
+}
+function retentionBlocked(){ return storeReadOnly||!!(storeStartup&&['unreadable','upgrade_failed','upgrade_unsaved'].includes(storeStartup.kind)); }
+// Never runs when saved data could not be read or saved (nothing is deleted on load errors).
+function runRetention(now){
+  if(retentionBlocked()) return null;
+  const r=applyRetention(data, now||todayISO(), {signalsOf:riskSignalIds});
+  if(!r.receipts.length) return r;
+  const prev=data; data=r.data;
+  if(!save()){ if(data===r.data) data=prev; return null; }
+  if(typeof DOC_MEM!=='undefined'){ const keep=new Set(data.screenings.flatMap(s=>(s.docs||[]).map(d=>d.id))); Object.keys(DOC_MEM).forEach(k=>{ if(!keep.has(k)) delete DOC_MEM[k]; }); }
+  return r;
+}
+function retentionSummary(r){
+  const n=t=>r.receipts.filter(x=>x.type===t).length, a=n('retention_reduced'), b=n('retention_deleted');
+  return [a?a+' applicant file'+(a===1?'':'s')+' reduced to a minimal record':'', b?b+' minimal record'+(b===1?'':'s')+' deleted':''].filter(Boolean).join(', ')+'. A receipt for each is in the audit log.';
+}
+function runRetentionOnLoad(now){
+  const r=runRetention(now); if(!r||!r.receipts.length) return 0;
+  toast('Retention: '+retentionSummary(r)); return r.receipts.length;
+}
+function runRetentionNow(now){
+  const r=runRetention(now);
+  if(!r){ toast('Retention did not run: your saved data could not be read or saved. Nothing was deleted.'); return; }
+  if(!r.receipts.length){ toast('Nothing to delete today.'); renderList(); return; }
+  render(); toast(retentionSummary(r));
 }
 function backupFileName(kind){ return 'lease-backup-'+kind+'-'+new Date().toISOString().slice(0,16).replace('T','-').replace(':','-')+'.json'; }
 function downloadText(text, name){

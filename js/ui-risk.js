@@ -2,6 +2,12 @@
 const RISK_LABEL={low:'Low risk', medium:'Medium risk', high:'High risk'}, RISK_CHIP={low:'c-clear', medium:'c-review', high:'c-concern'};
 function riskHelpers(s){ return {nameMatch, orgSame, today:todayISO(), sourceVerified:isSourceVerified(s)}; }
 function riskOf(s){ return assessRisk(s, riskHelpers(s)); }
+// For the retention minimal record: rule ids only, no evidence text (ADR-005 5h).
+function riskSignalIds(s){
+  let r; try{ r=riskOf(s); }catch(e){ return {ruleset:RISK_VERSION, fired:[], passed:[]}; }
+  const fired=[...new Set(r.signals.map(x=>x.id))];
+  return {ruleset:r.version, fired, passed:r.band==='none'?[]:RISK_RULE_IDS.filter(id=>!fired.includes(id))};
+}
 function riskCardHtml(s){
   const r=riskOf(s); if(r.band==='none') return '';
   const todo=(r.completeness||[]).map(x=>`<div class="r" style="align-items:flex-start"><div><div class="t">${esc(x.title)}</div>${x.evidence?`<div class="m">${esc(x.evidence)}</div>`:''}</div><span class="badge">to collect</span></div>`).join('');

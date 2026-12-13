@@ -64,6 +64,18 @@ tenancies) and the old key is kept. Every save also writes the old-format fields
 redeploying an older version still shows current screenings and owner profiles. Unreadable saved data is never
 overwritten: the app goes read-only and offers an export of the data as stored (Owner profile > Backup).
 
+Screening criteria and the documents asked of applicants live on each unit as a versioned policy (ADR-005 5d):
+a screening started from a unit takes the current version and keeps it; a change makes the next version, for new
+applicants only. Screenings not linked to a unit keep their own criteria. Policy changes are logged in
+`auditLog` (no personal data).
+
+Retention (ADR-005 5h) runs on load and from Settings > Your data > Run retention now: for an applicant who was not
+selected, 90 days after the landlord's recorded decision date the screening is removed and a minimal record
+(decision date, document types, signal ids, policy version, whether a reason was recorded) is kept in
+`retainedRecords` for 1 year, then removed. Each removal writes a receipt with counts to `auditLog`. Screenings
+linked to a tenancy and screenings with no decision are never removed automatically. Retention does not run when
+saved data could not be read. Removed data also leaves the `tenantScreening:v1` copy and later backups.
+
 ## Tests
 The document readers (ID, payslip, bank statement), the LTB notice date and compensation rules (Bill 60) and the usage counter are tested in Node 18+ with no install:
 `node --test tests/*.test.js`. The pure modules (`js/extract.js`, `js/notice-rules.js`, `js/pulse-rules.js`)

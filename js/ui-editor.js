@@ -12,6 +12,33 @@ function renderMain(){
   if(ui.view==='notices'){ renderNotices(el); return; }
   renderEditor(el);
 }
+// Section C. ADR-005 5d: a screening linked to a unit uses the unit's versioned policy; one not linked keeps its own.
+function criteriaSectionHtml(s){
+  const st=policyState(data,s), locked=!!s.criteria.lockedAt;
+  const where=st.unit?esc(unitAddress(st.unit)):'';
+  const docsLine=list=>list&&list.length?`<p style="margin:4px 0 0;font-size:14px">Documents asked of every applicant: <b>${list.map(t=>esc(DOC_TYPES[t]||t)).join(', ')}</b></p>`:'';
+  const critLine=c=>`<p style="margin:8px 0 0;font-size:14px">Your stated minimum credit score: <b>${esc(c.minCredit)}</b> &nbsp;·&nbsp; References and rental history: <b>${c.refRequired!==false?'Required':'Not required'}</b></p>`;
+  if(st.kind==='unit_policy'){
+    const p=st.policy||{version:s.policyVersion,lockedAt:s.criteria.lockedAt}, n=p.version, newer=st.latest&&st.latest.version>n;
+    return `<span class="stamp">Unit policy v${esc(n)} · locked ${esc(fmtDT(p.lockedAt))}</span>${critLine(s.criteria)}${docsLine(s.requiredDocs)}
+      <p class="hint" style="margin:6px 0 0">Every applicant for ${where} is screened under the unit's policy. This applicant keeps version ${esc(n)}. Changing the policy on the <a href="#/rentals/${esc(st.unit.id)}">unit page</a> makes a new version for new applicants only.${newer?` The unit is now on version ${esc(st.latest.version)}.`:''}</p>`;
+  }
+  if(st.kind==='unit_policy_available'){
+    const p=st.latest;
+    return `<p class="hint" style="margin:0 0 8px">${where} has a screening policy (version ${esc(p.version)}, locked ${esc(fmtDT(p.lockedAt))}). Every applicant for this unit is screened under it; it applies to new applicants only and cannot be changed for this one.</p>
+      ${critLine(p.criteria)}${docsLine(p.requiredDocs)}<div style="margin-top:10px"><button class="primary" onclick="lockCriteria()">Start screening under policy v${esc(p.version)}</button></div>`;
+  }
+  const scope=st.kind==='unlinked'?`<p class="hint" style="margin:0 0 8px"><span class="badge">Not linked to a unit</span> These criteria apply to this screening only. Screen from a unit (Rentals) to use one policy for every applicant.</p>`:'';
+  if(locked) return `${scope}<span class="stamp">LOCKED ${esc(fmtDT(s.criteria.lockedAt))}</span>${critLine(s.criteria)}
+        ${st.kind==='own_criteria'?`<p class="hint" style="margin:4px 0 0">Locked with its own criteria before ${where} had a screening policy. Kept as locked.</p>`:''}
+        ${s.criteria.refRequired===false?`<p class="hint" style="margin:4px 0 0">These criteria were locked without references and rental history, so income cannot be recorded for this applicant (O. Reg. 290/98). Start a new screening to include income.</p>`:''}`;
+  return `${scope}<p class="hint" style="margin:0 0 8px">Lock criteria before any check — every applicant is measured against the same standard. Once locked they cannot be changed.</p>
+      ${st.kind==='unit_no_policy'?`<p class="hint" style="margin:0 0 8px">${where} has no screening policy yet. What you lock here becomes version 1 of the screening policy for this unit, with the usual document list; every later applicant for the unit gets the same.</p>`:''}
+      <div class="row">${inp('criteria.minCredit','Minimum credit score','number',s.criteria.minCredit,'id="criteria-min-credit" min="300" max="900"')}
+        <div class="field"><label>References and rental history</label><p style="margin:6px 0 0"><b>Always required</b></p></div></div>
+       <p class="hint" style="margin:0 0 8px">Ontario lets you ask about income only together with a credit check, references and rental history (O. Reg. 290/98), so every screening includes all three. The minimum score is your stated preference: LEASE records the score next to it and never turns it into a pass or a fail.</p>
+       <button class="primary" onclick="lockCriteria()">Lock criteria &amp; start screening</button>`;
+}
 function renderEditor(el){
   const s=cur(); const locked=!!s.criteria.lockedAt;
   if(!ui.step) ui.step=smartStep(s); if(!ui.dim) ui.dim='identity'; if(!DOC_ST.docTab) DOC_ST.docTab='all';
@@ -52,14 +79,7 @@ function renderEditor(el){
     ${/* ── C: Screening Criteria ─────────────────────── */``}
     <div style="border-left:3px solid ${locked?'var(--green)':'var(--red)'};padding-left:12px;margin:14px 0 0">
       <div style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:8px">C · Screening criteria</div>
-      <p class="hint" style="margin:0 0 8px">Lock criteria before any check — every applicant is measured against the same standard. Once locked they cannot be changed.</p>
-      ${locked?`<span class="stamp">LOCKED ${esc(fmtDT(s.criteria.lockedAt))}</span>
-        <p style="margin:8px 0 0;font-size:14px">Your stated minimum credit score: <b>${esc(s.criteria.minCredit)}</b> &nbsp;·&nbsp; References and rental history: <b>${s.criteria.refRequired!==false?'Required':'Not required'}</b></p>
-        ${s.criteria.refRequired===false?`<p class="hint" style="margin:4px 0 0">These criteria were locked without references and rental history, so income cannot be recorded for this applicant (O. Reg. 290/98). Start a new screening to include income.</p>`:''}`:
-      `<div class="row">${inp('criteria.minCredit','Minimum credit score','number',s.criteria.minCredit,'id="criteria-min-credit" min="300" max="900"')}
-        <div class="field"><label>References and rental history</label><p style="margin:6px 0 0"><b>Always required</b></p></div></div>
-       <p class="hint" style="margin:0 0 8px">Ontario lets you ask about income only together with a credit check, references and rental history (O. Reg. 290/98), so every screening includes all three. The minimum score is your stated preference: LEASE records the score next to it and never turns it into a pass or a fail.</p>
-       <button class="primary" onclick="lockCriteria()">Lock criteria &amp; start screening</button>`}
+      ${criteriaSectionHtml(s)}
     </div>
   </div></div>
 

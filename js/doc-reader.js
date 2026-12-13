@@ -490,7 +490,9 @@ function docListState(s){
   return DOC_LIST.map(r=>{
     const mine=D.filter(d=>d.type===r.type); const altHave=(r.alt||[]).some(a=>D.some(d=>d.type===a));
     const low=mine.some(d=>docLow(s,d));
-    const tier=r.tier==='ref'?(s.criteria&&s.criteria.refRequired?'req':'rec'):r.tier;
+    let tier=r.tier==='ref'?(s.criteria&&s.criteria.refRequired?'req':'rec'):r.tier;
+    // ADR-005 5d: a screening under a unit policy asks for exactly the policy's documents.
+    if(Array.isArray(s.requiredDocs)) tier=s.requiredDocs.includes(r.type)?'req':(tier==='req'?'rec':tier);
     return Object.assign({},r,{tier,count:mine.length,have:mine.length>0,altHave,low});
   });
 }

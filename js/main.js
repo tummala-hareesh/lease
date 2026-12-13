@@ -16,7 +16,9 @@ function onGlobalKey(e){
 }
 function onGlobalClick(e){ const w=document.querySelector('.newwrap'); if(w&&!w.contains(e.target)) closeNewMenu(); }
 if(!window.__TEST__){
-  load(); applyRoute(location.hash); handleRentRollRequest(); render(); initLtbMeta(); storeStartupMessage();
+  load(); const retained=runRetention(); // ADR-005 5h, before anything is shown; skipped if saved data was unreadable
+  applyRoute(location.hash); handleRentRollRequest(); render(); initLtbMeta(); storeStartupMessage();
+  if(retained&&retained.receipts.length) setTimeout(()=>toast('Retention: '+retentionSummary(retained)),storeStartup?2400:0);
   window.addEventListener('storage', onStorageEvent);
   window.addEventListener('popstate', onRouteEvent); window.addEventListener('hashchange', onRouteEvent);
   document.addEventListener('keydown', onGlobalKey); document.addEventListener('click', onGlobalClick);

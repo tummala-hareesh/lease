@@ -5,6 +5,9 @@
 // Wording: things to verify with the applicant. A signal is not proof; documents can be misread.
 //   completeness: missing or out-of-date evidence (e.g. an expired ID: ask for a current one), 0 points (ADR-004).
 const RISK_VERSION='2026-12';
+// Every signal id assessRisk can raise (retention keeps which fired and which did not: ADR-005 5h).
+const RISK_RULE_IDS=['file_edited','file_unusual','name_mismatch','name_partial','payslip_math','payslip_rates','payslip_other','mrz_failed',
+  'employer_mismatch','net_not_deposited','no_payroll_deposits','salary_gap','credit_old','credit_edited','credit_unusual'];
 const CRA_CPP='https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/payroll-deductions-contributions/canada-pension-plan-cpp/cpp-contribution-rates-maximums-exemptions.html';
 const CRA_EI='https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/payroll-deductions-contributions/employment-insurance-ei/ei-premium-rates-maximums.html';
 const RISK_DOC={id:'Photo ID',paystub:'Paystub',noa:'Notice of Assessment',t4:'T4',letter:'Employment letter',credit:'Credit report',bank:'Bank statement',lease:'Previous lease'};
@@ -65,4 +68,4 @@ function assessRisk(s,h){
   return {version:RISK_VERSION, score, band, signals:out.sort((a,b)=>b.points-a.points), completeness, summary};
 }
 
-if (typeof module !== 'undefined' && module.exports) module.exports = { RISK_VERSION, bandFor, assessRisk };
+if (typeof module !== 'undefined' && module.exports) module.exports = { RISK_VERSION, RISK_RULE_IDS, bandFor, assessRisk };
