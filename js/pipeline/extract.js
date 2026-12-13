@@ -296,7 +296,60 @@
     return out.fields;
   }
 
-  const EXTRACTORS = { payslip, bank_statement: bankStatement, passport, employment_letter: employmentLetter };
+  /* ---------------- Ontario driver's licence, printed front only (PDF417 is the zxing spike's job) ---------------- */
+  const LICENCE = 'pdf_text/drivers_licence@0.1.0';
+  const DL_LABELS = [
+    ['licenceNumber', /^(?:4d DL\/NO|DL\/NO|Licence No|Licence number|Driver's licence number)/i],
+    ['name', /^(?:1,2 NAME|Name)\b/i],
+    ['dateOfBirth', /^(?:3 DOB|DOB|Date of birth)/i],
+    ['issueDate', /^(?:4a ISS|ISS|Issue date|Date of issue)/i],
+    ['expiryDate', /^(?:4b EXP|EXP|Expiry date|Date of expiry)/i],
+    ['sex', /^(?:15 SEX|Sex)\b/i],
+  ];
+  const DL_ADDRESS = /^(?:8 ADDRESS|Address)/i;
+  const DL_CLASS = /^(?:9 CLASS|Class)\b/i;
+  const DL_ANY = DL_LABELS.map((x) => x[1]).concat([DL_ADDRESS, DL_CLASS, /^16 HGT/i]);
+  const isLabel = (text) => DL_ANY.some((rx) => rx.test(text));
+
+  function driversLicence(docId, layer) {
+    const out = makeOut(docId, LICENCE);
+    const lines = buildLines(layer);
+    printedBelow(out, lines, DL_LABELS);
+    const name = out.fields.find((f) => f.name === 'name');
+    if (name && String(name.value).includes(',')) {
+      const v = String(name.value), i = v.indexOf(',');
+      const words = [];
+      for (const ln of lines) for (const s of ln.segments) if (s.text === name.value) words.push(...s.words);
+      out.put('surname', v.slice(0, i).trim(), words);
+      out.put('givenNames', v.slice(i + 1).trim(), words);
+    }
+    for (const ln of lines) {
+      const seg = ln.segments.find((s) => DL_ADDRESS.test(s.text));
+      if (!seg) continue;
+      const first = L.below(lines, ln, seg);
+      if (first) {
+        const firstLine = lines.find((x) => x.segments.includes(first));
+        const second = L.below(lines, firstLine, first);
+        const parts = [first].concat(second && !isLabel(second.text) ? [second] : []);
+        out.put('address', parts.map((p) => p.text).join(', '), parts.flatMap((p) => p.words));
+      }
+      break;
+    }
+    for (const ln of lines) {
+      const i = ln.segments.findIndex((s) => DL_CLASS.test(s.text));
+      if (i < 0) continue;
+      if (i + 1 < ln.segments.length) out.addSeg('licenceClass', ln.segments[i + 1]);
+      else {
+        const val = L.below(lines, ln, ln.segments[i]);
+        if (val) out.addSeg('licenceClass', val);
+      }
+      break;
+    }
+    return out.fields;
+  }
+
+  const EXTRACTORS = { payslip, bank_statement: bankStatement, passport, employment_letter: employmentLetter,
+    drivers_licence: driversLicence };
 
   function abstain(doc, name) {
     return [{ docId: doc.id, name, value: null, page: null, bbox: null, extractor: NEEDS_OCR, confidence: 0.0,

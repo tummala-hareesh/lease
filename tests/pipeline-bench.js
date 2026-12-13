@@ -79,7 +79,10 @@ function knownLimit(caseId, name) {
 }
 
 // Same as BBOX_LIMITS in bench_extract.py: the shared text layer ignores Tz on scanned IDs' invisible text.
-const BBOX_LIMITS = { 'passport mrz': 'MRZ is horizontally scaled invisible text; the text layer ignores Tz' };
+const BBOX_LIMITS = {
+  'passport mrz': 'MRZ is horizontally scaled invisible text; the text layer ignores Tz',
+  'drivers_licence address': 'two scaled invisible lines (Tz ignored) vs a ground-truth box of the first line only',
+};
 
 function misses(c, got = runCase(c)) {
   return compare(c.expected, got)

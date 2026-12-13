@@ -11,7 +11,7 @@ import pytest
 from lease_pipeline import bench_extract as bench
 from lease_pipeline.contract import Field
 
-TYPES_DONE = ["payslip", "bank_statement", "passport", "employment_letter"]
+TYPES_DONE = ["payslip", "bank_statement", "passport", "employment_letter", "drivers_licence"]
 
 
 def _cases(t):
@@ -127,3 +127,15 @@ def test_letter_contact_email_and_domain():
                                                                     "words": words}]})}
     assert v["contactEmail"] == "hr@corvid-labs.example" and v["contactDomain"] == "corvid-labs.example"
     assert (v["employee"], v["employer"], v["employmentType"]) == ("Ana Lima", "Corvid Labs Inc.", "part-time")
+
+
+@_cases("drivers_licence")
+def test_drivers_licence_fields_match_ground_truth(case):
+    got = bench.run_case(case)
+    assert bench.misses(case, got) == []
+    assert {f.extractor for f in got} == {"pdf_text/drivers_licence@0.1.0"}
+    v = {f.name: f.value for f in got}
+    # name split as well (surname first on the card), for D-DL-01 (surname initial) and X-ID-01
+    ident = json.loads((case.base / "persona.json").read_text())["identity"]
+    assert v["surname"].upper() == ident["familyName"].upper()
+    assert v["licenceNumber"][0] == v["surname"][0].upper()

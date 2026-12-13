@@ -98,6 +98,8 @@ KNOWN_LIMITS: dict[tuple[str, str], str] = {
 # ignores the horizontal scaling (Tz) of the invisible OCR-style layer on scanned IDs, so those widths are short.
 BBOX_LIMITS: dict[tuple[str, str], str] = {
     ("passport", "mrz"): "MRZ is horizontally scaled invisible text; the shared text layer ignores Tz, so x1 is short",
+    ("drivers_licence", "address"): "two scaled invisible lines (Tz ignored, x1 short) vs a ground-truth box of the "
+                                    "first line only, so neither box contains the other",
 }
 
 

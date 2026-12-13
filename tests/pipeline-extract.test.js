@@ -92,3 +92,14 @@ test('employment_letter: signer, contact phone and hours per week', () => {
     assert.equal(v.hoursPerWeek, emp.hoursPerWeek, c.id);
   }
 });
+
+typeSuite('drivers_licence', ['pdf_text/drivers_licence@0.1.0']);
+
+test('drivers_licence: surname split out of "SURNAME, GIVEN" (D-DL-01 surname initial)', () => {
+  for (const c of bench.cases('drivers_licence')) {
+    const v = Object.fromEntries(bench.runCase(c).map((f) => [f.name, f.value]));
+    const ident = JSON.parse(fs.readFileSync(require('node:path').join(c.base, 'persona.json'), 'utf8')).identity;
+    assert.equal(v.surname.toUpperCase(), ident.familyName.toUpperCase(), c.id);
+    assert.equal(v.licenceNumber[0], v.surname[0].toUpperCase(), c.id);
+  }
+});
