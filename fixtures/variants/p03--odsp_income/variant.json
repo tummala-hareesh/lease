@@ -1,0 +1,38 @@
+{
+  "persona": "p03",
+  "operator": "odsp_income",
+  "kind": "tricky",
+  "description": "ODSP recipient with part-time earnings (allowed under ODSP): ODSP deposits plus payroll deposits.",
+  "expectedSignals": [],
+  "mustNotFire": [
+    "D-MRZ-01",
+    "D-MRZ-02",
+    "D-DL-01",
+    "D-DL-02",
+    "D-PAY-01",
+    "D-PAY-02",
+    "D-BANK-01",
+    "D-BANK-02",
+    "D-PDF-01",
+    "D-PDF-02",
+    "X-ID-01",
+    "X-ID-02",
+    "X-ID-04",
+    "X-PAY-01",
+    "X-PAY-02",
+    "X-YTD-01",
+    "X-YTD-04",
+    "X-INC-01",
+    "X-EMP-01",
+    "X-META-01",
+    "X-META-02",
+    "X-DATE-03"
+  ],
+  "changed": [
+    "payslip-1-2026-03-13",
+    "payslip-1-2026-03-27",
+    "bank_statement-2026-01",
+    "bank_statement-2026-02",
+    "bank_statement-2026-03"
+  ]
+}

@@ -1,0 +1,101 @@
+{
+  "description": "Synthetic LEASE fixtures (ADR-007). Every person, employer, bank and number is fictional. Regenerate with `make fixtures`; `make fixtures-check` verifies this tree is current.",
+  "personas": [
+    {
+      "id": "p01",
+      "label": "French accented name, salaried (bi-weekly)",
+      "incomeType": "salaried"
+    },
+    {
+      "id": "p02",
+      "label": "Hyphenated surname, hourly (weekly), paid through a payroll provider",
+      "incomeType": "hourly"
+    },
+    {
+      "id": "p03",
+      "label": "Non-Latin name with transliteration, ODSP income",
+      "incomeType": "odsp"
+    },
+    {
+      "id": "p04",
+      "label": "Nickname vs legal name, self-employed",
+      "incomeType": "self_employed"
+    },
+    {
+      "id": "p05",
+      "label": "Initials on financial documents, two employers",
+      "incomeType": "two_employers"
+    },
+    {
+      "id": "p06",
+      "label": "Newcomer with a thin file, salaried (monthly) since August",
+      "incomeType": "newcomer_thin_file"
+    }
+  ],
+  "variants": [
+    {
+      "id": "p01--pdf_incremental_amount_edit",
+      "kind": "tamper"
+    },
+    {
+      "id": "p02--mrz_digit_break",
+      "kind": "tamper"
+    },
+    {
+      "id": "p05--second_id_dob_change",
+      "kind": "tamper"
+    },
+    {
+      "id": "p01--payslip_net_change",
+      "kind": "tamper"
+    },
+    {
+      "id": "p02--ytd_break",
+      "kind": "tamper"
+    },
+    {
+      "id": "p01--same_session_issuers",
+      "kind": "tamper"
+    },
+    {
+      "id": "p01--overlapping_statements_balance",
+      "kind": "tamper"
+    },
+    {
+      "id": "p02--remove_deposit",
+      "kind": "tamper"
+    },
+    {
+      "id": "p01--signed_pdf",
+      "kind": "tricky"
+    },
+    {
+      "id": "p05--word_print_letter",
+      "kind": "tricky"
+    },
+    {
+      "id": "p01--adp_payer",
+      "kind": "tricky"
+    },
+    {
+      "id": "p01--split_deposit",
+      "kind": "tricky"
+    },
+    {
+      "id": "p01--bonus_stub",
+      "kind": "tricky"
+    },
+    {
+      "id": "p03--odsp_income",
+      "kind": "tricky"
+    },
+    {
+      "id": "p03--nickname_transliteration",
+      "kind": "tricky"
+    },
+    {
+      "id": "p05--two_employers_cpp",
+      "kind": "tricky"
+    }
+  ]
+}

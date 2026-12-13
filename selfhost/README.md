@@ -19,6 +19,8 @@ From the repo root (or the VS Code **Run Task** menu: "LEASE: bench", "LEASE: st
 | `make selfhost-down` | Stop it | Docker |
 | `make test` | `node --test tests/*.test.js` plus `make bench` | Node 18+, uv |
 | `make schema` | Regenerate `schema/*.json` from the Pydantic contract | uv |
+| `make fixtures` | Regenerate the synthetic `fixtures/` tree (6 personas + variants, deterministic) | uv |
+| `make fixtures-check` | Fail if the committed `fixtures/` differ from a fresh render | uv |
 
 `GET /health` returns `{status, rulesetVersion, stageVersions}`. The partner API from research 07 is under `/v1`
 (demo keys `lk_test_org_a`, `lk_test_org_b`, `lk_test_readonly_a`; in-memory store).
@@ -47,4 +49,6 @@ tests/        pytest: API compliance (ADR-005), contract, stages, rules, schema 
 - Passed and abstained signals carry 0 points, and every signal carries a question for the applicant.
 - A user correction keeps `originalValue`.
 - `schema/` must match the models. If `tests/test_schema_export.py` says it is stale, run `make schema` and commit.
+- `fixtures/` must match the generator (`lease_pipeline/fixtures_gen`). If `make fixtures-check` fails, run
+  `make fixtures` and commit. Everything in it is synthetic; IDs carry "SPECIMEN – SYNTHETIC TEST DOCUMENT".
 - Dependencies use permissive licences only. No AGPL/GPL components such as PyMuPDF (`tests/test_tooling.py`).

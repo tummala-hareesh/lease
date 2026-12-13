@@ -1,0 +1,182 @@
+[
+  {
+    "id": "passport",
+    "type": "passport",
+    "typeConfidence": 1.0,
+    "source": "pdf_text",
+    "sha256": "d8e1a84b4bfcd89bdcf5f28b969565d1085c958ef706641bd35c2d60820fd9bc",
+    "pages": 1,
+    "pdfMeta": {
+      "issuer": "CAN passport authority (synthetic)",
+      "template": "passport-a",
+      "creator": "Synthetic Flatbed Scan 2.0",
+      "producer": "Synthetic Flatbed Scan 2.0 PDF export",
+      "creationDate": "2026-04-12T19:12:00-04:00",
+      "modDate": "2026-04-12T19:12:00-04:00",
+      "revisions": 1,
+      "signed": false
+    }
+  },
+  {
+    "id": "passport-photo-tilt",
+    "type": "passport",
+    "typeConfidence": 1.0,
+    "source": "image",
+    "sha256": "f3a9575802932ab6af74028676d23e712b4108fe10e7130ae38505b4e2835d4b",
+    "pages": null,
+    "pdfMeta": null
+  },
+  {
+    "id": "passport-photo-blur",
+    "type": "passport",
+    "typeConfidence": 1.0,
+    "source": "image",
+    "sha256": "7b07f255a2b2bcc871ff7e4cb8c76b0f326c5344431aa3ef785dda8989a73e6c",
+    "pages": null,
+    "pdfMeta": null
+  },
+  {
+    "id": "drivers_licence",
+    "type": "drivers_licence",
+    "typeConfidence": 1.0,
+    "source": "pdf_text",
+    "sha256": "5c0c417b7856aa5923d45266d70b23426eb30a4d2a147f92eda61d1d4e136df9",
+    "pages": 1,
+    "pdfMeta": {
+      "issuer": "Ontario licensing authority (synthetic)",
+      "template": "dl-a",
+      "creator": "Synthetic Phone Scanner 5.1",
+      "producer": "Synthetic Phone Scanner 5.1 PDF export",
+      "creationDate": "2026-04-14T19:41:00-04:00",
+      "modDate": "2026-04-14T19:41:00-04:00",
+      "revisions": 1,
+      "signed": false
+    }
+  },
+  {
+    "id": "drivers_licence-photo-tilt",
+    "type": "drivers_licence",
+    "typeConfidence": 1.0,
+    "source": "image",
+    "sha256": "0e49598360dd11d0b8a849ee446bfcf25b039bd2d98b404c33f61f9eaba720bd",
+    "pages": null,
+    "pdfMeta": null
+  },
+  {
+    "id": "drivers_licence-photo-blur",
+    "type": "drivers_licence",
+    "typeConfidence": 1.0,
+    "source": "image",
+    "sha256": "b2b564f11496be4cad97983cd440646f9731e4ef7c73e7442f81e71d4006cd13",
+    "pages": null,
+    "pdfMeta": null
+  },
+  {
+    "id": "payslip-1-2026-03-13",
+    "type": "payslip",
+    "typeConfidence": 1.0,
+    "source": "pdf_text",
+    "sha256": "d2ccdf0bc4f6994b7f5d2d87d5020e8a3b6e092a1690d14846f72e6ddfa2a1c5",
+    "pages": 1,
+    "pdfMeta": {
+      "issuer": "Bellwood Analytics Inc.",
+      "template": "payslip-a",
+      "creator": "Bellwood Analytics HR Portal",
+      "producer": "Bellwood Analytics HR Portal (PayDocs Engine 4.2)",
+      "creationDate": "2026-03-13T06:00:00-04:00",
+      "modDate": "2026-03-13T06:00:00-04:00",
+      "revisions": 1,
+      "signed": false
+    }
+  },
+  {
+    "id": "payslip-1-2026-03-27",
+    "type": "payslip",
+    "typeConfidence": 1.0,
+    "source": "pdf_text",
+    "sha256": "3cad59d7b6e6158b9ba866d37628d392f773f6208213248fc02eda6ebc3ed91c",
+    "pages": 1,
+    "pdfMeta": {
+      "issuer": "Bellwood Analytics Inc.",
+      "template": "payslip-a",
+      "creator": "Bellwood Analytics HR Portal",
+      "producer": "Bellwood Analytics HR Portal (PayDocs Engine 4.2)",
+      "creationDate": "2026-03-27T06:00:00-04:00",
+      "modDate": "2026-03-27T06:00:00-04:00",
+      "revisions": 1,
+      "signed": false
+    }
+  },
+  {
+    "id": "bank_statement-2026-01",
+    "type": "bank_statement",
+    "typeConfidence": 1.0,
+    "source": "pdf_text",
+    "sha256": "ac7118fda315d18d66bd1ef2c053d53220355a776adf7a923221ddb6a1e48f30",
+    "pages": 1,
+    "pdfMeta": {
+      "issuer": "Testland Savings Bank",
+      "template": "bank-a",
+      "creator": "Testland eStatements",
+      "producer": "Testland eStatements 7.1 (synthetic)",
+      "creationDate": "2026-02-02T03:00:00-05:00",
+      "modDate": "2026-02-02T03:00:00-05:00",
+      "revisions": 1,
+      "signed": false
+    }
+  },
+  {
+    "id": "bank_statement-2026-02",
+    "type": "bank_statement",
+    "typeConfidence": 1.0,
+    "source": "pdf_text",
+    "sha256": "1078c7353ca7fe84793cbb6fce69f7b3720d31f5c64ef91fd043f7a035135392",
+    "pages": 1,
+    "pdfMeta": {
+      "issuer": "Testland Savings Bank",
+      "template": "bank-a",
+      "creator": "Testland eStatements",
+      "producer": "Testland eStatements 7.1 (synthetic)",
+      "creationDate": "2026-03-02T03:00:00-05:00",
+      "modDate": "2026-03-02T03:00:00-05:00",
+      "revisions": 1,
+      "signed": false
+    }
+  },
+  {
+    "id": "bank_statement-2026-03",
+    "type": "bank_statement",
+    "typeConfidence": 1.0,
+    "source": "pdf_text",
+    "sha256": "0e707d07ca98296642f1fc7b36f46eae1152e55e197cb0ed49fa0e63b8471b59",
+    "pages": 1,
+    "pdfMeta": {
+      "issuer": "Testland Savings Bank",
+      "template": "bank-a",
+      "creator": "Testland eStatements",
+      "producer": "Testland eStatements 7.1 (synthetic)",
+      "creationDate": "2026-04-02T03:00:00-04:00",
+      "modDate": "2026-04-02T03:00:00-04:00",
+      "revisions": 1,
+      "signed": false
+    }
+  },
+  {
+    "id": "employment_letter",
+    "type": "employment_letter",
+    "typeConfidence": 1.0,
+    "source": "pdf_text",
+    "sha256": "3afaee58867236763992b258b6b8d0691c90eed7e13d3a2fa89ee6adf99bef50",
+    "pages": 1,
+    "pdfMeta": {
+      "issuer": "Bellwood Analytics Inc.",
+      "template": "letter-a",
+      "creator": "Docuflow Letters 2.1 (synthetic)",
+      "producer": "Docuflow Letters 2.1 (synthetic)",
+      "creationDate": "2026-04-10T10:30:00-04:00",
+      "modDate": "2026-04-10T10:30:00-04:00",
+      "revisions": 1,
+      "signed": false
+    }
+  }
+]

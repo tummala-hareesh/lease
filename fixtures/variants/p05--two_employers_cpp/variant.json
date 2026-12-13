@@ -1,0 +1,42 @@
+{
+  "persona": "p05",
+  "operator": "two_employers_cpp",
+  "kind": "tricky",
+  "description": "Two employers each deduct CPP up to their own limit: combined YTD CPP is over the annual maximum, each employer's is under it (November payslips).",
+  "expectedSignals": [],
+  "mustNotFire": [
+    "D-MRZ-01",
+    "D-MRZ-02",
+    "D-DL-01",
+    "D-DL-02",
+    "D-PAY-01",
+    "D-PAY-02",
+    "D-BANK-01",
+    "D-BANK-02",
+    "D-PDF-01",
+    "D-PDF-02",
+    "X-ID-01",
+    "X-ID-02",
+    "X-ID-04",
+    "X-PAY-01",
+    "X-PAY-02",
+    "X-YTD-01",
+    "X-YTD-04",
+    "X-INC-01",
+    "X-EMP-01",
+    "X-META-01",
+    "X-META-02",
+    "X-DATE-03"
+  ],
+  "changed": [
+    "passport",
+    "drivers_licence",
+    "payslip-1-2026-10-15",
+    "payslip-1-2026-10-30",
+    "payslip-2-2026-10-23",
+    "payslip-2-2026-10-30",
+    "bank_statement-2026-09",
+    "bank_statement-2026-10",
+    "employment_letter"
+  ]
+}

@@ -1,0 +1,283 @@
+"""Tamper and tricky variant operators (ADR-007 7b).
+
+Tamper operators must make their expected ADR-004 signal fire and nothing else, so each one keeps every other
+relationship intact (e.g. a changed DOB on the licence comes with a licence number re-derived from it, so only
+X-ID-02 fires and not D-DL-01). Tricky operators are legitimate documents that must not fire anything (they may
+make a rule abstain).
+
+Operators work at three levels: the persona *spec* (then re-derived: bonus, split deposit, payer, as-of date), the
+finalized persona (printed values, statements), or the rendered bytes (incremental PDF update, signature).
+"""
+from __future__ import annotations
+
+import io
+from collections.abc import Callable
+from dataclasses import dataclass
+from datetime import date, datetime, time, timedelta, timezone
+from unittest import mock
+
+from . import dl as dlmod
+from . import mrz as mrzmod
+from .build import Doc, Options
+from .pdfkit import Meta, iso_local
+from .persona import (NOVEMBER, PAYROLL_PROVIDER, Address, Bonus, Employer, Persona, Statement, _rng, finalize,
+                      seed_specs, statements_from)
+
+
+@dataclass(frozen=True)
+class Operator:
+    name: str
+    persona: str
+    kind: str  # tamper | tricky
+    expected: tuple[str, ...]
+    description: str
+    abstain: tuple[str, ...] = ()
+
+
+OPERATORS: dict[str, Operator] = {o.name: o for o in [
+    # ---- tamper
+    Operator("pdf_incremental_amount_edit", "p01", "tamper", ("D-PDF-01",),
+             "Salary in the employment letter changed with an incremental PDF update (+3.8%, under the X-INC-01 "
+             "threshold)."),
+    Operator("mrz_digit_break", "p02", "tamper", ("D-MRZ-01",),
+             "Passport MRZ document-number check digit wrong (composite recomputed, so only that digit fails)."),
+    Operator("second_id_dob_change", "p05", "tamper", ("X-ID-02",),
+             "Date of birth on the driver's licence one day later than on the passport; licence number re-derived "
+             "from the changed date so D-DL-01 stays consistent."),
+    Operator("payslip_net_change", "p01", "tamper", ("D-PAY-01", "X-PAY-01"),
+             "Net pay on the latest payslip raised by $150.00; gross, deductions and YTD unchanged; the bank "
+             "deposit still shows the real net."),
+    Operator("ytd_break", "p02", "tamper", ("X-YTD-01",),
+             "Latest payslip YTD gross (and YTD net) raised by one period's gross: each stub still adds up, but "
+             "YTD no longer progresses from the previous stub."),
+    Operator("same_session_issuers", "p01", "tamper", ("X-META-01",),
+             "Payslips, bank statements and employment letter all produced by the same editing tool within one "
+             "hour, the evening before the application."),
+    Operator("overlapping_statements_balance", "p01", "tamper", ("X-DATE-03",),
+             "Extra statement covering 15 Feb to 14 Mar with the same transactions but every balance $1,500.00 "
+             "higher (internally consistent)."),
+    Operator("remove_deposit", "p02", "tamper", ("X-PAY-01",),
+             "Latest payroll deposit removed from the last bank statement; running balance recomputed so the "
+             "statement still adds up."),
+    # ---- tricky (legitimate)
+    Operator("signed_pdf", "p01", "tricky", (),
+             "Employment letter digitally signed (pyHanko, self-signed test certificate): the signature is an "
+             "incremental update, and signed PDFs are exempt from D-PDF-01."),
+    Operator("word_print_letter", "p05", "tricky", (),
+             "Employment letter typed in a word processor and printed to PDF (no letterhead, Word metadata)."),
+    Operator("adp_payer", "p01", "tricky", (),
+             "Payroll deposits come from a payroll provider (Maple Payroll Co.), not the employer's name.",
+             abstain=("X-PAY-02",)),
+    Operator("split_deposit", "p01", "tricky", (),
+             "Each net pay arrives as two deposits on the same day that add up to the net."),
+    Operator("bonus_stub", "p01", "tricky", (),
+             "Latest payslip includes a $1,500.00 bonus: annualised gross is far above the letter salary, but the "
+             "regular pay matches it."),
+    Operator("odsp_income", "p03", "tricky", (),
+             "ODSP recipient with part-time earnings (allowed under ODSP): ODSP deposits plus payroll deposits."),
+    Operator("nickname_transliteration", "p03", "tricky", (),
+             "Bank statements use another transliteration of the name (Wei-Lin Zhang vs passport ZHANG, WEILIN)."),
+    Operator("two_employers_cpp", "p05", "tricky", (),
+             "Two employers each deduct CPP up to their own limit: combined YTD CPP is over the annual maximum, "
+             "each employer's is under it (November payslips)."),
+]}
+
+
+def _spec(pid: str) -> Persona:
+    return next(p for p in seed_specs() if p.id == pid).model_copy(deep=True)
+
+
+def _last_rendered(p: Persona, employer: str | None = None):
+    stubs = [s for s in p.pay_stubs if s.rendered and (employer is None or s.employer == employer)]
+    return max(stubs, key=lambda s: s.pay_date)
+
+
+def _recompute(st: Statement, opening: float, txs, new_id: str | None = None) -> Statement:
+    bal = round(opening * 100)
+    rows = []
+    for t in txs:
+        bal += round(t.amount * 100)
+        rows.append(t.model_copy(update={"balance": round(bal / 100, 2)}))
+    return st.model_copy(update={"id": new_id or st.id, "opening_balance": opening, "closing_balance": round(
+        bal / 100, 2), "transactions": rows})
+
+
+# ---------------------------------------------------------------- byte-level operators
+
+def incremental_text_edit(old: str, new: str, modified: datetime) -> Callable[[Doc], Doc]:
+    """Replace text in the page content stream and append the change as an incremental update (pypdf)."""
+    from pypdf import PdfReader, PdfWriter
+    from pypdf.generic import NameObject, TextStringObject
+
+    def op(d: Doc) -> Doc:
+        w = PdfWriter(PdfReader(io.BytesIO(d.data)), incremental=True)
+        page = w.pages[0]
+        content = page.get_contents()
+        data = content.get_data()
+        assert old.encode("latin-1") in data, old
+        content.set_data(data.replace(old.encode("latin-1"), new.encode("latin-1")))
+        page.replace_contents(content)
+        stamp = modified.strftime("D:%Y%m%d%H%M%S") + iso_local(modified)[-6:].replace(":", "'") + "'"
+        w.add_metadata({NameObject("/ModDate"): TextStringObject(stamp),
+                        NameObject("/Producer"): TextStringObject("PageSmith Editor 3.1 (synthetic)")})
+        buf = io.BytesIO()
+        w.write(buf)
+        out = buf.getvalue()
+        meta = dict(d.pdf_meta, revisions=2, modDate=iso_local(modified),
+                    producer="PageSmith Editor 3.1 (synthetic)")
+        return Doc(d.id, d.type, d.template, d.path, out, d.fields, d.pages, meta, d.role, d.of, d.degradation)
+    return op
+
+
+def _test_signer():
+    """Self-signed Ed25519 test certificate, generated at build time from a fixed seed (deterministic)."""
+    from asn1crypto import keys as akeys
+    from asn1crypto import x509 as ax509
+    from cryptography import x509
+    from cryptography.hazmat.primitives import serialization
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
+    from cryptography.x509.oid import NameOID
+    from pyhanko.sign import signers
+    from pyhanko_certvalidator.registry import SimpleCertificateStore
+
+    key = Ed25519PrivateKey.from_private_bytes(bytes(range(32)))  # test-only key, never a secret
+    name = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "LEASE Synthetic Test Signer"),
+                      x509.NameAttribute(NameOID.ORGANIZATION_NAME, "Bellwood Analytics Inc. (fictional)")])
+    cert = (x509.CertificateBuilder().subject_name(name).issuer_name(name).public_key(key.public_key())
+            .serial_number(0x1EA5E).not_valid_before(datetime(2026, 1, 1, tzinfo=timezone.utc))
+            .not_valid_after(datetime(2031, 1, 1, tzinfo=timezone.utc))
+            .add_extension(x509.BasicConstraints(ca=False, path_length=None), critical=True)
+            .add_extension(x509.KeyUsage(digital_signature=True, content_commitment=True, key_encipherment=False,
+                                         data_encipherment=False, key_agreement=False, key_cert_sign=False,
+                                         crl_sign=False, encipher_only=False, decipher_only=False), critical=True)
+            .sign(key, None))
+    a_cert = ax509.Certificate.load(cert.public_bytes(serialization.Encoding.DER))
+    a_key = akeys.PrivateKeyInfo.load(key.private_bytes(serialization.Encoding.DER, serialization.PrivateFormat.PKCS8,
+                                                        serialization.NoEncryption()))
+    return signers.SimpleSigner(signing_cert=a_cert, signing_key=a_key,
+                                cert_registry=SimpleCertificateStore.from_certs([a_cert]))
+
+
+def sign_pdf(when: datetime) -> Callable[[Doc], Doc]:
+    from pyhanko.pdf_utils.incremental_writer import IncrementalPdfFileWriter
+    from pyhanko.pdf_utils.metadata import info as info_md
+    from pyhanko.pdf_utils.metadata import xmp_xml as xmp_md
+    from pyhanko.sign import signers
+    from pyhanko.sign.signers import pdf_signer
+
+    aware = when.replace(tzinfo=timezone(timedelta(hours=int(iso_local(when)[-6:-3]))))
+
+    class FixedDatetime(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return aware
+
+    def op(d: Doc) -> Doc:
+        signer = _test_signer()
+        # pyHanko stamps wall-clock time (signature /M, CMS signingTime, Info and XMP ModDate) and a random
+        # second /ID half; pin both so the signed fixture is byte-identical on every run.
+        with mock.patch.object(pdf_signer, "datetime", FixedDatetime), \
+                mock.patch.object(info_md, "datetime", FixedDatetime), \
+                mock.patch.object(xmp_md, "datetime", FixedDatetime), \
+                mock.patch("pyhanko.pdf_utils.incremental_writer.os.urandom", lambda n: b"\x5a" * n):
+            w = IncrementalPdfFileWriter(io.BytesIO(d.data))
+            meta = signers.PdfSignatureMetadata(field_name="Signature1", md_algorithm="sha512",
+                                                reason="Employment confirmation", location="Ottawa, ON")
+            out = signers.PdfSigner(meta, signer).sign_pdf(w).getvalue()
+        pm = dict(d.pdf_meta, revisions=2, signed=True, modDate=iso_local(when))
+        return Doc(d.id, d.type, d.template, d.path, out, d.fields, d.pages, pm, d.role, d.of, d.degradation)
+    return op
+
+
+# ---------------------------------------------------------------- apply
+
+def apply(name: str) -> tuple[Persona, Options, dict]:
+    op = OPERATORS[name]
+    extra: dict = {}
+    opts = Options()
+    spec = _spec(op.persona)
+
+    if name == "adp_payer":
+        spec.employers[0].payroll_provider = PAYROLL_PROVIDER
+    elif name == "split_deposit":
+        spec.bank.split_amount = 400.0
+    elif name == "bonus_stub":
+        last = _last_rendered(finalize(spec))
+        spec.employers[0].bonuses = [Bonus(pay_date=last.pay_date, amount=1500.0)]
+    elif name == "word_print_letter":
+        spec.employers[0].letter_template = "letter-word"
+    elif name == "nickname_transliteration":
+        spec.identity.name_on_financial_docs = "Wei-Lin Zhang"
+    elif name == "two_employers_cpp":
+        spec.as_of = NOVEMBER
+        spec.bank.months = ["2026-09", "2026-10"]
+    elif name == "odsp_income":
+        spec.employers = [Employer(
+            legal_name="Pemberton Community Market Co-operative Inc.", trade_name="Pemberton Market",
+            address=Address(line1="260 Alder Street", city="Toronto", postal_code="M2N 0Z9"), phone="416-555-0188",
+            hr_contact="Rosa Delacroix, Market Coordinator", schedule="biweekly", hourly_rate=17.6, hours=(20, 30),
+            hours_per_week=12, start_date=date(2025, 10, 6), job_title="Market Assistant",
+            employment_type="part-time, casual", payslip_template="payslip-a")]
+        spec.notes = spec.notes + ["ODSP lets recipients work; earnings here stay under the monthly exemption, so the "
+                                   "ODSP amount is unchanged."]
+    p = finalize(spec)
+
+    if name == "mrz_digit_break":
+        l1, l2 = p.passport.mrz
+        bad = mrzmod.break_check_digit(l2, "documentNumber")
+        bad = bad[:43] + mrzmod.check_digit(bad[0:10] + bad[13:20] + bad[21:43])
+        p.passport = p.passport.model_copy(update={"mrz": (l1, bad)})
+        extra["mrzBreak"] = "documentNumber"
+    elif name == "second_id_dob_change":
+        dob = p.identity.date_of_birth + timedelta(days=1)
+        number = dlmod.ontario_dl_number(p.identity.family_name, dob, _rng(p, "dl"))
+        p.drivers_licence = p.drivers_licence.model_copy(update={"date_of_birth": dob, "number": number})
+        extra["printedDateOfBirth"] = dob.isoformat()
+    elif name == "payslip_net_change":
+        s = _last_rendered(p)
+        s.printed = {"net": round(s.net + 150, 2)}
+    elif name == "ytd_break":
+        s = _last_rendered(p)
+        s.printed = {"ytd_gross": round(s.ytd_gross + s.gross, 2), "ytd_net": round(s.ytd_net + s.gross, 2)}
+    elif name == "overlapping_statements_balance":
+        txs = [t for st in p.statements for t in st.transactions]
+        start, end = date(2026, 2, 15), date(2026, 3, 14)
+        before = [t for t in txs if t.date < start]
+        true_open = before[-1].balance
+        window = [t for t in txs if start <= t.date <= end]
+        extra_st = _recompute(p.statements[1].model_copy(update={"period_start": start, "period_end": end}),
+                              round(true_open + 1500, 2), window, new_id="bank_statement-2026-02-15")
+        p.statements = sorted(p.statements + [extra_st], key=lambda s: (s.period_start, s.id))
+    elif name == "remove_deposit":
+        st = p.statements[-1]
+        drop = max((t for t in st.transactions if t.kind == "payroll"), key=lambda t: t.date)
+        p.statements[-1] = _recompute(st, st.opening_balance, [t for t in st.transactions if t is not drop])
+        extra["removedDeposit"] = {"date": drop.date.isoformat(), "amount": drop.amount}
+    elif name == "same_session_issuers":
+        evening = datetime.combine(p.as_of - timedelta(days=1), time(21, 0))
+        order = {"employment_letter": 0}
+
+        def hook(doc_id: str, m: Meta) -> Meta:
+            i = order.setdefault(doc_id, len(order))
+            return Meta(creator="PageSmith Editor 3.1", producer="PageSmith Editor 3.1 (synthetic)",
+                        created=evening + timedelta(minutes=6 * i), issuer=m.issuer, title=m.title)
+
+        def guarded(doc_id: str, m: Meta) -> Meta:
+            return m if doc_id in ("passport", "drivers_licence") else hook(doc_id, m)
+        opts.meta_hook = guarded
+    elif name == "pdf_incremental_amount_edit":
+        e = p.employers[0]
+        old, new = f"${e.annual_salary:,.2f} per year", f"${e.annual_salary + 2400:,.2f} per year"
+        when = datetime.combine(p.as_of - timedelta(days=2), time(22, 14))
+        base_op = incremental_text_edit(old, new, when)
+
+        def edit(d: Doc) -> Doc:
+            out = base_op(d)
+            out.fields = [f.model_copy(update={"value": e.annual_salary + 2400}) if f.name == "annualSalary" else f
+                          for f in d.fields]
+            return out
+        opts.post["employment_letter"] = edit
+        extra.update({"from": old, "to": new})
+    elif name == "signed_pdf":
+        opts.post["employment_letter"] = sign_pdf(datetime.combine(p.as_of - timedelta(days=5), time(10, 45)))
+    return p, opts, extra

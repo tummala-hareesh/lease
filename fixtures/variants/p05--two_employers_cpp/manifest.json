@@ -1,0 +1,105 @@
+{
+  "persona": "p05",
+  "variant": "p05--two_employers_cpp",
+  "documents": [
+    {
+      "id": "passport",
+      "type": "passport",
+      "template": "passport-b",
+      "role": "primary",
+      "path": "docs/passport.pdf"
+    },
+    {
+      "id": "passport-photo-tilt",
+      "type": "passport",
+      "template": "passport-b",
+      "role": "photo_variant",
+      "path": "../../personas/p05/docs/passport-photo-tilt.jpg",
+      "of": "passport",
+      "degradation": "tilt"
+    },
+    {
+      "id": "passport-photo-blur",
+      "type": "passport",
+      "template": "passport-b",
+      "role": "photo_variant",
+      "path": "../../personas/p05/docs/passport-photo-blur.jpg",
+      "of": "passport",
+      "degradation": "blur"
+    },
+    {
+      "id": "drivers_licence",
+      "type": "drivers_licence",
+      "template": "dl-a",
+      "role": "primary",
+      "path": "docs/drivers_licence.pdf"
+    },
+    {
+      "id": "drivers_licence-photo-tilt",
+      "type": "drivers_licence",
+      "template": "dl-a",
+      "role": "photo_variant",
+      "path": "../../personas/p05/docs/drivers_licence-photo-tilt.jpg",
+      "of": "drivers_licence",
+      "degradation": "tilt"
+    },
+    {
+      "id": "drivers_licence-photo-blur",
+      "type": "drivers_licence",
+      "template": "dl-a",
+      "role": "photo_variant",
+      "path": "../../personas/p05/docs/drivers_licence-photo-blur.jpg",
+      "of": "drivers_licence",
+      "degradation": "blur"
+    },
+    {
+      "id": "payslip-1-2026-10-15",
+      "type": "payslip",
+      "template": "payslip-a",
+      "role": "primary",
+      "path": "docs/payslip-1-2026-10-15.pdf"
+    },
+    {
+      "id": "payslip-1-2026-10-30",
+      "type": "payslip",
+      "template": "payslip-a",
+      "role": "primary",
+      "path": "docs/payslip-1-2026-10-30.pdf"
+    },
+    {
+      "id": "payslip-2-2026-10-23",
+      "type": "payslip",
+      "template": "payslip-b",
+      "role": "primary",
+      "path": "docs/payslip-2-2026-10-23.pdf"
+    },
+    {
+      "id": "payslip-2-2026-10-30",
+      "type": "payslip",
+      "template": "payslip-b",
+      "role": "primary",
+      "path": "docs/payslip-2-2026-10-30.pdf"
+    },
+    {
+      "id": "bank_statement-2026-09",
+      "type": "bank_statement",
+      "template": "bank-b",
+      "role": "primary",
+      "path": "docs/bank_statement-2026-09.pdf"
+    },
+    {
+      "id": "bank_statement-2026-10",
+      "type": "bank_statement",
+      "template": "bank-b",
+      "role": "primary",
+      "path": "docs/bank_statement-2026-10.pdf"
+    },
+    {
+      "id": "employment_letter",
+      "type": "employment_letter",
+      "template": "letter-b",
+      "role": "primary",
+      "path": "docs/employment_letter.pdf"
+    }
+  ]
+}

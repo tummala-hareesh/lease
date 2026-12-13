@@ -1,0 +1,128 @@
+[
+  {
+    "id": "passport",
+    "type": "passport",
+    "typeConfidence": 1.0,
+    "source": "pdf_text",
+    "sha256": "03161f3583949442562d57d086db55208ec10451c6e0f2645cfeeb1e47411558",
+    "pages": 1,
+    "pdfMeta": {
+      "issuer": "CAN passport authority (synthetic)",
+      "template": "passport-b",
+      "creator": "Synthetic Flatbed Scan 2.0",
+      "producer": "Synthetic Flatbed Scan 2.0 PDF export",
+      "creationDate": "2026-04-12T19:12:00-04:00",
+      "modDate": "2026-04-12T19:12:00-04:00",
+      "revisions": 1,
+      "signed": false
+    }
+  },
+  {
+    "id": "passport-photo-tilt",
+    "type": "passport",
+    "typeConfidence": 1.0,
+    "source": "image",
+    "sha256": "11bdab3adcad29c157010a9ed4970e8a5b663eb648c3fcf16786cac285e1408e",
+    "pages": null,
+    "pdfMeta": null
+  },
+  {
+    "id": "passport-photo-blur",
+    "type": "passport",
+    "typeConfidence": 1.0,
+    "source": "image",
+    "sha256": "14008ab17b5f1f3081003110cb7d18047e1336ac58f8fc8ec8bb450610584cd3",
+    "pages": null,
+    "pdfMeta": null
+  },
+  {
+    "id": "drivers_licence",
+    "type": "drivers_licence",
+    "typeConfidence": 1.0,
+    "source": "pdf_text",
+    "sha256": "8217c592ff49d819bc56f610f939ed64281660b3008f41b7163ff31f0f201f27",
+    "pages": 1,
+    "pdfMeta": {
+      "issuer": "Ontario licensing authority (synthetic)",
+      "template": "dl-a",
+      "creator": "Synthetic Phone Scanner 5.1",
+      "producer": "Synthetic Phone Scanner 5.1 PDF export",
+      "creationDate": "2026-04-14T19:41:00-04:00",
+      "modDate": "2026-04-14T19:41:00-04:00",
+      "revisions": 1,
+      "signed": false
+    }
+  },
+  {
+    "id": "drivers_licence-photo-tilt",
+    "type": "drivers_licence",
+    "typeConfidence": 1.0,
+    "source": "image",
+    "sha256": "4ef7dd91d6b536a1cb69f7e83cc4e710ce510d5eecc5d450eecd244243925dd8",
+    "pages": null,
+    "pdfMeta": null
+  },
+  {
+    "id": "drivers_licence-photo-blur",
+    "type": "drivers_licence",
+    "typeConfidence": 1.0,
+    "source": "image",
+    "sha256": "aae99fd6197d66723dc62d23c409f4577affc3db5f9fcd9a3916fcc00059a3a9",
+    "pages": null,
+    "pdfMeta": null
+  },
+  {
+    "id": "bank_statement-2026-01",
+    "type": "bank_statement",
+    "typeConfidence": 1.0,
+    "source": "pdf_text",
+    "sha256": "4bd9f6a614783aa72f782196a5baed7dafa14e2976e1ac3b1fd96e1d1ccd2139",
+    "pages": 1,
+    "pdfMeta": {
+      "issuer": "Testland Savings Bank",
+      "template": "bank-a",
+      "creator": "Testland eStatements",
+      "producer": "Testland eStatements 7.1 (synthetic)",
+      "creationDate": "2026-02-02T03:00:00-05:00",
+      "modDate": "2026-02-02T03:00:00-05:00",
+      "revisions": 1,
+      "signed": false
+    }
+  },
+  {
+    "id": "bank_statement-2026-02",
+    "type": "bank_statement",
+    "typeConfidence": 1.0,
+    "source": "pdf_text",
+    "sha256": "ecdbed6686071d9f51e7650a2d5d4b684a109ede6855d76aad73b9b30b5ac264",
+    "pages": 1,
+    "pdfMeta": {
+      "issuer": "Testland Savings Bank",
+      "template": "bank-a",
+      "creator": "Testland eStatements",
+      "producer": "Testland eStatements 7.1 (synthetic)",
+      "creationDate": "2026-03-02T03:00:00-05:00",
+      "modDate": "2026-03-02T03:00:00-05:00",
+      "revisions": 1,
+      "signed": false
+    }
+  },
+  {
+    "id": "bank_statement-2026-03",
+    "type": "bank_statement",
+    "typeConfidence": 1.0,
+    "source": "pdf_text",
+    "sha256": "f3519c39941407808fe9485f1a527e8136accbc8115a4b9ec192078bcc8966fa",
+    "pages": 1,
+    "pdfMeta": {
+      "issuer": "Testland Savings Bank",
+      "template": "bank-a",
+      "creator": "Testland eStatements",
+      "producer": "Testland eStatements 7.1 (synthetic)",
+      "creationDate": "2026-04-02T03:00:00-04:00",
+      "modDate": "2026-04-02T03:00:00-04:00",
+      "revisions": 1,
+      "signed": false
+    }
+  }
+]

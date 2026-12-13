@@ -1,0 +1,164 @@
+[
+  {
+    "id": "passport",
+    "type": "passport",
+    "typeConfidence": 1.0,
+    "source": "pdf_text",
+    "sha256": "78d12aa69e77fcad8be33c6409837221de067a479b0757a00c44b02b5ec8ab92",
+    "pages": 1,
+    "pdfMeta": {
+      "issuer": "CAN passport authority (synthetic)",
+      "template": "passport-b",
+      "creator": "Synthetic Flatbed Scan 2.0",
+      "producer": "Synthetic Flatbed Scan 2.0 PDF export",
+      "creationDate": "2026-04-12T19:12:00-04:00",
+      "modDate": "2026-04-12T19:12:00-04:00",
+      "revisions": 1,
+      "signed": false
+    }
+  },
+  {
+    "id": "passport-photo-tilt",
+    "type": "passport",
+    "typeConfidence": 1.0,
+    "source": "image",
+    "sha256": "c98f9f50e479b64c2dac808ae20d3081d0d3a7c1129eae9a7afc962087d5f2f0",
+    "pages": null,
+    "pdfMeta": null
+  },
+  {
+    "id": "passport-photo-blur",
+    "type": "passport",
+    "typeConfidence": 1.0,
+    "source": "image",
+    "sha256": "c1a381ba3fcb8cbd40b084186426fc1ade7ef232f202d54b5161dd826b2a1170",
+    "pages": null,
+    "pdfMeta": null
+  },
+  {
+    "id": "drivers_licence",
+    "type": "drivers_licence",
+    "typeConfidence": 1.0,
+    "source": "pdf_text",
+    "sha256": "8ed355a34239cea6c1ca3536fae3159a5ff52c7ee4961660f93893dbb224e951",
+    "pages": 1,
+    "pdfMeta": {
+      "issuer": "Ontario licensing authority (synthetic)",
+      "template": "dl-b",
+      "creator": "Synthetic Phone Scanner 5.1",
+      "producer": "Synthetic Phone Scanner 5.1 PDF export",
+      "creationDate": "2026-04-14T19:41:00-04:00",
+      "modDate": "2026-04-14T19:41:00-04:00",
+      "revisions": 1,
+      "signed": false
+    }
+  },
+  {
+    "id": "drivers_licence-photo-tilt",
+    "type": "drivers_licence",
+    "typeConfidence": 1.0,
+    "source": "image",
+    "sha256": "f6d1a56f953ddaf61a8d13de3f0e8b91e77749991c7b822c3c4eedaa2606cb3c",
+    "pages": null,
+    "pdfMeta": null
+  },
+  {
+    "id": "drivers_licence-photo-blur",
+    "type": "drivers_licence",
+    "typeConfidence": 1.0,
+    "source": "image",
+    "sha256": "e149a422c094200042be646be9b7f5c3355f1c9f1664baeec0d01f91ed222979",
+    "pages": null,
+    "pdfMeta": null
+  },
+  {
+    "id": "payslip-1-2026-03-20",
+    "type": "payslip",
+    "typeConfidence": 1.0,
+    "source": "pdf_text",
+    "sha256": "6baa984c94956a6eb3d14c3c11f55accb378eefb2fd7fec24f3889a4ff11dd3b",
+    "pages": 1,
+    "pdfMeta": {
+      "issuer": "Maple Payroll Co.",
+      "template": "payslip-b",
+      "creator": "Maple Payroll Co. PayView",
+      "producer": "Maple Payroll Co. Statement Service 9.3",
+      "creationDate": "2026-03-20T06:00:00-04:00",
+      "modDate": "2026-03-20T06:00:00-04:00",
+      "revisions": 1,
+      "signed": false
+    }
+  },
+  {
+    "id": "payslip-1-2026-03-27",
+    "type": "payslip",
+    "typeConfidence": 1.0,
+    "source": "pdf_text",
+    "sha256": "9ca29d7690c91f689b4d8949f5a4a877e0730561bb1f4cf8082dca581162e16a",
+    "pages": 1,
+    "pdfMeta": {
+      "issuer": "Maple Payroll Co.",
+      "template": "payslip-b",
+      "creator": "Maple Payroll Co. PayView",
+      "producer": "Maple Payroll Co. Statement Service 9.3",
+      "creationDate": "2026-03-27T06:00:00-04:00",
+      "modDate": "2026-03-27T06:00:00-04:00",
+      "revisions": 1,
+      "signed": false
+    }
+  },
+  {
+    "id": "bank_statement-2026-02",
+    "type": "bank_statement",
+    "typeConfidence": 1.0,
+    "source": "pdf_text",
+    "sha256": "30b184c0e2a1957b6d475430c5ace018c30df1715581173ba647166357eb16e6",
+    "pages": 1,
+    "pdfMeta": {
+      "issuer": "Fernhollow Credit Union",
+      "template": "bank-b",
+      "creator": "Fernhollow Online Banking",
+      "producer": "Fernhollow Online Banking 3.4 (synthetic)",
+      "creationDate": "2026-03-02T03:00:00-05:00",
+      "modDate": "2026-03-02T03:00:00-05:00",
+      "revisions": 1,
+      "signed": false
+    }
+  },
+  {
+    "id": "bank_statement-2026-03",
+    "type": "bank_statement",
+    "typeConfidence": 1.0,
+    "source": "pdf_text",
+    "sha256": "a3af80a9e567d77292e5a0b182a7ef0af339a3d7287e898ae4fc66cb8c050979",
+    "pages": 1,
+    "pdfMeta": {
+      "issuer": "Fernhollow Credit Union",
+      "template": "bank-b",
+      "creator": "Fernhollow Online Banking",
+      "producer": "Fernhollow Online Banking 3.4 (synthetic)",
+      "creationDate": "2026-04-02T03:00:00-04:00",
+      "modDate": "2026-04-02T03:00:00-04:00",
+      "revisions": 1,
+      "signed": false
+    }
+  },
+  {
+    "id": "employment_letter",
+    "type": "employment_letter",
+    "typeConfidence": 1.0,
+    "source": "pdf_text",
+    "sha256": "32d87ffc211e1826cf84c2473b29aa196faf976dff7041ffbee0f9c3a7831d78",
+    "pages": 1,
+    "pdfMeta": {
+      "issuer": "Brambleton Logistics Ltd.",
+      "template": "letter-b",
+      "creator": "QuillDesk HR 6 (synthetic)",
+      "producer": "QuillDesk HR 6 PDF (synthetic)",
+      "creationDate": "2026-04-10T10:30:00-04:00",
+      "modDate": "2026-04-10T10:30:00-04:00",
+      "revisions": 1,
+      "signed": false
+    }
+  }
+]

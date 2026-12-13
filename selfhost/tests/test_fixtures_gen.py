@@ -91,7 +91,10 @@ def test_rates_match_js_payroll_table():
 def test_pay_calendar_2026(schedule, count):
     periods = payroll.pay_calendar(schedule, 2026)
     assert len(periods) in (count, count + 1)
-    assert all(p.pay_date.year == 2026 and p.start <= p.end <= p.pay_date for p in periods)
+    # Semi-monthly/monthly pay dates roll back to the previous business day, so salaried pay can land a day or two
+    # before the period ends (as it does in real payroll); it is never before the period starts.
+    assert all(p.pay_date.year == 2026 and p.start <= p.end and p.start <= p.pay_date for p in periods)
+    assert all((p.pay_date - p.end).days >= -3 for p in periods)
     assert all(a.end < b.start for a, b in zip(periods, periods[1:]))
 
 
