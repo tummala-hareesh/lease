@@ -24,3 +24,16 @@ function typeSuite(docType, extractorIds) {
 }
 
 typeSuite('payslip', ['pdf_text/payslip@0.1.0']);
+typeSuite('bank_statement', ['pdf_text/bank_statement@0.1.0']);
+
+test('bank_statement: the full account number is never kept (masked + last 4 only)', () => {
+  const { maskAccount } = require('../js/pipeline/extract.js');
+  assert.deepEqual(maskAccount('1234567890'), ['XXXXXX7890', '7890']);
+  assert.deepEqual(maskAccount('12-345 6789'), ['XXXXX6789', '6789']);
+  assert.deepEqual(maskAccount('XXXXXX4821'), ['XXXXXX4821', '4821']);
+  for (const c of bench.cases('bank_statement')) {
+    const acct = bench.runCase(c).filter((f) => /^account(Masked|Last4|Number)?$/.test(f.name));
+    assert.deepEqual(acct.map((f) => f.name), ['accountMasked', 'accountLast4'], c.id);
+    assert.equal([...acct[0].value].filter((ch) => /\d/.test(ch)).length, 4, c.id);
+  }
+});

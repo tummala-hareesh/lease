@@ -99,7 +99,90 @@
     return out.fields;
   }
 
-  const EXTRACTORS = { payslip };
+  /* ---------------- bank statement ----------------
+     Never the full account number: accountMasked (all but the last 4 digits -> X) and accountLast4 only.
+     Transactions flattened into transactions[i].date|description|amount|balance; `deposit` repeats per payroll or
+     government-benefit credit. */
+  const BANK = 'pdf_text/bank_statement@0.1.0';
+  const B_INSTITUTION = /\b(?:Bank|Credit Union|Trust|Savings|Caisse|Financial)\b/i;
+  const B_HOLDER = /^(?:Account holder|Account name|Customer)\s*:\s*(.+)$/i;
+  const B_INSTITUTION_NO = /^Institution(?: number| no\.?| #)?\s*:\s*(\d{3})$/i;
+  const B_TRANSIT = /^(?:Transit|Branch transit)(?: number| no\.?| #)?\s*:\s*(\d{5})$/i;
+  const B_ACCOUNT = /^Account(?: number| no\.?| #)?\s*:\s*([X*\d][X*\d -]{3,})$/i;
+  const B_PERIOD = new RegExp(String.raw`^Statement period\s*:\s*(` + DATE + String.raw`)\s*(?:to|-|through)\s*(` +
+    DATE + ')$', 'i');
+  const B_OPENING = /^(?:Opening balance|Balance forward|Previous balance)$/i;
+  const B_CLOSING = /^(?:Closing balance|Ending balance|New balance)$/i;
+  const B_COLS = [['amount', /^Amount$/i], ['withdrawals', /^(?:Withdrawals|Debits)$/i],
+    ['deposits', /^(?:Deposits|Credits)$/i], ['balance', /^Balance$/i]];
+  const B_INCOME = /\b(?:PAYROLL|PAY DEP|DIRECT DEP|SALARY|GOVT DEP|ODSP|ONTARIO WORKS)\b/i;
+
+  function maskAccount(raw) {
+    const digits = [...raw].filter((c) => c >= '0' && c <= '9');
+    const last4 = digits.slice(-4).join('');
+    let kept = 0;
+    const out = [];
+    for (const c of [...raw.replace(/ /g, '').replace(/-/g, '')].reverse()) {
+      if (c >= '0' && c <= '9') { kept += 1; out.push(kept <= 4 ? c : 'X'); } else out.push(c === '*' ? 'X' : c);
+    }
+    return [out.reverse().join(''), last4];
+  }
+
+  function bankStatement(docId, layer) {
+    const out = makeOut(docId, BANK);
+    const lines = buildLines(layer);
+    for (const ln of lines) {
+      if (ln.page === 1 && B_INSTITUTION.test(ln.segments[0].text)) { out.addSeg('institution', ln.segments[0]); break; }
+    }
+    let cols = null, n = 0;
+    for (const ln of lines) {
+      const first = ln.segments[0];
+      for (const s of ln.segments) {
+        out.add('accountHolder', segHit(s, B_HOLDER));
+        out.add('institutionNumber', segHit(s, B_INSTITUTION_NO));
+        out.add('transit', segHit(s, B_TRANSIT));
+        if (!out.has('accountMasked')) {
+          const h = segHit(s, B_ACCOUNT);
+          if (h) {
+            const [masked, last4] = maskAccount(h.value);
+            out.put('accountMasked', masked, h.words);
+            out.put('accountLast4', last4, h.words);
+          }
+        }
+      }
+      const ph = segHit(first, B_PERIOD, 1);
+      if (ph) { out.add('periodStart', ph); out.add('periodEnd', segHit(first, B_PERIOD, 2)); }
+      const last = ln.segments[ln.segments.length - 1];
+      if (ln.segments.length >= 2 && MONEY_RX.test(last.text)) {
+        if (B_OPENING.test(first.text)) out.addSeg('openingBalance', last);
+        else if (B_CLOSING.test(first.text)) out.addSeg('closingBalance', last);
+      }
+      const c = columns(ln, B_COLS);
+      if ('balance' in c) { cols = c; continue; }
+      if (cols === null || ln.segments.length < 3 || !L.DATE_RX.test(first.text)) continue;
+      const desc = ln.segments[1];
+      let amount = null, balance = null;
+      for (const s of ln.segments.slice(2)) {
+        if (!MONEY_RX.test(s.text)) continue;
+        const key = nearestColumn(cols, s);
+        if (key === 'amount') amount = [s.text, s];
+        else if (key === 'withdrawals') amount = ['-' + s.text.replace(/^-+/, ''), s];
+        else if (key === 'deposits') amount = [s.text, s];
+        else if (key === 'balance') balance = [s.text, s];
+      }
+      if (amount === null) continue;
+      const p = `transactions[${n}].`;
+      out.put(p + 'date', first.text, first.words);
+      out.put(p + 'description', desc.text, desc.words);
+      out.put(p + 'amount', amount[0], amount[1].words);
+      if (balance !== null) out.put(p + 'balance', balance[0], balance[1].words);
+      if (!amount[0].startsWith('-') && B_INCOME.test(desc.text)) out.put('deposit', amount[0], ln.words, { repeat: true });
+      n += 1;
+    }
+    return out.fields;
+  }
+
+  const EXTRACTORS = { payslip, bank_statement: bankStatement };
 
   function abstain(doc, name) {
     return [{ docId: doc.id, name, value: null, page: null, bbox: null, extractor: NEEDS_OCR, confidence: 0.0,
@@ -115,5 +198,5 @@
     return fn(doc.id, layer);
   }
 
-  return { STAGE_VERSION, NEEDS_OCR, run, EXTRACTORS, makeOut, columns, nearestColumn };
+  return { STAGE_VERSION, NEEDS_OCR, run, EXTRACTORS, makeOut, columns, nearestColumn, maskAccount };
 });

@@ -7,8 +7,9 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
-from . import payslip
+from . import bank, payslip
 
 EXTRACTORS: dict[str, Callable] = {
     "payslip": payslip.extract,
+    "bank_statement": bank.extract,
 }
