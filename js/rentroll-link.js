@@ -28,18 +28,19 @@ function buildRentRollPackage(s){
     rental:{property:s.rental.property,rent:s.rental.rent,moveIn:s.rental.moveIn},
     criteria:{minCredit:Number(s.criteria.minCredit),refRequired:!!s.criteria.refRequired,lockedAt:s.criteria.lockedAt},
     consents:s.consents||{},
-    report:{creditScore:(s.credit.score===''||s.credit.score==null)?null:Number(s.credit.score),income:(s.income.monthly===''||s.income.monthly==null)?null:Number(s.income.monthly),incomeSufficient:s.income.sufficient||'',r2i:r2i(s),refOutcome:checks.references,checks},
+    report:{creditScore:(s.credit.score===''||s.credit.score==null)?null:Number(s.credit.score),income:(dimStatus(s,'income')==='recorded')?Number(s.income.monthly):null,refOutcome:checks.references,checks},
     authenticity:s.docCheck?{tier:s.docCheck.tier,sha256:s.docCheck.sha256,fileName:s.docCheck.fileName}:null,
     attested:!!(s.attestation&&s.attestation.given),
     verifiedAtSource:isSourceVerified(s)?s.sourceVerified.method:null,
     ltb:s.ltbAuto?{flagged:!!s.ltbAuto.flagged,summary:s.ltbAuto.summary,total:s.ltbAuto.total}:null,
-    outcome:{computed:e.computed,final:e.final,overridden:e.overridden,reasons:e.reasons,flags:e.flags,missing:e.missing,justification:e.overridden?s.override.justification:''},
+    // ADR-005 5a: evidence status only, never an outcome. Rent Roll brings the applicant in undecided.
+    evidence:{complete:e.complete,total:e.total,missing:e.missing,signalsToReview:e.signalsToReview,flags:e.flags},
     documents:(s.docs||[]).map(d=>({type:d.type,sha256:d.sha256,read:d.method,confidence:docScore(s,d),edited:Object.keys(d.over||{})})),manualVerification:s.manual||{},employmentVerification:{method:(s.checks&&s.checks.employment&&s.checks.employment.prelim)?'preliminary':((s.docConfirm&&s.docConfirm.employer)?'direct':null),prelimResult:s.prelim?s.prelim.result:null,prelimScore:s.prelim?s.prelim.score:null},applicantResponse:s.applicantResponse||''};
 }
 function canSendToRentRoll(s){ try{ return !!(window.opener && !window.opener.closed && s.source); }catch(e){ return false; } }
 function sendToRentRoll(){
   const s=cur(); if(!s) return; const e=evaluate(s);
-  if(e.final==='incomplete'){ toast('Finish the screening first'); return; }
+  if(e.missing.length){ toast('Finish the screening first'); return; }
   if(!canSendToRentRoll(s)){ downloadResultFile(); return; }
   const pkg=buildRentRollPackage(s);
   try{ window.opener.postMessage({type:'rentroll.screeningResult',payload:pkg},'*'); s.sentAt=nowISO(); s.ackAt=null; s.updatedAt=nowISO(); save(); render(); toast('Sent. Rent Roll will confirm.'); }
@@ -47,7 +48,7 @@ function sendToRentRoll(){
 }
 function downloadResultFile(){
   const s=cur(); if(!s) return; const e=evaluate(s);
-  if(e.final==='incomplete'){ toast('Finish the screening first'); return; }
+  if(e.missing.length){ toast('Finish the screening first'); return; }
   const pkg=buildRentRollPackage(s);
   const nm=(s.applicant.name||'applicant').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
   const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(pkg,null,2)],{type:'application/json'})); a.download='screening-result-'+nm+'-'+todayISO()+'.json';
@@ -55,14 +56,14 @@ function downloadResultFile(){
   s.downloadedAt=nowISO(); s.updatedAt=nowISO(); save(); render(); toast('Result file downloaded. Import it in Rent Roll (Screening tab).');
 }
 function rrPanelHtml(s){
-  const e=evaluate(s); const ok=e.final!=='incomplete'; const link=canSendToRentRoll(s);
+  const e=evaluate(s); const ok=!e.missing.length; const link=canSendToRentRoll(s);
   return `<div class="panel"><div class="sec-no">6 · Rent Roll</div><h3>Send the result to Rent Roll</h3>
-    <p class="hint">Sends the outcome, score, check results and consents. The credit PDF, your notes and the PDF report stay in this tool.</p>
+    <p class="hint">Sends the evidence status, score, check results and consents. No outcome is sent: you decide in Rent Roll. The credit PDF, your notes and the PDF report stay in this tool.</p>
     ${s.source?`<p class="hint">Linked to a Rent Roll applicant (criteria v${esc(s.source.criteriaVersion)}).</p>`:`<p class="hint">Not opened from Rent Roll, so this downloads a file. In Rent Roll, open the Screening tab and choose "Import a screening result".</p>`}
     ${ok?'':`<div class="note">Finish the screening first${e.missing.length?': '+esc(e.missing.join(', ')):''}.</div>`}
     <div class="actions noprint"><button class="primary" ${ok?'':'disabled'} onclick="sendToRentRoll()">${link?'Send to Rent Roll':'Download result file'}</button>${link?`<button ${ok?'':'disabled'} onclick="downloadResultFile()">Download file instead</button>`:''}</div>
     ${s.ackAt?`<p class="hint">Rent Roll confirmed it received this on ${esc(fmtDT(s.ackAt))}.</p>`:(s.sentAt?`<p class="hint">Sent ${esc(fmtDT(s.sentAt))}. Waiting for Rent Roll to confirm. If nothing happens, use "Download file instead".</p>`:(s.downloadedAt?`<p class="hint">File downloaded ${esc(fmtDT(s.downloadedAt))}.</p>`:''))}
-    ${e.final==='review'?'<div class="note">Flagged for review. Rent Roll will bring it in undecided so you choose pass or fail there, or record your own decision above first.</div>':''}</div>`;
+    ${ok&&e.signalsToReview?`<div class="note">${esc(evidenceText(e))}. Review them with the applicant before you decide.</div>`:''}</div>`;
 }
 if(typeof window.addEventListener==='function'){
   window.addEventListener('message',ev=>{

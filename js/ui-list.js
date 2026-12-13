@@ -1,6 +1,6 @@
 /* ======================= UI: LIST ======================= */
-function chip(status){ return `<span class="chip c-${status}">${STATUS_LABEL[status]||OUTCOME_LABEL[status]||status}</span>`; }
-function outChip(o){ return `<span class="chip c-${o}">${OUTCOME_LABEL[o]}</span>`; }
+function chip(status){ return `<span class="chip c-${status}">${STATUS_LABEL[status]||status}</span>`; }
+function evidenceChip(e){ return `<span class="chip ${evidenceClass(e)}" title="${esc(evidenceText(e))}">${esc(evidenceText(e,true))}</span>`; }
 function ownerActiveForm(o, extraButtons){
   const ownerSet=!!(o.name||o.address);
   return `<div class="field"><label>Full legal name</label><input id="own-name" type="text" value="${esc(o.name||'')}" oninput="setOwner('name',this.value)" placeholder="e.g. Jane Smith"></div>
@@ -98,7 +98,7 @@ function renderList(){ renderNav(); if(ui.view==='settings'){ renderMain(); sync
 function applicantsPageHtml(){
   const ss=data.screenings.filter(s=>!s.leaseOnly);
   const list=ss.length?`<div class="rowlist">${ss.map(s=>{ const e=evaluate(s);
-    return `<a class="r" href="#/applicants/${esc(s.id)}" style="color:inherit;text-decoration:none"><div><div class="t">${esc(s.applicant.name||'Unnamed applicant')}</div><div class="m">${esc(s.rental.property||'No rental address yet')}</div></div><div>${outChip(e.final)}</div></a>`; }).join('')}</div>`
+    return `<a class="r" href="#/applicants/${esc(s.id)}" style="color:inherit;text-decoration:none"><div><div class="t">${esc(s.applicant.name||'Unnamed applicant')}</div><div class="m">${esc(s.rental.property||'No rental address yet')}</div></div><div>${evidenceChip(e)}</div></a>`; }).join('')}</div>`
     :`<p class="hint">No applicants yet. Start a screening when someone applies, or try the sample to see how it works.</p>`;
   return `<h1 class="page-h">Applicants</h1>
     <div class="actions" style="margin-bottom:12px"><button class="primary" onclick="newScreening()">+ New screening</button><button onclick="sampleScreening()">Try a sample</button></div>${list}`;
@@ -113,12 +113,12 @@ function homePageHtml(){
       <p class="hint" style="margin:0 0 12px">LEASE keeps your rentals, applicants, leases and notices in this browser. No account, no fees.</p>
       <div class="rowlist">
         <div class="r"><div><div class="t">1 · Add your owner details${ownerSet?' ✓':''}</div><div class="m">Your legal name and address for service fill in leases and notices.</div></div><a class="button-link" href="#/settings/edit">${ownerSet?'Edit':'Add'} →</a></div>
-        <div class="r"><div><div class="t">2 · Screen an applicant</div><div class="m">Upload their documents, lock your criteria, get a PDF decision report.</div></div><button class="primary" onclick="newScreening()">Start</button></div>
+        <div class="r"><div><div class="t">2 · Screen an applicant</div><div class="m">Upload their documents, lock your criteria, get a PDF evidence report.</div></div><button class="primary" onclick="newScreening()">Start</button></div>
         <div class="r"><div><div class="t">3 · Not sure yet?</div><div class="m">Walk through a sample applicant first. You can delete it after.</div></div><button onclick="sampleScreening()">Try a sample</button></div>
       </div>
       ${privacyLineHtml()}`;
   }
-  const opts={outcomeOf:s=>evaluate(s).final, arrearsOf:t=>arrears(t,data.ledger||[],today)};
+  const opts={toReview:needsReview, arrearsOf:t=>arrears(t,data.ledger||[],today)};
   const items=attentionItems(data,today,opts);
   const row=i=>`<div class="r"><div><div class="t">${esc(i.title)}</div><div class="m">${esc(i.detail)}</div></div>`+
     (i.action?`<a class="button-link" href="${esc(i.action.href)}"${i.action.external?' target="_blank" rel="noopener noreferrer"':''}>${esc(i.action.label)}${i.action.external?' ↗':' →'}</a>`:'')+`</div>`;

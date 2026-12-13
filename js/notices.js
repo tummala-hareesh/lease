@@ -91,7 +91,7 @@ function noticeWizardHtml(){
   const formKey=resolveNoticeForm(q1,q2);
   if(formKey){
     const m=NOTICE_META[formKey];
-    html+=`<div class="outcome o-met" style="margin-top:4px">
+    html+=`<div class="outcome o-ok" style="margin-top:4px">
       <div style="font-size:12px;color:var(--muted)">Recommended form</div>
       <div style="font-family:'Source Serif 4',serif;font-size:20px;font-weight:600">${esc(m.short)}</div>
       <div style="font-size:14px;margin:2px 0 4px">${esc(m.title)}</div>

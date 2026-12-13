@@ -10,7 +10,7 @@ function stepInfo(s){
     1:{c:(a&&s.criteria.lockedAt)?'done':(a?'part':''),t:s.criteria.lockedAt?'Criteria locked':(a?'Lock criteria':'Applicant needed')},
     2:{c:docs?'done':(done?'skip':''),t:docs?docs+' read':(done?'Skipped':'Optional')},
     3:{c:DIMS.filter(d=>isMust(s,d)).every(d=>dimStatus(s,d.key)!=='unchecked')?(anyConcern?'warn':'done'):(done?'part':''),t:(()=>{ const mu=DIMS.filter(d=>isMust(s,d)); const md=mu.filter(d=>dimStatus(s,d.key)!=='unchecked').length; return 'Must haves '+md+'/'+mu.length+(anyConcern?' · concern':''); })()},
-    4:{c:e.final==='incomplete'?'':(e.final==='met'?'done':(e.final==='not_met'?'warn':'part')),t:OUTCOME_LABEL[e.final]||''}
+    4:{c:e.missing.length?'':(e.signalsToReview?'part':'done'),t:evidenceText(e,true)}
   };
 }
 function smartStep(s){ const i=stepInfo(s); if(!s.applicant.name||!s.rental.property||!s.criteria.lockedAt) return 1; if(i[3].c===''||i[3].c==='part') return (s.docs||[]).length?3:2; return 4; }
@@ -31,7 +31,6 @@ function goStep(n){ ui.step=Math.max(1,Math.min(4,n)); render(); window.scrollTo
 function goDim(k){ ui.dim=k; render(); }
 function stp(n){ return ui.step===n?'on':''; }
 function stepWrap(n,html){ return `<div class="stp ${stp(n)}" data-step="${n}">${html}</div>`; }
-function isMust(s,d){ return !!d.req || (d.refDim && !!(s.criteria&&s.criteria.refRequired)); }
 function dimOrder(s){ return DIMS.filter(d=>isMust(s,d)).concat(DIMS.filter(d=>!isMust(s,d))); }
 function dimNavHtml(s){
   const cur=ui.dim||'identity'; const btn=d=>`<button role="tab" class="${cur===d.key?'on':''}" onclick="goDim('${d.key}')"><span class="dot c-${dimStatus(s,d.key)}" data-dimdot="${d.key}"></span>${d.short}</button>`;
@@ -51,7 +50,7 @@ function dimNextHtml(s){
 }
 function stepFootHtml(){
   const n=ui.step; const prev=STEPS[n-2], next=STEPS[n];
-  return `<div class="stfoot noprint"><div>${prev?`<button onclick="goStep(${n-1})">← ${prev.l}</button>`:''}</div><div style="display:flex;gap:8px;flex-wrap:wrap">${n===4?`<button class="${evaluate(cur()).final==='met'?'':'primary'}" onclick="ui.view='report';render();window.scrollTo(0,0)">View report and download PDF</button>`:''}${next?`<button class="primary" onclick="goStep(${n+1})">Next: ${next.l} →</button>`:''}</div></div>`;
+  return `<div class="stfoot noprint"><div>${prev?`<button onclick="goStep(${n-1})">← ${prev.l}</button>`:''}</div><div style="display:flex;gap:8px;flex-wrap:wrap">${n===4?`<button class="${needsReview(cur())?'primary':''}" onclick="ui.view='report';render();window.scrollTo(0,0)">View report and download PDF</button>`:''}${next?`<button class="primary" onclick="goStep(${n+1})">Next: ${next.l} →</button>`:''}</div></div>`;
 }
 function uid(){ return Math.random().toString(36).slice(2,10); }
 function nowISO(){ return new Date().toISOString(); }
@@ -68,8 +67,8 @@ function blankScreening(){
     applicant:{name:'',email:'',phone:'',address:''},
     rental:{property:'',rent:'',moveIn:''},
     criteria:{minCredit:'',refRequired:true,lockedAt:null},
-    consents:{}, checks:{}, credit:{score:''}, income:{monthly:'',sufficient:''},
-    override:{outcome:'',justification:''}, applicantResponse:'', docCheck:null, sourceVerified:{method:'',date:'',steps:[]}, attestation:{given:false,at:null}, docs:[], docConfirm:{idPhoto:false,employer:false}, manual:{}, prelim:null, prelimIn:{}, source:null, sentAt:null, ackAt:null, downloadedAt:null,
+    consents:{}, checks:{}, credit:{score:''}, income:{monthly:''},
+    decision:{text:'',date:''}, applicantResponse:'', docCheck:null, sourceVerified:{method:'',date:'',steps:[]}, attestation:{given:false,at:null}, docs:[], docConfirm:{idPhoto:false,employer:false}, manual:{}, prelim:null, prelimIn:{}, source:null, sentAt:null, ackAt:null, downloadedAt:null,
     agreement:{termType:'fixed',termEnd:'',rentDay:'1',rentMethod:'',includesHeat:false,includesWater:false,includesElectricity:false,parkingSpaces:'0',parkingCost:'',smokingAllowed:false,insuranceRequired:true,additionalTerms:'',generatedAt:null} };
 }
 function newScreening(){ const s=blankScreening(); data.screenings.unshift(s); save(); ui={view:'edit',id:s.id,confirmDelete:null}; render(); }
@@ -86,7 +85,7 @@ function sampleScreening(){
     ltb:{status:'clear',source:'LTB Open Data Catalogue',date:t,note:'No orders found.'},
     court:{status:'clear',source:'Ontario Courts Public Portal (Toronto region)',date:t,note:''},
     bankruptcy:{status:'clear',source:'OSB Bankruptcy and Insolvency search',date:t,note:''}};
-  s.credit={score:'702'}; s.income={monthly:'6400',sufficient:'yes'};
+  s.credit={score:'702'}; s.income={monthly:'6400'};
   s.sample=true;
   data.screenings.unshift(s); save(); ui={view:'edit',id:s.id,confirmDelete:null,step:1}; render();
 }
@@ -102,7 +101,7 @@ function lockCriteria(){
   const s=cur(); const mc=parseInt(s.criteria.minCredit,10);
   if(!(mc>=300 && mc<=900)){ toast('Enter a minimum credit score between 300 and 900'); setTimeout(()=>{const f=document.getElementById('criteria-min-credit');if(f){f.style.borderColor='var(--red)';f.style.boxShadow='0 0 0 2px rgba(154,51,36,.2)';f.focus();setTimeout(()=>{f.style.borderColor='';f.style.boxShadow='';},2500);}},0); return; }
   if(!s.applicant.name.trim()){ toast('Enter the applicant name first'); return; }
-  s.criteria.minCredit=mc; s.criteria.lockedAt=nowISO(); s.updatedAt=nowISO(); save(); render(); toast('Criteria locked');
+  s.criteria.minCredit=mc; s.criteria.refRequired=true; s.criteria.lockedAt=nowISO(); s.updatedAt=nowISO(); save(); render(); toast('Criteria locked');
 }
 function duplicateScreening(){
   const s=cur(); const n=blankScreening(); n.applicant=JSON.parse(JSON.stringify(s.applicant)); n.rental=JSON.parse(JSON.stringify(s.rental));

@@ -11,8 +11,11 @@ backup file for moving between devices.
 - **Rentals**: properties and units; each unit page holds the current tenancy, a rent ledger (paid / partial /
   NSF fees kept apart from rent), recorded rent increases, notices drafted, and history.
 - **Applicants**: screening workflow (locked criteria, consents, documents read on the device, checks, PDF
-  report), a document risk check (evidence-linked signals, low/medium/high, never a "fraud" score), a one-page
-  summary for a realtor's landlord client, and the Ontario Standard Lease (2229E).
+  report). LEASE never decides: it shows an evidence status ("5 of 6 complete · 2 signals to review") and the
+  landlord records their own decision and reason. Credit score is shown next to the stated minimum, not as a
+  pass/fail; income is recorded only alongside credit, references and rental history, with no rent-to-income ratio
+  (ADR-005, `tests/compliance.test.js`). Also a document risk check (evidence-linked signals, low/medium/high,
+  never a "fraud" score), a one-page summary for a realtor's landlord client, and the Ontario Standard Lease (2229E).
 - **Notices**: LTB notice drafts (N4, N5, N7, N8, N12, N13) with Bill 60 rules (N4 7 days; N12 compensation);
   an N4 can be filled straight from the ledger.
 - **Guides**: `/guides/n4-7-day-rule`, `/guides/spot-fake-documents` (static, dated, sourced).
