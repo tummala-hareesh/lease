@@ -6,7 +6,7 @@ const { loadModule } = require('./load-extractors');
 const RL = loadModule('realtor');
 const agent = { name: 'Pat Agent', brokerage: 'Maple Realty Inc., Brokerage', reco: '1234567', phone: '905-555-0100', email: 'pat@maple.ca' };
 const input = {
-  applicantName: 'Jordan Lee', property: '14 Elm St, Unit 2, Oakville', outcome: 'Flagged for owner review', today: '2026-12-01',
+  applicantName: 'Jordan Lee', property: '14 Elm St, Unit 2, Oakville', evidence: 'Evidence: 5 of 5 complete · 2 signals to review', today: '2026-12-01',
   checks: [{ name: 'Identity verification', status: 'Clear' }, { name: 'Credit report', status: 'Concern' }],
   risk: { band: 'medium', score: 4, version: '2026-12', signals: [{ title: 'Paystub net pay does not appear in the bank deposits', evidence: 'Paystub net: $2,610', points: 3 }] },
   agent,

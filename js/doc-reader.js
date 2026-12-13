@@ -106,19 +106,21 @@ async function readOne(s,file){
     if(/\.(csv|tsv)$/i.test(file.name)) csvRows=parseCsv2(txt);
     auth={tier:'unassessable',flags:[{level:'info',title:'Plain text or CSV: no file history to check'}],producer:''};
   }
+  lines=redactSin(lines); if(csvRows) csvRows=csvRows.map(r=>r.map(c=>redactSinText(c)));
+  const fileName=redactSinText(file.name);
   const text=lines.join('\n'); const id=uid();
-  const typeAuto=classifyDoc(text,file.name,lines);
+  const typeAuto=classifyDoc(text,fileName,lines);
   const type=(window._docHint&&typeAuto==='other')?window._docHint:typeAuto;
-  const ex=extractDoc(type,lines,file.name,csvRows);
+  const ex=extractDoc(type,lines,fileName,csvRows);
   const ocrLabel=method==='ocr'?ocrEngineLabel():null;
-  const d={id,fileName:file.name,size:file.size,sha256:sha,type,typeAuto,method,conf,ocrLabel,readAt:nowISO(),f:ex.f,notes:ex.notes,guess:ex.guess||{},over:{},auth,nameHit:null};
+  const d={id,fileName,size:file.size,sha256:sha,type,typeAuto,method,conf,ocrLabel,readAt:nowISO(),f:ex.f,notes:ex.notes,guess:ex.guess||{},over:{},auth,nameHit:null};
   (s.docs||(s.docs=[])).push(d); DOC_MEM[id]={text,lines,csvRows,file};
   if(type==='id'&&!s.applicant.name&&ex.f.name) s.applicant.name=ex.f.name;
   if(type==='credit'&&ex.f.score!=null&&(s.credit.score===''||s.credit.score==null)){
     s.credit.score=String(ex.f.score);
     s.credit.autoFrom=id;
   }
-  if(['paystub','letter','noa','t4'].includes(type)&&(s.income.monthly===''||s.income.monthly==null)){
+  if(['paystub','letter','noa','t4'].includes(type)&&incomeAllowed(s)&&(s.income.monthly===''||s.income.monthly==null)){
     const est=incomeEstimate(s); // recalculate after pushing the new doc
     if(est) s.income.monthly=String(Math.round(est.monthly));
   }
@@ -229,13 +231,13 @@ function sectionChecks(s,key){
   if(key==='identity'){
     const d=by('id')[0]; add(d?'ok':'todo',d?'ID document added':'ID document not added yet');
     if(d){ const nm=nameMatch(s.applicant.name,d.f.name); add(nm==='match'?'ok':nm==='partial'?'warn':nm==='mismatch'?'bad':'todo','Name on the ID '+(nm==='match'?'matches the application':nm==='partial'?'partly matches the application':nm==='mismatch'?'does not match the application':'not compared'));
-      add(!d.f.expiry?'warn':d.f.expiry<todayISO()?'bad':'ok',!d.f.expiry?'Expiry date not read':d.f.expiry<todayISO()?'ID expired '+d.f.expiry:'ID not expired (to '+d.f.expiry+')');
+      add(!d.f.expiry?'warn':d.f.expiry<todayISO()?'todo':'ok',!d.f.expiry?'Expiry date not read':d.f.expiry<todayISO()?'ID expired '+d.f.expiry+': ask for a current ID':'ID not expired (to '+d.f.expiry+')');
       if(d.f.mrzValid!=null) add(d.f.mrzValid?'ok':'bad',d.f.mrzValid?'Machine-readable zone check digits valid':'Machine-readable zone check digits failed'); confLine([d]); }
     add(conf.idPhoto?'ok':'todo','ID photo compared with the applicant (you)');
   }
   if(key==='credit'){
     const d=by('credit')[0]; add(d?'ok':'todo',d?'Credit report added':'Credit report not added yet');
-    if(s.credit.score!==''&&s.credit.score!=null&&s.criteria.minCredit!=='') add(Number(s.credit.score)>=Number(s.criteria.minCredit)?'ok':'bad','Score '+s.credit.score+(Number(s.credit.score)>=Number(s.criteria.minCredit)?' meets':' is below')+' the locked minimum of '+s.criteria.minCredit);
+    if(s.credit.score!==''&&s.credit.score!=null) add('info',creditFactLine(s));
     if(d){ if(d.f.reportDate){ const a=ageDays(d.f.reportDate); add(a<=30?'ok':'warn','Report dated '+d.f.reportDate+(a<=30?' (within 30 days)':' ('+a+' days old)')); } else add('warn','Report date not read');
       add(d.nameHit===true?'ok':d.nameHit===false?'warn':'todo',d.nameHit===true?'Applicant name found in the report':d.nameHit===false?'Applicant name not found in the report text':'Name not compared'); confLine([d]); }
     const dc=s.docCheck; add(!dc?'todo':dc.tier==='clean'?'ok':dc.tier==='high'?'bad':'warn',!dc?'Authenticity check not run':'Authenticity check: '+DOCLIST_TIER[dc.tier]);
@@ -248,7 +250,6 @@ function sectionChecks(s,key){
     const lt=by('letter')[0]; if(lt&&lt.f.annual&&ps.length){ const m=ps.filter(d=>d.f.monthly); if(m.length){ const pa=m.reduce((a,d)=>a+d.f.monthly,0)/m.length*12; const df=Math.abs(lt.f.annual-pa)/pa; add(df>0.2?'warn':'ok',df>0.2?'Letter salary differs from paystubs by '+Math.round(df*100)+'%':'Letter salary agrees with paystubs'); } }
     const bk=by('bank')[0]; if(bk&&ps.length){ const nets=ps.map(d=>d.f.net).filter(Boolean); const hit=nets.some(n=>(bk.f.payroll||[]).some(p=>Math.abs(p.amt-n)/n<0.03)); if(nets.length) add(hit?'ok':'warn',hit?'A paystub net amount matches a bank payroll deposit':'No bank deposit matches a paystub net amount'); }
     const est=incomeEstimate(s); add(s.income.monthly!==''&&s.income.monthly!=null?'ok':(est?'warn':'todo'),s.income.monthly!==''&&s.income.monthly!=null?'Monthly income recorded ('+fmtMoney(s.income.monthly)+')':est?'Estimate ready, not applied yet':'No income documents read yet');
-    add(s.income.sufficient?'ok':'todo','Affordability yes/no answered (you)');
     confLine(D.filter(d=>DIM_DOCS.income.includes(d.type)));
   }
   if(key==='employment'){
@@ -263,7 +264,7 @@ function sectionChecks(s,key){
   if(key==='references'){
     const ls=by('lease')[0]; add(ls?'ok':'todo',ls?'Previous lease on file':'No previous lease added (optional)'); if(ls) confLine([ls]);
     add(s.mail&&s.mail.landlord&&s.mail.landlord.sentAt?'ok':'todo','Reference email sent to the landlord');
-    add(status!=='unchecked'?'ok':'todo','Landlord reference outcome recorded (you)');
+    add(status!=='unchecked'?'ok':'todo','Landlord reference result recorded (you)');
   }
   if(key==='ltb'){ add(s.ltbAuto?'ok':'todo',s.ltbAuto?'Open-data search run '+fmtDate(s.ltbAuto.ranAt):'Open-data search not run'); if(s.ltbAuto) add(s.ltbAuto.flagged?'bad':'ok',s.ltbAuto.flagged?'Possible match found: review it':'No adverse match in the open data'); add(status!=='unchecked'?'ok':'todo','Result recorded'); }
   if(key==='court'||key==='bankruptcy'||key==='police'){
@@ -312,7 +313,7 @@ function docChecks(s){
   if(!idd) add('info','No ID uploaded yet.'); else {
     if(idd.f.mrzValid===false) add('bad','ID: the machine-readable zone failed its check digits, which usually means a misread or an altered document.',[idd.id]);
     else if(idd.f.mrzValid===true) add('ok','ID: machine-readable zone check digits are valid.',[idd.id]);
-    if(!idd.f.expiry) add('warn','ID: expiry date could not be read.',[idd.id]); else if(idd.f.expiry<todayISO()) add('bad','ID: expired on '+idd.f.expiry+'.',[idd.id]); else if(ageDays(idd.f.expiry)>-60) add('warn','ID: expires soon ('+idd.f.expiry+').',[idd.id]); else add('ok','ID: not expired (expires '+idd.f.expiry+').',[idd.id]);
+    if(!idd.f.expiry) add('warn','ID: expiry date could not be read.',[idd.id]); else if(idd.f.expiry<todayISO()) add('todo','ID: expired on '+idd.f.expiry+'. Ask for a current ID.',[idd.id]); else if(ageDays(idd.f.expiry)>-60) add('warn','ID: expires soon ('+idd.f.expiry+').',[idd.id]); else add('ok','ID: not expired (expires '+idd.f.expiry+').',[idd.id]);
   }
   const ps=by('paystub');
   if(ps.length===1) add('warn','Only one paystub. Two or three consecutive stubs are a better basis.',[ps[0].id]);
@@ -372,9 +373,9 @@ async function applyDocs(){
   if(idd&&!blocked('identity','Identity')){
     const nm=nameMatch(s.applicant.name,idd.f.name), exp=idd.f.expiry, expired=!!exp&&exp<today, bad=idd.f.mrzValid===false;
     const ok=nm==='match'&&!!exp&&!expired&&!bad;
-    const status=(nm==='mismatch'||expired||bad)?'concern':(ok&&conf.idPhoto?'clear':'unchecked');
-    s.checks.identity={status,source:'ID copy supplied by applicant',date:today,note:'Auto-read from '+(idd.f.kind||'ID')+' copy ('+docScore(s,idd)+'% confidence'+(dimAccepted(s,'identity')&&dimLowDocs(s,'identity').length?', accepted by owner':'')+'): name '+(nm||'not read')+', '+(exp?'expires '+exp+(expired?' (EXPIRED)':''):'expiry not read')+(bad?'; machine-readable zone failed its check digits':'')+'.'+(ok&&!conf.idPhoto?' Tick "I compared the ID photo with the applicant" to mark this clear.':'')};
-    log.push('Identity: '+(status==='clear'?'clear':status==='concern'?'concern':'noted, waiting for your photo comparison'));
+    const status=(nm==='mismatch'||bad)?'concern':(ok&&conf.idPhoto?'clear':'unchecked');
+    s.checks.identity={status,source:'ID copy supplied by applicant',date:today,note:'Auto-read from '+(idd.f.kind||'ID')+' copy ('+docScore(s,idd)+'% confidence'+(dimAccepted(s,'identity')&&dimLowDocs(s,'identity').length?', accepted by owner':'')+'): name '+(nm||'not read')+', '+(exp?'expires '+exp+(expired?' (expired: ask for a current ID)':''):'expiry not read')+(bad?'; machine-readable zone failed its check digits':'')+'.'+(ok&&!conf.idPhoto?' Tick "I compared the ID photo with the applicant" to mark this clear.':'')};
+    log.push('Identity: '+(status==='clear'?'clear':status==='concern'?'concern':expired?'the ID has expired, ask for a current one':'noted, waiting for your photo comparison'));
   }
   const cr=by('credit')[0];
   if(cr){
@@ -391,13 +392,14 @@ async function applyDocs(){
     }
   }
   const est=incomeEstimate(s);
-  if(est){ if(!cons('credit')) log.push('Income: skipped, income is collected alongside the credit check (consent needed)'); else if(!blocked('income','Income')){ s.income.monthly=String(est.monthly); s.income.basis=est.basis+(dimEdited(s,'income').length?', with owner edits':''); log.push('Income: '+fmtMoney(est.monthly)+'/month ('+est.basis+'). Your yes/no on affordability is still yours to answer.'); } }
+  if(est&&!incomeAllowed(s)) log.push('Income: skipped, income can be recorded only when the locked criteria include a credit check, references and rental history');
+  else if(est){ if(!cons('credit')) log.push('Income: skipped, income is collected alongside the credit check (consent needed)'); else if(!blocked('income','Income')){ s.income.monthly=String(est.monthly); s.income.basis=est.basis+(dimEdited(s,'income').length?', with owner edits':''); log.push('Income: '+fmtMoney(est.monthly)+'/month ('+est.basis+') recorded.'); } }
   const autoNote=c=>!c||!c.note||/^Auto-read/.test(c.note);
-  if(est&&cons('credit')&&!dimBlocked(s,'income')){
+  if(est&&incomeAllowed(s)&&cons('credit')&&!dimBlocked(s,'income')){
     const used=[['paystub','Recent paystubs'],['letter','Employment letter'],['noa','CRA Notice of Assessment'],['t4','T4 slip'],['bank','Bank statements']].filter(([ty])=>by(ty).length);
     const dates=[].concat(by('paystub').map(d=>d.f.payDate),by('bank').map(d=>d.f.periodEnd)).filter(Boolean).sort();
-    const prev=s.checks.income||{}; const r=s.rental.rent?Math.round(Number(s.rental.rent)/est.monthly*100):null;
-    if(autoNote(prev)) s.checks.income=Object.assign({},prev,{source:used.map(x=>x[1]).join(' + '),date:dates.length?dates[dates.length-1]:today,note:'Auto-read from '+used.map(x=>x[1].toLowerCase()).join(', ')+': '+fmtMoney(est.monthly)+'/month ('+est.basis+')'+(r?'; rent is '+r+'% of income (information only)':'')+'. Affordability yes/no is the owner\'s call.'});
+    const prev=s.checks.income||{};
+    if(autoNote(prev)) s.checks.income=Object.assign({},prev,{source:used.map(x=>x[1]).join(' + '),date:dates.length?dates[dates.length-1]:today,note:'Auto-read from '+used.map(x=>x[1].toLowerCase()).join(', ')+': '+fmtMoney(est.monthly)+'/month ('+est.basis+'). Recorded as evidence; LEASE does not compare income with the rent.'});
   }
   const lt=by('letter')[0], ps=by('paystub')[0];
   if(lt||ps){
@@ -554,7 +556,7 @@ function docsPanelHtml(s){
     if(!tabDocs.length) return `<p class="hint" style="margin:12px 0">No ${esc((tabInfo&&tabInfo.name)||tab)} uploaded yet.${tabInfo?` <label class="file-btn">Upload one now<input type="file" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.bmp,application/pdf,image/*" style="display:none" onchange="readDocFiles(this.files,'${tab}');this.value=''"></label>`:''}</p>`;
     const cards=tabDocs.map(d=>docCardHtml(s,d)).join('');
     const xchk=visChecks.length?`<h4 style="margin:12px 0 6px;font-family:'Source Serif 4',serif">Cross-checks</h4>${marksHtml(visChecks.map(c=>({st:c.lvl,txt:c.txt})))}` :'';
-    const inc=(tab==='all'||['paystub','letter','noa','t4'].includes(tab))&&est?`<div class="note"><b>Income estimate:</b> ${fmtMoney(est.monthly)}/month (${esc(est.basis)})${s.rental.rent?'. Rent-to-income '+Math.round(Number(s.rental.rent)/est.monthly*100)+'% (information only)':''}.</div>`:'';
+    const inc=(tab==='all'||['paystub','letter','noa','t4'].includes(tab))&&est?`<div class="note"><b>Income estimate:</b> ${fmtMoney(est.monthly)}/month (${esc(est.basis)}).</div>`:'';
     return cards+xchk+inc;
   })();
 

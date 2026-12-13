@@ -46,7 +46,8 @@ function bucketFor(today, due){
 }
 function unitName(d,u){ const p=(d.properties||[]).find(x=>x.id===u.propertyId); return u.label+(p?' · '+p.address:''); }
 
-// opts.outcomeOf(screening) → 'met' | 'not_met' | 'review' | 'incomplete'  (evaluate() lives elsewhere)
+// opts.toReview(screening) → true when evidence is missing or there are signals to review (evaluate() lives elsewhere).
+// opts.outcomeOf is the older form ('incomplete' | 'review' count as to review), kept for callers that still pass it.
 function attentionCandidates(d, today, opts){
   const out=[]; const o=opts||{};
   const units=d.units||[], tens=d.tenancies||[];
@@ -77,9 +78,9 @@ function attentionCandidates(d, today, opts){
     }
   }
   const waiting=(d.screenings||[]).filter(s=>!s.leaseOnly&&!s.tenancyId&&s.createdAt&&dlDaysBetween(String(s.createdAt).slice(0,10),today)<=60
-    &&o.outcomeOf&&['incomplete','review'].includes(o.outcomeOf(s)));
+    &&(o.toReview?o.toReview(s):(o.outcomeOf&&['incomplete','review'].includes(o.outcomeOf(s)))));
   if(waiting.length) out.push({kind:'applicants', due:today, title:waiting.length+' applicant'+(waiting.length===1?'':'s')+' to review',
-    detail:'Screenings that are incomplete or flagged for your review.', action:{label:'Open applicants', href:'#/applicants'}});
+    detail:'Screenings with evidence still missing or points for you to review.', action:{label:'Open applicants', href:'#/applicants'}});
   const hasData=(d.screenings||[]).length||units.length;
   if(hasData){
     if(!d.lastBackupAt) out.push({kind:'backup', due:today, title:'Never backed up', detail:'Everything is saved only in this browser. Export an encrypted backup file.', action:{label:'Back up now', href:'#/settings/backup'}});

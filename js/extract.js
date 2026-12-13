@@ -247,11 +247,22 @@ function xSearchResult(L,kind){
   if(kind==='police') f.kind=/vulnerable sector/i.test(T)?'Vulnerable sector check':'Criminal record check';
   return {f,notes:[],guess:{}};
 }
+/* ---------- SIN removal (ADR-005 5g): a social insurance number is never kept ---------- */
+// Grouped 3-3-3 (space or dash) is always a SIN shape. Nine digits in a row are removed when they pass the SIN
+// check digit (Luhn), or on documents that carry a SIN (T4, NOA, paystub). MRZ lines (with '<') are left alone.
+const SIN_DOCS=['t4','noa','paystub'];
+function luhnOk(d){ let sum=0; for(let i=0;i<d.length;i++){ let n=+d[d.length-1-i]; if(i%2){ n*=2; if(n>9) n-=9; } sum+=n; } return sum%10===0; }
+function redactSinText(t,type){
+  const s=String(t==null?'':t); if(s.includes('<<')) return s;
+  return s.replace(/(?<![\w.,$-])(\d{3})([ -]?)(\d{3})\2(\d{3})(?![\w-]|[.,]\d)/g,(m,a,sep,b,c)=>(sep||luhnOk(a+b+c)||SIN_DOCS.includes(type))?'[SIN removed]':m);
+}
+function redactSin(L,type){ return (L||[]).map(l=>redactSinText(l,type)); }
 function extractDoc(type,L,fileName,csvRows){
+  L=redactSin(L,type); if(csvRows) csvRows=csvRows.map(r=>r.map(c=>redactSinText(c,type)));
   if(type==='osb'||type==='court'||type==='police') return xSearchResult(L,type);
   switch(type){ case 'id':{ const f=xId(L); const g=f.nameGuess?{name:true}:{}; delete f.nameGuess; return {f,notes:[],guess:g}; } case 'paystub':return xPaystub(L,fileName); case 'noa':return xNoa(L); case 't4':return xT4(L); case 'letter':return xLetter(L); case 'credit':return xCredit(L); case 'lease':return xLease(L); case 'bank':return xBank(L,fileName,csvRows); default:return {f:{},notes:[]}; }
 }
 
 
 // Node tests load this file directly; in the browser `module` is undefined and this line does nothing.
-if (typeof module !== 'undefined' && module.exports) module.exports = { dnum, numsIn, datesIn, firstDate, cleanName, titleCase, nameMatch, nameInText, itemsToLines, parseMrz, mrzOk, classifyDoc, xId, xPaystub, payrollPlausibility, xNoa, xT4, xLetter, xCredit, xLease, xBank, parseCsv2, xSearchResult, extractDoc };
+if (typeof module !== 'undefined' && module.exports) module.exports = { dnum, numsIn, datesIn, firstDate, cleanName, titleCase, nameMatch, nameInText, itemsToLines, parseMrz, mrzOk, classifyDoc, xId, xPaystub, payrollPlausibility, xNoa, xT4, xLetter, xCredit, xLease, xBank, parseCsv2, xSearchResult, extractDoc, redactSin, redactSinText };

@@ -3,6 +3,7 @@
 //   signals: each has fixed points, a title, the evidence read from the documents, and an official source link
 //            where one exists. Bands: <3 low · 3–7 medium · ≥8 high. Same rules for every applicant.
 // Wording: things to verify with the applicant. A signal is not proof; documents can be misread.
+//   completeness: missing or out-of-date evidence (e.g. an expired ID: ask for a current one), 0 points (ADR-004).
 const RISK_VERSION='2026-12';
 const CRA_CPP='https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/payroll-deductions-contributions/canada-pension-plan-cpp/cpp-contribution-rates-maximums-exemptions.html';
 const CRA_EI='https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/payroll-deductions-contributions/employment-insurance-ei/ei-premium-rates-maximums.html';
@@ -12,6 +13,7 @@ function rkMoney(n){ return '$'+Number(n).toLocaleString('en-CA',{maximumFractio
 function assessRisk(s,h){
   const docs=s.docs||[], out=[]; const app=(s.applicant&&s.applicant.name)||'';
   const add=(id,points,title,evidence,source,docIds)=>out.push({id,points,title,evidence,source:source||null,docIds:docIds||[]});
+  const completeness=[]; // ADR-004: things still to collect. 0 points; they never raise the band.
   const label=d=>(RISK_DOC[d.type]||'Document')+' "'+d.fileName+'"';
   for(const d of docs){
     if(d.type==='other') continue;
@@ -36,7 +38,7 @@ function assessRisk(s,h){
   const id=by('id')[0];
   if(id&&id.f){
     if(id.f.mrzValid===false) add('mrz_failed',5,label(id)+': machine-readable zone fails its check digits','Check digits on the bottom lines do not compute. Usually a misread photo or an altered document: ask to see the original.',{label:'ICAO Doc 9303 check digits',url:'https://www.icao.int/publications/pages/publication.aspx?docnum=9303'},[id.id]);
-    if(id.f.expiry&&id.f.expiry<h.today) add('id_expired',2,label(id)+': expired','Expiry date read: '+id.f.expiry+'.',null,[id.id]);
+    if(id.f.expiry&&id.f.expiry<h.today) completeness.push({id:'id_expired',points:0,title:'Ask for a current ID: '+label(id)+' has expired',evidence:'Expiry date read: '+id.f.expiry+'.',docIds:[id.id]});
   }
   const ps=by('paystub'), lt=by('letter')[0], bk=by('bank')[0];
   if(lt&&ps.length&&h.orgSame&&h.orgSame(lt.f.employer,ps[0].f.employer)===false) add('employer_mismatch',3,'Employer differs between the letter and the paystub','Letter: "'+lt.f.employer+'"; paystub: "'+ps[0].f.employer+'".',null,[lt.id,ps[0].id]);
@@ -60,7 +62,7 @@ function assessRisk(s,h){
   const band=assessed?bandFor(score):'none';
   const summary=band==='none'?'No documents to check yet.':band==='low'?'Nothing notable in the documents. Still verify income and identity as usual.'
     :'Verify these points with the applicant before deciding. A signal is not proof: photos and scans can be misread.';
-  return {version:RISK_VERSION, score, band, signals:out.sort((a,b)=>b.points-a.points), summary};
+  return {version:RISK_VERSION, score, band, signals:out.sort((a,b)=>b.points-a.points), completeness, summary};
 }
 
 if (typeof module !== 'undefined' && module.exports) module.exports = { RISK_VERSION, bandFor, assessRisk };
