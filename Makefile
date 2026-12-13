@@ -6,6 +6,7 @@
 #   make schema         regenerate schema/*.json from the Pydantic contract
 #   make fixtures       regenerate the synthetic fixtures/ tree (deterministic, ADR-007)
 #   make fixtures-check fail if the committed fixtures/ are not what the generator produces
+#   make bench-report   metrics over the fixtures (B5: classify accuracy per document type)
 
 UV       ?= uv
 NODE     ?= node
@@ -14,10 +15,13 @@ URL      ?= http://localhost:8000
 # After `uv sync`, call the venv directly (works even where a sandboxed uv cannot write to stdout).
 VENV_BIN := .venv/bin
 
-.PHONY: bench selfhost selfhost-down test schema fixtures fixtures-check
+.PHONY: bench bench-report selfhost selfhost-down test schema fixtures fixtures-check
 
 bench:
 	cd selfhost && $(UV) sync && $(VENV_BIN)/pytest -q
+
+bench-report:
+	cd selfhost && $(UV) sync -q && $(VENV_BIN)/python scripts/bench_report.py
 
 selfhost:
 	$(COMPOSE) up --build -d

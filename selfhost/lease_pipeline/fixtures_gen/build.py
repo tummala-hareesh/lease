@@ -6,6 +6,7 @@
                           /expected/documents.json contract Documents (sha256, pdfMeta)
                           /expected/fields.json    contract Fields (what a perfect extractor reads, with bboxes)
                           /expected/signals.json   contract Signals (nothing fires on a clean persona)
+                          /textlayer/<doc>.json    text-layer dump of each PDF (B5; read by node --test)
     fixtures/variants/<persona>--<operator>/variant.json + persona.json + manifest.json + docs/ (changed documents
                           only; unchanged ones point into ../../personas/<id>/docs) + expected/
 """
@@ -22,7 +23,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from ..contract import Document, Evidence, Field
-from . import catalogue, financial, ids
+from . import catalogue, financial, ids, textlayer
 from .pdfkit import Meta
 from .persona import Persona, seed_personas
 
@@ -159,6 +160,11 @@ def _expected(docs: list[Doc], signals) -> dict[str, bytes]:
     }
 
 
+def _textlayers(docs: list[Doc]) -> dict[str, bytes]:
+    return {textlayer.textlayer_path(d.path): dumps(textlayer.dump(d.id, d.data)) for d in docs
+            if d.path.endswith(".pdf")}
+
+
 def _persona_json(p: Persona) -> bytes:
     return dumps(p.model_dump(mode="json", by_alias=True))
 
@@ -168,6 +174,7 @@ def render_persona(p: Persona) -> dict[str, bytes]:
     out = {"persona.json": _persona_json(p),
            "manifest.json": dumps({"persona": p.id, "documents": [d.manifest() for d in docs]})}
     out.update({d.path: d.data for d in docs})
+    out.update(_textlayers(docs))
     out.update(_expected(docs, catalogue.signals(clean_statuses(p, docs))))
     return out
 
@@ -204,6 +211,7 @@ def render_variant(op_name: str, base_docs: dict[str, list[Doc]] | None = None) 
     out = {"variant.json": dumps(meta), "persona.json": _persona_json(persona),
            "manifest.json": dumps({"persona": op.persona, "variant": name, "documents": manifest})}
     out.update({d.path: d.data for d in docs if d.id in changed})
+    out.update(_textlayers([d for d in docs if d.id in changed]))
     out.update(_expected(docs, catalogue.signals(statuses, evidence)))
     return name, out
 

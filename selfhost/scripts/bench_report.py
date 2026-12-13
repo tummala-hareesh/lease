@@ -1,0 +1,34 @@
+"""`make bench-report`: metrics over the shared fixtures (ADR-007 7d). B5: stage 1 classify accuracy per type.
+
+    cd selfhost && .venv/bin/python scripts/bench_report.py                  # markdown table
+    cd selfhost && .venv/bin/python scripts/bench_report.py --classify-json  # per-document rows (parity tests)
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from lease_pipeline.bench import classify_accuracy, classify_fixtures, format_classify_table  # noqa: E402
+
+FIXTURES = Path(__file__).resolve().parents[2] / "fixtures"
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(prog="bench_report.py")
+    ap.add_argument("--classify-json", action="store_true", help="print per-document classify rows as JSON")
+    ap.add_argument("--fixtures", type=Path, default=FIXTURES)
+    a = ap.parse_args(argv)
+    rows = classify_fixtures(a.fixtures)
+    if a.classify_json:
+        print(json.dumps(rows, ensure_ascii=False))
+        return 0
+    print(format_classify_table(classify_accuracy(rows)))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -12,7 +12,7 @@ from pydantic import BaseModel, ConfigDict, model_validator
 from pydantic import Field as F
 from pydantic.alias_generators import to_camel
 
-CONTRACT_VERSION = "1.0.0"
+CONTRACT_VERSION = "1.1.0"  # 1.1.0 (B5): Document.typeCues, Document.typeOverriddenByUser
 
 
 class Contract(BaseModel):
@@ -42,6 +42,9 @@ class Document(Contract):
     sha256: str = F(pattern=r"^[0-9a-f]{64}$")
     pages: int | None = F(None, ge=1)
     pdf_meta: dict[str, Scalar] | None = F(None, description="Producer, creator, dates, revision count, signed")
+    type_cues: list[str] = F(default_factory=list,
+                             description="Classifier cues that matched (stage 1), for the evidence file")
+    type_overridden_by_user: bool = F(False, description="The user set the type; it wins over the classifier")
 
 
 class Field(Contract):

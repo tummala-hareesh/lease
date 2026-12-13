@@ -91,6 +91,20 @@
       "minimum": 0,
       "title": "Typeconfidence",
       "type": "number"
+    },
+    "typeCues": {
+      "description": "Classifier cues that matched (stage 1), for the evidence file",
+      "items": {
+        "type": "string"
+      },
+      "title": "Typecues",
+      "type": "array"
+    },
+    "typeOverriddenByUser": {
+      "default": false,
+      "description": "The user set the type; it wins over the classifier",
+      "title": "Typeoverriddenbyuser",
+      "type": "boolean"
     }
   },
   "required": [
