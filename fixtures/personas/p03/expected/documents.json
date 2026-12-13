@@ -1,0 +1,128 @@
+[
+  {
+    "id": "passport",
+    "type": "passport",
+    "typeConfidence": 1.0,
+    "source": "pdf_text",
+    "sha256": "9174108ac37903bec8dbe0a7b8beb9eff3e3ff4fd8a7c5e46fc10f3dce85d9c5",
+    "pages": 1,
+    "pdfMeta": {
+      "issuer": "CAN passport authority (synthetic)",
+      "template": "passport-a",
+      "creator": "Synthetic Flatbed Scan 2.0",
+      "producer": "Synthetic Flatbed Scan 2.0 PDF export",
+      "creationDate": "2026-04-12T19:12:00-04:00",
+      "modDate": "2026-04-12T19:12:00-04:00",
+      "revisions": 1,
+      "signed": false
+    }
+  },
+  {
+    "id": "passport-photo-tilt",
+    "type": "passport",
+    "typeConfidence": 1.0,
+    "source": "image",
+    "sha256": "8d42e05c1d049bee8e5b9dc360555f49bedc3b6a37ce32a9297a62c3aa43d8f3",
+    "pages": null,
+    "pdfMeta": null
+  },
+  {
+    "id": "passport-photo-blur",
+    "type": "passport",
+    "typeConfidence": 1.0,
+    "source": "image",
+    "sha256": "6ccb7eb837ac9cafa7005e4618f1d483ef8bf784c0daad0a8c335de3d958b4df",
+    "pages": null,
+    "pdfMeta": null
+  },
+  {
+    "id": "drivers_licence",
+    "type": "drivers_licence",
+    "typeConfidence": 1.0,
+    "source": "pdf_text",
+    "sha256": "58be733d01d4fca1f108c5a96075ebfe88e91b80b7bcf9f7a95bc8b4801f82b7",
+    "pages": 1,
+    "pdfMeta": {
+      "issuer": "Ontario licensing authority (synthetic)",
+      "template": "dl-b",
+      "creator": "Synthetic Phone Scanner 5.1",
+      "producer": "Synthetic Phone Scanner 5.1 PDF export",
+      "creationDate": "2026-04-14T19:41:00-04:00",
+      "modDate": "2026-04-14T19:41:00-04:00",
+      "revisions": 1,
+      "signed": false
+    }
+  },
+  {
+    "id": "drivers_licence-photo-tilt",
+    "type": "drivers_licence",
+    "typeConfidence": 1.0,
+    "source": "image",
+    "sha256": "09f17a812f8593d015b093cdb909dd271a0b47d7c61311e4104c63b269a6d3c4",
+    "pages": null,
+    "pdfMeta": null
+  },
+  {
+    "id": "drivers_licence-photo-blur",
+    "type": "drivers_licence",
+    "typeConfidence": 1.0,
+    "source": "image",
+    "sha256": "249a4ee48a118235441ea2e4efef0fc8469c63e1500bc612dbacb2784f1ec228",
+    "pages": null,
+    "pdfMeta": null
+  },
+  {
+    "id": "bank_statement-2026-01",
+    "type": "bank_statement",
+    "typeConfidence": 1.0,
+    "source": "pdf_text",
+    "sha256": "606c024a3aa1d7810c294ba2eed2ddbbb872a15bd0d12213b610c5a3056df75b",
+    "pages": 1,
+    "pdfMeta": {
+      "issuer": "Fernhollow Credit Union",
+      "template": "bank-b",
+      "creator": "Fernhollow Online Banking",
+      "producer": "Fernhollow Online Banking 3.4 (synthetic)",
+      "creationDate": "2026-02-02T03:00:00-05:00",
+      "modDate": "2026-02-02T03:00:00-05:00",
+      "revisions": 1,
+      "signed": false
+    }
+  },
+  {
+    "id": "bank_statement-2026-02",
+    "type": "bank_statement",
+    "typeConfidence": 1.0,
+    "source": "pdf_text",
+    "sha256": "b8fb66baf2fc87f8e73fef491c9751f2498226263658246c5a1a595319f803d3",
+    "pages": 1,
+    "pdfMeta": {
+      "issuer": "Fernhollow Credit Union",
+      "template": "bank-b",
+      "creator": "Fernhollow Online Banking",
+      "producer": "Fernhollow Online Banking 3.4 (synthetic)",
+      "creationDate": "2026-03-02T03:00:00-05:00",
+      "modDate": "2026-03-02T03:00:00-05:00",
+      "revisions": 1,
+      "signed": false
+    }
+  },
+  {
+    "id": "bank_statement-2026-03",
+    "type": "bank_statement",
+    "typeConfidence": 1.0,
+    "source": "pdf_text",
+    "sha256": "9f0087d8bf74cfd770cbb47d8e2fbd554482894a0650ec120a9c75314367439c",
+    "pages": 1,
+    "pdfMeta": {
+      "issuer": "Fernhollow Credit Union",
+      "template": "bank-b",
+      "creator": "Fernhollow Online Banking",
+      "producer": "Fernhollow Online Banking 3.4 (synthetic)",
+      "creationDate": "2026-04-02T03:00:00-04:00",
+      "modDate": "2026-04-02T03:00:00-04:00",
+      "revisions": 1,
+      "signed": false
+    }
+  }
+]

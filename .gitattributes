@@ -1,0 +1,2 @@
+# Generated fixtures are compared byte for byte by `make fixtures-check`: never convert line endings.
+fixtures/** -text

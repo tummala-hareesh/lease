@@ -1,0 +1,35 @@
+{
+  "persona": "p01",
+  "operator": "overlapping_statements_balance",
+  "kind": "tamper",
+  "description": "Extra statement covering 15 Feb to 14 Mar with the same transactions but every balance $1,500.00 higher (internally consistent).",
+  "expectedSignals": [
+    "X-DATE-03"
+  ],
+  "mustNotFire": [
+    "D-MRZ-01",
+    "D-MRZ-02",
+    "D-DL-01",
+    "D-DL-02",
+    "D-PAY-01",
+    "D-PAY-02",
+    "D-BANK-01",
+    "D-BANK-02",
+    "D-PDF-01",
+    "D-PDF-02",
+    "X-ID-01",
+    "X-ID-02",
+    "X-ID-04",
+    "X-PAY-01",
+    "X-PAY-02",
+    "X-YTD-01",
+    "X-YTD-04",
+    "X-INC-01",
+    "X-EMP-01",
+    "X-META-01",
+    "X-META-02"
+  ],
+  "changed": [
+    "bank_statement-2026-02-15"
+  ]
+}

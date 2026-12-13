@@ -1,0 +1,631 @@
+{
+  "id": "p03",
+  "label": "Non-Latin name with transliteration, ODSP income",
+  "incomeType": "odsp",
+  "asOf": "2026-04-15",
+  "identity": {
+    "givenNames": "Weilin",
+    "middleNames": "",
+    "familyName": "Zhang",
+    "dateOfBirth": "1979-03-17",
+    "sex": "X",
+    "nativeName": "张伟林",
+    "preferredName": null,
+    "nameOnFinancialDocs": null,
+    "alternateNames": [
+      "Wei-Lin Zhang",
+      "Wei Lin Zhang"
+    ]
+  },
+  "address": {
+    "line1": "402 Larkspur Avenue, Apt 1104",
+    "city": "Toronto",
+    "province": "ON",
+    "postalCode": "M2N 0Z5"
+  },
+  "passport": {
+    "issuingState": "CAN",
+    "nationality": "CAN",
+    "number": "VM449840",
+    "issueDate": "2021-02-11",
+    "expiryDate": "2031-02-10",
+    "mrz": [
+      "P<CANZHANG<<WEILIN<<<<<<<<<<<<<<<<<<<<<<<<<<",
+      "VM449840<8CAN7903177<3102101<<<<<<<<<<<<<<04"
+    ],
+    "template": "passport-a"
+  },
+  "driversLicence": {
+    "number": "Z7315-37247-96117",
+    "licenceClass": "G",
+    "issueDate": "2024-03-17",
+    "expiryDate": "2029-03-17",
+    "heightCm": 170,
+    "template": "dl-b",
+    "dateOfBirth": null
+  },
+  "employers": [
+    {
+      "legalName": "Pemberton Community Market Co-operative Inc.",
+      "tradeName": "Pemberton Market",
+      "payrollProvider": null,
+      "address": {
+        "line1": "260 Alder Street",
+        "city": "Toronto",
+        "province": "ON",
+        "postalCode": "M2N 0Z9"
+      },
+      "phone": "416-555-0188",
+      "hrContact": "Rosa Delacroix, Market Coordinator",
+      "schedule": "biweekly",
+      "annualSalary": null,
+      "hourlyRate": 17.6,
+      "hours": [
+        20.0,
+        30.0
+      ],
+      "hoursPerWeek": 12.0,
+      "startDate": "2025-10-06",
+      "jobTitle": "Market Assistant",
+      "employmentType": "part-time, casual",
+      "bonuses": [],
+      "payslipTemplate": "payslip-a",
+      "letterTemplate": null
+    }
+  ],
+  "otherIncome": [
+    {
+      "kind": "odsp",
+      "payer": "ONT ODSP",
+      "monthlyAmount": 1408.0,
+      "clients": []
+    }
+  ],
+  "bank": {
+    "institutionName": "Fernhollow Credit Union",
+    "institutionNumber": "952",
+    "transit": "20915",
+    "accountMasked": "XXXXXXX1094",
+    "accountType": "Chequing",
+    "template": "bank-b",
+    "months": [
+      "2026-01",
+      "2026-02",
+      "2026-03"
+    ],
+    "rent": 985.0,
+    "splitAmount": null
+  },
+  "payslipsPerEmployer": 2,
+  "payStubs": [
+    {
+      "employer": "Pemberton Community Market Co-operative Inc.",
+      "schedule": "biweekly",
+      "periodStart": "2025-12-14",
+      "periodEnd": "2025-12-27",
+      "payDate": "2026-01-02",
+      "hours": 29.5,
+      "rate": 17.6,
+      "regular": 519.2,
+      "bonus": 0.0,
+      "gross": 519.2,
+      "cpp": 22.88,
+      "ei": 8.46,
+      "tax": 1.46,
+      "net": 486.4,
+      "ytdGross": 519.2,
+      "ytdCpp": 22.88,
+      "ytdEi": 8.46,
+      "ytdTax": 1.46,
+      "ytdNet": 486.4,
+      "rendered": false,
+      "printed": {}
+    },
+    {
+      "employer": "Pemberton Community Market Co-operative Inc.",
+      "schedule": "biweekly",
+      "periodStart": "2025-12-28",
+      "periodEnd": "2026-01-10",
+      "payDate": "2026-01-16",
+      "hours": 20.0,
+      "rate": 17.6,
+      "regular": 352.0,
+      "bonus": 0.0,
+      "gross": 352.0,
+      "cpp": 12.93,
+      "ei": 5.74,
+      "tax": 0.0,
+      "net": 333.33,
+      "ytdGross": 871.2,
+      "ytdCpp": 35.81,
+      "ytdEi": 14.2,
+      "ytdTax": 1.46,
+      "ytdNet": 819.73,
+      "rendered": false,
+      "printed": {}
+    },
+    {
+      "employer": "Pemberton Community Market Co-operative Inc.",
+      "schedule": "biweekly",
+      "periodStart": "2026-01-11",
+      "periodEnd": "2026-01-24",
+      "payDate": "2026-01-30",
+      "hours": 23.5,
+      "rate": 17.6,
+      "regular": 413.6,
+      "bonus": 0.0,
+      "gross": 413.6,
+      "cpp": 16.6,
+      "ei": 6.74,
+      "tax": 0.0,
+      "net": 390.26,
+      "ytdGross": 1284.8,
+      "ytdCpp": 52.41,
+      "ytdEi": 20.94,
+      "ytdTax": 1.46,
+      "ytdNet": 1209.99,
+      "rendered": false,
+      "printed": {}
+    },
+    {
+      "employer": "Pemberton Community Market Co-operative Inc.",
+      "schedule": "biweekly",
+      "periodStart": "2026-01-25",
+      "periodEnd": "2026-02-07",
+      "payDate": "2026-02-13",
+      "hours": 23.5,
+      "rate": 17.6,
+      "regular": 413.6,
+      "bonus": 0.0,
+      "gross": 413.6,
+      "cpp": 16.6,
+      "ei": 6.74,
+      "tax": 0.0,
+      "net": 390.26,
+      "ytdGross": 1698.4,
+      "ytdCpp": 69.01,
+      "ytdEi": 27.68,
+      "ytdTax": 1.46,
+      "ytdNet": 1600.25,
+      "rendered": false,
+      "printed": {}
+    },
+    {
+      "employer": "Pemberton Community Market Co-operative Inc.",
+      "schedule": "biweekly",
+      "periodStart": "2026-02-08",
+      "periodEnd": "2026-02-21",
+      "payDate": "2026-02-27",
+      "hours": 26.5,
+      "rate": 17.6,
+      "regular": 466.4,
+      "bonus": 0.0,
+      "gross": 466.4,
+      "cpp": 19.74,
+      "ei": 7.6,
+      "tax": 0.0,
+      "net": 439.06,
+      "ytdGross": 2164.8,
+      "ytdCpp": 88.75,
+      "ytdEi": 35.28,
+      "ytdTax": 1.46,
+      "ytdNet": 2039.31,
+      "rendered": false,
+      "printed": {}
+    },
+    {
+      "employer": "Pemberton Community Market Co-operative Inc.",
+      "schedule": "biweekly",
+      "periodStart": "2026-02-22",
+      "periodEnd": "2026-03-07",
+      "payDate": "2026-03-13",
+      "hours": 30.0,
+      "rate": 17.6,
+      "regular": 528.0,
+      "bonus": 0.0,
+      "gross": 528.0,
+      "cpp": 23.41,
+      "ei": 8.61,
+      "tax": 1.91,
+      "net": 494.07,
+      "ytdGross": 2692.8,
+      "ytdCpp": 112.16,
+      "ytdEi": 43.89,
+      "ytdTax": 3.37,
+      "ytdNet": 2533.38,
+      "rendered": true,
+      "printed": {}
+    },
+    {
+      "employer": "Pemberton Community Market Co-operative Inc.",
+      "schedule": "biweekly",
+      "periodStart": "2026-03-08",
+      "periodEnd": "2026-03-21",
+      "payDate": "2026-03-27",
+      "hours": 30.0,
+      "rate": 17.6,
+      "regular": 528.0,
+      "bonus": 0.0,
+      "gross": 528.0,
+      "cpp": 23.41,
+      "ei": 8.61,
+      "tax": 1.91,
+      "net": 494.07,
+      "ytdGross": 3220.8,
+      "ytdCpp": 135.57,
+      "ytdEi": 52.5,
+      "ytdTax": 5.28,
+      "ytdNet": 3027.45,
+      "rendered": true,
+      "printed": {}
+    }
+  ],
+  "statements": [
+    {
+      "id": "bank_statement-2026-01",
+      "periodStart": "2026-01-01",
+      "periodEnd": "2026-01-31",
+      "openingBalance": 1793.76,
+      "closingBalance": 2720.84,
+      "transactions": [
+        {
+          "date": "2026-01-01",
+          "description": "E-TRANSFER SENT RENT",
+          "amount": -985.0,
+          "balance": 808.76,
+          "kind": "rent",
+          "employer": null
+        },
+        {
+          "date": "2026-01-02",
+          "description": "PAYROLL DEP PEMBERTON COMMUNITY MARKET C",
+          "amount": 486.4,
+          "balance": 1295.16,
+          "kind": "payroll",
+          "employer": "Pemberton Community Market Co-operative Inc."
+        },
+        {
+          "date": "2026-01-08",
+          "description": "BILL PMT CITY TRANSIT PASS",
+          "amount": -128.75,
+          "balance": 1166.41,
+          "kind": "bill",
+          "employer": null
+        },
+        {
+          "date": "2026-01-11",
+          "description": "BILL PMT SKYLINE MOBILE",
+          "amount": -62.1,
+          "balance": 1104.31,
+          "kind": "bill",
+          "employer": null
+        },
+        {
+          "date": "2026-01-13",
+          "description": "POS PURCHASE PINEWOOD PHARMACY",
+          "amount": -75.25,
+          "balance": 1029.06,
+          "kind": "purchase",
+          "employer": null
+        },
+        {
+          "date": "2026-01-14",
+          "description": "BILL PMT NORTHGRID UTILITIES",
+          "amount": -70.31,
+          "balance": 958.75,
+          "kind": "bill",
+          "employer": null
+        },
+        {
+          "date": "2026-01-16",
+          "description": "PAYROLL DEP PEMBERTON COMMUNITY MARKET C",
+          "amount": 333.33,
+          "balance": 1292.08,
+          "kind": "payroll",
+          "employer": "Pemberton Community Market Co-operative Inc."
+        },
+        {
+          "date": "2026-01-16",
+          "description": "POS PURCHASE BLUE HERON CAFE",
+          "amount": -104.69,
+          "balance": 1187.39,
+          "kind": "purchase",
+          "employer": null
+        },
+        {
+          "date": "2026-01-17",
+          "description": "E-TRANSFER RECEIVED M. LAVOIE",
+          "amount": 110.0,
+          "balance": 1297.39,
+          "kind": "transfer_in",
+          "employer": null
+        },
+        {
+          "date": "2026-01-20",
+          "description": "POS PURCHASE QUICKSTOP FUEL",
+          "amount": -109.72,
+          "balance": 1187.67,
+          "kind": "purchase",
+          "employer": null
+        },
+        {
+          "date": "2026-01-24",
+          "description": "POS PURCHASE MAPLEWOOD DELI",
+          "amount": -138.04,
+          "balance": 1049.63,
+          "kind": "purchase",
+          "employer": null
+        },
+        {
+          "date": "2026-01-25",
+          "description": "POS PURCHASE FRESHFIELD MARKET",
+          "amount": -122.1,
+          "balance": 927.53,
+          "kind": "purchase",
+          "employer": null
+        },
+        {
+          "date": "2026-01-30",
+          "description": "GOVT DEP ONT ODSP",
+          "amount": 1408.0,
+          "balance": 2335.53,
+          "kind": "odsp",
+          "employer": null
+        },
+        {
+          "date": "2026-01-30",
+          "description": "PAYROLL DEP PEMBERTON COMMUNITY MARKET C",
+          "amount": 390.26,
+          "balance": 2725.79,
+          "kind": "payroll",
+          "employer": "Pemberton Community Market Co-operative Inc."
+        },
+        {
+          "date": "2026-01-31",
+          "description": "MONTHLY ACCOUNT FEE",
+          "amount": -4.95,
+          "balance": 2720.84,
+          "kind": "fee",
+          "employer": null
+        }
+      ]
+    },
+    {
+      "id": "bank_statement-2026-02",
+      "periodStart": "2026-02-01",
+      "periodEnd": "2026-02-28",
+      "openingBalance": 2720.84,
+      "closingBalance": 2977.01,
+      "transactions": [
+        {
+          "date": "2026-02-01",
+          "description": "E-TRANSFER SENT RENT",
+          "amount": -985.0,
+          "balance": 1735.84,
+          "kind": "rent",
+          "employer": null
+        },
+        {
+          "date": "2026-02-02",
+          "description": "POS PURCHASE PINEWOOD PHARMACY",
+          "amount": -91.93,
+          "balance": 1643.91,
+          "kind": "purchase",
+          "employer": null
+        },
+        {
+          "date": "2026-02-08",
+          "description": "BILL PMT NORTHGRID UTILITIES",
+          "amount": -121.82,
+          "balance": 1522.09,
+          "kind": "bill",
+          "employer": null
+        },
+        {
+          "date": "2026-02-09",
+          "description": "BILL PMT SKYLINE MOBILE",
+          "amount": -67.92,
+          "balance": 1454.17,
+          "kind": "bill",
+          "employer": null
+        },
+        {
+          "date": "2026-02-10",
+          "description": "POS PURCHASE CORNERSTONE GROCERS",
+          "amount": -118.61,
+          "balance": 1335.56,
+          "kind": "purchase",
+          "employer": null
+        },
+        {
+          "date": "2026-02-11",
+          "description": "POS PURCHASE LANTERN BOOKS",
+          "amount": -121.74,
+          "balance": 1213.82,
+          "kind": "purchase",
+          "employer": null
+        },
+        {
+          "date": "2026-02-13",
+          "description": "PAYROLL DEP PEMBERTON COMMUNITY MARKET C",
+          "amount": 390.26,
+          "balance": 1604.08,
+          "kind": "payroll",
+          "employer": "Pemberton Community Market Co-operative Inc."
+        },
+        {
+          "date": "2026-02-17",
+          "description": "POS PURCHASE FRESHFIELD MARKET",
+          "amount": -46.76,
+          "balance": 1557.32,
+          "kind": "purchase",
+          "employer": null
+        },
+        {
+          "date": "2026-02-19",
+          "description": "BILL PMT CITY TRANSIT PASS",
+          "amount": -128.75,
+          "balance": 1428.57,
+          "kind": "bill",
+          "employer": null
+        },
+        {
+          "date": "2026-02-22",
+          "description": "POS PURCHASE FRESHFIELD MARKET",
+          "amount": -153.2,
+          "balance": 1275.37,
+          "kind": "purchase",
+          "employer": null
+        },
+        {
+          "date": "2026-02-27",
+          "description": "GOVT DEP ONT ODSP",
+          "amount": 1408.0,
+          "balance": 2683.37,
+          "kind": "odsp",
+          "employer": null
+        },
+        {
+          "date": "2026-02-27",
+          "description": "PAYROLL DEP PEMBERTON COMMUNITY MARKET C",
+          "amount": 439.06,
+          "balance": 3122.43,
+          "kind": "payroll",
+          "employer": "Pemberton Community Market Co-operative Inc."
+        },
+        {
+          "date": "2026-02-27",
+          "description": "POS PURCHASE FRESHFIELD MARKET",
+          "amount": -140.47,
+          "balance": 2981.96,
+          "kind": "purchase",
+          "employer": null
+        },
+        {
+          "date": "2026-02-28",
+          "description": "MONTHLY ACCOUNT FEE",
+          "amount": -4.95,
+          "balance": 2977.01,
+          "kind": "fee",
+          "employer": null
+        }
+      ]
+    },
+    {
+      "id": "bank_statement-2026-03",
+      "periodStart": "2026-03-01",
+      "periodEnd": "2026-03-31",
+      "openingBalance": 2977.01,
+      "closingBalance": 3736.47,
+      "transactions": [
+        {
+          "date": "2026-03-01",
+          "description": "E-TRANSFER SENT RENT",
+          "amount": -985.0,
+          "balance": 1992.01,
+          "kind": "rent",
+          "employer": null
+        },
+        {
+          "date": "2026-03-01",
+          "description": "POS PURCHASE PINEWOOD PHARMACY",
+          "amount": -124.71,
+          "balance": 1867.3,
+          "kind": "purchase",
+          "employer": null
+        },
+        {
+          "date": "2026-03-04",
+          "description": "POS PURCHASE MAPLEWOOD DELI",
+          "amount": -11.0,
+          "balance": 1856.3,
+          "kind": "purchase",
+          "employer": null
+        },
+        {
+          "date": "2026-03-05",
+          "description": "POS PURCHASE RIVERBEND HARDWARE",
+          "amount": -104.81,
+          "balance": 1751.49,
+          "kind": "purchase",
+          "employer": null
+        },
+        {
+          "date": "2026-03-07",
+          "description": "POS PURCHASE FRESHFIELD MARKET",
+          "amount": -124.41,
+          "balance": 1627.08,
+          "kind": "purchase",
+          "employer": null
+        },
+        {
+          "date": "2026-03-11",
+          "description": "BILL PMT CITY TRANSIT PASS",
+          "amount": -128.75,
+          "balance": 1498.33,
+          "kind": "bill",
+          "employer": null
+        },
+        {
+          "date": "2026-03-11",
+          "description": "POS PURCHASE PINEWOOD PHARMACY",
+          "amount": -20.44,
+          "balance": 1477.89,
+          "kind": "purchase",
+          "employer": null
+        },
+        {
+          "date": "2026-03-13",
+          "description": "PAYROLL DEP PEMBERTON COMMUNITY MARKET C",
+          "amount": 494.07,
+          "balance": 1971.96,
+          "kind": "payroll",
+          "employer": "Pemberton Community Market Co-operative Inc."
+        },
+        {
+          "date": "2026-03-15",
+          "description": "BILL PMT NORTHGRID UTILITIES",
+          "amount": -85.87,
+          "balance": 1886.09,
+          "kind": "bill",
+          "employer": null
+        },
+        {
+          "date": "2026-03-16",
+          "description": "BILL PMT SKYLINE MOBILE",
+          "amount": -46.74,
+          "balance": 1839.35,
+          "kind": "bill",
+          "employer": null
+        },
+        {
+          "date": "2026-03-27",
+          "description": "PAYROLL DEP PEMBERTON COMMUNITY MARKET C",
+          "amount": 494.07,
+          "balance": 2333.42,
+          "kind": "payroll",
+          "employer": "Pemberton Community Market Co-operative Inc."
+        },
+        {
+          "date": "2026-03-31",
+          "description": "GOVT DEP ONT ODSP",
+          "amount": 1408.0,
+          "balance": 3741.42,
+          "kind": "odsp",
+          "employer": null
+        },
+        {
+          "date": "2026-03-31",
+          "description": "MONTHLY ACCOUNT FEE",
+          "amount": -4.95,
+          "balance": 3736.47,
+          "kind": "fee",
+          "employer": null
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "ODSP lets recipients work; earnings here stay under the monthly exemption, so the ODSP amount is unchanged."
+  ]
+}

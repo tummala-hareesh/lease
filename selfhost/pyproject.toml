@@ -16,7 +16,15 @@ barcode = ["zxing-cpp>=2.2"]                    # Apache-2.0 (Ontario DL PDF417)
 ocr = ["rapidocr>=2.0", "onnxruntime>=1.18"]    # Apache-2.0 / MIT (PP-OCRv5 ONNX models)
 
 [dependency-groups]
-dev = ["pytest>=8", "httpx>=0.27"]
+dev = [
+    "pytest>=8",
+    "httpx>=0.27",
+    # Fixture generator only (lease_pipeline/fixtures_gen, ADR-007); permissive licences:
+    "reportlab>=5.1.3",   # BSD
+    "pillow>=13.0.0",     # MIT-CMU
+    "pypdf>=7.3.1",       # BSD-3-Clause (incremental-update tamper operator)
+    "pyhanko>=0.38.2",    # MIT (signed-PDF tricky variant; deps asn1crypto/oscrypto MIT, cryptography Apache/BSD)
+]
 
 [build-system]
 requires = ["setuptools>=68"]

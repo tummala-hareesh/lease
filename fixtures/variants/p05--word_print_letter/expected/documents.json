@@ -1,0 +1,200 @@
+[
+  {
+    "id": "passport",
+    "type": "passport",
+    "typeConfidence": 1.0,
+    "source": "pdf_text",
+    "sha256": "7276e9267ff1de4a22141f94505e453cb558f0a85d35a29cc3d363ab735e2521",
+    "pages": 1,
+    "pdfMeta": {
+      "issuer": "CAN passport authority (synthetic)",
+      "template": "passport-b",
+      "creator": "Synthetic Flatbed Scan 2.0",
+      "producer": "Synthetic Flatbed Scan 2.0 PDF export",
+      "creationDate": "2026-04-12T19:12:00-04:00",
+      "modDate": "2026-04-12T19:12:00-04:00",
+      "revisions": 1,
+      "signed": false
+    }
+  },
+  {
+    "id": "passport-photo-tilt",
+    "type": "passport",
+    "typeConfidence": 1.0,
+    "source": "image",
+    "sha256": "1243bb6fbb6b390f1e245463d4f7de3377186dcb3c5d0251cefcc7543f98b9de",
+    "pages": null,
+    "pdfMeta": null
+  },
+  {
+    "id": "passport-photo-blur",
+    "type": "passport",
+    "typeConfidence": 1.0,
+    "source": "image",
+    "sha256": "ec66fb21fe426f909ed6dcd0bdd42eedad5ff38c036cc5564da29b0c18e6f1b9",
+    "pages": null,
+    "pdfMeta": null
+  },
+  {
+    "id": "drivers_licence",
+    "type": "drivers_licence",
+    "typeConfidence": 1.0,
+    "source": "pdf_text",
+    "sha256": "2d20de6891bdfefaec1499901ee78243a243719d8f2ca3a6e9d9cc1f31870079",
+    "pages": 1,
+    "pdfMeta": {
+      "issuer": "Ontario licensing authority (synthetic)",
+      "template": "dl-a",
+      "creator": "Synthetic Phone Scanner 5.1",
+      "producer": "Synthetic Phone Scanner 5.1 PDF export",
+      "creationDate": "2026-04-14T19:41:00-04:00",
+      "modDate": "2026-04-14T19:41:00-04:00",
+      "revisions": 1,
+      "signed": false
+    }
+  },
+  {
+    "id": "drivers_licence-photo-tilt",
+    "type": "drivers_licence",
+    "typeConfidence": 1.0,
+    "source": "image",
+    "sha256": "8ac8d4df229ccbccdd0d2b0c077c82fb1602d00090f29c2ff9c8929c6a827303",
+    "pages": null,
+    "pdfMeta": null
+  },
+  {
+    "id": "drivers_licence-photo-blur",
+    "type": "drivers_licence",
+    "typeConfidence": 1.0,
+    "source": "image",
+    "sha256": "f99a3b5226bc19563db361eba07f43670b1bbf5b2c8ff9dc32c3f2f45b752d57",
+    "pages": null,
+    "pdfMeta": null
+  },
+  {
+    "id": "payslip-1-2026-03-13",
+    "type": "payslip",
+    "typeConfidence": 1.0,
+    "source": "pdf_text",
+    "sha256": "4a99ec69e6898578f82c380cd515e595ee1a8fe0200954996b843ea93daa388e",
+    "pages": 1,
+    "pdfMeta": {
+      "issuer": "Orchard Lane Dental Studio Professional Corporation",
+      "template": "payslip-a",
+      "creator": "Orchard Lane Dental HR Portal",
+      "producer": "Orchard Lane Dental HR Portal (PayDocs Engine 4.2)",
+      "creationDate": "2026-03-13T06:00:00-04:00",
+      "modDate": "2026-03-13T06:00:00-04:00",
+      "revisions": 1,
+      "signed": false
+    }
+  },
+  {
+    "id": "payslip-1-2026-03-31",
+    "type": "payslip",
+    "typeConfidence": 1.0,
+    "source": "pdf_text",
+    "sha256": "3295af8e2e2534071f8bd45988f8d96ba4110323d624d6b0b69d7f1f2a159018",
+    "pages": 1,
+    "pdfMeta": {
+      "issuer": "Orchard Lane Dental Studio Professional Corporation",
+      "template": "payslip-a",
+      "creator": "Orchard Lane Dental HR Portal",
+      "producer": "Orchard Lane Dental HR Portal (PayDocs Engine 4.2)",
+      "creationDate": "2026-03-31T06:00:00-04:00",
+      "modDate": "2026-03-31T06:00:00-04:00",
+      "revisions": 1,
+      "signed": false
+    }
+  },
+  {
+    "id": "payslip-2-2026-03-20",
+    "type": "payslip",
+    "typeConfidence": 1.0,
+    "source": "pdf_text",
+    "sha256": "df3408e530f68237ffda2c9a06d25d5bd93b60ccfe8583908a586f120bde8884",
+    "pages": 1,
+    "pdfMeta": {
+      "issuer": "Maple Payroll Co.",
+      "template": "payslip-b",
+      "creator": "Maple Payroll Co. PayView",
+      "producer": "Maple Payroll Co. Statement Service 9.3",
+      "creationDate": "2026-03-20T06:00:00-04:00",
+      "modDate": "2026-03-20T06:00:00-04:00",
+      "revisions": 1,
+      "signed": false
+    }
+  },
+  {
+    "id": "payslip-2-2026-03-27",
+    "type": "payslip",
+    "typeConfidence": 1.0,
+    "source": "pdf_text",
+    "sha256": "0af791da41700fb6cd0ce4a8dcc16c40081f84932b3ab330eed8f09fcb10fdb6",
+    "pages": 1,
+    "pdfMeta": {
+      "issuer": "Maple Payroll Co.",
+      "template": "payslip-b",
+      "creator": "Maple Payroll Co. PayView",
+      "producer": "Maple Payroll Co. Statement Service 9.3",
+      "creationDate": "2026-03-27T06:00:00-04:00",
+      "modDate": "2026-03-27T06:00:00-04:00",
+      "revisions": 1,
+      "signed": false
+    }
+  },
+  {
+    "id": "bank_statement-2026-02",
+    "type": "bank_statement",
+    "typeConfidence": 1.0,
+    "source": "pdf_text",
+    "sha256": "035df933c1b990420dbb80724b7c935b2b3a8589b40bad03f1971c16b3e2ec94",
+    "pages": 1,
+    "pdfMeta": {
+      "issuer": "Fernhollow Credit Union",
+      "template": "bank-b",
+      "creator": "Fernhollow Online Banking",
+      "producer": "Fernhollow Online Banking 3.4 (synthetic)",
+      "creationDate": "2026-03-02T03:00:00-05:00",
+      "modDate": "2026-03-02T03:00:00-05:00",
+      "revisions": 1,
+      "signed": false
+    }
+  },
+  {
+    "id": "bank_statement-2026-03",
+    "type": "bank_statement",
+    "typeConfidence": 1.0,
+    "source": "pdf_text",
+    "sha256": "fa7e3961994ca61f7417e8a774f820772cc636a6ae136afadf7fe09e8640c76f",
+    "pages": 1,
+    "pdfMeta": {
+      "issuer": "Fernhollow Credit Union",
+      "template": "bank-b",
+      "creator": "Fernhollow Online Banking",
+      "producer": "Fernhollow Online Banking 3.4 (synthetic)",
+      "creationDate": "2026-04-02T03:00:00-04:00",
+      "modDate": "2026-04-02T03:00:00-04:00",
+      "revisions": 1,
+      "signed": false
+    }
+  },
+  {
+    "id": "employment_letter",
+    "type": "employment_letter",
+    "typeConfidence": 1.0,
+    "source": "pdf_text",
+    "sha256": "caba7453b77c9697a0d06eaafbc28ed8774bb22a0e454f9ebbe0a095dd7b13a2",
+    "pages": 1,
+    "pdfMeta": {
+      "issuer": "Orchard Lane Dental Studio Professional Corporation",
+      "template": "letter-word",
+      "creator": "Microsoft Word",
+      "producer": "Microsoft: Print To PDF",
+      "creationDate": "2026-04-10T10:30:00-04:00",
+      "modDate": "2026-04-10T10:30:00-04:00",
+      "revisions": 1,
+      "signed": false
+    }
+  }
+]

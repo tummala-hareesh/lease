@@ -4,6 +4,8 @@
 #   make selfhost-down  stop it
 #   make test           browser-app node tests + Python tests
 #   make schema         regenerate schema/*.json from the Pydantic contract
+#   make fixtures       regenerate the synthetic fixtures/ tree (deterministic, ADR-007)
+#   make fixtures-check fail if the committed fixtures/ are not what the generator produces
 
 UV       ?= uv
 NODE     ?= node
@@ -12,7 +14,7 @@ URL      ?= http://localhost:8000
 # After `uv sync`, call the venv directly (works even where a sandboxed uv cannot write to stdout).
 VENV_BIN := .venv/bin
 
-.PHONY: bench selfhost selfhost-down test schema
+.PHONY: bench selfhost selfhost-down test schema fixtures fixtures-check
 
 bench:
 	cd selfhost && $(UV) sync && $(VENV_BIN)/pytest -q
@@ -37,3 +39,9 @@ test:
 
 schema:
 	cd selfhost && $(UV) sync -q && $(VENV_BIN)/python scripts/export_schema.py
+
+fixtures:
+	cd selfhost && $(UV) sync -q && $(VENV_BIN)/python -m lease_pipeline.fixtures_gen
+
+fixtures-check:
+	cd selfhost && $(UV) sync -q && $(VENV_BIN)/python -m lease_pipeline.fixtures_gen --check
