@@ -1,34 +1,29 @@
-"""Dump a PDF's text layer (words + bboxes, top-left origin) as the JSON both extractors read.
+"""Print the text-layer dump of one PDF (same JSON as fixtures/**/textlayer/<doc>.json).
 
-    python scripts/dump_textlayer.py some.pdf            # prints JSON
-    python scripts/dump_textlayer.py some.pdf -o out.json
+    cd selfhost && .venv/bin/python scripts/dump_textlayer.py path/to/file.pdf [doc-id]
 
-The fixtures' fixtures/**/textlayer/*.json are written by `make fixtures` through the same function
-(lease_pipeline.textlayer.from_pdf), and `make fixtures-check` verifies them.
+`make fixtures` writes these dumps for every fixture PDF itself (lease_pipeline.fixtures_gen.textlayer); this script
+is for looking at one file by hand. Synthetic documents only (ADR-007 7f).
 """
 from __future__ import annotations
 
-import argparse
+import json
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from lease_pipeline import textlayer  # noqa: E402
+from lease_pipeline.fixtures_gen.textlayer import dump  # noqa: E402
 
 
-def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser()
-    ap.add_argument("pdf", type=Path)
-    ap.add_argument("-o", "--out", type=Path)
-    a = ap.parse_args(argv)
-    data = textlayer.dumps(textlayer.from_pdf(a.pdf.read_bytes()))
-    if a.out:
-        a.out.write_bytes(data)
-    else:
-        sys.stdout.buffer.write(data)
+def main(argv: list[str]) -> int:
+    if not argv:
+        print(__doc__)
+        return 2
+    path = Path(argv[0])
+    print(json.dumps(dump(argv[1] if len(argv) > 1 else path.stem, path.read_bytes()), indent=2, ensure_ascii=False))
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(main(sys.argv[1:]))

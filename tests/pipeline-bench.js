@@ -78,8 +78,12 @@ function knownLimit(caseId, name) {
   return KNOWN_LIMITS[caseId + ' ' + name] || KNOWN_LIMITS[personaDoc + ' ' + name] || null;
 }
 
+// Same as BBOX_LIMITS in bench_extract.py: the shared text layer ignores Tz on scanned IDs' invisible text.
+const BBOX_LIMITS = { 'passport mrz': 'MRZ is horizontally scaled invisible text; the text layer ignores Tz' };
+
 function misses(c, got = runCase(c)) {
-  return compare(c.expected, got).filter((r) => !((r.valueOk || knownLimit(c.id, r.name)) && r.bboxOk))
+  return compare(c.expected, got)
+    .filter((r) => !((r.valueOk || knownLimit(c.id, r.name)) && (r.bboxOk || BBOX_LIMITS[c.doc.type + ' ' + r.name])))
     .map((r) => `${r.name}[${r.index}]: expected ${JSON.stringify(r.expected)}, got ${JSON.stringify(r.got)}` +
       (r.bboxOk ? '' : ' (bbox)'));
 }

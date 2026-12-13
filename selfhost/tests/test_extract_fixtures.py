@@ -8,7 +8,7 @@ import json
 
 import pytest
 
-from lease_pipeline import bench
+from lease_pipeline import bench_extract as bench
 from lease_pipeline.contract import Field
 
 TYPES_DONE = ["payslip", "bank_statement", "passport", "employment_letter"]

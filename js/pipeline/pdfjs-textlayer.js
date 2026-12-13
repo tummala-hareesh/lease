@@ -1,9 +1,10 @@
-/* pdf.js getTextContent() -> the shared text-layer JSON both extractors read (selfhost/lease_pipeline/textlayer.py):
-     {"pages":[{"page":1,"width":612,"height":792,"words":[{"text","x0","y0","x1","y1"}]}]}
-   Top-left origin, PDF points, 2 decimals. pdf.js items are runs of text, not words: a run is split at spaces with
+/* pdf.js getTextContent() -> the words of the shared text-layer JSON both extractors read
+   (selfhost/lease_pipeline/fixtures_gen/textlayer.py):
+     {"pages":[{"page":1,"width":612,"height":792,"text":"...","words":[{"text","bbox":[x0,top,x1,bottom]}]}]}
+   Top-left origin, PDF points, 1 decimal. pdf.js items are runs of text, not words: a run is split at spaces with
    the run's advance width shared out per character, and fragments that touch on the same baseline are joined
-   (pdf.js may cut a word into several runs at kerning or font changes). Vertical extent follows pdfplumber's font
-   box for Helvetica-like fonts: top = baseline - 0.79 x size, bottom = baseline + 0.21 x size.
+   (pdf.js may cut a word into several runs at kerning or font changes). Vertical extent as in the fixtures' dump:
+   top = baseline - 0.8 x size, bottom = top + size.
    Upright text only (rotated runs are skipped; scanned/rotated pages go to OCR).
    Browser use (B11): for each page, adaptPage(n, page.getViewport({scale: 1}), await page.getTextContent()).
    Browser: LEASE_PIPELINE.pdfjsTextlayer. Node: module.exports. */
@@ -13,8 +14,8 @@
   else (root.LEASE_PIPELINE = root.LEASE_PIPELINE || {}).pdfjsTextlayer = mod;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
-  const ASCENT = 0.79, DESCENT = 0.21, JOIN_GAP = 1.0;
-  const r2 = (x) => Math.round(x * 100) / 100;
+  const ASCENT = 0.8, DESCENT = 0.2, JOIN_GAP = 1.0;
+  const r1 = (x) => Math.round(x * 10) / 10;
 
   function adaptPage(pageNumber, viewport, content) {
     const H = viewport.height;
@@ -44,9 +45,10 @@
         prev.joinRight = f.joinRight;
       } else words.push({ ...f });
     }
-    return { page: pageNumber, width: r2(viewport.width), height: r2(H),
-      words: words.map((w) => ({ text: w.text, x0: r2(w.x0), y0: r2(w.base - ASCENT * w.size), x1: r2(w.x1),
-        y1: r2(w.base + DESCENT * w.size) })) };
+    return { page: pageNumber, width: viewport.width, height: H,
+      text: (content && content.items || []).map((it) => it.str + (it.hasEOL ? '\n' : '')).join(''),
+      words: words.map((w) => ({ text: w.text,
+        bbox: [r1(w.x0), r1(w.base - ASCENT * w.size), r1(w.x1), r1(w.base + DESCENT * w.size)] })) };
   }
 
   // pdfDoc: a pdf.js PDFDocumentProxy. Returns the whole text layer.

@@ -1,4 +1,5 @@
-"""Lines, column segments and regex-to-bbox mapping over a text layer (lease_pipeline.textlayer shape).
+"""Lines, column segments and regex-to-bbox mapping over a text layer (fixtures_gen.textlayer shape: pages[].words[]
+with `text` and `bbox` [x0, top, x1, bottom], top-left origin; {x0, y0, x1, y1} keys are accepted too).
 
 Mirrored line for line by js/pipeline/layout.js; the parity test (test_extract_parity.py) runs both on every fixture
 and requires identical Field JSON. Keep the arithmetic and the order of operations the same on both sides, and keep
@@ -72,12 +73,16 @@ def union(words: list[Word]) -> tuple[float, float, float, float]:
     return (min(w.x0 for w in words), min(w.y0 for w in words), max(w.x1 for w in words), max(w.y1 for w in words))
 
 
+def _box(w: dict) -> tuple[float, float, float, float]:
+    b = w.get("bbox")
+    return (b[0], b[1], b[2], b[3]) if b is not None else (w["x0"], w["y0"], w["x1"], w["y1"])
+
+
 def build_lines(layer: dict) -> list[Line]:
     out: list[Line] = []
     for pg in layer.get("pages", []):
         n = pg["page"]
-        words = [Word(w["text"], w["x0"], w["y0"], w["x1"], w["y1"], n) for w in pg.get("words", [])
-                 if w["text"].strip()]
+        words = [Word(w["text"], *_box(w), n) for w in pg.get("words", []) if w["text"].strip()]
         words.sort(key=lambda w: (w.y0, w.x0))
         lines: list[Line] = []
         for w in words:

@@ -1,5 +1,6 @@
 /* LEASE pipeline (ADR-002 stage 2 helpers): lines, column segments and regex-to-bbox mapping over a text layer
-   {"pages":[{"page","width","height","words":[{"text","x0","y0","x1","y1"}]}]} (top-left origin, PDF points).
+   {"pages":[{"page","width","height","words":[{"text","bbox":[x0,top,x1,bottom]}]}]} (top-left origin, PDF points;
+   the fixtures_gen/textlayer.py shape; {x0,y0,x1,y1} word keys are accepted too).
    Mirror of selfhost/lease_pipeline/extractors/layout.py, line for line: the parity test runs both on every fixture
    and requires identical Fields. Keep arithmetic, ordering and regexes the same on both sides.
    Browser: loaded as a classic script, exposes LEASE_PIPELINE.layout. Node: module.exports. */
@@ -35,7 +36,8 @@
     for (const pg of (layer && layer.pages) || []) {
       const n = pg.page;
       const words = (pg.words || []).filter((w) => w.text.trim())
-        .map((w) => ({ text: w.text, x0: w.x0, y0: w.y0, x1: w.x1, y1: w.y1, page: n }));
+        .map((w) => (w.bbox ? { text: w.text, x0: w.bbox[0], y0: w.bbox[1], x1: w.bbox[2], y1: w.bbox[3], page: n }
+          : { text: w.text, x0: w.x0, y0: w.y0, x1: w.x1, y1: w.y1, page: n }));
       words.sort((a, b) => (a.y0 - b.y0) || (a.x0 - b.x0));
       const lines = [];
       for (const w of words) {

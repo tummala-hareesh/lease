@@ -8,7 +8,9 @@ from lease_pipeline.contract import MODELS, Assessment, Comparison, Document, Ev
 def test_models_and_camelcase_property_names_exactly_per_adr_002():
     props = {name: set(m.model_json_schema(by_alias=True)["properties"]) for name, m in MODELS.items()}
     assert props == {
-        "Document": {"id", "type", "typeConfidence", "source", "sha256", "pages", "pdfMeta"},
+        # B5 (contract 1.1.0): stage 1 records its matched cues and the user's override on the Document.
+        "Document": {"id", "type", "typeConfidence", "source", "sha256", "pages", "pdfMeta", "typeCues",
+                     "typeOverriddenByUser"},
         "Field": {"docId", "name", "value", "page", "bbox", "extractor", "confidence", "editedByUser",
                   "originalValue"},
         "Comparison": {"field", "docA", "docB", "level"},

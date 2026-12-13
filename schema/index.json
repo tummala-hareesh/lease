@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "contractVersion": "1.0.0",
+  "contractVersion": "1.1.0",
   "description": "Generated from selfhost/lease_pipeline/contract by selfhost/scripts/export_schema.py. Do not edit by hand: run `make schema`.",
   "models": {
     "Assessment": "Assessment.json",

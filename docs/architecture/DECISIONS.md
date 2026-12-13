@@ -34,7 +34,9 @@ want it without LEASE holding anyone's documents.
 7 Assess (band + missing; **no outcome field**) → 8 Report (evidence file + audit entries, fixed disclaimer).
 
 **Data model:**
-- `Document {id, type, typeConfidence, source: pdf_text|pdf_scan|image, sha256, pages, pdfMeta}`
+- `Document {id, type, typeConfidence, source: pdf_text|pdf_scan|image, sha256, pages, pdfMeta, typeCues, typeOverriddenByUser}`
+  (B5, contract 1.1.0: `typeCues` = classifier cues that matched, for the evidence file; `typeOverriddenByUser` = the
+  user set the type and it wins over the classifier)
 - `Field {docId, name, value, page, bbox, extractor, confidence, editedByUser, originalValue}`
 - `Comparison {field, docA, docB, level: exact|equivalent|compatible|partial|conflict|unknown}`
 - `Signal {ruleId, ruleVersion, status: fired|passed|abstained, points, title, evidence[{docId,page,bbox,text}], question, sourceLink, assessability}`

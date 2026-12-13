@@ -6,8 +6,7 @@
                           /expected/documents.json contract Documents (sha256, pdfMeta)
                           /expected/fields.json    contract Fields (what a perfect extractor reads, with bboxes)
                           /expected/signals.json   contract Signals (nothing fires on a clean persona)
-                          /textlayer/<doc>.json    words + bboxes of each PDF (lease_pipeline.textlayer), the shared
-                                                   input of the Python and JS extractors (parity, ADR-001)
+                          /textlayer/<doc>.json    text-layer dump of each PDF (B5; read by node --test)
     fixtures/variants/<persona>--<operator>/variant.json + persona.json + manifest.json + docs/ (changed documents
                           only; unchanged ones point into ../../personas/<id>/docs) + expected/
 """
@@ -23,9 +22,8 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from .. import textlayer
 from ..contract import Document, Evidence, Field
-from . import catalogue, financial, ids
+from . import catalogue, financial, ids, textlayer
 from .pdfkit import Meta
 from .persona import Persona, seed_personas
 
@@ -163,8 +161,8 @@ def _expected(docs: list[Doc], signals) -> dict[str, bytes]:
 
 
 def _textlayers(docs: list[Doc]) -> dict[str, bytes]:
-    return {textlayer.path_for(d.path): textlayer.dumps(textlayer.from_pdf(d.data))
-            for d in docs if d.path.endswith(".pdf")}
+    return {textlayer.textlayer_path(d.path): dumps(textlayer.dump(d.id, d.data)) for d in docs
+            if d.path.endswith(".pdf")}
 
 
 def _persona_json(p: Persona) -> bytes:

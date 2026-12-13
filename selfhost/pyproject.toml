@@ -9,7 +9,7 @@ dependencies = [
   "pydantic>=2.11",     # MIT
   "uvicorn>=0.30",      # BSD-3-Clause
   "httpx>=0.27",        # BSD-3-Clause (webhook delivery)
-  "pdfplumber>=0.11.11", # MIT (deps: pdfminer.six MIT, pypdfium2 Apache-2.0/BSD-3); text layer with positions
+  "pypdf>=7.3.1",       # BSD-3-Clause (stage 0 admit: page count, text layer, info; B5)
 ]
 
 [project.optional-dependencies]
@@ -23,7 +23,6 @@ dev = [
     # Fixture generator only (lease_pipeline/fixtures_gen, ADR-007); permissive licences:
     "reportlab>=5.1.3",   # BSD
     "pillow>=13.0.0",     # MIT-CMU
-    "pypdf>=7.3.1",       # BSD-3-Clause (incremental-update tamper operator)
     "pyhanko>=0.38.2",    # MIT (signed-PDF tricky variant; deps asn1crypto/oscrypto MIT, cryptography Apache/BSD)
 ]
 

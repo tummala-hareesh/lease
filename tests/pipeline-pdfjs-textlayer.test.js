@@ -33,20 +33,19 @@ test('runs are split into words at spaces, with x shared out per character', () 
   assert.equal(pg.width, 612);
   const texts = pg.words.map((w) => w.text);
   assert.deepEqual(texts, ['Employer:', 'Bellwood', 'Analytics', 'Inc.', 'Gross', 'Pay', '2,400.00', '14,400.00']);
-  const emp = pg.words[0];
-  assert.equal(emp.x0, 54);
-  assert.ok(Math.abs(emp.x1 - (54 + 9 * 49.1 / 10)) < 0.01);
-  // top-left origin, pdfplumber-like vertical extent: top = baseline - 0.79 size, bottom = baseline + 0.21 size
-  assert.ok(Math.abs(emp.y0 - (99.67 - 0.79 * 9.5)) <= 0.01, String(emp.y0));
-  assert.ok(Math.abs(emp.y1 - (99.67 + 0.21 * 9.5)) <= 0.01, String(emp.y1));
+  const [x0, y0, x1, y1] = pg.words[0].bbox;
+  assert.equal(x0, 54);
+  assert.ok(Math.abs(x1 - (54 + 9 * 49.1 / 10)) <= 0.05);
+  // top-left origin, same vertical convention as the fixtures' dump: top = baseline - 0.8 size, bottom = top + size
+  assert.ok(Math.abs(y0 - (99.67 - 0.8 * 9.5)) <= 0.05, String(y0));
+  assert.ok(Math.abs(y1 - (99.67 + 0.2 * 9.5)) <= 0.05, String(y1));
 });
 
 test('touching runs on one baseline join into one word; rotated and empty runs are skipped', () => {
   const pg = adaptPage(1, { width: 612, height: H }, { items: ITEMS });
   const amt = pg.words.find((w) => w.text === '2,400.00');
   assert.ok(amt);
-  assert.equal(amt.x0, 413);
-  assert.equal(amt.x1, 450);
+  assert.deepEqual([amt.bbox[0], amt.bbox[2]], [413, 450]);
   assert.ok(!pg.words.some((w) => w.text === 'ROTATED'));
 });
 

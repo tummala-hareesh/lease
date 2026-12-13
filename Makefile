@@ -6,7 +6,7 @@
 #   make schema         regenerate schema/*.json from the Pydantic contract
 #   make fixtures       regenerate the synthetic fixtures/ tree (deterministic, ADR-007)
 #   make fixtures-check fail if the committed fixtures/ are not what the generator produces
-#   make bench-report   field accuracy of extract + normalize per document type, and JS<->Python agreement
+#   make bench-report   metrics over the fixtures (classify accuracy; extract+normalize field accuracy, JS = Python)
 
 UV       ?= uv
 NODE     ?= node

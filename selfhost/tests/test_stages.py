@@ -1,6 +1,7 @@
 """ADR-002: nine pure, versioned stages that take and return contract models."""
 import hashlib
 import re
+from pathlib import Path
 
 import pytest
 
@@ -8,7 +9,8 @@ from lease_pipeline.contract import Assessment, Comparison, Document, Field, Sig
 from lease_pipeline.stages import (STAGES, admit, assess, classify, cross_doc_signals, extract, normalize,
                                    per_doc_signals, report, resolve)
 
-PDF = b"%PDF-1.7\n1 0 obj\n<<>>\nendobj\n%%EOF\n"
+PDF = (Path(__file__).resolve().parents[2] / "fixtures/personas/p01/docs/payslip-1-2026-03-13.pdf").read_bytes()
+ALL = ("identity", "credit", "references", "income", "employment", "public")
 PNG = b"\x89PNG\r\n\x1a\n" + b"\0" * 16
 
 
@@ -22,23 +24,23 @@ def test_nine_stages_in_adr_order_each_versioned():
 
 def test_admit_requires_consent_and_hashes():
     with pytest.raises(PermissionError):
-        admit.run(PDF, doc_id="d1", consent_recorded=False)
-    doc = admit.run(PDF, doc_id="d1", consent_recorded=True)
+        admit.run(PDF, doc_id="d1", consented=())
+    doc = admit.run(PDF, doc_id="d1", consented=ALL)
     assert isinstance(doc, Document)
     assert doc.sha256 == hashlib.sha256(PDF).hexdigest()
     assert doc.source == "pdf_text" and doc.type == "unknown"
-    assert admit.run(PNG, doc_id="d2", consent_recorded=True).source == "image"
+    assert admit.run(PNG, doc_id="d2", consented=ALL).source == "image"
 
 
 def test_admit_rejects_unknown_types_and_oversize():
     with pytest.raises(ValueError):
-        admit.run(b"MZ\x90\x00 not a document", doc_id="d1", consent_recorded=True)
+        admit.run(b"MZ\x90\x00 not a document", doc_id="d1", consented=ALL)
     with pytest.raises(ValueError):
-        admit.run(PDF + b"\0" * (admit.MAX_BYTES + 1), doc_id="d1", consent_recorded=True)
+        admit.run(PDF + b"\0" * (admit.MAX_BYTES + 1), doc_id="d1", consented=ALL)
 
 
 def test_classify_extract_resolve_stubs_return_contract_models():
-    doc = admit.run(PDF, doc_id="d1", consent_recorded=True)
+    doc = admit.run(PDF, doc_id="d1", consented=ALL)
     doc2 = classify.run(doc)
     assert isinstance(doc2, Document) and doc2.id == "d1"
     fields = extract.run(doc2, PDF)
@@ -63,7 +65,7 @@ def test_normalize_removes_sin_by_name_and_by_shape():
 
 
 def test_signal_stages_and_assess_report():
-    doc = admit.run(PDF, doc_id="d1", consent_recorded=True)
+    doc = admit.run(PDF, doc_id="d1", consented=ALL)
     sigs = per_doc_signals.run([doc], []) + cross_doc_signals.run([doc], [], [])
     assert all(isinstance(s, Signal) for s in sigs)
     fired = Signal(rule_id="D-MRZ-01", rule_version="1", status="fired", points=5, title="t", question="q?",
