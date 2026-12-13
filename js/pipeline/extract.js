@@ -1,14 +1,16 @@
 /* LEASE pipeline stage 2 Extract (ADR-002/003): route by source; PDF text layer -> per-type extractor.
    Mirror of selfhost/lease_pipeline/stages/extract.py + extractors/*.py. Output: contract Fields with the printed
    strings; stage 3 (normalize.js) types them. Images and PDFs without a text layer abstain ("needs OCR").
-   Browser: classic script after layout.js, exposes LEASE_PIPELINE.extract. Node: module.exports. */
+   Browser: classic script after js/extract.js (for mrzOk) and layout.js; exposes LEASE_PIPELINE.extract.
+   Node: module.exports. */
 (function (root, factory) {
   const isNode = typeof module !== 'undefined' && module.exports;
   const L = isNode ? require('./layout.js') : root.LEASE_PIPELINE.layout;
-  const mod = factory(L);
+  const X = isNode ? require('../extract.js') : root; // today's extractors: pure helpers only (mrzOk)
+  const mod = factory(L, X);
   if (isNode) module.exports = mod;
   else (root.LEASE_PIPELINE = root.LEASE_PIPELINE || {}).extract = mod;
-})(typeof globalThis !== 'undefined' ? globalThis : this, function (L) {
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (L, X) {
   'use strict';
   const STAGE_VERSION = '0.1.0';
   const NEEDS_OCR = 'abstain/needs_ocr@' + STAGE_VERSION;
@@ -182,7 +184,77 @@
     return out.fields;
   }
 
-  const EXTRACTORS = { payslip, bank_statement: bankStatement };
+  /* ---------------- passport: MRZ (ICAO 9303 TD3, every check digit incl. composite) + printed page ---------------- */
+  const PASSPORT = 'pdf_text/passport@0.1.0';
+  const MRZ = 'mrz/passport@0.1.0';
+  const PP_LABELS = [
+    ['issuingState', /^(?:Issuing state|Issuing country|Country code)/i],
+    ['documentNumber', /^(?:Passport No|Passport number|Document No)/i],
+    ['surname', /^(?:Surname|Last name)/i],
+    ['givenNames', /^(?:Given names|Given name|First names)/i],
+    ['nationality', /^Nationality/i],
+    ['dateOfBirth', /^Date of birth/i],
+    ['sex', /^Sex\b/i],
+    ['issueDate', /^Date of issue/i],
+    ['expiryDate', /^Date of expiry/i],
+  ];
+  const TD3_1 = /^P[A-Z<][A-Z<]{42}$/;
+  const TD3_2 = /^[A-Z0-9<]{44}$/;
+
+  function printedBelow(out, lines, labels) {
+    for (const [name, rx] of labels) {
+      for (const ln of lines) {
+        const seg = ln.segments.find((s) => rx.test(s.text));
+        if (!seg) continue;
+        const val = L.below(lines, ln, seg);
+        if (val) { out.addSeg(name, val); break; }
+      }
+    }
+  }
+  const compact = (ln) => ln.words.map((w) => w.text).join('').replace(/«/g, '<').toUpperCase();
+  function findTd3(lines) {
+    for (let i = 0; i + 1 < lines.length; i++) {
+      const a = lines[i], b = lines[i + 1], l1 = compact(a), l2 = compact(b);
+      if (a.page === b.page && TD3_1.test(l1) && TD3_2.test(l2)) return [l1, l2, a.words, b.words];
+    }
+    return null;
+  }
+  const namePart = (s) => s.replace(/</g, ' ').split(/\s+/).filter(Boolean).join(' ');
+
+  function mrzFields(out, lines) {
+    const td3 = findTd3(lines);
+    if (!td3) return;
+    const [l1, l2, w1, w2] = td3;
+    const put = (name, value, words) => out.put(name, value, words, { extractor: MRZ });
+    const ok = X.mrzOk;
+    put('mrz', l1 + '\n' + l2, w1.concat(w2));
+    const rest = l1.slice(5), cut = rest.indexOf('<<');
+    const sur = cut >= 0 ? rest.slice(0, cut) : rest, given = cut >= 0 ? rest.slice(cut + 2) : '';
+    put('mrzIssuingState', l1.slice(2, 5).replace(/</g, ''), w1);
+    put('mrzSurname', namePart(sur), w1);
+    put('mrzGivenNames', namePart(given), w1);
+    put('mrzDocumentNumber', l2.slice(0, 9).replace(/</g, ''), w2);
+    put('mrzNationality', l2.slice(10, 13).replace(/</g, ''), w2);
+    put('mrzDateOfBirth', l2.slice(13, 19), w2);
+    put('mrzSex', l2[20] === '<' ? 'X' : l2[20], w2);
+    put('mrzExpiryDate', l2.slice(21, 27), w2);
+    put('mrzPersonalNumber', l2.slice(28, 42).replace(/</g, ''), w2);
+    put('mrzCheckDocumentNumber', ok(l2.slice(0, 9), l2[9]), w2);
+    put('mrzCheckDateOfBirth', ok(l2.slice(13, 19), l2[19]), w2);
+    put('mrzCheckExpiryDate', ok(l2.slice(21, 27), l2[27]), w2);
+    put('mrzCheckPersonalNumber', ok(l2.slice(28, 42), l2[42]), w2);
+    put('mrzCheckComposite', ok(l2.slice(0, 10) + l2.slice(13, 20) + l2.slice(21, 43), l2[43]), w2);
+  }
+
+  function passport(docId, layer) {
+    const out = makeOut(docId, PASSPORT);
+    const lines = buildLines(layer);
+    printedBelow(out, lines, PP_LABELS);
+    mrzFields(out, lines);
+    return out.fields;
+  }
+
+  const EXTRACTORS = { payslip, bank_statement: bankStatement, passport };
 
   function abstain(doc, name) {
     return [{ docId: doc.id, name, value: null, page: null, bbox: null, extractor: NEEDS_OCR, confidence: 0.0,

@@ -68,8 +68,18 @@ function compare(expected, got) {
   });
 }
 
+// Same documented limits as KNOWN_LIMITS in selfhost/lease_pipeline/bench.py (ground truth not on the document).
+const KNOWN_LIMITS = {
+  'p04/passport surname': "printed in capitals (MACPHERSON): the 'MacPherson' casing is not on the document",
+  'p04/drivers_licence name': 'printed in capitals (MACPHERSON, ROBERT JAMES): casing not on the document',
+};
+function knownLimit(caseId, name) {
+  const personaDoc = caseId.includes('--') ? caseId.split('--')[0] + '/' + caseId.split('/')[1] : caseId;
+  return KNOWN_LIMITS[caseId + ' ' + name] || KNOWN_LIMITS[personaDoc + ' ' + name] || null;
+}
+
 function misses(c, got = runCase(c)) {
-  return compare(c.expected, got).filter((r) => !(r.valueOk && r.bboxOk))
+  return compare(c.expected, got).filter((r) => !((r.valueOk || knownLimit(c.id, r.name)) && r.bboxOk))
     .map((r) => `${r.name}[${r.index}]: expected ${JSON.stringify(r.expected)}, got ${JSON.stringify(r.got)}` +
       (r.bboxOk ? '' : ' (bbox)'));
 }

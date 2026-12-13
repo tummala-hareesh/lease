@@ -217,6 +217,8 @@ def _convert(f: Field, fields: list[Field]):
         return address_case(v), True
     if kind == "sex":
         return v.strip().upper(), True
+    if kind == "mrz":  # two lines joined by a newline, kept verbatim
+        return v, True
     return " ".join(v.split()), True
 
 

@@ -11,7 +11,7 @@ import pytest
 from lease_pipeline import bench
 from lease_pipeline.contract import Field
 
-TYPES_DONE = ["payslip", "bank_statement"]
+TYPES_DONE = ["payslip", "bank_statement", "passport"]
 
 
 def _cases(t):
@@ -59,3 +59,41 @@ def test_full_account_number_is_never_kept():
     assert bank.mask_account("1234567890") == ("XXXXXX7890", "7890")
     assert bank.mask_account("12-345 6789") == ("XXXXX6789", "6789")
     assert bank.mask_account("XXXXXX4821") == ("XXXXXX4821", "4821")
+
+
+MRZ_CHECKS = ["mrzCheckDocumentNumber", "mrzCheckDateOfBirth", "mrzCheckExpiryDate", "mrzCheckPersonalNumber",
+              "mrzCheckComposite"]
+
+
+@_cases("passport")
+def test_passport_fields_match_ground_truth(case):
+    got = bench.run_case(case)
+    assert bench.misses(case, got) == []
+    assert {f.extractor for f in got} == {"pdf_text/passport@0.1.0", "mrz/passport@0.1.0"}
+    v = {f.name: f.value for f in got}
+    # MRZ parsed (ICAO 9303 TD3) next to the printed page, for D-MRZ-01 / D-MRZ-02
+    pp = json.loads((case.base / "persona.json").read_text())["passport"]
+    assert v["mrzDocumentNumber"] == pp["number"]
+    assert v["mrzIssuingState"] == pp["issuingState"] and v["mrzNationality"] == pp["nationality"]
+    assert v["mrzExpiryDate"] == pp["expiryDate"] == v["expiryDate"]
+    assert v["mrzDateOfBirth"] == v["dateOfBirth"] and v["mrzSex"] == v["sex"]
+    broken = case.base.name == "p02--mrz_digit_break"
+    assert {k: v[k] for k in MRZ_CHECKS} == {k: not (broken and k == "mrzCheckDocumentNumber") for k in MRZ_CHECKS}
+
+
+def test_passport_mrz_names_are_mrz_transliterations():
+    c = next(c for c in bench.cases("passport") if c.id == "p01/passport")
+    v = {f.name: f.value for f in bench.run_case(c)}
+    assert (v["mrzSurname"], v["mrzGivenNames"]) == ("BELANGER", "EMILIE JOSEE")
+    assert (v["surname"], v["givenNames"]) == ("Bélanger", "Émilie Josée")
+
+
+def test_photo_without_ocr_abstains_with_reason():
+    from lease_pipeline.contract import Document
+    from lease_pipeline.stages import extract
+    photo = Document(id="passport-photo-tilt", type="passport", type_confidence=1.0, source="image", sha256="0" * 64)
+    (f,) = extract.run(photo, b"\xff\xd8\xff")
+    assert (f.name, f.value, f.confidence, f.extractor) == ("mrz", None, 0.0, "abstain/needs_ocr@0.1.0")
+    scan = photo.model_copy(update={"source": "pdf_scan"})
+    assert extract.run(scan, textlayer={"pages": [{"page": 1, "width": 612, "height": 792, "words": []}]})[0].value \
+        is None

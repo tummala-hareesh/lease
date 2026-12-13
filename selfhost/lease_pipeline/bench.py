@@ -86,6 +86,19 @@ def bbox_ok(exp, got, slack: float = 2.0) -> bool:
     return inside(exp, got) or inside(got, exp)
 
 
+# Ground-truth values no deterministic reader can produce from the document, with the reason. Excluded from the
+# tests' zero-miss assertion, still counted (and listed) as misses by `make bench-report`.
+KNOWN_LIMITS: dict[tuple[str, str], str] = {
+    ("p04/passport", "surname"): "printed in capitals (MACPHERSON): the 'MacPherson' casing is not on the document",
+    ("p04/drivers_licence", "name"): "printed in capitals (MACPHERSON, ROBERT JAMES): casing not on the document",
+}
+
+
+def known_limit(case_id: str, name: str) -> str | None:
+    persona_doc = case_id.split("--", 1)[0] + "/" + case_id.split("/", 1)[1] if "--" in case_id else case_id
+    return KNOWN_LIMITS.get((case_id, name)) or KNOWN_LIMITS.get((persona_doc, name))
+
+
 @dataclass
 class Result:
     name: str
@@ -116,10 +129,11 @@ def compare(expected: list[dict], got: list[Field] | list[dict]) -> list[Result]
 
 
 def misses(case: Case, got: list[Field] | list[dict] | None = None) -> list[str]:
+    """Misses other than the documented KNOWN_LIMITS (a known-limit field must still have the right bbox)."""
     got = run_case(case) if got is None else got
-    return [f"{r.name}[{r.index}]: expected {r.expected!r}, got {r.got!r}" + ("" if r.value_ok else "")
-            + ("" if r.bbox_ok else " (bbox)") for r in compare(case.expected, got)
-            if not (r.value_ok and r.bbox_ok)]
+    return [f"{r.name}[{r.index}]: expected {r.expected!r}, got {r.got!r}" + ("" if r.bbox_ok else " (bbox)")
+            for r in compare(case.expected, got)
+            if not ((r.value_ok or known_limit(case.id, r.name)) and r.bbox_ok)]
 
 
 # ---------------------------------------------------------------- JS <-> Python parity (ADR-001 item 3)

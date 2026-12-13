@@ -146,6 +146,7 @@
     if (CAPS_NAME_FIELDS.has(kind)) return [nameCase(v), true];
     if (kind === 'address') return [addressCase(v), true];
     if (kind === 'sex') return [v.trim().toUpperCase(), true];
+    if (kind === 'mrz') return [v, true]; // two lines joined by a newline, kept verbatim
     return [squash(v), true];
   }
 

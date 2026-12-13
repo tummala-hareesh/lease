@@ -34,7 +34,9 @@ def main() -> int:
                 v += r.value_ok
                 b += r.bbox_ok
                 if not r.value_ok:
-                    type_misses.append(f"{t}  {c.id}  {r.name}[{r.index}]: expected {r.expected!r}, got {r.got!r}")
+                    why = bench.known_limit(c.id, r.name)
+                    type_misses.append(f"{t}  {c.id}  {r.name}[{r.index}]: expected {r.expected!r}, got {r.got!r}"
+                                       + (f"  [known limit: {why}]" if why else ""))
             if have_node and not bench.parity_diffs(got, js[c.id]):
                 same_docs += 1
         misses += type_misses[:10] + ([f"{t}  ... and {len(type_misses) - 10} more"] if len(type_misses) > 10 else [])

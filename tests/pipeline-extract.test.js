@@ -37,3 +37,26 @@ test('bank_statement: the full account number is never kept (masked + last 4 onl
     assert.equal([...acct[0].value].filter((ch) => /\d/.test(ch)).length, 4, c.id);
   }
 });
+
+typeSuite('passport', ['mrz/passport@0.1.0', 'pdf_text/passport@0.1.0']);
+
+test('passport: MRZ fields and check digits (incl. composite) next to the printed page', () => {
+  const checks = ['mrzCheckDocumentNumber', 'mrzCheckDateOfBirth', 'mrzCheckExpiryDate', 'mrzCheckPersonalNumber',
+    'mrzCheckComposite'];
+  for (const c of bench.cases('passport')) {
+    const v = Object.fromEntries(bench.runCase(c).map((f) => [f.name, f.value]));
+    const pp = JSON.parse(fs.readFileSync(require('node:path').join(c.base, 'persona.json'), 'utf8')).passport;
+    assert.equal(v.mrzDocumentNumber, pp.number, c.id);
+    assert.equal(v.mrzExpiryDate, v.expiryDate, c.id);
+    assert.equal(v.mrzDateOfBirth, v.dateOfBirth, c.id);
+    const broken = c.id === 'p02--mrz_digit_break/passport';
+    for (const k of checks) assert.equal(v[k], !(broken && k === 'mrzCheckDocumentNumber'), `${c.id} ${k}`);
+  }
+});
+
+test('photos abstain until OCR lands (needs OCR, confidence 0)', () => {
+  const extract = require('../js/pipeline/extract.js');
+  const photo = { id: 'passport-photo-tilt', type: 'passport', typeConfidence: 1, source: 'image', sha256: '0'.repeat(64) };
+  const [f] = extract.run(photo, null);
+  assert.deepEqual([f.name, f.value, f.confidence, f.extractor], ['mrz', null, 0, 'abstain/needs_ocr@0.1.0']);
+});
