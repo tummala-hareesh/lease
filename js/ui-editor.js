@@ -81,6 +81,12 @@ function renderEditor(el){
       <div style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:8px">C · Screening criteria</div>
       ${criteriaSectionHtml(s)}
     </div>
+
+    ${/* ── D: Applicant consent (ADR-005 5f) ─────────── */``}
+    <div style="border-left:3px solid var(--gold);padding-left:12px;margin:14px 0 0">
+      <div style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:8px">D · Applicant consent</div>
+      ${consentPanelHtml(s)}
+    </div>
   </div></div>
 
   ${stepWrap(2,docsPanelHtml(s))}
@@ -509,8 +515,8 @@ function evidenceStatusHtml(s){
   if(s.credit&&s.credit.score!==''&&s.credit.score!=null) h+=`<p style="margin:6px 0 0">Credit: ${esc(creditFactLine(s))}</p>`;
   h+=`</div>`;
   if(e.signalsToReview) h+=`<div class="field" style="margin-top:12px"><label>Applicant's response to the points above (offer them a chance to explain before deciding)</label><textarea rows="2" onchange="setv('applicantResponse',this.value)">${esc(s.applicantResponse)}</textarea></div>`;
-  h+=`<div style="margin-top:12px"><div class="field"><label>Landlord's decision and reason (yours, in your own words)</label><textarea rows="3" onchange="setv('decision.text',this.value)">${esc(dec.text||'')}</textarea></div>
-    <div class="row">${inp('decision.date','Date of your decision','date',dec.date||'')}</div>
+  h+=`<div style="margin-top:12px"><div class="field"><label>Landlord's decision and reason (yours, in your own words)</label><textarea rows="3" onchange="setDecision('decision.text',this.value)">${esc(dec.text||'')}</textarea></div>
+    <div class="row"><div class="field"><label>Date of your decision</label><input type="date" value="${esc(dec.date||'')}" onchange="setDecision('decision.date',this.value)"></div></div>
     <p class="hint" style="margin:2px 0 0">This is your decision, not LEASE's. Apply the same criteria to every applicant and record facts only. It appears in the report labelled as yours.</p></div>`;
   if(!e.missing.length){
     const ag=s.agreement; const hasLease=!!(ag&&ag.generatedAt);

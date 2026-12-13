@@ -286,6 +286,8 @@ test('5g reading a T4 and saving the store keeps no SIN anywhere in storage', as
   const s = a.__app.data.screenings[0];
   a.__app.ui.id = s.id;
   s.criteria = { minCredit: 650, refRequired: true, lockedAt: '2026-12-01T00:00:00Z' };
+  // 5f consent first: income documents are read only once the income consent is recorded.
+  a.recordConsent(a.__app.data, s, { purposes: ['income'], date: '2026-12-01', how: 'paper' }, '2026-12-01T00:00:00Z');
   for (const [name, L] of [['T4 046454286.txt', T4_TEXT], ['noa.txt', NOA_TEXT]]) {
     const bytes = new TextEncoder().encode(L.join('\n'));
     await a.readOne(s, { name, type: 'text/plain', size: bytes.length, arrayBuffer: async () => bytes.buffer });
