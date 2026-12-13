@@ -1,0 +1,119 @@
+/* LEASE pipeline stage 2 Extract (ADR-002/003): route by source; PDF text layer -> per-type extractor.
+   Mirror of selfhost/lease_pipeline/stages/extract.py + extractors/*.py. Output: contract Fields with the printed
+   strings; stage 3 (normalize.js) types them. Images and PDFs without a text layer abstain ("needs OCR").
+   Browser: classic script after layout.js, exposes LEASE_PIPELINE.extract. Node: module.exports. */
+(function (root, factory) {
+  const isNode = typeof module !== 'undefined' && module.exports;
+  const L = isNode ? require('./layout.js') : root.LEASE_PIPELINE.layout;
+  const mod = factory(L);
+  if (isNode) module.exports = mod;
+  else (root.LEASE_PIPELINE = root.LEASE_PIPELINE || {}).extract = mod;
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (L) {
+  'use strict';
+  const STAGE_VERSION = '0.1.0';
+  const NEEDS_OCR = 'abstain/needs_ocr@' + STAGE_VERSION;
+  const { buildLines, segHit, DATE, MONEY_RX } = L;
+
+  // Collects Fields for one document (first value of a name wins unless `repeat`).
+  function makeOut(docId, extractor) {
+    const fields = [];
+    const names = new Set();
+    const put = (name, value, words, opts = {}) => {
+      if (names.has(name) && !opts.repeat) return;
+      names.add(name);
+      fields.push({ docId, name, value, page: words && words.length ? words[0].page : null,
+        bbox: words && words.length ? L.union(words) : null, extractor: opts.extractor || extractor,
+        confidence: opts.confidence == null ? 1.0 : opts.confidence, editedByUser: false, originalValue: null });
+    };
+    return {
+      fields, put, has: (n) => names.has(n),
+      add(name, h, opts) { if (h) put(name, h.value, h.words, opts); },
+      addSeg(name, seg, opts) { put(name, seg.text, seg.words, opts); },
+    };
+  }
+
+  /* ---------------- payslip ---------------- */
+  const PAYSLIP = 'pdf_text/payslip@0.1.0';
+  const P_HEADER = [
+    ['employer', /^(?:Employer|Company|Employer name)\s*:\s*(.+)$/i],
+    ['employee', /^(?:Employee Name|Employee|Name)\s*:\s*(.+)$/i],
+    ['payDate', new RegExp(String.raw`^(?:Pay Date|Date Paid|Payment Date|Cheque Date)\s*:\s*(` + DATE + ')$', 'i')],
+    ['frequency', /^(?:Pay frequency|Frequency|Pay schedule)\s*:\s*(.+)$/i],
+    ['rate', /^(?:Hourly rate|Rate of pay|Pay rate)\s*:\s*(\$?\d[\d,]*\.\d{2})/i],
+  ];
+  const P_PERIOD = new RegExp(String.raw`^(?:Pay Period|Period)\s*:\s*(` + DATE + String.raw`)\s*(?:to|-|through)\s*(` +
+    DATE + ')$', 'i');
+  const P_ROWS = [
+    [/^Regular(?: salary| hours| earnings| pay)?$/i, 'regular', 'ytdRegular'],
+    [/^(?:Bonus|Bonus pay)$/i, 'bonus', 'ytdBonus'],
+    [/^(?:Gross Pay|Gross earnings|Total earnings|Gross)$/i, 'gross', 'ytdGross'],
+    [/^(?:CPP contributions|CPP|Canada Pension Plan|QPP)$/i, 'cpp', 'ytdCpp'],
+    [/^(?:EI premiums|EI|Employment Insurance)$/i, 'ei', 'ytdEi'],
+    [/^(?:Income tax|Federal tax|Tax|Income tax deducted)$/i, 'tax', 'ytdTax'],
+    [/^Total Deductions$/i, 'totalDeductions', 'ytdTotalDeductions'],
+    [/^(?:Net Pay|Net amount|Net)$/i, 'net', 'ytdNet'],
+  ];
+  const P_COLS = [['hours', /^Hours$/i], ['rate', /^Rate$/i], ['current', /^(?:Current|This period|Amount)$/i],
+    ['ytd', /^(?:Year to date|YTD)$/i]];
+  const NUM_RX = /^\d[\d,]*\.\d{2}$/;
+  const COL_SLACK = 15.0;
+
+  function columns(ln, defs) {
+    const cols = {};
+    for (const s of ln.segments.slice(1)) for (const [key, rx] of defs) if (rx.test(s.text)) cols[key] = s.x1;
+    return cols;
+  }
+  function nearestColumn(cols, seg) {
+    let best = null, dist = COL_SLACK;
+    for (const [key, x1] of Object.entries(cols)) {
+      const d = Math.abs(seg.x1 - x1);
+      if (d <= dist) { best = key; dist = d; }
+    }
+    return best;
+  }
+
+  function payslip(docId, layer) {
+    const out = makeOut(docId, PAYSLIP);
+    const lines = buildLines(layer);
+    let cols = null;
+    for (const ln of lines) {
+      const first = ln.segments[0];
+      for (const [name, rx] of P_HEADER) out.add(name, segHit(first, rx));
+      const ph = segHit(first, P_PERIOD, 1);
+      if (ph) { out.add('payPeriodStart', ph); out.add('payPeriodEnd', segHit(first, P_PERIOD, 2)); }
+      const c = columns(ln, P_COLS);
+      if ('current' in c) { cols = c; continue; }
+      if (cols === null || ln.segments.length < 2) continue;
+      for (const [rx, curName, ytdName] of P_ROWS) {
+        if (!rx.test(first.text)) continue;
+        for (const s of ln.segments.slice(1)) {
+          if (!(NUM_RX.test(s.text) || MONEY_RX.test(s.text))) continue;
+          const key = nearestColumn(cols, s);
+          if (key === 'current') out.addSeg(curName, s);
+          else if (key === 'ytd') out.addSeg(ytdName, s);
+          else if (key === 'hours' && curName === 'regular') out.addSeg('hours', s);
+        }
+        break;
+      }
+    }
+    return out.fields;
+  }
+
+  const EXTRACTORS = { payslip };
+
+  function abstain(doc, name) {
+    return [{ docId: doc.id, name, value: null, page: null, bbox: null, extractor: NEEDS_OCR, confidence: 0.0,
+      editedByUser: false, originalValue: null }];
+  }
+  const hasWords = (layer) => !!layer && (layer.pages || []).some((p) => p.words && p.words.length);
+
+  // doc: contract Document; layer: text-layer JSON (from pdfjs-textlayer.js in the browser).
+  function run(doc, layer) {
+    const fn = EXTRACTORS[doc.type];
+    if (!fn) return [];
+    if (doc.source === 'image' || !hasWords(layer)) return abstain(doc, doc.type === 'passport' ? 'mrz' : 'text');
+    return fn(doc.id, layer);
+  }
+
+  return { STAGE_VERSION, NEEDS_OCR, run, EXTRACTORS, makeOut, columns, nearestColumn };
+});

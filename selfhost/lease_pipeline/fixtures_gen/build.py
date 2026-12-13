@@ -6,6 +6,8 @@
                           /expected/documents.json contract Documents (sha256, pdfMeta)
                           /expected/fields.json    contract Fields (what a perfect extractor reads, with bboxes)
                           /expected/signals.json   contract Signals (nothing fires on a clean persona)
+                          /textlayer/<doc>.json    words + bboxes of each PDF (lease_pipeline.textlayer), the shared
+                                                   input of the Python and JS extractors (parity, ADR-001)
     fixtures/variants/<persona>--<operator>/variant.json + persona.json + manifest.json + docs/ (changed documents
                           only; unchanged ones point into ../../personas/<id>/docs) + expected/
 """
@@ -21,6 +23,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from .. import textlayer
 from ..contract import Document, Evidence, Field
 from . import catalogue, financial, ids
 from .pdfkit import Meta
@@ -159,6 +162,11 @@ def _expected(docs: list[Doc], signals) -> dict[str, bytes]:
     }
 
 
+def _textlayers(docs: list[Doc]) -> dict[str, bytes]:
+    return {textlayer.path_for(d.path): textlayer.dumps(textlayer.from_pdf(d.data))
+            for d in docs if d.path.endswith(".pdf")}
+
+
 def _persona_json(p: Persona) -> bytes:
     return dumps(p.model_dump(mode="json", by_alias=True))
 
@@ -168,6 +176,7 @@ def render_persona(p: Persona) -> dict[str, bytes]:
     out = {"persona.json": _persona_json(p),
            "manifest.json": dumps({"persona": p.id, "documents": [d.manifest() for d in docs]})}
     out.update({d.path: d.data for d in docs})
+    out.update(_textlayers(docs))
     out.update(_expected(docs, catalogue.signals(clean_statuses(p, docs))))
     return out
 
@@ -204,6 +213,7 @@ def render_variant(op_name: str, base_docs: dict[str, list[Doc]] | None = None) 
     out = {"variant.json": dumps(meta), "persona.json": _persona_json(persona),
            "manifest.json": dumps({"persona": op.persona, "variant": name, "documents": manifest})}
     out.update({d.path: d.data for d in docs if d.id in changed})
+    out.update(_textlayers([d for d in docs if d.id in changed]))
     out.update(_expected(docs, catalogue.signals(statuses, evidence)))
     return name, out
 
