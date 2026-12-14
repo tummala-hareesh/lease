@@ -197,6 +197,21 @@ summary:not(.panel-sum){min-height:44px;padding:10px 0;cursor:pointer}
 <script src="js/report.js"></script>
 <script src="js/extract.js"></script>
 <script src="js/doc-reader.js"></script>
+<!-- v2 document pipeline (ADR-002), stages 0-8, after js/extract.js (mrzOk) and js/audit.js; every stage before run.js -->
+<script src="js/pipeline/constants.js"></script>
+<script src="js/pipeline/classify-rules.js"></script>
+<script src="js/pipeline/admit.js"></script>
+<script src="js/pipeline/classify.js"></script>
+<script src="js/pipeline/layout.js"></script>
+<script src="js/pipeline/extract.js"></script>
+<script src="js/pipeline/normalize.js"></script>
+<script src="js/pipeline/resolve.js"></script>
+<script src="js/pipeline/per-doc-signals.js"></script>
+<script src="js/pipeline/cross-doc-signals.js"></script>
+<script src="js/pipeline/assess.js"></script>
+<script src="js/pipeline/report.js"></script>
+<script src="js/pipeline/run.js"></script>
+<script src="js/pipeline/pdfjs-textlayer.js"></script>
 <script src="js/employment.js"></script>
 <script src="js/rentroll-link.js"></script>
 <script src="js/agreement.js"></script>
@@ -218,6 +233,7 @@ summary:not(.panel-sum){min-height:44px;padding:10px 0;cursor:pointer}
 <script src="js/evidence.js"></script>
 <script src="js/ui-risk.js"></script>
 <script src="js/ui-evidence.js"></script>
+<script src="js/ui-pipeline.js"></script>
 <script src="js/router.js"></script>
 <script src="js/main.js"></script>
 </body>

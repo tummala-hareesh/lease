@@ -134,7 +134,11 @@ function unitPageHtml(u){
 function unitApplicantsHtml(u){
   const ss=(data.screenings||[]).filter(s=>s.unitId===u.id&&!s.leaseOnly).sort((a,b)=>(a.createdAt||'')<(b.createdAt||'')?-1:(a.createdAt||'')>(b.createdAt||'')?1:0);
   if(!ss.length) return '';
-  const rows=ss.map(s=>{ const e=evaluate(s); let sig=[]; try{ sig=riskOf(s).signals.map(x=>x.title); }catch(err){}
+  // B11: signals and completeness come from the screening's evidence file (v2 when its documents were read by the
+  // current rules, else the legacy check), marked as on the Result card: observe mode, earlier check.
+  const rows=ss.map(s=>{ let e=evaluate(s), sig=[];
+    try{ const ef=evidenceModelFor(s); e=Object.assign({},e,{complete:ef.completeness.complete, total:ef.completeness.total, missing:ef.completeness.missing});
+      sig=ef.signals.map(x=>x.title+(x.observe?' (observe mode)':x.earlierCheck?' (earlier check)':'')); }catch(err){}
     return {s, e, signals:e.flags.concat(sig), st:Object.fromEntries(DIMS.map(d=>[d.key,dimStatus(s,d.key)]))}; });
   const list=xs=>xs.length?`<ul style="margin:0;padding-left:16px">${xs.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'';
   const cells={

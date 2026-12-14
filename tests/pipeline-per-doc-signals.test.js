@@ -75,6 +75,25 @@ test('D-MRZ-02: printed page vs MRZ', () => {
   abstained(evalRule('D-MRZ-02', doc('passport'), fields(PRINTED)));
 });
 
+// B11 + spike 08: an MRZ from a photo or scan (OCR) is never checked until MRZ repair exists: D-MRZ-01 and D-MRZ-02
+// abstain with one reason, 0 points. Shared cases with selfhost/tests/test_rules_mrz.py (JS = Python).
+test('D-MRZ-01/02 abstain on an OCR-read MRZ (photo or scan), still check a text-PDF MRZ', () => {
+  const C = readJson(path.join(REPO, 'tests', 'parity', 'mrz-ocr-cases.json'));
+  for (const c of C.cases) {
+    const d = doc('passport', { source: c.source });
+    const fs_ = fields({ ...C.printed, ...C.mrzFields, mrz: C.mrzMisread })
+      .map((f) => (f.name.startsWith('mrz') ? { ...f, extractor: c.extractor } : f));
+    for (const [ruleId, status] of Object.entries(c.expect)) {
+      const s = evalRule(ruleId, d, fs_);
+      assert.equal(s.status, status, `${c.name}: ${ruleId}`);
+      if (status === 'abstained') {
+        abstained(s);
+        assert.equal(s.evidence[0].text, C.reason);
+      } else assert.ok(s.points > 0, `${c.name}: ${ruleId} points`);
+    }
+  }
+});
+
 const DL = { licenceNumber: 'B7571-17839-10523', surname: 'Bélanger', dateOfBirth: '1991-06-23' };
 test('D-DL-01: surname initial, YY, DD; month never read', () => {
   assert.equal(evalRule('D-DL-01', doc('drivers_licence'), fields(DL)).status, 'passed');

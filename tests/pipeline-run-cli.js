@@ -33,8 +33,24 @@ async function runAll() {
   return out;
 }
 
-if (require.main === module) {
-  runAll().then((out) => process.stdout.write(JSON.stringify(out)), (e) => { console.error(e); process.exit(1); });
+// B11 split: p01 read file by file, the first payslip's net pay corrected up by $100, then evaluate
+// (= correction_case() in selfhost/tests/test_pipeline_split.py).
+async function correctionCase() {
+  const ALL = ['identity', 'credit', 'references', 'income', 'employment', 'public'];
+  const documents = [], refused = [];
+  let fields = [];
+  for (const f of filesOf(path.join(FIX, 'personas', 'p01'))) {
+    const r = await RUN.readDocument(f, { consent: ALL });
+    if (r.refused) refused.push(r.refused); else { documents.push(r.document); fields = fields.concat(r.fields); }
+  }
+  const net = fields.find((x) => x.docId === 'payslip-1-2026-03-13' && x.name === 'net');
+  fields = RUN.correctField(fields, { docId: net.docId, name: 'net' }, net.value + 100);
+  return RUN.evaluate(documents, fields, { refused, now: '2026-04-15T12:00:00.000Z', header: { ref: 'fixture:p01' } });
 }
 
-module.exports = { FIX, GOLDENS, INDEX, filesOf, runAll };
+if (require.main === module) {
+  const job = process.argv.includes('--correction') ? correctionCase() : runAll();
+  job.then((out) => process.stdout.write(JSON.stringify(out)), (e) => { console.error(e); process.exit(1); });
+}
+
+module.exports = { FIX, GOLDENS, INDEX, filesOf, runAll, correctionCase };

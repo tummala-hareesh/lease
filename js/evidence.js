@@ -29,7 +29,7 @@ function evidenceFileModel(o){
     disclaimer:EVIDENCE_DISCLAIMER,
     completeness:{complete:e.complete, total:e.total, text:'Evidence: '+e.complete+' of '+e.total+' complete', missing:(e.missing||[]).slice(),
       toCollect:(r.completeness||[]).map(x=>({title:x.title, evidence:x.evidence||'', question:x.question||''}))},
-    signals:(r.signals||[]).map(x=>({ruleId:x.id, points:x.points, title:x.title, evidence:x.evidence||'', question:x.question||'', source:x.source||null})),
+    signals:(r.signals||[]).map(x=>({ruleId:x.id, points:x.points, title:x.title, evidence:x.evidence||'', question:x.question||'', source:x.source||null, ...(x.observe?{observe:true}:{}), ...(x.earlier?{earlierCheck:true}:{})})),
     rules:evRules(r,ids,ruleset),
     decision:{label:"Landlord's decision and reason", note:'Recorded by the landlord, in their own words. Not produced by LEASE.', text:String(dec.text||'').trim(), date:dec.date||''},
     footer:{auditHead:o.auditHead||null, auditEvents:o.auditEvents||0, note:'Audit log head (SHA-256). The log is tamper-evident, not tamper-proof.'}

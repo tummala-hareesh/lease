@@ -82,6 +82,18 @@ def _mrz_unread_reason(mrz: Field | None) -> str:
     return "The machine-readable zone is not in the passport (TD3) format."
 
 
+# B11 + spike 08 (docs/research/08-b6-spikes): OCR reads only about half of MRZ lines exactly, with any engine. Until
+# MRZ repair exists (alphabet A-Z0-9<, O/0 and I/1 by field position, check digits re-run), an MRZ from a photo or scan
+# is not checked: D-MRZ-01 and D-MRZ-02 abstain rather than fire on a misread (= js/pipeline/per-doc-signals.js).
+MRZ_OCR_REASON = ("Could not read the machine-readable zone reliably: it was read from a photo or scan (OCR). "
+                  "Ask to see the original ID.")
+
+
+def ocr_mrz(doc: Document, mrz: Field | None) -> bool:
+    return mrz is not None and isinstance(mrz.value, str) and (
+        doc.source in ("image", "pdf_scan") or str(mrz.extractor or "").startswith("ocr"))
+
+
 class MrzCheckDigitRule(Rule):
     """D-MRZ-01. Reads the Field named "mrz" (two lines joined by a newline) of a passport Document."""
 
@@ -95,6 +107,8 @@ class MrzCheckDigitRule(Rule):
         if not self.applies(doc):
             return None
         mrz = field(fields, doc.id, "mrz")
+        if ocr_mrz(doc, mrz):
+            return self.abstain(doc, MRZ_OCR_REASON)
         failed = td3_failed_digits(mrz.value.splitlines()) if mrz is not None and isinstance(mrz.value, str) \
             else None
         if failed is None:
@@ -164,6 +178,8 @@ class MrzPrintedPageRule(Rule):
         if not self.applies(doc):
             return None
         mrz = field(fields, doc.id, "mrz")
+        if ocr_mrz(doc, mrz):
+            return self.abstain(doc, MRZ_OCR_REASON)
         if mrz is None or not isinstance(mrz.value, str) or field(fields, doc.id, "mrzDocumentNumber") is None:
             return self.abstain(doc, _mrz_unread_reason(mrz))
         truncated = not mrz.value.split("\n")[0].endswith("<")

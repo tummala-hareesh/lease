@@ -81,14 +81,18 @@ function pdfFlags(bytes,meta,hasText){
 async function readOne(s,file){
   const bytes=new Uint8Array(await file.arrayBuffer());
   let sha=''; try{ const h=await crypto.subtle.digest('SHA-256',bytes); sha=[...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join(''); }catch(e){}
-  if((s.docs||[]).some(d=>d.sha256&&d.sha256===sha)){ toast('Already added: '+file.name); return; }
+  const dup=(s.docs||[]).find(d=>d.sha256&&d.sha256===sha);
+  if(dup){ // B11: a file read before the current rules, added again, is checked with them (nothing new is stored)
+    if(typeof pipelineReadDoc==='function'&&pipelineLegacyOnly(s).includes(dup)&&await pipelineReadDoc(s,dup,bytes,{})){ toast('Checked with the current rules: '+file.name); return; }
+    toast('Already added: '+file.name); return; }
   const isPdf=String.fromCharCode.apply(null,bytes.slice(0,5))==='%PDF-';
   const isImg=/^image\//.test(file.type)||/\.(png|jpe?g|jfif|webp|bmp|gif)$/i.test(file.name);
   if(/\.heic$/i.test(file.name)){ toast('HEIC photos are not supported. Save or export the photo as JPG or PNG and add it again.'); return; }
-  let lines=[], method='text', conf=null, auth=null, csvRows=null;
+  let lines=[], method='text', conf=null, auth=null, csvRows=null, pdfDoc=null, pdfInfo=null;
   if(isPdf){
     const lib=await ensurePdfJs(); const doc=await lib.getDocument({data:bytes.slice()}).promise; const meta={info:{}};
     try{ meta.info=(await doc.getMetadata()).info||{}; }catch(e){}
+    pdfDoc=doc; pdfInfo=meta.info;
     const per=[]; for(let p=1;p<=Math.min(doc.numPages,8);p++){ const page=await doc.getPage(p); const tc=await page.getTextContent(); per.push(itemsToLines(tc.items.map(i=>({str:i.str,x:i.transform[4],y:i.transform[5]})))); }
     lines=[].concat.apply([],per); const hasText=lines.join('').replace(/\s/g,'').length>=40;
     if(!hasText){
@@ -118,6 +122,7 @@ async function readOne(s,file){
   const d={id,fileName,size:file.size,sha256:sha,type,typeAuto,method,conf,ocrLabel,readAt:nowISO(),f:ex.f,notes:ex.notes,guess:ex.guess||{},over:{},auth,nameHit:null};
   (s.docs||(s.docs=[])).push(d); DOC_MEM[id]={text,lines,csvRows,file};
   logAudit({type:'document_admitted', ref:'screening:'+s.id, docType:type, sha256:sha||null});
+  if(typeof pipelineReadDoc==='function'){ setBusy('Checking '+file.name+' with the current rules...'); await pipelineReadDoc(s,d,bytes,{pdfDoc,info:pdfInfo,kind:ex.f&&ex.f.kind}); } // B11: stages 0-3
   if(type==='id'&&!s.applicant.name&&ex.f.name) s.applicant.name=ex.f.name;
   if(type==='credit'&&ex.f.score!=null&&(s.credit.score===''||s.credit.score==null)){
     s.credit.score=String(ex.f.score);
@@ -140,12 +145,18 @@ async function readDocFiles(files,hintType){
   DOC_ST.busy=true; render();
   window._docHint=hintType||null;
   for(const file of toAdd){ try{ setBusy('Reading '+file.name+'...'); await readOne(s,file); }catch(e){ console.error(e); toast('Could not read '+file.name+(/Could not load/.test(e.message)?' (OCR-P and OCR-T both unavailable — check your connection)':'')); } }
+  if(typeof pipelineEvaluate==='function'){ setBusy('Running the checks...'); await pipelineEvaluate(s); } // B11: stages 4-8
   window._docHint=null; DOC_ST.busy=false; auditSignalsRun(s); s.updatedAt=nowISO(); save(); render();
 }
 function onDocDrop(ev){ ev.preventDefault(); DOC_ST.docTab='all'; readDocFiles(ev.dataTransfer.files); }
-function removeDoc(id){ const s=cur(); if(!s) return; s.docs=(s.docs||[]).filter(d=>d.id!==id); delete DOC_MEM[id]; if(s.credit&&s.credit.autoFrom===id){ s.credit.score=''; s.credit.autoFrom=null; } s.updatedAt=nowISO(); save(); render(); }
-function reclassifyDoc(id,type){ const s=cur(); const d=(s.docs||[]).find(x=>x.id===id); const m=DOC_MEM[id]; if(!d) return; if(!m){ toast('Add the file again to change its type'); render(); return; }
-  d.type=type; const ex=extractDoc(type,m.lines,d.fileName,m.csvRows); d.f=ex.f; d.notes=ex.notes; d.guess=ex.guess||{}; d.over={}; refreshNameHits(s); s.updatedAt=nowISO(); save(); render(); }
+async function removeDoc(id){ const s=cur(); if(!s) return; s.docs=(s.docs||[]).filter(d=>d.id!==id); delete DOC_MEM[id]; if(s.credit&&s.credit.autoFrom===id){ s.credit.score=''; s.credit.autoFrom=null; }
+  if(s.pipeline&&typeof pipelineDrop==='function'){ pipelineDrop(s,id); await pipelineEvaluate(s); auditSignalsRun(s); } // B11: re-run without it
+  s.updatedAt=nowISO(); save(); render(); }
+async function reclassifyDoc(id,type){ const s=cur(); const d=(s.docs||[]).find(x=>x.id===id); const m=DOC_MEM[id]; if(!d) return; if(!m){ toast('Add the file again to change its type'); render(); return; }
+  d.type=type; const ex=extractDoc(type,m.lines,d.fileName,m.csvRows); d.f=ex.f; d.notes=ex.notes; d.guess=ex.guess||{}; d.over={}; refreshNameHits(s);
+  if(m.file&&typeof pipelineReadDoc==='function'){ // B11: the landlord's type wins over the classifier (ADR-002)
+    await pipelineReadDoc(s,d,new Uint8Array(await m.file.arrayBuffer()),{type:pipeV2Type(type,d.f&&d.f.kind)||undefined}); await pipelineEvaluate(s); auditSignalsRun(s); }
+  s.updatedAt=nowISO(); save(); render(); }
 
 /* ---------- field specs and confidence ---------- */
 /* Confidence is a number from 0 to 100 for each field and each document.
@@ -472,6 +483,7 @@ function docCardHtml(s,d){
     ${spec.length?`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px 14px;margin-top:8px">${fields}</div><div class="hint" style="margin-top:6px">* critical field. Percentages show how sure the reader is of each value. Type over a value to correct it; it is then flagged as an owner edit.</div>`:''}
     ${marksHtml(marks)}
     ${d.auth&&d.auth.flags.length?`<div class="hint">File check: ${d.auth.flags.map(x=>esc(x.title)).join('; ')}</div>`:''}
+    ${typeof pipelineDocHtml==='function'?pipelineDocHtml(s,d):''}
     `}
   </div>`;
 }

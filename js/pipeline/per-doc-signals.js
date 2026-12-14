@@ -78,6 +78,12 @@
     if (mrz.value == null) return 'The machine-readable zone could not be read yet (photo or scan: needs OCR).';
     return 'The machine-readable zone is not in the passport (TD3) format.';
   }
+  // B11 + spike 08 (docs/research/08-b6-spikes): OCR reads only about half of MRZ lines exactly, with any engine. Until
+  // MRZ repair exists, an MRZ from a photo or scan is not checked: D-MRZ-01/02 abstain rather than fire on a misread.
+  const MRZ_OCR_REASON = 'Could not read the machine-readable zone reliably: it was read from a photo or scan (OCR). ' +
+    'Ask to see the original ID.';
+  const ocrMrz = (doc, mrz) => !!mrz && typeof mrz.value === 'string' &&
+    (doc.source === 'image' || doc.source === 'pdf_scan' || String(mrz.extractor || '').startsWith('ocr'));
 
   const mrzCheckDigits = makeRule({
     ruleId: 'D-MRZ-01', ruleVersion: '2', points: 5, sourceLink: ICAO_9303, docTypes: ['passport'],
@@ -86,6 +92,7 @@
     evaluate(doc, fields) {
       if (!this.applies(doc)) return null;
       const mrz = field(fields, doc.id, 'mrz');
+      if (ocrMrz(doc, mrz)) return this.abstain(doc, MRZ_OCR_REASON);
       const failed = mrz && typeof mrz.value === 'string' ? td3FailedDigits(mrz.value.split(/\r?\n/)) : null;
       if (failed == null) return this.abstain(doc, mrzUnreadReason(mrz));
       if (!failed.length) return this.passed([evidence(doc.id, mrz, mrz.value)]);
@@ -131,6 +138,7 @@
     evaluate(doc, fields) {
       if (!this.applies(doc)) return null;
       const mrz = field(fields, doc.id, 'mrz');
+      if (ocrMrz(doc, mrz)) return this.abstain(doc, MRZ_OCR_REASON);
       if (!mrz || typeof mrz.value !== 'string' || !field(fields, doc.id, 'mrzDocumentNumber')) {
         return this.abstain(doc, mrzUnreadReason(mrz));
       }

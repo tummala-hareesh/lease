@@ -1,10 +1,13 @@
 """D-MRZ-01 (ADR-004) as a contract-level rule: Document + Fields in, one Signal out (fired|passed|abstained)."""
+import json
+from pathlib import Path
+
 from lease_pipeline.contract import Document, Field, Signal
 from lease_pipeline.rules import RULESET_VERSION
-from lease_pipeline.rules.mrz import MrzCheckDigitRule, mrz_check_ok, parse_td3
+from lease_pipeline.rules.mrz import MrzCheckDigitRule, MrzPrintedPageRule, mrz_check_ok, parse_td3
 
 ICAO = ["P<UTOERIKSSON<<ANNA<MARIA<<<<<<<<<<<<<<<<<<<", "L898902C36UTO7408122F1204159ZE184226B<<<<<10"]
-PASSPORT = Document(id="p1", type="passport", type_confidence=1.0, source="image", sha256="0" * 64, pages=1)
+PASSPORT = Document(id="p1", type="passport", type_confidence=1.0, source="pdf_text", sha256="0" * 64, pages=1)
 PAYSLIP = Document(id="s1", type="payslip", type_confidence=1.0, source="pdf_text", sha256="1" * 64, pages=1)
 
 
@@ -51,3 +54,25 @@ def test_abstains_when_unreadable_or_missing():
 
 def test_not_applicable_to_other_documents():
     assert MrzCheckDigitRule().evaluate(PAYSLIP, []) is None
+
+
+def test_ocr_read_mrz_abstains_never_fires():
+    """B11 + spike 08: OCR reads only about half of MRZ lines exactly. Until MRZ repair exists, an MRZ from a photo or
+    scan abstains (0 points) in D-MRZ-01 and D-MRZ-02; a text-PDF MRZ is still checked. Shared cases with
+    tests/pipeline-per-doc-signals.test.js (JS = Python)."""
+    c = json.loads((Path(__file__).resolve().parents[2] / "tests" / "parity" / "mrz-ocr-cases.json")
+                   .read_text(encoding="utf-8"))
+    rules = {"D-MRZ-01": MrzCheckDigitRule(), "D-MRZ-02": MrzPrintedPageRule()}
+    values = {**c["printed"], **c["mrzFields"], "mrz": c["mrzMisread"]}
+    for case in c["cases"]:
+        doc = Document(id="p1", type="passport", type_confidence=1.0, source=case["source"], sha256="0" * 64, pages=1)
+        fields = [Field(doc_id="p1", name=k, value=v, page=1, confidence=1.0,
+                        extractor=case["extractor"] if k.startswith("mrz") else "pdf_text@test")
+                  for k, v in values.items()]
+        for rule_id, status in case["expect"].items():
+            s = rules[rule_id].evaluate(doc, fields)
+            assert s.status == status, (case["name"], rule_id)
+            if status == "abstained":
+                assert s.points == 0 and s.assessability == "unassessable" and s.evidence[0].text == c["reason"]
+            else:
+                assert s.points > 0
