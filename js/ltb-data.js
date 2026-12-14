@@ -62,12 +62,21 @@ async function initLtbMeta(){ try{ LTB.meta=(await idbGet('ltbMeta'))||null; if(
 function normText(s){ return String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase(); }
 // LTB search ignores name suffixes so "John Smith Jr" is searched as John Smith (not surname "Jr"), and an order
 // for "John Smith Jr" matches applicant "John Smith". A suffix difference is flagged: it could be a relative (#23).
-const NAME_SUFFIXES=new Set(['jr','sr','ii','iii','iv']);
-function ltbNameTokens(x){ return nameTokens(x).map(t=>t.replace(/\.$/,'')).filter(t=>t&&!NAME_SUFFIXES.has(t)); }
-function nameSuffix(x){ const s=nameTokens(x).map(t=>t.replace(/\.$/,'')).filter(t=>NAME_SUFFIXES.has(t)); return s.length?s[s.length-1]:''; }
+// Spellings map to one canonical suffix. nameTokens drops digits, so ordinals (2nd, 3rd, 4th) become numerals first.
+// A suffix only counts after the first name, so a first name like "Junior" is kept.
+const NAME_SUFFIXES={jr:'jr',jnr:'jr',junior:'jr',sr:'sr',snr:'sr',senior:'sr',ii:'ii',iii:'iii',iv:'iv'};
+function splitNameSuffix(x){
+  const raw=String(x||'').replace(/\b2nd\b/gi,' ii ').replace(/\b3rd\b/gi,' iii ').replace(/\b4th\b/gi,' iv ');
+  const names=[], suf=[]; nameTokens(raw).forEach((t,i)=>{ if(i>0&&NAME_SUFFIXES[t]) suf.push(NAME_SUFFIXES[t]); else names.push(t); });
+  return {names, suffix:suf.length?suf[suf.length-1]:''};
+}
+function ltbNameTokens(x){ return splitNameSuffix(x).names; }
+function nameSuffix(x){ return splitNameSuffix(x).suffix; }
+// One label for the match column on screen, in the report and in the PDF, so the suffix caveat travels with it.
+function ltbMatchLabel(x){ return (x.addressMatch?'Name + address':'Name only')+(x.suffixNote?'. '+x.suffixNote:''); }
 function suffixNote(appName,orderName){
   const a=nameSuffix(appName), o=nameSuffix(orderName); if(a===o) return '';
-  const show=x=>x?(x.length<=2?x[0].toUpperCase()+x.slice(1):x.toUpperCase()):'none';
+  const show=x=>x?(/^[iv]+$/.test(x)?x.toUpperCase():x[0].toUpperCase()+x.slice(1)):'none';
   return 'Order says '+show(o)+', applicant '+show(a)+': could be a relative';
 }
 function addrParts(a){ const t=normText(a).replace(/[^a-z0-9\s]/g,' ').split(/\s+/).filter(Boolean); const num=t.find(x=>/^\d+[a-z]?$/.test(x)); const st=t.find(x=>/^[a-z]{3,}$/.test(x)&&!['unit','apt','suite','street','avenue','road','drive'].includes(x)); return {num,st,tokens:new Set(t)}; }

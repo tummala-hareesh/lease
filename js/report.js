@@ -43,7 +43,7 @@ function renderReport(el){
     </tbody></table></div>
     ${m.ltbAuto?`<h3 style="margin-top:18px">LTB open-data check</h3>
       <p><span class="chip ${m.ltbAuto.flagged?'c-concern':'c-clear'}">${m.ltbAuto.flagged?'Flagged':'No adverse match'}</span> <span class="hint">${esc(fmtDT(m.ltbAuto.ranAt))}</span></p><p>${esc(m.ltbAuto.summary)}</p>
-      ${m.ltbAuto.matches.length?`<div class="tablewrap"><table><thead><tr><th>File</th><th>Application</th><th>Date</th><th>Match</th></tr></thead><tbody>${m.ltbAuto.matches.slice(0,10).map(x=>`<tr><td>${esc(x.file)}</td><td>${esc(x.appType)}</td><td>${esc(x.date)}</td><td>${x.addressMatch?'Name + address':'Name only'}</td></tr>`).join('')}</tbody></table></div>`:''}
+      ${m.ltbAuto.matches.length?`<div class="tablewrap"><table><thead><tr><th>File</th><th>Application</th><th>Date</th><th>Match</th></tr></thead><tbody>${m.ltbAuto.matches.slice(0,10).map(x=>`<tr><td>${esc(x.file)}</td><td>${esc(x.appType)}</td><td>${esc(x.date)}</td><td>${esc(ltbMatchLabel(x))}</td></tr>`).join('')}</tbody></table></div>`:''}
       ${m.ltbAuto.flagged&&m.ltbRec?`<div class="note"><b>${m.ltbRec.title}</b><ol style="margin:4px 0 0;padding-left:18px">${m.ltbRec.steps.map(x=>`<li>${esc(x)}</li>`).join('')}</ol></div>`:''}`:''}
     ${(m.docCheck||m.sourceVerified.method||m.attestation.given)?`<h3 style="margin-top:18px">Credit report authenticity</h3>
       ${m.docCheck?`<p><span class="chip ${TIER_CLASS[m.docCheck.tier]}">${TIER_LABEL[m.docCheck.tier]}</span> <span class="hint">${esc(m.docCheck.fileName)} · SHA-256 ${esc((m.docCheck.sha256||'').slice(0,16))} · ${esc(fmtDT(m.docCheck.checkedAt))}</span></p>${findingsHtml(m.docCheck.findings.filter(x=>x.level!=='info'))}`:''}
@@ -144,7 +144,7 @@ function buildPdf(m, JsPDF){
   if(m.ltbAuto){
     section('LTB Open-Data Check','4');
     txt((m.ltbAuto.flagged?'Flagged: ':'No adverse match: ')+m.ltbAuto.summary,{size:9.5,bold:true,color:m.ltbAuto.flagged?COL.not_met:COL.met,gap:3});
-    m.ltbAuto.matches.slice(0,10).forEach(x=>txt('File '+x.file+' | '+x.appType+' | '+x.date+' | '+(x.addressMatch?'name + address':'name only'),{size:9}));
+    m.ltbAuto.matches.slice(0,10).forEach(x=>txt('File '+x.file+' | '+x.appType+' | '+x.date+' | '+ltbMatchLabel(x).replace(/^Name/,'name'),{size:9}));
     if(m.ltbAuto.flagged&&m.ltbRec){ txt(m.ltbRec.title+':',{size:9.5,bold:true}); m.ltbRec.steps.forEach(x=>txt('- '+x,{size:9})); }
   }
 
