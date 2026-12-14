@@ -10,6 +10,8 @@
 #   make bench-report   metrics over the fixtures (classify accuracy; extract+normalize field accuracy, JS = Python)
 #   make goldens        regenerate the golden evidence files (stage 8 snapshot + one per fixture folder); review the diff
 #   make goldens-check  fail if the committed golden evidence files are not what the pipeline produces
+#   make e2e            browser smoke test (Playwright, Chromium): the app served as static files, p01 uploaded end to
+#                       end, a tamper variant, data saved before B11. Skipped with a message if Chromium cannot start.
 
 UV       ?= uv
 NODE     ?= node
@@ -18,7 +20,7 @@ URL      ?= http://localhost:8000
 # After `uv sync`, call the venv directly (works even where a sandboxed uv cannot write to stdout).
 VENV_BIN := .venv/bin
 
-.PHONY: bench bench-report selfhost selfhost-down selfhost-smoke test schema fixtures fixtures-check goldens goldens-check
+.PHONY: bench bench-report selfhost selfhost-down selfhost-smoke test schema fixtures fixtures-check goldens goldens-check e2e
 
 bench:
 	cd selfhost && $(UV) sync && $(VENV_BIN)/pytest -q
@@ -62,3 +64,10 @@ goldens:
 
 goldens-check:
 	cd selfhost && $(UV) sync -q && $(VENV_BIN)/python -m lease_pipeline.goldens --check
+
+# npm ci needs the registry once; the Chromium install may fail offline: then the test skips and says so
+# (tests/e2e/global-setup.js). CI installs the browser in its own step and sets LEASE_E2E_REQUIRE_BROWSER=1.
+e2e:
+	cd tests/e2e && npm ci --no-audit --no-fund --omit=optional
+	cd tests/e2e && (npx playwright install chromium || echo "LEASE e2e: could not install Chromium; the browser smoke test will be skipped.")
+	cd tests/e2e && npx playwright test

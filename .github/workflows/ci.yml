@@ -1,4 +1,5 @@
-# LEASE CI (ADR-007 7e): browser-app tests, Python pipeline tests, schema freshness, self-host Docker smoke test.
+# LEASE CI (ADR-007 7e): browser-app tests, browser smoke test, Python pipeline tests, schema freshness, self-host
+# Docker smoke test.
 # Synthetic fixtures only; no secrets, no real documents.
 name: CI
 
@@ -20,6 +21,30 @@ jobs:
         with:
           node-version: '22'
       - run: node --test tests/*.test.js
+
+  e2e:
+    name: Browser smoke test (Playwright, Chromium)
+    runs-on: ubuntu-latest
+    env:
+      LEASE_E2E_REQUIRE_BROWSER: '1'  # here a browser that cannot start fails the job instead of skipping
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install the pinned test packages
+        run: cd tests/e2e && npm ci --no-audit --no-fund --omit=optional
+      - name: Install Chromium and its system libraries
+        run: cd tests/e2e && npx playwright install --with-deps chromium
+      - name: make e2e
+        run: make e2e
+      - name: Keep the trace of a failed run
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-test-results
+          path: tests/e2e/test-results/
+          retention-days: 7
 
   python:
     name: Pipeline tests (make bench) + schema check
