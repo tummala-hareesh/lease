@@ -48,10 +48,13 @@ async function exportAuditLog(){
 // Signals run: ruleset version and rule ids fired/passed/abstained. Logged when the result changes.
 function auditSignalsRun(s){
   let r; try{ r=riskOf(s); }catch(e){ return null; }
-  const x=evRules(r,RISK_RULE_IDS,RULESET_VERSION), ref='screening:'+s.id;
+  const x=r.v2?r.rules:evRules(r,RISK_RULE_IDS,RULESET_VERSION), ref='screening:'+s.id;
   const last=[...(data.auditLog||[])].reverse().find(e=>e.type==='signals_run'&&e.ref===ref);
-  if(last&&JSON.stringify([last.ruleset,last.fired,last.passed,last.abstained])===JSON.stringify([x.ruleset,x.fired,x.passed,x.abstained])) return null;
-  return logAudit({type:'signals_run', ref, ruleset:x.ruleset, fired:x.fired, passed:x.passed, abstained:x.abstained});
+  const stages=r.v2?r.stages:undefined; // B11: the v2 stage versions that ran (ADR-006 6a "stage run (version)")
+  if(last&&JSON.stringify([last.ruleset,last.fired,last.passed,last.abstained,last.stages])===JSON.stringify([x.ruleset,x.fired,x.passed,x.abstained,stages])) return null;
+  const ev={type:'signals_run', ref, ruleset:x.ruleset, fired:x.fired, passed:x.passed, abstained:x.abstained};
+  if(stages) ev.stages=stages;
+  return logAudit(ev);
 }
 // The landlord's decision (text or date) changed: the event says that a reason exists, never what it says.
 function setDecision(path,val){
@@ -126,10 +129,19 @@ function buildConsentPdf(m,J){
 }
 
 /* ---------- evidence file (6b) and applicant copy (6c) ---------- */
+// B11: a screening with a v2 evidence file exports it (version 2: documents, fields, comparisons, assessment, band
+// basis, versions, the run's own audit chain) with the sections every screen shows taken from the app: header,
+// completeness (the app's count), signals (v2 fired + earlier checks), rules line, the landlord's decision, footer.
 function evidenceModelFor(s,at){
-  return evidenceFileModel({ref:String(s.id).toUpperCase(), applicant:(s.applicant&&s.applicant.name)||'', unit:consentUnit(s),
-    policyVersion:s.policyVersion!=null?s.policyVersion:null, generatedAt:at||nowISO(), evaluation:evaluate(s), risk:riskOf(s),
+  const risk=riskOf(s);
+  const base=evidenceFileModel({ref:String(s.id).toUpperCase(), applicant:(s.applicant&&s.applicant.name)||'', unit:consentUnit(s),
+    policyVersion:s.policyVersion!=null?s.policyVersion:null, generatedAt:at||nowISO(), evaluation:evaluate(s), risk,
     decision:s.decision, auditHead:auditHead(data.auditLog), auditEvents:(data.auditLog||[]).length});
+  if(!risk.v2) return base;
+  const v2=pipelineEvidence(s), out={};
+  for(const k of Object.keys(v2)) out[k]=v2[k];
+  return Object.assign(out, {header:base.header, disclaimer:base.disclaimer, completeness:base.completeness, signals:base.signals,
+    rules:Object.assign({}, risk.rules, {line:risk.rules.line}), decision:base.decision, footer:base.footer});
 }
 async function logEvidenceExport(s,format){ logAudit({type:'evidence_exported', ref:'screening:'+s.id, format}); await sealAuditNow(); }
 function evidenceSlug(s){ return ((s.applicant&&s.applicant.name)||'applicant').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,''); }
@@ -164,9 +176,12 @@ function buildApplicantCopyPdf(m,J){
   return doc;
 }
 function evidenceSignalsHtml(ef){
-  const sig=ef.signals.map(x=>`<div class="r" style="align-items:flex-start"><div><div class="t">${esc(x.title)}</div>${x.evidence?`<div class="m">${esc(x.evidence)}</div>`:''}${x.source?`<div class="m">Source: ${x.source.url?`<a href="${esc(x.source.url)}" target="_blank" rel="noopener noreferrer">${esc(x.source.label)} ↗</a>`:esc(x.source.label)}</div>`:''}<div class="m"><b>Question:</b> ${esc(x.question)}</div></div></div>`).join('');
+  const tag=x=>x.earlierCheck?'earlier check':x.observe?'observe mode':'';
+  const sig=ef.signals.map(x=>`<div class="r" style="align-items:flex-start"><div><div class="t">${esc(x.title)}</div>${x.evidence?`<div class="m">${esc(x.evidence)}</div>`:''}${x.source?`<div class="m">Source: ${x.source.url?`<a href="${esc(x.source.url)}" target="_blank" rel="noopener noreferrer">${esc(x.source.label)} ↗</a>`:esc(x.source.label)}</div>`:''}<div class="m"><b>Question:</b> ${esc(x.question)}</div></div>${tag(x)?`<span class="badge">${tag(x)}</span>`:''}</div>`).join('');
+  const nObs=ef.signals.filter(x=>x.observe).length;
   const col=ef.completeness.toCollect.map(x=>`<div class="r" style="align-items:flex-start"><div><div class="t">${esc(x.title)}</div>${x.evidence?`<div class="m">${esc(x.evidence)}</div>`:''}<div class="m"><b>Question:</b> ${esc(x.question)}</div></div><span class="badge">to collect</span></div>`).join('');
   return `<h3 style="margin-top:18px">Signals to review</h3>
     ${sig?`<div class="rowlist">${sig}</div>`:'<p>No signal fired.</p>'}${col?`<p class="hint" style="margin:8px 0 4px">Still to collect:</p><div class="rowlist">${col}</div>`:''}
+    ${nObs?`<p class="hint" style="margin:8px 0 0">Signals marked "observe mode" come from new checks: they are listed for review but count 0 points until the check has passed LEASE's test documents.</p>`:''}
     <p class="hint" style="margin:8px 0 0">${esc(ef.rules.line)} Rules ${esc(ef.rules.ruleset)}.</p>`;
 }

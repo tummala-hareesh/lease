@@ -1,20 +1,23 @@
 /* ======================= UI: DOCUMENT RISK CARD ======================= */
 const RISK_LABEL={low:'Low risk', medium:'Medium risk', high:'High risk'}, RISK_CHIP={low:'c-clear', medium:'c-review', high:'c-concern'};
 function riskHelpers(s){ return {nameMatch, orgSame, today:todayISO(), sourceVerified:isSourceVerified(s)}; }
-function riskOf(s){ return assessRisk(s, riskHelpers(s)); }
+// B11: a screening with a v2 evidence file takes its document check from it (js/ui-pipeline.js pipelineRisk).
+function riskOf(s){ return (typeof hasPipeline==='function'&&hasPipeline(s))?pipelineRisk(s):assessRisk(s, riskHelpers(s)); }
 // For the retention minimal record: rule ids only, no evidence text (ADR-005 5h).
 function riskSignalIds(s){
   let r; try{ r=riskOf(s); }catch(e){ return {ruleset:RISK_VERSION, fired:[], passed:[]}; }
+  if(r.v2) return {ruleset:r.rules.ruleset, fired:r.rules.fired, passed:r.rules.passed};
   const fired=[...new Set(r.signals.map(x=>x.id))];
   return {ruleset:r.version, fired, passed:r.band==='none'?[]:RISK_RULE_IDS.filter(id=>!fired.includes(id))};
 }
 function riskCardHtml(s){
-  const r=riskOf(s); if(r.band==='none') return '';
+  const r=riskOf(s); if(r.v2) return pipelineCardHtml(s,r);
+  if(r.band==='none') return '';
   const todo=(r.completeness||[]).map(x=>`<div class="r" style="align-items:flex-start"><div><div class="t">${esc(x.title)}</div>${x.evidence?`<div class="m">${esc(x.evidence)}</div>`:''}</div><span class="badge">to collect</span></div>`).join('');
   const items=r.signals.map(x=>`<div class="r" style="align-items:flex-start"><div><div class="t">${esc(x.title)}</div>${x.evidence?`<div class="m">${esc(x.evidence)}</div>`:''}${x.source?`<div class="m">Source: ${x.source.url?`<a href="${esc(x.source.url)}" target="_blank" rel="noopener noreferrer">${esc(x.source.label)} ↗</a>`:esc(x.source.label)}</div>`:''}</div><span class="badge">${x.points} pt${x.points===1?'':'s'}</span></div>`).join('');
   return `<div class="panel" id="risk-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><div class="sec-no">Things to verify in the documents</div><span class="chip ${RISK_CHIP[r.band]}">${RISK_LABEL[r.band]} · ${r.score} pt${r.score===1?'':'s'}</span></div>
     <p class="hint" style="margin:6px 0 8px">${esc(r.summary)}</p>${items?`<div class="rowlist">${items}</div>`:''}${todo?`<p class="hint" style="margin:8px 0 4px">Still to collect (no points):</p><div class="rowlist">${todo}</div>`:''}
-    <p class="hint" style="margin:8px 0 0">Checked on this device with the same rules for every applicant (rules ${esc(r.version)}: under 3 points low, 3 to 7 medium, 8 or more high). Give the applicant a chance to explain before deciding.</p></div>`;
+    <p class="hint" style="margin:8px 0 0">Checked on this device with the same rules for every applicant (rules ${esc(r.version)}: under 3 points low, 3 to 7 medium, 8 or more high). Give the applicant a chance to explain before deciding.</p>${typeof legacyCheckNoteHtml==='function'?legacyCheckNoteHtml(s):''}</div>`;
 }
 
 /* ---------- realtor details + summary PDF ---------- */

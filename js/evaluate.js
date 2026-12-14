@@ -37,7 +37,7 @@ function evaluate(s){
   // Required documents from the unit policy (5d): one evidence item per type, complete once a document of that
   // type has been read. Older and unlinked screenings have no requiredDocs and keep the count above.
   if(Array.isArray(s.requiredDocs)){
-    const read=new Set((s.docs||[]).map(d=>d.type));
+    const read=new Set((s.docs||[]).map(d=>d.type).concat(typeof pipelineDocTypes==='function'?pipelineDocTypes(s):[])); // B11: either reader
     s.requiredDocs.forEach(t=>{ total++; if(read.has(t)) complete++; else missing.push('Document: '+((typeof DOC_TYPES!=='undefined'&&DOC_TYPES[t])||t)); });
   }
   DIMS.forEach(d=>{ if(st(d.key)==='concern') flags.push(d.name); });
