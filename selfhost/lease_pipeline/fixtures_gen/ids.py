@@ -164,10 +164,12 @@ def licence_card(p: Persona) -> Card:
     ymd = lambda d: d.strftime("%Y/%m/%d")  # noqa: E731
     px, fx = (24, 300) if not b else (760, 24)
     card.silhouette(px, 120, 220, 290)
-    name = f"{i.family_name.upper()}, {' '.join(x for x in (i.given_names, i.middle_names) if x).upper()}"
+    family = lic.surname or i.family_name
+    given = lic.given_names or " ".join(x for x in (i.given_names, i.middle_names) if x)
+    name = f"{family.upper()}, {given.upper()}"
     rows = [
         ("4d DL/NO" if not b else "Licence No. / N° de permis", lic.number, "licenceNumber", lic.number),
-        ("1,2 NAME / NOM" if not b else "Name / Nom", name, "name", i.legal_name),
+        ("1,2 NAME / NOM" if not b else "Name / Nom", name, "name", f"{given} {family}"),
         ("8 ADDRESS / ADRESSE", a.line1.upper(), "address", a.one_line()),
         ("", f"{a.city.upper()}, {a.province} {a.postal_code}", None, None),
         ("3 DOB / DDN" if not b else "Date of birth / Date de naissance", ymd(dob), "dateOfBirth", dob.isoformat()),

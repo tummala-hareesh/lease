@@ -149,11 +149,13 @@ def test_stage_6_plugs_in_through_its_run_signature(monkeypatch, p01_files):
                    assessability="assessable")
     seen = {}
 
-    def fake(docs, fields, comparisons):
+    def fake(docs, fields, comparisons, observe=frozenset()):
         seen["n"] = (len(docs), len(fields), len(comparisons))
+        seen["observe"] = observe
         return [fired]
     monkeypatch.setattr(cross_doc_signals, "run", fake)
-    ev = pipeline.run(p01_files, consent=ALL, now=NOW)
+    ev = pipeline.run(p01_files, consent=ALL, now=NOW, observe=())  # observe mode off: the fired signal counts
+    assert seen["observe"] == frozenset()
     assert seen["n"][0] == 12 and seen["n"][2] > 0
     assert [s["ruleId"] for s in ev["signals"]] == ["X-DATE-03"]
     assert ev["assessment"]["band"] == "medium" and ev["bandBasis"]["families"] == {"DATE": {"points": 5,
@@ -172,5 +174,5 @@ def test_goldens_are_current():
 def test_every_fixture_folder_has_a_golden():
     idx = json.loads(goldens.INDEX.read_text(encoding="utf-8"))
     bases = [f"{b.parent.name}/{b.name}" for b in goldens.bases()]
-    assert [r["base"] for r in idx["runs"]] == bases and len(bases) == 28
+    assert [r["base"] for r in idx["runs"]] == bases and len(bases) == 35  # 6 personas + 29 variants (B8b: +7)
     assert idx["policy"] == goldens.POLICY and idx["consent"] == list(ALL)

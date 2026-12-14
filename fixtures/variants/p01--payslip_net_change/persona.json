@@ -40,7 +40,9 @@
     "expiryDate": "2027-06-23",
     "heightCm": 165,
     "template": "dl-a",
-    "dateOfBirth": null
+    "dateOfBirth": null,
+    "surname": null,
+    "givenNames": null
   },
   "employers": [
     {
@@ -65,7 +67,10 @@
       "employmentType": "full-time, permanent",
       "bonuses": [],
       "payslipTemplate": "payslip-a",
-      "letterTemplate": "letter-a"
+      "letterTemplate": "letter-a",
+      "depositPayer": null,
+      "letterEmployer": null,
+      "letterSalary": null
     }
   ],
   "otherIncome": [],

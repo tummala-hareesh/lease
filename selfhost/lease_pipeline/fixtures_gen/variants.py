@@ -77,6 +77,25 @@ OPERATORS: dict[str, Operator] = {o.name: o for o in [
     Operator("pdf_created_before_content", "p02", "tamper", ("D-PDF-02",),
              "Latest bank statement PDF created on 20 March, eleven days before the end of the statement period "
              "it covers."),
+    Operator("second_id_name_change", "p01", "tamper", ("X-ID-01",),
+             "Driver's licence printed in another person's name (Chantal Marie Tremblay); licence number "
+             "re-derived from the printed surname so D-DL-01 stays consistent; date of birth unchanged."),
+    Operator("financial_name_change", "p04", "tamper", ("X-ID-04",),
+             "Bank statements printed for another account holder (Gerald Thornbury) than the person on the "
+             "passport and driver's licence."),
+    Operator("ytd_cpp_stall", "p05", "tamper", ("X-YTD-04",),
+             "Latest Orchard Lane payslip: year-to-date CPP left at the previous stub's amount and the difference "
+             "moved to year-to-date tax, so every total still adds up but YTD CPP no longer progresses."),
+    Operator("letter_salary_inflated", "p06", "tamper", ("X-INC-01",),
+             "Employment letter states $62,400.00 a year (+30%) while the monthly payslips pay $48,000.00 a year."),
+    Operator("letter_employer_change", "p02", "tamper", ("X-EMP-01",),
+             "Employment letter names another employer (Ashgrove Distribution Ltd.) than the payslips."),
+    Operator("deposit_payer_conflict", "p01", "tamper", ("X-PAY-02",),
+             "Payroll deposits on the bank statements come from Quillfeather Holdings Ltd., neither the employer "
+             "on the payslips nor a payroll provider; amounts unchanged."),
+    Operator("shared_font_subsets", "p06", "tamper", ("X-META-02",),
+             "Payslips and bank statements typeset with the same embedded TrueType subsets (one template), while "
+             "their files still name each issuer's own software."),
     # ---- tricky (legitimate)
     Operator("signed_pdf", "p01", "tricky", (),
              "Employment letter digitally signed (pyHanko, self-signed test certificate): the signature is an "
@@ -231,6 +250,14 @@ def apply(name: str) -> tuple[Persona, Options, dict]:
     elif name == "two_employers_cpp":
         spec.as_of = NOVEMBER
         spec.bank.months = ["2026-09", "2026-10"]
+    elif name == "financial_name_change":
+        spec.identity.name_on_financial_docs = "Gerald Thornbury"
+    elif name == "letter_salary_inflated":
+        spec.employers[0].letter_salary = round(spec.employers[0].annual_salary * 1.3, 2)
+    elif name == "letter_employer_change":
+        spec.employers[0].letter_employer = "Ashgrove Distribution Ltd."
+    elif name == "deposit_payer_conflict":
+        spec.employers[0].deposit_payer = "Quillfeather Holdings Ltd."
     elif name == "odsp_income":
         spec.employers = [Employer(
             legal_name="Pemberton Community Market Co-operative Inc.", trade_name="Pemberton Market",
@@ -253,6 +280,25 @@ def apply(name: str) -> tuple[Persona, Options, dict]:
         number = dlmod.ontario_dl_number(p.identity.family_name, dob, _rng(p, "dl"))
         p.drivers_licence = p.drivers_licence.model_copy(update={"date_of_birth": dob, "number": number})
         extra["printedDateOfBirth"] = dob.isoformat()
+    elif name == "second_id_name_change":
+        surname, given = "Tremblay", "Chantal Marie"
+        number = dlmod.ontario_dl_number(surname, p.identity.date_of_birth, _rng(p, "dl"))
+        p.drivers_licence = p.drivers_licence.model_copy(update={"surname": surname, "given_names": given,
+                                                                 "number": number})
+        extra["printedName"] = f"{given} {surname}"
+    elif name == "ytd_cpp_stall":
+        s = _last_rendered(p)
+        s.printed = {"ytd_cpp": round(s.ytd_cpp - s.cpp, 2), "ytd_tax": round(s.ytd_tax + s.cpp, 2)}
+        extra["ytdCppHeldBack"] = s.cpp
+    elif name == "shared_font_subsets":
+        fonts = {"Helvetica": "Vera", "Helvetica-Bold": "VeraBd"}
+
+        def typeset(doc_id: str, m: Meta) -> Meta:
+            if not doc_id.startswith(("payslip", "bank_statement")):
+                return m
+            return Meta(creator=m.creator, producer=m.producer, created=m.created, issuer=m.issuer, title=m.title,
+                        author=m.author, font_map=fonts)
+        opts.meta_hook = typeset
     elif name == "payslip_net_change":
         s = _last_rendered(p)
         s.printed = {"net": round(s.net + 150, 2)}

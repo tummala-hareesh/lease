@@ -18,6 +18,9 @@ NAME_RELATIONS = {
     ("Robert James MacPherson", "Bob MacPherson"): "compatible",    # nickname, middle name omitted
     ("Anjali Rao Venkataraman", "A. R. Venkataraman"): "compatible",  # initials
     ("Weilin Zhang", "Wei-Lin Zhang"): "equivalent",                  # hyphenated transliteration of one given name
+    # tamper variants: another person's name
+    ("Émilie Josée Bélanger", "Chantal Marie Tremblay"): "conflict",   # second_id_name_change (licence)
+    ("Robert James MacPherson", "Gerald Thornbury"): "conflict",       # financial_name_change
 }
 LEGAL_FORMS = ("Professional Corporation", "Inc.", "Ltd.", "Limited", "Corp.")
 ID_TYPES = ("passport", "drivers_licence")
@@ -35,7 +38,7 @@ def _employer_of(p: Persona, doc) -> str | None:
     if doc.type == "payslip":
         return p.employers[int(doc.id.split("-")[1]) - 1].legal_name
     if doc.type == "employment_letter":
-        return next(e.legal_name for e in p.employers if e.letter_template)
+        return next(e.letter_employer or e.legal_name for e in p.employers if e.letter_template)
     return None
 
 
@@ -48,6 +51,8 @@ def _without_form(name: str) -> str:
 
 def _payer_level(p: Persona, employer: str, statement) -> str:
     emps = {e.legal_name: e for e in p.employers}
+    if emps[employer].deposit_payer:
+        return "conflict"        # deposit_payer_conflict: the bank names another payer
     payroll = [t for t in statement.transactions if t.kind == "payroll"]
     direct = [t for t in payroll if t.employer == employer and not emps[employer].payroll_provider]
     if direct:
@@ -71,7 +76,12 @@ def comparisons(p: Persona, docs) -> list[Comparison]:
     def add(field, a, b, level):
         out.append(Comparison(field=field, doc_a=a.id, doc_b=b.id, level=level))
 
-    names = {d.id: p.identity.legal_name if d.type in ID_TYPES else p.identity.financial_name for d in prim}
+    def name(d):
+        dl = p.drivers_licence
+        if d.type == "drivers_licence" and dl and (dl.surname or dl.given_names):
+            return f"{dl.given_names or p.identity.given_names} {dl.surname or p.identity.family_name}"
+        return p.identity.legal_name if d.type in ID_TYPES else p.identity.financial_name
+    names = {d.id: name(d) for d in prim}
     for a, b in pairs(prim):
         add("name", a, b, _name_level(names[a.id], names[b.id]))
 

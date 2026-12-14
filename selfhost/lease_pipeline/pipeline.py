@@ -86,7 +86,7 @@ def run(files: Iterable[dict], *, consent: Iterable[str], policy: dict | None = 
     comparisons = resolve.run(docs, fields)  # stage 4
     obs = default_observe() if observe is None else frozenset(observe)
     signals = per_doc_signals.run(docs, fields, observe=obs)  # stage 5
-    signals += cross_doc_signals.run(docs, fields, comparisons)  # stage 6 (plugs in through this signature)
+    signals += cross_doc_signals.run(docs, fields, comparisons, observe=obs)  # stage 6
     evaluation = assess.evaluate(signals, docs=docs, fields=fields, policy=policy, as_of=now[:10], observe=obs)
     evidence = report.run(evaluation, documents=docs, fields=fields, comparisons=comparisons, refused=refused,
                           policy=policy, header=header, generated_at=now,

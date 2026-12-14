@@ -21,9 +21,9 @@ from ..contract import Document
 from ..pipeline_constants import (MAX_BYTES, MAX_PAGES, MAX_PDF_OBJECTS, MAX_PDF_STREAMS, MIN_TEXT_CHARS,
                                   PURPOSE_BY_TYPE, PURPOSE_LABELS, REFUSALS)
 
-STAGE_VERSION = "1.0.0"
+STAGE_VERSION = "1.1.0"  # 1.1.0 (B8b): pdfMeta.fontSubsets for X-META-02
 __all__ = ["STAGE_VERSION", "MAX_BYTES", "Refusal", "ConsentRefusal", "run", "try_run", "sniff", "consent_check",
-           "recheck_consent", "structure_counts", "pdf_date", "pdf_meta"]
+           "recheck_consent", "structure_counts", "pdf_date", "pdf_meta", "font_subsets"]
 
 _HEIF_BRANDS = {b"heic", b"heix", b"hevc", b"hevx", b"heim", b"heis", b"hevm", b"hevs", b"mif1", b"msf1"}
 _WS = re.compile(r"\s")
@@ -100,14 +100,28 @@ def pdf_date(raw: str | None) -> str | None:
     return f"{y}-{mo}-{d}T{h}:{mi}:{s}{tz}"
 
 
+_SUBSET = re.compile(rb"/BaseFont\s*/([A-Z]{6}\+[^\s/\[\]<>(){}%]+)")
+
+
+def font_subsets(content: bytes) -> str | None:
+    """Embedded subset font names ("ABCDEF+Arial-BoldMT"), sorted and space separated, from the raw bytes; None if
+    there are none. Font dictionaries inside compressed object streams are not seen (then: None, not a finding)."""
+    names = sorted({m.decode("latin-1") for m in _SUBSET.findall(content)})
+    return " ".join(names) or None
+
+
 def pdf_meta(info: dict, content: bytes) -> dict:
-    """pdfMeta basics, from the document info (as pdf.js getMetadata().info gives it) and the raw bytes."""
+    """pdfMeta basics, from the document info (as pdf.js getMetadata().info gives it) and the raw bytes.
+    `fontSubsets` only when the file embeds subset fonts (X-META-02)."""
     def s(k):
         v = info.get(k)
         return str(v) if v is not None else None
-    return {"producer": s("Producer"), "creator": s("Creator"), "creationDate": pdf_date(s("CreationDate")),
-            "modDate": pdf_date(s("ModDate")), "revisions": structure_counts(content)["revisions"],
-            "signed": b"/ByteRange" in content}
+    out = {"producer": s("Producer"), "creator": s("Creator"), "creationDate": pdf_date(s("CreationDate")),
+           "modDate": pdf_date(s("ModDate")), "revisions": structure_counts(content)["revisions"],
+           "signed": b"/ByteRange" in content}
+    if subsets := font_subsets(content):
+        out["fontSubsets"] = subsets
+    return out
 
 
 def _pdf_info(content: bytes) -> tuple[int, int, dict]:

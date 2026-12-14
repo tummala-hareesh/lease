@@ -1,0 +1,36 @@
+{
+  "persona": "p05",
+  "operator": "ytd_cpp_stall",
+  "kind": "tamper",
+  "description": "Latest Orchard Lane payslip: year-to-date CPP left at the previous stub's amount and the difference moved to year-to-date tax, so every total still adds up but YTD CPP no longer progresses.",
+  "expectedSignals": [
+    "X-YTD-04"
+  ],
+  "mustNotFire": [
+    "D-MRZ-01",
+    "D-MRZ-02",
+    "D-DL-01",
+    "D-DL-02",
+    "D-PAY-01",
+    "D-PAY-02",
+    "D-BANK-01",
+    "D-BANK-02",
+    "D-PDF-01",
+    "D-PDF-02",
+    "X-ID-01",
+    "X-ID-02",
+    "X-ID-04",
+    "X-PAY-01",
+    "X-PAY-02",
+    "X-YTD-01",
+    "X-INC-01",
+    "X-EMP-01",
+    "X-META-01",
+    "X-META-02",
+    "X-DATE-03"
+  ],
+  "changed": [
+    "payslip-1-2026-03-31"
+  ],
+  "ytdCppHeldBack": 169.82
+}

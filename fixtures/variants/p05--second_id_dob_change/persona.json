@@ -42,7 +42,9 @@
     "expiryDate": "2026-09-02",
     "heightCm": 160,
     "template": "dl-a",
-    "dateOfBirth": "1994-09-03"
+    "dateOfBirth": "1994-09-03",
+    "surname": null,
+    "givenNames": null
   },
   "employers": [
     {
@@ -67,7 +69,10 @@
       "employmentType": "full-time, permanent",
       "bonuses": [],
       "payslipTemplate": "payslip-a",
-      "letterTemplate": "letter-b"
+      "letterTemplate": "letter-b",
+      "depositPayer": null,
+      "letterEmployer": null,
+      "letterSalary": null
     },
     {
       "legalName": "Copperkettle Bakery Co-operative Inc.",
@@ -94,7 +99,10 @@
       "employmentType": "part-time, permanent",
       "bonuses": [],
       "payslipTemplate": "payslip-b",
-      "letterTemplate": null
+      "letterTemplate": null,
+      "depositPayer": null,
+      "letterEmployer": null,
+      "letterSalary": null
     }
   ],
   "otherIncome": [],

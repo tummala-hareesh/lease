@@ -6,8 +6,9 @@
 
 `text` is pypdf's extract_text() for the page (the same call the Python pipeline makes). `words` come from the
 text-show operators with bboxes [x0, top, x1, bottom] in PDF points, top-left origin (contract BBox); widths use the
-standard-14 font metrics bundled with reportlab, so they are approximate for embedded fonts and for horizontally
-scaled invisible text (scanned IDs). The JS tests feed `numPages`, `info` and page texts to the browser stages in
+standard-14 font metrics bundled with reportlab (and the Bitstream Vera TrueType fonts it ships, which the
+shared_font_subsets fixture embeds), so they are approximate for other embedded fonts and for horizontally scaled
+invisible text (scanned IDs). The JS tests feed `numPages`, `info` and page texts to the browser stages in
 place of pdf.js; Python reads the PDF itself. Both therefore classify the same text (B5 parity).
 """
 from __future__ import annotations
@@ -30,8 +31,28 @@ def _mul(a, b):
             a[4] * b[0] + a[5] * b[2] + b[4], a[4] * b[1] + a[5] * b[3] + b[5]]
 
 
+# Embedded TrueType faces whose metrics reportlab ships (subset prefix "ABCDEF+" stripped) -> reportlab font file.
+BUNDLED_TTF = {"BitstreamVeraSans-Roman": "Vera.ttf", "BitstreamVeraSans-Bold": "VeraBd.ttf"}
+
+
+def _bundled(font: str) -> str | None:
+    face = font.split("+", 1)[-1]
+    if face not in BUNDLED_TTF:
+        return None
+    from reportlab.pdfbase import pdfmetrics
+    if face not in pdfmetrics.getRegisteredFontNames():
+        import os
+
+        import reportlab
+        from reportlab.pdfbase.ttfonts import TTFont
+        pdfmetrics.registerFont(TTFont(face, os.path.join(os.path.dirname(reportlab.__file__), "fonts",
+                                                          BUNDLED_TTF[face])))
+    return face
+
+
 def _width(s: str, font: str, size: float) -> float:
-    if font in standardFonts:
+    font = _bundled(font) or font
+    if font in standardFonts or font in BUNDLED_TTF:
         try:
             return stringWidth(s, font, size)
         except Exception:  # pragma: no cover - glyph outside the font's encoding

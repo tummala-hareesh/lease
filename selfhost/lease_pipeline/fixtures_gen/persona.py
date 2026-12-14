@@ -79,6 +79,8 @@ class DriversLicence(Model):
     height_cm: int
     template: Literal["dl-a", "dl-b"]
     date_of_birth: date | None = None  # printed DOB when it differs from the identity (tamper variants only)
+    surname: str | None = None         # printed name when it differs from the identity (tamper variants only)
+    given_names: str | None = None
 
 
 class Bonus(Model):
@@ -104,11 +106,16 @@ class Employer(Model):
     bonuses: list[Bonus] = []
     payslip_template: Literal["payslip-a", "payslip-b"]
     letter_template: Literal["letter-a", "letter-b", "letter-word"] | None = None
+    # Tamper variants only: what a document prints instead of the truth.
+    deposit_payer: str | None = None    # payer named by the bank: neither the employer nor a payroll provider
+    letter_employer: str | None = None  # the letter names another employer than the payslips
+    letter_salary: float | None = None  # annual salary printed on the letter
 
     @property
     def payer(self) -> str:
         """What the bank prints as the payer of a payroll deposit."""
-        return (self.payroll_provider or self.legal_name).upper().replace(".", "").replace(",", "")
+        payer = self.deposit_payer or self.payroll_provider or self.legal_name
+        return payer.upper().replace(".", "").replace(",", "")
 
 
 class PayStub(Model):

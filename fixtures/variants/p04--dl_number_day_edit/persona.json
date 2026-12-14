@@ -42,7 +42,9 @@
     "expiryDate": "2027-01-30",
     "heightCm": 178,
     "template": "dl-a",
-    "dateOfBirth": null
+    "dateOfBirth": null,
+    "surname": null,
+    "givenNames": null
   },
   "employers": [],
   "otherIncome": [

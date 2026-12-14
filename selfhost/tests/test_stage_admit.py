@@ -24,7 +24,7 @@ PAYSLIP = (P01 / "payslip-1-2026-03-13.pdf").read_bytes()
 JPEG = (P01 / "passport-photo-blur.jpg").read_bytes()
 PNG = b"\x89PNG\r\n\x1a\n" + b"\0" * 32
 HEIC = b"\0\0\0\x18ftypheic\0\0\0\0mif1heic" + b"\0" * 16
-META_KEYS = ("creator", "creationDate", "modDate", "revisions", "signed")
+META_KEYS = ("creator", "creationDate", "modDate", "revisions", "signed", "fontSubsets")
 
 
 def refusal(content, **kw):
@@ -194,10 +194,24 @@ def test_every_fixture_document_admits_to_its_expected_document(base):
         if exp["pdfMeta"] is None:
             assert got["pdfMeta"] is None
         else:
-            assert {k: got["pdfMeta"][k] for k in META_KEYS} == {k: exp["pdfMeta"][k] for k in META_KEYS}, m["id"]
+            assert {k: got["pdfMeta"].get(k) for k in META_KEYS} == {k: exp["pdfMeta"].get(k) for k in META_KEYS}, \
+                m["id"]
             # the signer appends itself to the Producer (signed_pdf: "...; pyHanko 0.38.2"); the file is the truth
             assert got["pdfMeta"]["producer"].startswith(exp["pdfMeta"]["producer"]), m["id"]
 
 
 def test_stage_version_bumped():
-    assert admit.STAGE_VERSION == "1.0.0"
+    assert admit.STAGE_VERSION == "1.1.0"  # 1.1.0 (B8b): pdfMeta.fontSubsets
+
+
+def test_font_subsets_are_read_from_the_raw_bytes():
+    """X-META-02 input: embedded subset fonts (6 capitals + "+"), sorted, space separated; base-14 fonts are not
+    embedded and do not count; no subsets -> no key (the fixtures' standard fonts keep their pdfMeta unchanged)."""
+    raw = (b"%PDF-1.4\n1 0 obj << /Type /Font /BaseFont /QWERTY+ArialMT >> endobj\n"
+           b"2 0 obj << /Type /Font /BaseFont/ABCDEF+Arial-BoldMT /Subtype /TrueType >> endobj\n"
+           b"3 0 obj << /Type /Font /BaseFont /Helvetica >> endobj\n"
+           b"4 0 obj << /BaseFont /QWERTY+ArialMT >> endobj\n%%EOF\n")
+    assert admit.font_subsets(raw) == "ABCDEF+Arial-BoldMT QWERTY+ArialMT"
+    assert admit.font_subsets(PAYSLIP) is None
+    assert admit.pdf_meta({}, raw)["fontSubsets"] == "ABCDEF+Arial-BoldMT QWERTY+ArialMT"
+    assert "fontSubsets" not in admit.pdf_meta({}, PAYSLIP)

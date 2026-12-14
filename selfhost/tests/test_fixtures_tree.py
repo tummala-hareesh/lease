@@ -82,6 +82,8 @@ def test_six_personas_and_all_operators_present():
         "same_session_issuers", "overlapping_statements_balance", "remove_deposit",
         "passport_printed_number_edit", "dl_number_day_edit", "payslip_cpp_shift", "bank_row_amount_edit",
         "institution_number_mismatch", "pdf_created_before_content",
+        "second_id_name_change", "financial_name_change", "ytd_cpp_stall", "letter_salary_inflated",
+        "letter_employer_change", "deposit_payer_conflict", "shared_font_subsets",
         "signed_pdf", "word_print_letter", "adp_payer", "split_deposit", "bonus_stub", "odsp_income",
         "nickname_transliteration", "two_employers_cpp"}
 
@@ -522,6 +524,81 @@ def test_institution_number_mismatch_and_pdf_created_before_content():
     d = next(x for x in load(base / "expected" / "documents.json") if x["id"] == target)
     end = one(fields_of(base, target), "periodEnd")
     assert d["pdfMeta"]["creationDate"][:10] < end and d["pdfMeta"]["creationDate"] == d["pdfMeta"]["modDate"]
+
+
+
+# ---------- B8b cross-document tamper operators ----------
+
+
+def test_second_id_name_change_keeps_dl_number_and_dob_consistent():
+    base = variant("second_id_name_change")
+    fs = fields_of(base, "drivers_licence")
+    p = persona(load(base / "variant.json")["persona"])
+    assert one(fs, "name") == "Chantal Marie Tremblay" != p.identity.legal_name
+    number = one(fs, "licenceNumber")
+    assert dl.decode_ontario_dl(number)["initial"] == "T"
+    assert dl.decode_ontario_dl(number)["yy"] == p.identity.date_of_birth.strftime("%y")
+    assert one(fs, "dateOfBirth") == p.identity.date_of_birth.isoformat()
+    assert load(base / "variant.json")["changed"] == ["drivers_licence"] or \
+        set(load(base / "variant.json")["changed"]) == {"drivers_licence", "drivers_licence-photo-tilt",
+                                                        "drivers_licence-photo-blur"}
+
+
+def test_financial_name_change_only_touches_financial_documents():
+    base = variant("financial_name_change")
+    meta = load(base / "variant.json")
+    assert meta["changed"] and all(c.startswith("bank_statement") for c in meta["changed"])
+    for c in meta["changed"]:
+        assert one(fields_of(base, c), "accountHolder") == "Gerald Thornbury"
+
+
+def test_ytd_cpp_stall_keeps_every_total():
+    base = variant("ytd_cpp_stall")
+    (target,) = load(base / "variant.json")["changed"]
+    fs = fields_of(base, target)
+    assert round(one(fs, "gross") - one(fs, "totalDeductions"), 2) == one(fs, "net")
+    assert round(one(fs, "ytdGross") - one(fs, "ytdCpp") - one(fs, "ytdEi") - one(fs, "ytdTax"), 2) == one(fs,
+                                                                                                         "ytdNet")
+    emp = one(fs, "employer")
+    stubs = sorted((fields_of(base, d["id"]) for d in payslips(base) if one(fields_of(base, d["id"]), "employer")
+                    == emp), key=lambda f: one(f, "payDate"))
+    prev = stubs[stubs.index(fs) - 1]
+    assert one(prev, "ytdCpp") == one(fs, "ytdCpp") and one(fs, "cpp") > 0
+
+
+def test_letter_salary_inflated_and_letter_employer_change():
+    base = variant("letter_salary_inflated")
+    assert load(base / "variant.json")["changed"] == ["employment_letter"]
+    p = persona("p06")
+    assert one(fields_of(base, "employment_letter"), "annualSalary") == round(p.employers[0].annual_salary * 1.3, 2)
+    base = variant("letter_employer_change")
+    assert load(base / "variant.json")["changed"] == ["employment_letter"]
+    assert one(fields_of(base, "employment_letter"), "employer") == "Ashgrove Distribution Ltd."
+    assert {one(fields_of(base, d["id"]), "employer") for d in payslips(base)} == {persona("p02").employers[0]
+                                                                                   .legal_name}
+
+
+def test_deposit_payer_conflict_keeps_amounts():
+    base = variant("deposit_payer_conflict")
+    pv = Persona.model_validate(load(base / "persona.json"))
+    clean = persona("p01")
+    pay = lambda p: [(t.date, t.amount) for s in p.statements for t in s.transactions if t.kind == "payroll"]  # noqa
+    assert pay(pv) == pay(clean)
+    descs = {t.description for s in pv.statements for t in s.transactions if t.kind == "payroll"}
+    assert descs and all("QUILLFEATHER HOLDINGS" in d for d in descs)
+
+
+def test_shared_font_subsets_across_issuers_only():
+    base = variant("shared_font_subsets")
+    docs = {d["id"]: d for d in load(base / "expected" / "documents.json")}
+    subsets = {i: (d["pdfMeta"] or {}).get("fontSubsets") for i, d in docs.items() if d["source"] == "pdf_text"}
+    fin = [i for i in subsets if i.startswith(("payslip", "bank_statement"))]
+    assert fin and len({subsets[i] for i in fin}) == 1 and subsets[fin[0]].startswith("AAAAAA+")
+    assert len({docs[i]["pdfMeta"]["producer"] for i in fin}) == 2   # each issuer's own software
+    assert subsets["employment_letter"] is None and subsets["passport"] is None
+    for pid in PERSONAS:  # clean personas use the standard (non-embedded) fonts
+        for d in load(ROOT / "personas" / pid / "expected" / "documents.json"):
+            assert "fontSubsets" not in (d["pdfMeta"] or {})
 
 
 # ---------- tricky variants ----------

@@ -24,6 +24,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from ..contract import Document, Evidence, Field
+from ..stages.admit import font_subsets
 from . import catalogue, financial, ids, resolve_truth, textlayer
 from .pdfkit import Meta
 from .persona import Persona, seed_personas
@@ -86,8 +87,10 @@ class Options:
 
 def _pdf_doc(pdf, type_: str, template: str) -> Doc:
     data = pdf.finish()
-    return Doc(pdf.doc_id, type_, template, f"docs/{pdf.doc_id}.pdf", data, pdf.fields, pdf.page,
-               pdf.meta.pdf_meta(template=template))
+    meta = pdf.meta.pdf_meta(template=template)
+    if subsets := font_subsets(data):  # what stage 0 admit reads from the bytes (X-META-02)
+        meta["fontSubsets"] = subsets
+    return Doc(pdf.doc_id, type_, template, f"docs/{pdf.doc_id}.pdf", data, pdf.fields, pdf.page, meta)
 
 
 def render_docs(p: Persona, opts: Options | None = None) -> list[Doc]:

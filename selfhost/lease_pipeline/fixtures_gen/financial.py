@@ -218,20 +218,22 @@ def letter_meta(p: Persona, e: Employer, override: Meta | None = None) -> Meta:
     if override:
         return override
     created = datetime.combine(letter_date(p), time(10, 30))
+    issuer = e.letter_employer or e.legal_name
     if e.letter_template == "letter-word":
         return Meta(creator="Microsoft Word", producer="Microsoft: Print To PDF", created=created,
-                    issuer=e.legal_name, title="Employment letter")
+                    issuer=issuer, title="Employment letter")
     if e.letter_template == "letter-b":
         return Meta(creator="QuillDesk HR 6 (synthetic)", producer="QuillDesk HR 6 PDF (synthetic)",
-                    created=created, issuer=e.legal_name, title="Employment confirmation")
+                    created=created, issuer=issuer, title="Employment confirmation")
     return Meta(creator="Docuflow Letters 2.1 (synthetic)", producer="Docuflow Letters 2.1 (synthetic)",
-                created=created, issuer=e.legal_name, title="Employment letter")
+                created=created, issuer=issuer, title="Employment letter")
 
 
 def pay_sentence(e: Employer) -> tuple[str, str, float]:
     if e.annual_salary is not None:
-        return (f"The annual salary for this position is ${e.annual_salary:,.2f} per year, for "
-                f"{e.hours_per_week:g} hours per week.", "annualSalary", e.annual_salary)
+        salary = e.letter_salary or e.annual_salary
+        return (f"The annual salary for this position is ${salary:,.2f} per year, for "
+                f"{e.hours_per_week:g} hours per week.", "annualSalary", salary)
     return (f"The hourly rate for this position is ${e.hourly_rate:,.2f} per hour, for about "
             f"{e.hours_per_week:g} hours per week.", "hourlyRate", e.hourly_rate)
 
@@ -239,6 +241,7 @@ def pay_sentence(e: Employer) -> tuple[str, str, float]:
 def render_letter(p: Persona, e: Employer, doc_id: str, meta: Meta | None = None) -> Pdf:
     pdf = Pdf(doc_id, letter_meta(p, e, meta))
     t = e.letter_template
+    legal = e.letter_employer or e.legal_name
     serif = t == "letter-word"
     body = "Times-Roman" if serif else "Helvetica"
     bold = "Times-Bold" if serif else "Helvetica-Bold"
@@ -249,13 +252,13 @@ def render_letter(p: Persona, e: Employer, doc_id: str, meta: Meta | None = None
         pdf.text(54, 54, f"{e.address.one_line()} · {e.phone}", size=8.5)
         y = 120
     elif t == "letter-b":
-        pdf.text(558, 40, e.legal_name, font="Helvetica-Bold", size=11, align="right")
+        pdf.text(558, 40, legal, font="Helvetica-Bold", size=11, align="right")
         pdf.text(558, 56, e.address.one_line(), size=8.5, align="right")
         pdf.text(558, 68, e.phone, size=8.5, align="right")
         pdf.rule(54, 86, 558, 1.4, 0.3)
         y = 116
     else:  # a letter typed in a word processor and printed to PDF: no letterhead
-        pdf.text(72, 72, e.legal_name, font=bold, size=12)
+        pdf.text(72, 72, legal, font=bold, size=12)
         pdf.text(72, 88, e.address.one_line(), font=body, size=size)
         pdf.text(72, 104, e.phone, font=body, size=size)
         y = 140
@@ -266,14 +269,14 @@ def render_letter(p: Persona, e: Employer, doc_id: str, meta: Meta | None = None
     pdf.text(x, y, "To whom it may concern:", font=body, size=size)
     y += 26
     name = p.identity.financial_name
-    lines = [f"This letter confirms that {name} is employed by", f"{e.legal_name} as a {e.job_title}",
+    lines = [f"This letter confirms that {name} is employed by", f"{legal} as a {e.job_title}",
              f"on a {e.employment_type} basis since {long_date(e.start_date)}."]
     pay, pay_name, pay_value = pay_sentence(e)
     for s in lines:
         pdf.text(x, y, s, font=body, size=size)
         y += size * 1.5
     pdf.field("employee", name)
-    pdf.field("employer", e.legal_name)
+    pdf.field("employer", legal)
     pdf.field("jobTitle", e.job_title)
     pdf.field("employmentType", e.employment_type)
     pdf.field("startDate", e.start_date.isoformat())
@@ -290,6 +293,6 @@ def render_letter(p: Persona, e: Employer, doc_id: str, meta: Meta | None = None
     pdf.text(x, y, hr_name, font=bold, size=size)
     pdf.text(x, y + size * 1.4, hr_title, font=body, size=size)
     if t == "letter-a":
-        pdf.text(x, y + size * 2.8, e.legal_name, font=body, size=size)
+        pdf.text(x, y + size * 2.8, legal, font=body, size=size)
     footer(pdf, "employment letter")
     return pdf

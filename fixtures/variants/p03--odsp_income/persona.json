@@ -43,7 +43,9 @@
     "expiryDate": "2029-03-17",
     "heightCm": 170,
     "template": "dl-b",
-    "dateOfBirth": null
+    "dateOfBirth": null,
+    "surname": null,
+    "givenNames": null
   },
   "employers": [
     {
@@ -71,7 +73,10 @@
       "employmentType": "part-time, casual",
       "bonuses": [],
       "payslipTemplate": "payslip-a",
-      "letterTemplate": null
+      "letterTemplate": null,
+      "depositPayer": null,
+      "letterEmployer": null,
+      "letterSalary": null
     }
   ],
   "otherIncome": [

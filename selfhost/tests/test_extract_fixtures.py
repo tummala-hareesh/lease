@@ -136,6 +136,8 @@ def test_drivers_licence_fields_match_ground_truth(case):
     assert {f.extractor for f in got} == {"pdf_text/drivers_licence@0.1.0"}
     v = {f.name: f.value for f in got}
     # name split as well (surname first on the card), for D-DL-01 (surname initial) and X-ID-01
-    ident = json.loads((case.base / "persona.json").read_text())["identity"]
-    assert v["surname"].upper() == ident["familyName"].upper()
+    persona = json.loads((case.base / "persona.json").read_text())
+    # the card's own surname when a variant prints another one (p01--second_id_name_change), else the identity's
+    printed = (persona.get("driversLicence") or {}).get("surname") or persona["identity"]["familyName"]
+    assert v["surname"].upper() == printed.upper()
     assert v["licenceNumber"][0] == v["surname"][0].upper()

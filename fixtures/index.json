@@ -90,6 +90,34 @@
       "kind": "tamper"
     },
     {
+      "id": "p01--second_id_name_change",
+      "kind": "tamper"
+    },
+    {
+      "id": "p04--financial_name_change",
+      "kind": "tamper"
+    },
+    {
+      "id": "p05--ytd_cpp_stall",
+      "kind": "tamper"
+    },
+    {
+      "id": "p06--letter_salary_inflated",
+      "kind": "tamper"
+    },
+    {
+      "id": "p02--letter_employer_change",
+      "kind": "tamper"
+    },
+    {
+      "id": "p01--deposit_payer_conflict",
+      "kind": "tamper"
+    },
+    {
+      "id": "p06--shared_font_subsets",
+      "kind": "tamper"
+    },
+    {
       "id": "p01--signed_pdf",
       "kind": "tricky"
     },

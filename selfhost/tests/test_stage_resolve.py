@@ -171,14 +171,35 @@ def test_fixture_comparisons_match_ground_truth(base):
 
 @pytest.mark.parametrize("base", BASES, ids=[b.name for b in BASES])
 def test_no_false_conflicts(base):
+    """Personas and tricky variants: no conflict at all. A tamper variant: conflicts only in the field its
+    cross-document signal reads (B8b added the name, employer and payer tampers)."""
     variant = base / "variant.json"
     meta = json.loads(variant.read_text(encoding="utf-8")) if variant.exists() else {"kind": "persona"}
     conflicts = [c for c in expected(base) if c["level"] == "conflict"]
     if meta["kind"] == "tamper" and "X-ID-02" in meta["expectedSignals"]:
         assert conflicts == [{"field": "dateOfBirth", "docA": "passport", "docB": "drivers_licence",
                               "level": "conflict"}]
+    elif meta["kind"] == "tamper" and set(meta["expectedSignals"]) & set(CONFLICT_FIELD):
+        fields = {CONFLICT_FIELD[r] for r in meta["expectedSignals"] if r in CONFLICT_FIELD}
+        assert conflicts and {c["field"] for c in conflicts} == fields
     else:
         assert conflicts == []
+
+
+# Tamper signal -> the only Comparison field allowed to conflict in its variant.
+CONFLICT_FIELD = {"X-ID-01": "name", "X-ID-04": "name", "X-EMP-01": "employer", "X-PAY-02": "depositPayer"}
+
+
+def test_name_employer_and_payer_tampers_conflict_where_expected():
+    def conflicts(name):
+        base = next(b for b in BASES if b.name == name)
+        return {(c["field"], c["docA"], c["docB"]) for c in expected(base) if c["level"] == "conflict"}
+    assert ("name", "passport", "drivers_licence") in conflicts("p01--second_id_name_change")
+    assert not {c for c in conflicts("p01--second_id_name_change") if "passport" in c and "drivers_licence" not in c}
+    assert {c[2] for c in conflicts("p04--financial_name_change")} == {
+        "bank_statement-2026-01", "bank_statement-2026-02", "bank_statement-2026-03"}
+    assert {c[0] for c in conflicts("p02--letter_employer_change")} == {"employer"}
+    assert {c[0] for c in conflicts("p01--deposit_payer_conflict")} == {"depositPayer"}
 
 
 def _levels_for(base_name, field, doc_prefix):
