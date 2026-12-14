@@ -65,6 +65,9 @@ interface, with their own key and their own residency responsibility).
 
 - (a) **OCR:** PP-OCRv5 ONNX models on onnxruntime-web in the browser = same models as RapidOCR in Python (parity).
   Spike first (≈15 MB download, phone speed); tesseract.js stays as fallback. Replaces `@paddlejs-models/ocr`.
+  *Spike result (2026-12-14, research 08):* adopt. On photos CER 19 % vs tesseract 44 %, key fields 86 % vs 48 %;
+  browser = Python RapidOCR (text similarity 0.96). Cost 27.7 MB and ~20 s per photo on a phone-speed CPU, so
+  lazy-load it. OCR'd MRZ lines are exact only ~50 %: MRZ repair first, and D-MRZ-01/02 abstain on unrepaired OCR.
 - (b) **First release:** passport, Ontario DL, payslip, bank statement, employment letter.
 - (c) Photos/screenshots of bank statements, credit reports, NOAs → "unassessable for file checks: ask for the
   original PDF", never "suspicious".
@@ -77,8 +80,8 @@ no Docker). Both also exposed as VS Code tasks so they are a button in the edito
 
 ## ADR-004 — Signals catalogue v1
 **Per document:** D-MRZ-01 MRZ check digits incl. composite (5, H) · D-MRZ-02 MRZ ↔ printed page (4, H) ·
-D-DL-01 Ontario DL number ↔ surname initial + YY/DD, month excluded (4, H) · D-DL-02 DL barcode ↔ front, if the
-zxing-wasm spike works (5, H) · D-PAY-01 payslip arithmetic (3/line, cap 6, H) · D-PAY-02 CPP/EI rate by year incl.
+D-DL-01 Ontario DL number ↔ surname initial + YY/DD, month excluded (4, H) · D-DL-02 DL barcode ↔ front (zxing-wasm
+spike works: 30/35 photos with a rotation sweep, 0 misreads; research 08) (5, H) · D-PAY-01 payslip arithmetic (3/line, cap 6, H) · D-PAY-02 CPP/EI rate by year incl.
 2027 (1 each, M) · D-BANK-01 running balance (4, H) · D-BANK-02 institution/transit validity (2, M) ·
 D-PDF-01 edited after creation, signed PDFs exempt (5/2, M) · D-PDF-02 content date after PDF creation (3, H).
 

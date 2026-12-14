@@ -14,5 +14,6 @@ sourced). Shared brief: [CONTEXT.md](CONTEXT.md). Researched 2026-12-13; re-veri
 | 05 | Selling points to Ontario landlords | [summary](05-ontario-selling-points/summary.md) | [deep dive](05-ontario-selling-points/deep-dive.md) |
 | 06 | Ontario rental market size and scaling | [summary](06-ontario-market-size/summary.md) | [deep dive](06-ontario-market-size/deep-dive.md) |
 | 07 | FastAPI integration API for landlord software | [summary](07-fastapi-integration-api/summary.md) | [deep dive](07-fastapi-integration-api/deep-dive.md) · [reference service](07-fastapi-integration-api/reference-service/) |
+| 08 | B6 spikes: PP-OCRv5 in the browser, PDF417 (DL barcode) — measured 2026-12-14 | [summary](08-b6-spikes/summary.md) | [deep dive](08-b6-spikes/deep-dive.md) · code + results in `spikes/` |
 
 Not legal advice. Evidence quality varies by topic; each file states its confidence.

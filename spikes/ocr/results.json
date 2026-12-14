@@ -1,0 +1,5620 @@
+{
+ "generatedBy": "spikes/ocr/score.py",
+ "testSet": {
+  "docs": 47,
+  "byKind": {
+   "pdf_render": 11,
+   "digital_pdf_render": 14,
+   "photo": 22
+  },
+  "renderDpi": 150
+ },
+ "runs": {
+  "ppu-x1": {
+   "engine": "ppu",
+   "throttle": 1,
+   "threads": 1,
+   "crossOriginIsolated": false,
+   "initMs": 2588,
+   "engineDownloadBytes": 43027134,
+   "peakRendererMB": 728,
+   "summary": {
+    "all": {
+     "docs": 47,
+     "meanCER": 0.2409,
+     "meanCERFolded": 0.2226,
+     "keyFieldHitRate": 0.58,
+     "keyFieldHitRateFolded": 0.584,
+     "mrzLineExactRate": 0.333,
+     "medianMsPerPage": 5802,
+     "p90MsPerPage": 10912
+    },
+    "photo": {
+     "docs": 22,
+     "meanCER": 0.4216,
+     "meanCERFolded": 0.3876,
+     "keyFieldHitRate": 0.444,
+     "keyFieldHitRateFolded": 0.452,
+     "mrzLineExactRate": 0.25,
+     "medianMsPerPage": 3552,
+     "p90MsPerPage": 5251
+    },
+    "pdf_render": {
+     "docs": 11,
+     "meanCER": 0.1632,
+     "meanCERFolded": 0.1535,
+     "keyFieldHitRate": 0.661,
+     "keyFieldHitRateFolded": 0.661,
+     "mrzLineExactRate": 0.5,
+     "medianMsPerPage": 7244,
+     "p90MsPerPage": 7557
+    },
+    "digital_pdf_render": {
+     "docs": 14,
+     "meanCER": 0.018,
+     "meanCERFolded": 0.0174,
+     "keyFieldHitRate": 0.844,
+     "keyFieldHitRateFolded": 0.844,
+     "mrzLineExactRate": null,
+     "medianMsPerPage": 6888,
+     "p90MsPerPage": 12569
+    }
+   }
+  },
+  "ppv5-x1-t4": {
+   "engine": "ppv5",
+   "throttle": 1,
+   "threads": 4,
+   "crossOriginIsolated": true,
+   "initMs": 1363,
+   "engineDownloadBytes": 27654782,
+   "peakRendererMB": 658,
+   "summary": {
+    "all": {
+     "docs": 47,
+     "meanCER": 0.0938,
+     "meanCERFolded": 0.0763,
+     "keyFieldHitRate": 0.892,
+     "keyFieldHitRateFolded": 0.896,
+     "mrzLineExactRate": 0.472,
+     "medianMsPerPage": 4864,
+     "p90MsPerPage": 9258
+    },
+    "photo": {
+     "docs": 22,
+     "meanCER": 0.1921,
+     "meanCERFolded": 0.1549,
+     "keyFieldHitRate": 0.855,
+     "keyFieldHitRateFolded": 0.863,
+     "mrzLineExactRate": 0.458,
+     "medianMsPerPage": 3413,
+     "p90MsPerPage": 4221
+    },
+    "pdf_render": {
+     "docs": 11,
+     "meanCER": 0.0153,
+     "meanCERFolded": 0.0149,
+     "keyFieldHitRate": 0.887,
+     "keyFieldHitRateFolded": 0.887,
+     "mrzLineExactRate": 0.5,
+     "medianMsPerPage": 5754,
+     "p90MsPerPage": 6674
+    },
+    "digital_pdf_render": {
+     "docs": 14,
+     "meanCER": 0.001,
+     "meanCERFolded": 0.001,
+     "keyFieldHitRate": 1.0,
+     "keyFieldHitRateFolded": 1.0,
+     "mrzLineExactRate": null,
+     "medianMsPerPage": 6598,
+     "p90MsPerPage": 10538
+    }
+   }
+  },
+  "ppv5-x1": {
+   "engine": "ppv5",
+   "throttle": 1,
+   "threads": 1,
+   "crossOriginIsolated": false,
+   "initMs": 1559,
+   "engineDownloadBytes": 27654272,
+   "peakRendererMB": 617,
+   "summary": {
+    "all": {
+     "docs": 47,
+     "meanCER": 0.0938,
+     "meanCERFolded": 0.0763,
+     "keyFieldHitRate": 0.892,
+     "keyFieldHitRateFolded": 0.896,
+     "mrzLineExactRate": 0.472,
+     "medianMsPerPage": 7716,
+     "p90MsPerPage": 14686
+    },
+    "photo": {
+     "docs": 22,
+     "meanCER": 0.1921,
+     "meanCERFolded": 0.1549,
+     "keyFieldHitRate": 0.855,
+     "keyFieldHitRateFolded": 0.863,
+     "mrzLineExactRate": 0.458,
+     "medianMsPerPage": 5727,
+     "p90MsPerPage": 7663
+    },
+    "pdf_render": {
+     "docs": 11,
+     "meanCER": 0.0153,
+     "meanCERFolded": 0.0149,
+     "keyFieldHitRate": 0.887,
+     "keyFieldHitRateFolded": 0.887,
+     "mrzLineExactRate": 0.5,
+     "medianMsPerPage": 9673,
+     "p90MsPerPage": 14686
+    },
+    "digital_pdf_render": {
+     "docs": 14,
+     "meanCER": 0.001,
+     "meanCERFolded": 0.001,
+     "keyFieldHitRate": 1.0,
+     "keyFieldHitRateFolded": 1.0,
+     "mrzLineExactRate": null,
+     "medianMsPerPage": 12742,
+     "p90MsPerPage": 16929
+    }
+   }
+  },
+  "ppv5-x4": {
+   "engine": "ppv5",
+   "throttle": 4,
+   "threads": 1,
+   "crossOriginIsolated": false,
+   "initMs": 3922,
+   "engineDownloadBytes": 27654272,
+   "peakRendererMB": 583,
+   "summary": {
+    "all": {
+     "docs": 8,
+     "meanCER": 0.135,
+     "meanCERFolded": 0.1124,
+     "keyFieldHitRate": 0.897,
+     "keyFieldHitRateFolded": 0.897,
+     "mrzLineExactRate": 0.5,
+     "medianMsPerPage": 21778,
+     "p90MsPerPage": 27435
+    },
+    "photo": {
+     "docs": 6,
+     "meanCER": 0.1795,
+     "meanCERFolded": 0.1494,
+     "keyFieldHitRate": 0.879,
+     "keyFieldHitRateFolded": 0.879,
+     "mrzLineExactRate": 0.5,
+     "medianMsPerPage": 19457,
+     "p90MsPerPage": 23813
+    },
+    "digital_pdf_render": {
+     "docs": 2,
+     "meanCER": 0.0015,
+     "meanCERFolded": 0.0015,
+     "keyFieldHitRate": 1.0,
+     "keyFieldHitRateFolded": 1.0,
+     "mrzLineExactRate": null,
+     "medianMsPerPage": 31222,
+     "p90MsPerPage": 27435
+    }
+   }
+  },
+  "rapidocr-py": {
+   "engine": "rapidocr-py",
+   "throttle": null,
+   "threads": null,
+   "crossOriginIsolated": null,
+   "initMs": null,
+   "engineDownloadBytes": null,
+   "peakRendererMB": null,
+   "summary": {
+    "all": {
+     "docs": 47,
+     "meanCER": 0.0942,
+     "meanCERFolded": 0.0763,
+     "keyFieldHitRate": 0.896,
+     "keyFieldHitRateFolded": 0.896,
+     "mrzLineExactRate": 0.5,
+     "medianMsPerPage": 4977,
+     "p90MsPerPage": 10164
+    },
+    "photo": {
+     "docs": 22,
+     "meanCER": 0.1926,
+     "meanCERFolded": 0.1545,
+     "keyFieldHitRate": 0.863,
+     "keyFieldHitRateFolded": 0.863,
+     "mrzLineExactRate": 0.5,
+     "medianMsPerPage": 3252,
+     "p90MsPerPage": 4087
+    },
+    "pdf_render": {
+     "docs": 11,
+     "meanCER": 0.0161,
+     "meanCERFolded": 0.0158,
+     "keyFieldHitRate": 0.887,
+     "keyFieldHitRateFolded": 0.887,
+     "mrzLineExactRate": 0.5,
+     "medianMsPerPage": 5478,
+     "p90MsPerPage": 7962
+    },
+    "digital_pdf_render": {
+     "docs": 14,
+     "meanCER": 0.001,
+     "meanCERFolded": 0.001,
+     "keyFieldHitRate": 1.0,
+     "keyFieldHitRateFolded": 1.0,
+     "mrzLineExactRate": null,
+     "medianMsPerPage": 8486,
+     "p90MsPerPage": 11016
+    }
+   }
+  },
+  "tesseract-x1": {
+   "engine": "tesseract",
+   "throttle": 1,
+   "threads": 1,
+   "crossOriginIsolated": false,
+   "initMs": 37769,
+   "engineDownloadBytes": 9343,
+   "peakRendererMB": 319,
+   "summary": {
+    "all": {
+     "docs": 47,
+     "meanCER": 0.2136,
+     "meanCERFolded": 0.1873,
+     "keyFieldHitRate": 0.662,
+     "keyFieldHitRateFolded": 0.697,
+     "mrzLineExactRate": 0.417,
+     "medianMsPerPage": 1409,
+     "p90MsPerPage": 2319
+    },
+    "photo": {
+     "docs": 22,
+     "meanCER": 0.435,
+     "meanCERFolded": 0.3851,
+     "keyFieldHitRate": 0.484,
+     "keyFieldHitRateFolded": 0.508,
+     "mrzLineExactRate": 0.333,
+     "medianMsPerPage": 1124,
+     "p90MsPerPage": 1352
+    },
+    "pdf_render": {
+     "docs": 11,
+     "meanCER": 0.0385,
+     "meanCERFolded": 0.0259,
+     "keyFieldHitRate": 0.839,
+     "keyFieldHitRateFolded": 0.903,
+     "mrzLineExactRate": 0.583,
+     "medianMsPerPage": 1573,
+     "p90MsPerPage": 1657
+    },
+    "digital_pdf_render": {
+     "docs": 14,
+     "meanCER": 0.0033,
+     "meanCERFolded": 0.0032,
+     "keyFieldHitRate": 0.911,
+     "keyFieldHitRateFolded": 0.933,
+     "mrzLineExactRate": null,
+     "medianMsPerPage": 1606,
+     "p90MsPerPage": 2593
+    }
+   }
+  },
+  "tesseract-x4": {
+   "engine": "tesseract",
+   "throttle": 4,
+   "threads": 1,
+   "crossOriginIsolated": false,
+   "initMs": 11365,
+   "engineDownloadBytes": 9337,
+   "peakRendererMB": 294,
+   "summary": {
+    "all": {
+     "docs": 8,
+     "meanCER": 0.3416,
+     "meanCERFolded": 0.3099,
+     "keyFieldHitRate": 0.487,
+     "keyFieldHitRateFolded": 0.538,
+     "mrzLineExactRate": 0.167,
+     "medianMsPerPage": 1827,
+     "p90MsPerPage": 2042
+    },
+    "photo": {
+     "docs": 6,
+     "meanCER": 0.4541,
+     "meanCERFolded": 0.4119,
+     "keyFieldHitRate": 0.394,
+     "keyFieldHitRateFolded": 0.455,
+     "mrzLineExactRate": 0.167,
+     "medianMsPerPage": 1586,
+     "p90MsPerPage": 2042
+    },
+    "digital_pdf_render": {
+     "docs": 2,
+     "meanCER": 0.0039,
+     "meanCERFolded": 0.0039,
+     "keyFieldHitRate": 1.0,
+     "keyFieldHitRateFolded": 1.0,
+     "mrzLineExactRate": null,
+     "medianMsPerPage": 1834,
+     "p90MsPerPage": 1740
+    }
+   }
+  }
+ },
+ "parityPythonVsBrowser": {
+  "ppv5-x1": {
+   "docs": 47,
+   "meanTextSimilarity": 0.9632,
+   "minTextSimilarity": 0.6411,
+   "meanIdenticalLineJaccard": 0.904,
+   "meanAbsCERDiff": 0.0043,
+   "maxAbsCERDiff": 0.0542
+  },
+  "ppv5-x4": {
+   "docs": 8,
+   "meanTextSimilarity": 0.9477,
+   "minTextSimilarity": 0.768,
+   "meanIdenticalLineJaccard": 0.886,
+   "meanAbsCERDiff": 0.0094,
+   "maxAbsCERDiff": 0.0542
+  },
+  "ppv5-x1-t4": {
+   "docs": 47,
+   "meanTextSimilarity": 0.9632,
+   "minTextSimilarity": 0.6411,
+   "meanIdenticalLineJaccard": 0.904,
+   "meanAbsCERDiff": 0.0043,
+   "maxAbsCERDiff": 0.0542
+  }
+ },
+ "perDoc": {
+  "ppu-x1": [
+   {
+    "id": "p01/passport-photo-tilt",
+    "ms": 5802,
+    "cer": 0.7621832358674464,
+    "cerFolded": 0.7115009746588694,
+    "keyFieldHits": {
+     "docNumber": false,
+     "surname": false,
+     "givenNames": false,
+     "dob": false,
+     "expiry": false,
+     "mrz1": false,
+     "mrz2": false
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": false,
+     "surname": false,
+     "givenNames": false,
+     "dob": false,
+     "expiry": false,
+     "mrz1": false,
+     "mrz2": false
+    },
+    "nLines": 1
+   },
+   {
+    "id": "p01/passport-photo-blur",
+    "ms": 5680,
+    "cer": 0.3313840155945419,
+    "cerFolded": 0.3157894736842105,
+    "keyFieldHits": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": false,
+     "dob": true,
+     "expiry": false,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": false,
+     "dob": true,
+     "expiry": false,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "nLines": 13
+   },
+   {
+    "id": "p01/passport-pdf",
+    "ms": 7557,
+    "cer": 0.20272904483430798,
+    "cerFolded": 0.19883040935672514,
+    "keyFieldHits": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": false,
+     "dob": true,
+     "expiry": false,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": false,
+     "dob": true,
+     "expiry": false,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "nLines": 14
+   },
+   {
+    "id": "p01/drivers_licence-photo-tilt",
+    "ms": 3324,
+    "cer": 0.5694915254237288,
+    "cerFolded": 0.5559322033898305,
+    "keyFieldHits": {
+     "docNumber": false,
+     "name": false,
+     "dob": false,
+     "expiry": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": false,
+     "name": false,
+     "dob": false,
+     "expiry": true
+    },
+    "nLines": 4
+   },
+   {
+    "id": "p01/drivers_licence-photo-blur",
+    "ms": 4499,
+    "cer": 0.23728813559322035,
+    "cerFolded": 0.22033898305084745,
+    "keyFieldHits": {
+     "docNumber": true,
+     "name": false,
+     "dob": false,
+     "expiry": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "name": true,
+     "dob": false,
+     "expiry": true
+    },
+    "nLines": 10
+   },
+   {
+    "id": "p01/drivers_licence-pdf",
+    "ms": 5396,
+    "cer": 0.12203389830508475,
+    "cerFolded": 0.12203389830508475,
+    "keyFieldHits": {
+     "docNumber": true,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "nLines": 13
+   },
+   {
+    "id": "p01/payslip-1-2026-03-13",
+    "ms": 6451,
+    "cer": 0.005934718100890208,
+    "cerFolded": 0.005934718100890208,
+    "keyFieldHits": {
+     "employee": true,
+     "net": true,
+     "gross": true,
+     "payDate": true
+    },
+    "keyFieldHitsFolded": {
+     "employee": true,
+     "net": true,
+     "gross": true,
+     "payDate": true
+    },
+    "nLines": 19
+   },
+   {
+    "id": "p01/employment_letter",
+    "ms": 6586,
+    "cer": 0.04700162074554295,
+    "cerFolded": 0.04538087520259319,
+    "keyFieldHits": {
+     "employee": false,
+     "employer": false,
+     "salary": true
+    },
+    "keyFieldHitsFolded": {
+     "employee": false,
+     "employer": false,
+     "salary": true
+    },
+    "nLines": 13
+   },
+   {
+    "id": "p01/bank_statement-2026-01",
+    "ms": 13410,
+    "cer": 0.0008045052292839903,
+    "cerFolded": 0.0008045052292839903,
+    "keyFieldHits": {
+     "accountHolder": true,
+     "closing": true,
+     "opening": true
+    },
+    "keyFieldHitsFolded": {
+     "accountHolder": true,
+     "closing": true,
+     "opening": true
+    },
+    "nLines": 25
+   },
+   {
+    "id": "p02/passport-photo-tilt",
+    "ms": 2796,
+    "cer": 0.4758220502901354,
+    "cerFolded": 0.42940038684719534,
+    "keyFieldHits": {
+     "docNumber": false,
+     "surname": false,
+     "givenNames": true,
+     "dob": false,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": false
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": false,
+     "surname": false,
+     "givenNames": true,
+     "dob": false,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": false
+    },
+    "nLines": 9
+   },
+   {
+    "id": "p02/passport-photo-blur",
+    "ms": 3559,
+    "cer": 0.43907156673114117,
+    "cerFolded": 0.3230174081237911,
+    "keyFieldHits": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": false,
+     "dob": true,
+     "expiry": false,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": false,
+     "dob": true,
+     "expiry": false,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "nLines": 10
+   },
+   {
+    "id": "p02/passport-pdf",
+    "ms": 7717,
+    "cer": 0.1644100580270793,
+    "cerFolded": 0.16054158607350097,
+    "keyFieldHits": {
+     "docNumber": true,
+     "surname": false,
+     "givenNames": false,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "surname": false,
+     "givenNames": false,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "nLines": 17
+   },
+   {
+    "id": "p02/drivers_licence-photo-tilt",
+    "ms": 3546,
+    "cer": 0.1906158357771261,
+    "cerFolded": 0.16129032258064516,
+    "keyFieldHits": {
+     "docNumber": false,
+     "name": false,
+     "dob": true,
+     "expiry": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": false,
+     "name": false,
+     "dob": true,
+     "expiry": true
+    },
+    "nLines": 14
+   },
+   {
+    "id": "p02/drivers_licence-photo-blur",
+    "ms": 3535,
+    "cer": 0.2873900293255132,
+    "cerFolded": 0.23460410557184752,
+    "keyFieldHits": {
+     "docNumber": false,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": false,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "nLines": 12
+   },
+   {
+    "id": "p02/drivers_licence-pdf",
+    "ms": 6030,
+    "cer": 0.26099706744868034,
+    "cerFolded": 0.2316715542521994,
+    "keyFieldHits": {
+     "docNumber": false,
+     "name": false,
+     "dob": true,
+     "expiry": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": false,
+     "name": false,
+     "dob": true,
+     "expiry": true
+    },
+    "nLines": 9
+   },
+   {
+    "id": "p02/payslip-1-2026-03-20",
+    "ms": 6694,
+    "cer": 0.007518796992481203,
+    "cerFolded": 0.007518796992481203,
+    "keyFieldHits": {
+     "employee": true,
+     "net": true,
+     "gross": true,
+     "payDate": true
+    },
+    "keyFieldHitsFolded": {
+     "employee": true,
+     "net": true,
+     "gross": true,
+     "payDate": true
+    },
+    "nLines": 20
+   },
+   {
+    "id": "p02/employment_letter",
+    "ms": 6765,
+    "cer": 0.009966777408637873,
+    "cerFolded": 0.009966777408637873,
+    "keyFieldHits": {
+     "employee": true,
+     "employer": true
+    },
+    "keyFieldHitsFolded": {
+     "employee": true,
+     "employer": true
+    },
+    "nLines": 14
+   },
+   {
+    "id": "p02/bank_statement-2026-02",
+    "ms": 12569,
+    "cer": 0.006802721088435374,
+    "cerFolded": 0.006802721088435374,
+    "keyFieldHits": {
+     "accountHolder": true,
+     "closing": true,
+     "opening": true
+    },
+    "keyFieldHitsFolded": {
+     "accountHolder": true,
+     "closing": true,
+     "opening": true
+    },
+    "nLines": 25
+   },
+   {
+    "id": "p03/passport-photo-tilt",
+    "ms": 4390,
+    "cer": 0.22023809523809523,
+    "cerFolded": 0.22023809523809523,
+    "keyFieldHits": {
+     "docNumber": true,
+     "surname": false,
+     "givenNames": true,
+     "dob": true,
+     "expiry": false,
+     "mrz1": false,
+     "mrz2": false
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "surname": false,
+     "givenNames": true,
+     "dob": true,
+     "expiry": false,
+     "mrz1": false,
+     "mrz2": false
+    },
+    "nLines": 14
+   },
+   {
+    "id": "p03/passport-photo-blur",
+    "ms": 3745,
+    "cer": 0.4365079365079365,
+    "cerFolded": 0.3611111111111111,
+    "keyFieldHits": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "nLines": 11
+   },
+   {
+    "id": "p03/passport-pdf",
+    "ms": 7403,
+    "cer": 0.1765873015873016,
+    "cerFolded": 0.1626984126984127,
+    "keyFieldHits": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": false,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": false,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "nLines": 16
+   },
+   {
+    "id": "p03/drivers_licence-photo-tilt",
+    "ms": 3757,
+    "cer": 0.3619631901840491,
+    "cerFolded": 0.32515337423312884,
+    "keyFieldHits": {
+     "docNumber": false,
+     "name": false,
+     "dob": true,
+     "expiry": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": false,
+     "name": false,
+     "dob": true,
+     "expiry": true
+    },
+    "nLines": 7
+   },
+   {
+    "id": "p03/drivers_licence-photo-blur",
+    "ms": 2873,
+    "cer": 0.3282208588957055,
+    "cerFolded": 0.27300613496932513,
+    "keyFieldHits": {
+     "docNumber": false,
+     "name": false,
+     "dob": true,
+     "expiry": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": false,
+     "name": false,
+     "dob": true,
+     "expiry": true
+    },
+    "nLines": 10
+   },
+   {
+    "id": "p03/drivers_licence-pdf",
+    "ms": 5914,
+    "cer": 0.26380368098159507,
+    "cerFolded": 0.2331288343558282,
+    "keyFieldHits": {
+     "docNumber": false,
+     "name": false,
+     "dob": true,
+     "expiry": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": false,
+     "name": false,
+     "dob": true,
+     "expiry": true
+    },
+    "nLines": 9
+   },
+   {
+    "id": "p03/bank_statement-2026-01",
+    "ms": 10912,
+    "cer": 0.011964107676969093,
+    "cerFolded": 0.010967098703888335,
+    "keyFieldHits": {
+     "accountHolder": true,
+     "closing": true,
+     "opening": false
+    },
+    "keyFieldHitsFolded": {
+     "accountHolder": true,
+     "closing": true,
+     "opening": false
+    },
+    "nLines": 22
+   },
+   {
+    "id": "p04/passport-photo-tilt",
+    "ms": 4890,
+    "cer": 0.5922330097087378,
+    "cerFolded": 0.5533980582524272,
+    "keyFieldHits": {
+     "docNumber": false,
+     "surname": false,
+     "givenNames": false,
+     "dob": false,
+     "expiry": false,
+     "mrz1": false,
+     "mrz2": false
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": false,
+     "surname": false,
+     "givenNames": false,
+     "dob": false,
+     "expiry": false,
+     "mrz1": false,
+     "mrz2": false
+    },
+    "nLines": 5
+   },
+   {
+    "id": "p04/passport-photo-blur",
+    "ms": 5526,
+    "cer": 0.29320388349514565,
+    "cerFolded": 0.27766990291262134,
+    "keyFieldHits": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": false,
+     "mrz1": true,
+     "mrz2": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": false,
+     "mrz1": true,
+     "mrz2": true
+    },
+    "nLines": 13
+   },
+   {
+    "id": "p04/passport-pdf",
+    "ms": 7294,
+    "cer": 0.16893203883495145,
+    "cerFolded": 0.15728155339805824,
+    "keyFieldHits": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": false,
+     "dob": false,
+     "expiry": true,
+     "mrz1": true,
+     "mrz2": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": false,
+     "dob": false,
+     "expiry": true,
+     "mrz1": true,
+     "mrz2": true
+    },
+    "nLines": 11
+   },
+   {
+    "id": "p04/drivers_licence-photo-tilt",
+    "ms": 3013,
+    "cer": 0.20205479452054795,
+    "cerFolded": 0.20205479452054795,
+    "keyFieldHits": {
+     "docNumber": true,
+     "name": false,
+     "dob": true,
+     "expiry": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "name": false,
+     "dob": true,
+     "expiry": true
+    },
+    "nLines": 10
+   },
+   {
+    "id": "p04/drivers_licence-photo-blur",
+    "ms": 3416,
+    "cer": 0.4246575342465753,
+    "cerFolded": 0.4212328767123288,
+    "keyFieldHits": {
+     "docNumber": false,
+     "name": false,
+     "dob": true,
+     "expiry": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": false,
+     "name": false,
+     "dob": true,
+     "expiry": true
+    },
+    "nLines": 4
+   },
+   {
+    "id": "p04/drivers_licence-pdf",
+    "ms": 5984,
+    "cer": 0.07191780821917808,
+    "cerFolded": 0.07191780821917808,
+    "keyFieldHits": {
+     "docNumber": true,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "nLines": 14
+   },
+   {
+    "id": "p04/bank_statement-2026-01",
+    "ms": 12246,
+    "cer": 0.0035460992907801418,
+    "cerFolded": 0.0035460992907801418,
+    "keyFieldHits": {
+     "accountHolder": true,
+     "closing": true,
+     "opening": true
+    },
+    "keyFieldHitsFolded": {
+     "accountHolder": true,
+     "closing": true,
+     "opening": true
+    },
+    "nLines": 23
+   },
+   {
+    "id": "p05/passport-photo-tilt",
+    "ms": 3293,
+    "cer": 0.40388349514563104,
+    "cerFolded": 0.3864077669902913,
+    "keyFieldHits": {
+     "docNumber": true,
+     "surname": false,
+     "givenNames": false,
+     "dob": false,
+     "expiry": false,
+     "mrz1": false,
+     "mrz2": false
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "surname": false,
+     "givenNames": false,
+     "dob": false,
+     "expiry": false,
+     "mrz1": false,
+     "mrz2": false
+    },
+    "nLines": 9
+   },
+   {
+    "id": "p05/passport-photo-blur",
+    "ms": 3448,
+    "cer": 0.458252427184466,
+    "cerFolded": 0.34563106796116505,
+    "keyFieldHits": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": false,
+     "dob": true,
+     "expiry": false,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": false,
+     "dob": true,
+     "expiry": false,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "nLines": 10
+   },
+   {
+    "id": "p05/passport-pdf",
+    "ms": 7244,
+    "cer": 0.17281553398058253,
+    "cerFolded": 0.16893203883495145,
+    "keyFieldHits": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": false,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": false,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "nLines": 11
+   },
+   {
+    "id": "p05/drivers_licence-photo-tilt",
+    "ms": 2297,
+    "cer": 0.44745762711864406,
+    "cerFolded": 0.43050847457627117,
+    "keyFieldHits": {
+     "docNumber": false,
+     "name": false,
+     "dob": true,
+     "expiry": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": false,
+     "name": false,
+     "dob": true,
+     "expiry": true
+    },
+    "nLines": 6
+   },
+   {
+    "id": "p05/drivers_licence-photo-blur",
+    "ms": 2540,
+    "cer": 0.5559322033898305,
+    "cerFolded": 0.5559322033898305,
+    "keyFieldHits": {
+     "docNumber": false,
+     "name": false,
+     "dob": true,
+     "expiry": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": false,
+     "name": false,
+     "dob": true,
+     "expiry": true
+    },
+    "nLines": 3
+   },
+   {
+    "id": "p05/drivers_licence-pdf",
+    "ms": 5741,
+    "cer": 0.07457627118644068,
+    "cerFolded": 0.07457627118644068,
+    "keyFieldHits": {
+     "docNumber": true,
+     "name": false,
+     "dob": false,
+     "expiry": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "name": false,
+     "dob": false,
+     "expiry": true
+    },
+    "nLines": 14
+   },
+   {
+    "id": "p05/payslip-1-2026-03-13",
+    "ms": 6704,
+    "cer": 0.03314917127071823,
+    "cerFolded": 0.031767955801104975,
+    "keyFieldHits": {
+     "employee": false,
+     "net": true,
+     "gross": true,
+     "payDate": true
+    },
+    "keyFieldHitsFolded": {
+     "employee": false,
+     "net": true,
+     "gross": true,
+     "payDate": true
+    },
+    "nLines": 18
+   },
+   {
+    "id": "p05/employment_letter",
+    "ms": 7011,
+    "cer": 0.035493827160493825,
+    "cerFolded": 0.035493827160493825,
+    "keyFieldHits": {
+     "employee": false,
+     "employer": true,
+     "salary": true
+    },
+    "keyFieldHitsFolded": {
+     "employee": false,
+     "employer": true,
+     "salary": true
+    },
+    "nLines": 13
+   },
+   {
+    "id": "p05/bank_statement-2026-02",
+    "ms": 14693,
+    "cer": 0.005641748942172073,
+    "cerFolded": 0.005641748942172073,
+    "keyFieldHits": {
+     "accountHolder": true,
+     "closing": true,
+     "opening": true
+    },
+    "keyFieldHitsFolded": {
+     "accountHolder": true,
+     "closing": true,
+     "opening": true
+    },
+    "nLines": 29
+   },
+   {
+    "id": "p06/passport-photo-tilt",
+    "ms": 3794,
+    "cer": 0.9579349904397706,
+    "cerFolded": 0.9426386233269598,
+    "keyFieldHits": {
+     "docNumber": false,
+     "surname": false,
+     "givenNames": false,
+     "dob": false,
+     "expiry": false,
+     "mrz1": false,
+     "mrz2": false
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": false,
+     "surname": false,
+     "givenNames": false,
+     "dob": false,
+     "expiry": false,
+     "mrz1": false,
+     "mrz2": false
+    },
+    "nLines": 1
+   },
+   {
+    "id": "p06/passport-photo-blur",
+    "ms": 5251,
+    "cer": 0.30019120458891013,
+    "cerFolded": 0.28107074569789675,
+    "keyFieldHits": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": false,
+     "mrz1": false,
+     "mrz2": false
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": false,
+     "mrz1": false,
+     "mrz2": false
+    },
+    "nLines": 13
+   },
+   {
+    "id": "p06/passport-pdf",
+    "ms": 7438,
+    "cer": 0.11663479923518165,
+    "cerFolded": 0.10707456978967496,
+    "keyFieldHits": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": false,
+     "mrz1": false,
+     "mrz2": false
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": false,
+     "mrz1": false,
+     "mrz2": false
+    },
+    "nLines": 18
+   },
+   {
+    "id": "p06/payslip-1-2026-09-30",
+    "ms": 6423,
+    "cer": 0.017673048600883652,
+    "cerFolded": 0.016200294550810016,
+    "keyFieldHits": {
+     "employee": false,
+     "net": true,
+     "gross": true,
+     "payDate": true
+    },
+    "keyFieldHitsFolded": {
+     "employee": false,
+     "net": true,
+     "gross": true,
+     "payDate": true
+    },
+    "nLines": 18
+   },
+   {
+    "id": "p06/employment_letter",
+    "ms": 6526,
+    "cer": 0.05956112852664577,
+    "cerFolded": 0.05799373040752351,
+    "keyFieldHits": {
+     "employee": false,
+     "employer": true,
+     "salary": true
+    },
+    "keyFieldHitsFolded": {
+     "employee": false,
+     "employer": true,
+     "salary": true
+    },
+    "nLines": 13
+   },
+   {
+    "id": "p06/bank_statement-2026-09",
+    "ms": 12174,
+    "cer": 0.006278026905829596,
+    "cerFolded": 0.006278026905829596,
+    "keyFieldHits": {
+     "accountHolder": true,
+     "closing": true,
+     "opening": true
+    },
+    "keyFieldHitsFolded": {
+     "accountHolder": true,
+     "closing": true,
+     "opening": true
+    },
+    "nLines": 23
+   }
+  ],
+  "ppv5-x1-t4": [
+   {
+    "id": "p01/passport-photo-tilt",
+    "ms": 4555,
+    "cer": 0.021442495126705652,
+    "cerFolded": 0.01949317738791423,
+    "keyFieldHits": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "nLines": 26
+   },
+   {
+    "id": "p01/passport-photo-blur",
+    "ms": 3397,
+    "cer": 0.4327485380116959,
+    "cerFolded": 0.31189083820662766,
+    "keyFieldHits": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "nLines": 16
+   },
+   {
+    "id": "p01/passport-pdf",
+    "ms": 7069,
+    "cer": 0.017543859649122806,
+    "cerFolded": 0.017543859649122806,
+    "keyFieldHits": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "nLines": 28
+   },
+   {
+    "id": "p01/drivers_licence-photo-tilt",
+    "ms": 3549,
+    "cer": 0.010169491525423728,
+    "cerFolded": 0.010169491525423728,
+    "keyFieldHits": {
+     "docNumber": true,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "nLines": 23
+   },
+   {
+    "id": "p01/drivers_licence-photo-blur",
+    "ms": 2393,
+    "cer": 0.27796610169491526,
+    "cerFolded": 0.2745762711864407,
+    "keyFieldHits": {
+     "docNumber": true,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "nLines": 14
+   },
+   {
+    "id": "p01/drivers_licence-pdf",
+    "ms": 5340,
+    "cer": 0.006779661016949152,
+    "cerFolded": 0.006779661016949152,
+    "keyFieldHits": {
+     "docNumber": true,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "nLines": 25
+   },
+   {
+    "id": "p01/payslip-1-2026-03-13",
+    "ms": 6313,
+    "cer": 0.002967359050445104,
+    "cerFolded": 0.002967359050445104,
+    "keyFieldHits": {
+     "employee": true,
+     "net": true,
+     "gross": true,
+     "payDate": true
+    },
+    "keyFieldHitsFolded": {
+     "employee": true,
+     "net": true,
+     "gross": true,
+     "payDate": true
+    },
+    "nLines": 39
+   },
+   {
+    "id": "p01/employment_letter",
+    "ms": 4881,
+    "cer": 0.0016207455429497568,
+    "cerFolded": 0.0016207455429497568,
+    "keyFieldHits": {
+     "employee": true,
+     "employer": true,
+     "salary": true
+    },
+    "keyFieldHitsFolded": {
+     "employee": true,
+     "employer": true,
+     "salary": true
+    },
+    "nLines": 14
+   },
+   {
+    "id": "p01/bank_statement-2026-01",
+    "ms": 11053,
+    "cer": 0.0,
+    "cerFolded": 0.0,
+    "keyFieldHits": {
+     "accountHolder": true,
+     "closing": true,
+     "opening": true
+    },
+    "keyFieldHitsFolded": {
+     "accountHolder": true,
+     "closing": true,
+     "opening": true
+    },
+    "nLines": 82
+   },
+   {
+    "id": "p02/passport-photo-tilt",
+    "ms": 4265,
+    "cer": 0.03868471953578337,
+    "cerFolded": 0.0367504835589942,
+    "keyFieldHits": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "nLines": 26
+   },
+   {
+    "id": "p02/passport-photo-blur",
+    "ms": 3271,
+    "cer": 0.43133462282398455,
+    "cerFolded": 0.31334622823984526,
+    "keyFieldHits": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": false,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": false,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "nLines": 14
+   },
+   {
+    "id": "p02/passport-pdf",
+    "ms": 6379,
+    "cer": 0.0038684719535783366,
+    "cerFolded": 0.0038684719535783366,
+    "keyFieldHits": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "nLines": 29
+   },
+   {
+    "id": "p02/drivers_licence-photo-tilt",
+    "ms": 3637,
+    "cer": 0.03225806451612903,
+    "cerFolded": 0.02932551319648094,
+    "keyFieldHits": {
+     "docNumber": false,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": false,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "nLines": 25
+   },
+   {
+    "id": "p02/drivers_licence-photo-blur",
+    "ms": 3376,
+    "cer": 0.2961876832844575,
+    "cerFolded": 0.2434017595307918,
+    "keyFieldHits": {
+     "docNumber": false,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": false,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "nLines": 16
+   },
+   {
+    "id": "p02/drivers_licence-pdf",
+    "ms": 5238,
+    "cer": 0.020527859237536656,
+    "cerFolded": 0.020527859237536656,
+    "keyFieldHits": {
+     "docNumber": false,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": false,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "nLines": 28
+   },
+   {
+    "id": "p02/payslip-1-2026-03-20",
+    "ms": 6693,
+    "cer": 0.0015037593984962407,
+    "cerFolded": 0.0015037593984962407,
+    "keyFieldHits": {
+     "employee": true,
+     "net": true,
+     "gross": true,
+     "payDate": true
+    },
+    "keyFieldHitsFolded": {
+     "employee": true,
+     "net": true,
+     "gross": true,
+     "payDate": true
+    },
+    "nLines": 42
+   },
+   {
+    "id": "p02/employment_letter",
+    "ms": 4936,
+    "cer": 0.0,
+    "cerFolded": 0.0,
+    "keyFieldHits": {
+     "employee": true,
+     "employer": true
+    },
+    "keyFieldHitsFolded": {
+     "employee": true,
+     "employer": true
+    },
+    "nLines": 14
+   },
+   {
+    "id": "p02/bank_statement-2026-02",
+    "ms": 10318,
+    "cer": 0.0,
+    "cerFolded": 0.0,
+    "keyFieldHits": {
+     "accountHolder": true,
+     "closing": true,
+     "opening": true
+    },
+    "keyFieldHitsFolded": {
+     "accountHolder": true,
+     "closing": true,
+     "opening": true
+    },
+    "nLines": 79
+   },
+   {
+    "id": "p03/passport-photo-tilt",
+    "ms": 4556,
+    "cer": 0.025793650793650792,
+    "cerFolded": 0.023809523809523808,
+    "keyFieldHits": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "nLines": 26
+   },
+   {
+    "id": "p03/passport-photo-blur",
+    "ms": 3040,
+    "cer": 0.4444444444444444,
+    "cerFolded": 0.3253968253968254,
+    "keyFieldHits": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "nLines": 15
+   },
+   {
+    "id": "p03/passport-pdf",
+    "ms": 5754,
+    "cer": 0.023809523809523808,
+    "cerFolded": 0.01984126984126984,
+    "keyFieldHits": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "nLines": 28
+   },
+   {
+    "id": "p03/drivers_licence-photo-tilt",
+    "ms": 3720,
+    "cer": 0.003067484662576687,
+    "cerFolded": 0.003067484662576687,
+    "keyFieldHits": {
+     "docNumber": true,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "nLines": 23
+   },
+   {
+    "id": "p03/drivers_licence-photo-blur",
+    "ms": 2823,
+    "cer": 0.3098159509202454,
+    "cerFolded": 0.254601226993865,
+    "keyFieldHits": {
+     "docNumber": true,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "nLines": 16
+   },
+   {
+    "id": "p03/drivers_licence-pdf",
+    "ms": 5301,
+    "cer": 0.05828220858895705,
+    "cerFolded": 0.05828220858895705,
+    "keyFieldHits": {
+     "docNumber": true,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "nLines": 28
+   },
+   {
+    "id": "p03/bank_statement-2026-01",
+    "ms": 9258,
+    "cer": 0.0,
+    "cerFolded": 0.0,
+    "keyFieldHits": {
+     "accountHolder": true,
+     "closing": true,
+     "opening": true
+    },
+    "keyFieldHitsFolded": {
+     "accountHolder": true,
+     "closing": true,
+     "opening": true
+    },
+    "nLines": 67
+   },
+   {
+    "id": "p04/passport-photo-tilt",
+    "ms": 4221,
+    "cer": 0.03300970873786408,
+    "cerFolded": 0.03300970873786408,
+    "keyFieldHits": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": true,
+     "mrz2": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": true,
+     "mrz2": true
+    },
+    "nLines": 26
+   },
+   {
+    "id": "p04/passport-photo-blur",
+    "ms": 3706,
+    "cer": 0.4,
+    "cerFolded": 0.2970873786407767,
+    "keyFieldHits": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": true,
+     "mrz2": true
+    },
+    "nLines": 17
+   },
+   {
+    "id": "p04/passport-pdf",
+    "ms": 6007,
+    "cer": 0.003883495145631068,
+    "cerFolded": 0.003883495145631068,
+    "keyFieldHits": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": true,
+     "mrz2": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": true,
+     "mrz2": true
+    },
+    "nLines": 29
+   },
+   {
+    "id": "p04/drivers_licence-photo-tilt",
+    "ms": 3429,
+    "cer": 0.00684931506849315,
+    "cerFolded": 0.00684931506849315,
+    "keyFieldHits": {
+     "docNumber": true,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "nLines": 23
+   },
+   {
+    "id": "p04/drivers_licence-photo-blur",
+    "ms": 2943,
+    "cer": 0.2808219178082192,
+    "cerFolded": 0.2773972602739726,
+    "keyFieldHits": {
+     "docNumber": true,
+     "name": false,
+     "dob": true,
+     "expiry": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "name": false,
+     "dob": true,
+     "expiry": true
+    },
+    "nLines": 14
+   },
+   {
+    "id": "p04/drivers_licence-pdf",
+    "ms": 4820,
+    "cer": 0.003424657534246575,
+    "cerFolded": 0.003424657534246575,
+    "keyFieldHits": {
+     "docNumber": true,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "nLines": 25
+   },
+   {
+    "id": "p04/bank_statement-2026-01",
+    "ms": 9789,
+    "cer": 0.0,
+    "cerFolded": 0.0,
+    "keyFieldHits": {
+     "accountHolder": true,
+     "closing": true,
+     "opening": true
+    },
+    "keyFieldHitsFolded": {
+     "accountHolder": true,
+     "closing": true,
+     "opening": true
+    },
+    "nLines": 74
+   },
+   {
+    "id": "p05/passport-photo-tilt",
+    "ms": 4057,
+    "cer": 0.013592233009708738,
+    "cerFolded": 0.013592233009708738,
+    "keyFieldHits": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "nLines": 27
+   },
+   {
+    "id": "p05/passport-photo-blur",
+    "ms": 3053,
+    "cer": 0.44271844660194176,
+    "cerFolded": 0.3300970873786408,
+    "keyFieldHits": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": false,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": false,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "nLines": 15
+   },
+   {
+    "id": "p05/passport-pdf",
+    "ms": 6674,
+    "cer": 0.007766990291262136,
+    "cerFolded": 0.007766990291262136,
+    "keyFieldHits": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "nLines": 29
+   },
+   {
+    "id": "p05/drivers_licence-photo-tilt",
+    "ms": 3359,
+    "cer": 0.006779661016949152,
+    "cerFolded": 0.006779661016949152,
+    "keyFieldHits": {
+     "docNumber": true,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "nLines": 23
+   },
+   {
+    "id": "p05/drivers_licence-photo-blur",
+    "ms": 2405,
+    "cer": 0.2711864406779661,
+    "cerFolded": 0.2711864406779661,
+    "keyFieldHits": {
+     "docNumber": true,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "nLines": 14
+   },
+   {
+    "id": "p05/drivers_licence-pdf",
+    "ms": 4962,
+    "cer": 0.006779661016949152,
+    "cerFolded": 0.006779661016949152,
+    "keyFieldHits": {
+     "docNumber": true,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "nLines": 25
+   },
+   {
+    "id": "p05/payslip-1-2026-03-13",
+    "ms": 6502,
+    "cer": 0.0027624309392265192,
+    "cerFolded": 0.0027624309392265192,
+    "keyFieldHits": {
+     "employee": true,
+     "net": true,
+     "gross": true,
+     "payDate": true
+    },
+    "keyFieldHitsFolded": {
+     "employee": true,
+     "net": true,
+     "gross": true,
+     "payDate": true
+    },
+    "nLines": 39
+   },
+   {
+    "id": "p05/employment_letter",
+    "ms": 4864,
+    "cer": 0.0,
+    "cerFolded": 0.0,
+    "keyFieldHits": {
+     "employee": true,
+     "employer": true,
+     "salary": true
+    },
+    "keyFieldHitsFolded": {
+     "employee": true,
+     "employer": true,
+     "salary": true
+    },
+    "nLines": 14
+   },
+   {
+    "id": "p05/bank_statement-2026-02",
+    "ms": 12648,
+    "cer": 0.0,
+    "cerFolded": 0.0,
+    "keyFieldHits": {
+     "accountHolder": true,
+     "closing": true,
+     "opening": true
+    },
+    "keyFieldHitsFolded": {
+     "accountHolder": true,
+     "closing": true,
+     "opening": true
+    },
+    "nLines": 95
+   },
+   {
+    "id": "p06/passport-photo-tilt",
+    "ms": 4220,
+    "cer": 0.017208413001912046,
+    "cerFolded": 0.017208413001912046,
+    "keyFieldHits": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": false
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": false
+    },
+    "nLines": 26
+   },
+   {
+    "id": "p06/passport-photo-blur",
+    "ms": 3184,
+    "cer": 0.43021032504780116,
+    "cerFolded": 0.30975143403441685,
+    "keyFieldHits": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": false
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": false
+    },
+    "nLines": 16
+   },
+   {
+    "id": "p06/passport-pdf",
+    "ms": 6098,
+    "cer": 0.015296367112810707,
+    "cerFolded": 0.015296367112810707,
+    "keyFieldHits": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": false
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": false
+    },
+    "nLines": 29
+   },
+   {
+    "id": "p06/payslip-1-2026-09-30",
+    "ms": 5966,
+    "cer": 0.0029455081001472753,
+    "cerFolded": 0.0029455081001472753,
+    "keyFieldHits": {
+     "employee": true,
+     "net": true,
+     "gross": true,
+     "payDate": true
+    },
+    "keyFieldHitsFolded": {
+     "employee": true,
+     "net": true,
+     "gross": true,
+     "payDate": true
+    },
+    "nLines": 39
+   },
+   {
+    "id": "p06/employment_letter",
+    "ms": 4922,
+    "cer": 0.001567398119122257,
+    "cerFolded": 0.001567398119122257,
+    "keyFieldHits": {
+     "employee": true,
+     "employer": true,
+     "salary": true
+    },
+    "keyFieldHitsFolded": {
+     "employee": true,
+     "employer": true,
+     "salary": true
+    },
+    "nLines": 14
+   },
+   {
+    "id": "p06/bank_statement-2026-09",
+    "ms": 10538,
+    "cer": 0.0,
+    "cerFolded": 0.0,
+    "keyFieldHits": {
+     "accountHolder": true,
+     "closing": true,
+     "opening": true
+    },
+    "keyFieldHitsFolded": {
+     "accountHolder": true,
+     "closing": true,
+     "opening": true
+    },
+    "nLines": 74
+   }
+  ],
+  "ppv5-x1": [
+   {
+    "id": "p01/passport-photo-tilt",
+    "ms": 10847,
+    "cer": 0.021442495126705652,
+    "cerFolded": 0.01949317738791423,
+    "keyFieldHits": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "nLines": 26
+   },
+   {
+    "id": "p01/passport-photo-blur",
+    "ms": 7479,
+    "cer": 0.4327485380116959,
+    "cerFolded": 0.31189083820662766,
+    "keyFieldHits": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "nLines": 16
+   },
+   {
+    "id": "p01/passport-pdf",
+    "ms": 18012,
+    "cer": 0.017543859649122806,
+    "cerFolded": 0.017543859649122806,
+    "keyFieldHits": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "nLines": 28
+   },
+   {
+    "id": "p01/drivers_licence-photo-tilt",
+    "ms": 8405,
+    "cer": 0.010169491525423728,
+    "cerFolded": 0.010169491525423728,
+    "keyFieldHits": {
+     "docNumber": true,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "nLines": 23
+   },
+   {
+    "id": "p01/drivers_licence-photo-blur",
+    "ms": 5438,
+    "cer": 0.27796610169491526,
+    "cerFolded": 0.2745762711864407,
+    "keyFieldHits": {
+     "docNumber": true,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "nLines": 14
+   },
+   {
+    "id": "p01/drivers_licence-pdf",
+    "ms": 12863,
+    "cer": 0.006779661016949152,
+    "cerFolded": 0.006779661016949152,
+    "keyFieldHits": {
+     "docNumber": true,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "nLines": 25
+   },
+   {
+    "id": "p01/payslip-1-2026-03-13",
+    "ms": 14392,
+    "cer": 0.002967359050445104,
+    "cerFolded": 0.002967359050445104,
+    "keyFieldHits": {
+     "employee": true,
+     "net": true,
+     "gross": true,
+     "payDate": true
+    },
+    "keyFieldHitsFolded": {
+     "employee": true,
+     "net": true,
+     "gross": true,
+     "payDate": true
+    },
+    "nLines": 39
+   },
+   {
+    "id": "p01/employment_letter",
+    "ms": 12223,
+    "cer": 0.0016207455429497568,
+    "cerFolded": 0.0016207455429497568,
+    "keyFieldHits": {
+     "employee": true,
+     "employer": true,
+     "salary": true
+    },
+    "keyFieldHitsFolded": {
+     "employee": true,
+     "employer": true,
+     "salary": true
+    },
+    "nLines": 14
+   },
+   {
+    "id": "p01/bank_statement-2026-01",
+    "ms": 21807,
+    "cer": 0.0,
+    "cerFolded": 0.0,
+    "keyFieldHits": {
+     "accountHolder": true,
+     "closing": true,
+     "opening": true
+    },
+    "keyFieldHitsFolded": {
+     "accountHolder": true,
+     "closing": true,
+     "opening": true
+    },
+    "nLines": 82
+   },
+   {
+    "id": "p02/passport-photo-tilt",
+    "ms": 7663,
+    "cer": 0.03868471953578337,
+    "cerFolded": 0.0367504835589942,
+    "keyFieldHits": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "nLines": 26
+   },
+   {
+    "id": "p02/passport-photo-blur",
+    "ms": 5935,
+    "cer": 0.43133462282398455,
+    "cerFolded": 0.31334622823984526,
+    "keyFieldHits": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": false,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": false,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "nLines": 14
+   },
+   {
+    "id": "p02/passport-pdf",
+    "ms": 10904,
+    "cer": 0.0038684719535783366,
+    "cerFolded": 0.0038684719535783366,
+    "keyFieldHits": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "nLines": 29
+   },
+   {
+    "id": "p02/drivers_licence-photo-tilt",
+    "ms": 6295,
+    "cer": 0.03225806451612903,
+    "cerFolded": 0.02932551319648094,
+    "keyFieldHits": {
+     "docNumber": false,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": false,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "nLines": 25
+   },
+   {
+    "id": "p02/drivers_licence-photo-blur",
+    "ms": 5292,
+    "cer": 0.2961876832844575,
+    "cerFolded": 0.2434017595307918,
+    "keyFieldHits": {
+     "docNumber": false,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": false,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "nLines": 16
+   },
+   {
+    "id": "p02/drivers_licence-pdf",
+    "ms": 9673,
+    "cer": 0.020527859237536656,
+    "cerFolded": 0.020527859237536656,
+    "keyFieldHits": {
+     "docNumber": false,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": false,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "nLines": 28
+   },
+   {
+    "id": "p02/payslip-1-2026-03-20",
+    "ms": 12223,
+    "cer": 0.0015037593984962407,
+    "cerFolded": 0.0015037593984962407,
+    "keyFieldHits": {
+     "employee": true,
+     "net": true,
+     "gross": true,
+     "payDate": true
+    },
+    "keyFieldHitsFolded": {
+     "employee": true,
+     "net": true,
+     "gross": true,
+     "payDate": true
+    },
+    "nLines": 42
+   },
+   {
+    "id": "p02/employment_letter",
+    "ms": 9355,
+    "cer": 0.0,
+    "cerFolded": 0.0,
+    "keyFieldHits": {
+     "employee": true,
+     "employer": true
+    },
+    "keyFieldHitsFolded": {
+     "employee": true,
+     "employer": true
+    },
+    "nLines": 14
+   },
+   {
+    "id": "p02/bank_statement-2026-02",
+    "ms": 18572,
+    "cer": 0.0,
+    "cerFolded": 0.0,
+    "keyFieldHits": {
+     "accountHolder": true,
+     "closing": true,
+     "opening": true
+    },
+    "keyFieldHitsFolded": {
+     "accountHolder": true,
+     "closing": true,
+     "opening": true
+    },
+    "nLines": 79
+   },
+   {
+    "id": "p03/passport-photo-tilt",
+    "ms": 7716,
+    "cer": 0.025793650793650792,
+    "cerFolded": 0.023809523809523808,
+    "keyFieldHits": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "nLines": 26
+   },
+   {
+    "id": "p03/passport-photo-blur",
+    "ms": 6537,
+    "cer": 0.4444444444444444,
+    "cerFolded": 0.3253968253968254,
+    "keyFieldHits": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "nLines": 15
+   },
+   {
+    "id": "p03/passport-pdf",
+    "ms": 14686,
+    "cer": 0.023809523809523808,
+    "cerFolded": 0.01984126984126984,
+    "keyFieldHits": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "nLines": 28
+   },
+   {
+    "id": "p03/drivers_licence-photo-tilt",
+    "ms": 7158,
+    "cer": 0.003067484662576687,
+    "cerFolded": 0.003067484662576687,
+    "keyFieldHits": {
+     "docNumber": true,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "nLines": 23
+   },
+   {
+    "id": "p03/drivers_licence-photo-blur",
+    "ms": 7209,
+    "cer": 0.3098159509202454,
+    "cerFolded": 0.254601226993865,
+    "keyFieldHits": {
+     "docNumber": true,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "nLines": 16
+   },
+   {
+    "id": "p03/drivers_licence-pdf",
+    "ms": 10537,
+    "cer": 0.05828220858895705,
+    "cerFolded": 0.05828220858895705,
+    "keyFieldHits": {
+     "docNumber": true,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "nLines": 28
+   },
+   {
+    "id": "p03/bank_statement-2026-01",
+    "ms": 14959,
+    "cer": 0.0,
+    "cerFolded": 0.0,
+    "keyFieldHits": {
+     "accountHolder": true,
+     "closing": true,
+     "opening": true
+    },
+    "keyFieldHitsFolded": {
+     "accountHolder": true,
+     "closing": true,
+     "opening": true
+    },
+    "nLines": 67
+   },
+   {
+    "id": "p04/passport-photo-tilt",
+    "ms": 5986,
+    "cer": 0.03300970873786408,
+    "cerFolded": 0.03300970873786408,
+    "keyFieldHits": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": true,
+     "mrz2": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": true,
+     "mrz2": true
+    },
+    "nLines": 26
+   },
+   {
+    "id": "p04/passport-photo-blur",
+    "ms": 4793,
+    "cer": 0.4,
+    "cerFolded": 0.2970873786407767,
+    "keyFieldHits": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": true,
+     "mrz2": true
+    },
+    "nLines": 17
+   },
+   {
+    "id": "p04/passport-pdf",
+    "ms": 8136,
+    "cer": 0.003883495145631068,
+    "cerFolded": 0.003883495145631068,
+    "keyFieldHits": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": true,
+     "mrz2": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": true,
+     "mrz2": true
+    },
+    "nLines": 29
+   },
+   {
+    "id": "p04/drivers_licence-photo-tilt",
+    "ms": 4436,
+    "cer": 0.00684931506849315,
+    "cerFolded": 0.00684931506849315,
+    "keyFieldHits": {
+     "docNumber": true,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "nLines": 23
+   },
+   {
+    "id": "p04/drivers_licence-photo-blur",
+    "ms": 3269,
+    "cer": 0.2808219178082192,
+    "cerFolded": 0.2773972602739726,
+    "keyFieldHits": {
+     "docNumber": true,
+     "name": false,
+     "dob": true,
+     "expiry": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "name": false,
+     "dob": true,
+     "expiry": true
+    },
+    "nLines": 14
+   },
+   {
+    "id": "p04/drivers_licence-pdf",
+    "ms": 7046,
+    "cer": 0.003424657534246575,
+    "cerFolded": 0.003424657534246575,
+    "keyFieldHits": {
+     "docNumber": true,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "nLines": 25
+   },
+   {
+    "id": "p04/bank_statement-2026-01",
+    "ms": 13666,
+    "cer": 0.0,
+    "cerFolded": 0.0,
+    "keyFieldHits": {
+     "accountHolder": true,
+     "closing": true,
+     "opening": true
+    },
+    "keyFieldHitsFolded": {
+     "accountHolder": true,
+     "closing": true,
+     "opening": true
+    },
+    "nLines": 74
+   },
+   {
+    "id": "p05/passport-photo-tilt",
+    "ms": 5519,
+    "cer": 0.013592233009708738,
+    "cerFolded": 0.013592233009708738,
+    "keyFieldHits": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "nLines": 27
+   },
+   {
+    "id": "p05/passport-photo-blur",
+    "ms": 3840,
+    "cer": 0.44271844660194176,
+    "cerFolded": 0.3300970873786408,
+    "keyFieldHits": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": false,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": false,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "nLines": 15
+   },
+   {
+    "id": "p05/passport-pdf",
+    "ms": 8327,
+    "cer": 0.007766990291262136,
+    "cerFolded": 0.007766990291262136,
+    "keyFieldHits": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "nLines": 29
+   },
+   {
+    "id": "p05/drivers_licence-photo-tilt",
+    "ms": 4495,
+    "cer": 0.006779661016949152,
+    "cerFolded": 0.006779661016949152,
+    "keyFieldHits": {
+     "docNumber": true,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "nLines": 23
+   },
+   {
+    "id": "p05/drivers_licence-photo-blur",
+    "ms": 3173,
+    "cer": 0.2711864406779661,
+    "cerFolded": 0.2711864406779661,
+    "keyFieldHits": {
+     "docNumber": true,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "nLines": 14
+   },
+   {
+    "id": "p05/drivers_licence-pdf",
+    "ms": 6675,
+    "cer": 0.006779661016949152,
+    "cerFolded": 0.006779661016949152,
+    "keyFieldHits": {
+     "docNumber": true,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "nLines": 25
+   },
+   {
+    "id": "p05/payslip-1-2026-03-13",
+    "ms": 9163,
+    "cer": 0.0027624309392265192,
+    "cerFolded": 0.0027624309392265192,
+    "keyFieldHits": {
+     "employee": true,
+     "net": true,
+     "gross": true,
+     "payDate": true
+    },
+    "keyFieldHitsFolded": {
+     "employee": true,
+     "net": true,
+     "gross": true,
+     "payDate": true
+    },
+    "nLines": 39
+   },
+   {
+    "id": "p05/employment_letter",
+    "ms": 6779,
+    "cer": 0.0,
+    "cerFolded": 0.0,
+    "keyFieldHits": {
+     "employee": true,
+     "employer": true,
+     "salary": true
+    },
+    "keyFieldHitsFolded": {
+     "employee": true,
+     "employer": true,
+     "salary": true
+    },
+    "nLines": 14
+   },
+   {
+    "id": "p05/bank_statement-2026-02",
+    "ms": 16929,
+    "cer": 0.0,
+    "cerFolded": 0.0,
+    "keyFieldHits": {
+     "accountHolder": true,
+     "closing": true,
+     "opening": true
+    },
+    "keyFieldHitsFolded": {
+     "accountHolder": true,
+     "closing": true,
+     "opening": true
+    },
+    "nLines": 95
+   },
+   {
+    "id": "p06/passport-photo-tilt",
+    "ms": 5215,
+    "cer": 0.017208413001912046,
+    "cerFolded": 0.017208413001912046,
+    "keyFieldHits": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": false
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": false
+    },
+    "nLines": 26
+   },
+   {
+    "id": "p06/passport-photo-blur",
+    "ms": 4258,
+    "cer": 0.43021032504780116,
+    "cerFolded": 0.30975143403441685,
+    "keyFieldHits": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": false
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": false
+    },
+    "nLines": 16
+   },
+   {
+    "id": "p06/passport-pdf",
+    "ms": 8379,
+    "cer": 0.015296367112810707,
+    "cerFolded": 0.015296367112810707,
+    "keyFieldHits": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": false
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": false
+    },
+    "nLines": 29
+   },
+   {
+    "id": "p06/payslip-1-2026-09-30",
+    "ms": 8334,
+    "cer": 0.0029455081001472753,
+    "cerFolded": 0.0029455081001472753,
+    "keyFieldHits": {
+     "employee": true,
+     "net": true,
+     "gross": true,
+     "payDate": true
+    },
+    "keyFieldHitsFolded": {
+     "employee": true,
+     "net": true,
+     "gross": true,
+     "payDate": true
+    },
+    "nLines": 39
+   },
+   {
+    "id": "p06/employment_letter",
+    "ms": 6537,
+    "cer": 0.001567398119122257,
+    "cerFolded": 0.001567398119122257,
+    "keyFieldHits": {
+     "employee": true,
+     "employer": true,
+     "salary": true
+    },
+    "keyFieldHitsFolded": {
+     "employee": true,
+     "employer": true,
+     "salary": true
+    },
+    "nLines": 14
+   },
+   {
+    "id": "p06/bank_statement-2026-09",
+    "ms": 13261,
+    "cer": 0.0,
+    "cerFolded": 0.0,
+    "keyFieldHits": {
+     "accountHolder": true,
+     "closing": true,
+     "opening": true
+    },
+    "keyFieldHitsFolded": {
+     "accountHolder": true,
+     "closing": true,
+     "opening": true
+    },
+    "nLines": 74
+   }
+  ],
+  "ppv5-x4": [
+   {
+    "id": "p01/passport-photo-tilt",
+    "ms": 24862,
+    "cer": 0.021442495126705652,
+    "cerFolded": 0.01949317738791423,
+    "keyFieldHits": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "nLines": 26
+   },
+   {
+    "id": "p01/passport-photo-blur",
+    "ms": 19170,
+    "cer": 0.4327485380116959,
+    "cerFolded": 0.31189083820662766,
+    "keyFieldHits": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "nLines": 16
+   },
+   {
+    "id": "p01/drivers_licence-photo-tilt",
+    "ms": 19744,
+    "cer": 0.010169491525423728,
+    "cerFolded": 0.010169491525423728,
+    "keyFieldHits": {
+     "docNumber": true,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "nLines": 23
+   },
+   {
+    "id": "p01/drivers_licence-photo-blur",
+    "ms": 13714,
+    "cer": 0.27796610169491526,
+    "cerFolded": 0.2745762711864407,
+    "keyFieldHits": {
+     "docNumber": true,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "nLines": 14
+   },
+   {
+    "id": "p01/payslip-1-2026-03-13",
+    "ms": 35010,
+    "cer": 0.002967359050445104,
+    "cerFolded": 0.002967359050445104,
+    "keyFieldHits": {
+     "employee": true,
+     "net": true,
+     "gross": true,
+     "payDate": true
+    },
+    "keyFieldHitsFolded": {
+     "employee": true,
+     "net": true,
+     "gross": true,
+     "payDate": true
+    },
+    "nLines": 39
+   },
+   {
+    "id": "p02/passport-photo-tilt",
+    "ms": 23813,
+    "cer": 0.03868471953578337,
+    "cerFolded": 0.0367504835589942,
+    "keyFieldHits": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "nLines": 26
+   },
+   {
+    "id": "p02/drivers_licence-photo-blur",
+    "ms": 16832,
+    "cer": 0.2961876832844575,
+    "cerFolded": 0.2434017595307918,
+    "keyFieldHits": {
+     "docNumber": false,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": false,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "nLines": 16
+   },
+   {
+    "id": "p02/employment_letter",
+    "ms": 27435,
+    "cer": 0.0,
+    "cerFolded": 0.0,
+    "keyFieldHits": {
+     "employee": true,
+     "employer": true
+    },
+    "keyFieldHitsFolded": {
+     "employee": true,
+     "employer": true
+    },
+    "nLines": 14
+   }
+  ],
+  "rapidocr-py": [
+   {
+    "id": "p01/passport-photo-tilt",
+    "ms": 4087,
+    "cer": 0.023391812865497075,
+    "cerFolded": 0.023391812865497075,
+    "keyFieldHits": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "nLines": 26
+   },
+   {
+    "id": "p01/passport-photo-blur",
+    "ms": 3303,
+    "cer": 0.4327485380116959,
+    "cerFolded": 0.31189083820662766,
+    "keyFieldHits": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "nLines": 16
+   },
+   {
+    "id": "p01/passport-pdf",
+    "ms": 6974,
+    "cer": 0.021442495126705652,
+    "cerFolded": 0.01949317738791423,
+    "keyFieldHits": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "nLines": 28
+   },
+   {
+    "id": "p01/drivers_licence-photo-tilt",
+    "ms": 3200,
+    "cer": 0.010169491525423728,
+    "cerFolded": 0.010169491525423728,
+    "keyFieldHits": {
+     "docNumber": true,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "nLines": 23
+   },
+   {
+    "id": "p01/drivers_licence-photo-blur",
+    "ms": 2802,
+    "cer": 0.22372881355932203,
+    "cerFolded": 0.22033898305084745,
+    "keyFieldHits": {
+     "docNumber": true,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "nLines": 15
+   },
+   {
+    "id": "p01/drivers_licence-pdf",
+    "ms": 5178,
+    "cer": 0.010169491525423728,
+    "cerFolded": 0.010169491525423728,
+    "keyFieldHits": {
+     "docNumber": true,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "nLines": 26
+   },
+   {
+    "id": "p01/payslip-1-2026-03-13",
+    "ms": 5934,
+    "cer": 0.002967359050445104,
+    "cerFolded": 0.002967359050445104,
+    "keyFieldHits": {
+     "employee": true,
+     "net": true,
+     "gross": true,
+     "payDate": true
+    },
+    "keyFieldHitsFolded": {
+     "employee": true,
+     "net": true,
+     "gross": true,
+     "payDate": true
+    },
+    "nLines": 39
+   },
+   {
+    "id": "p01/employment_letter",
+    "ms": 5103,
+    "cer": 0.0016207455429497568,
+    "cerFolded": 0.0016207455429497568,
+    "keyFieldHits": {
+     "employee": true,
+     "employer": true,
+     "salary": true
+    },
+    "keyFieldHitsFolded": {
+     "employee": true,
+     "employer": true,
+     "salary": true
+    },
+    "nLines": 14
+   },
+   {
+    "id": "p01/bank_statement-2026-01",
+    "ms": 10183,
+    "cer": 0.0,
+    "cerFolded": 0.0,
+    "keyFieldHits": {
+     "accountHolder": true,
+     "closing": true,
+     "opening": true
+    },
+    "keyFieldHitsFolded": {
+     "accountHolder": true,
+     "closing": true,
+     "opening": true
+    },
+    "nLines": 82
+   },
+   {
+    "id": "p02/passport-photo-tilt",
+    "ms": 3731,
+    "cer": 0.019342359767891684,
+    "cerFolded": 0.017408123791102514,
+    "keyFieldHits": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "nLines": 27
+   },
+   {
+    "id": "p02/passport-photo-blur",
+    "ms": 3622,
+    "cer": 0.43133462282398455,
+    "cerFolded": 0.31334622823984526,
+    "keyFieldHits": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": false,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": false,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "nLines": 14
+   },
+   {
+    "id": "p02/passport-pdf",
+    "ms": 7962,
+    "cer": 0.0038684719535783366,
+    "cerFolded": 0.0038684719535783366,
+    "keyFieldHits": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "nLines": 29
+   },
+   {
+    "id": "p02/drivers_licence-photo-tilt",
+    "ms": 4226,
+    "cer": 0.04105571847507331,
+    "cerFolded": 0.03225806451612903,
+    "keyFieldHits": {
+     "docNumber": false,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": false,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "nLines": 26
+   },
+   {
+    "id": "p02/drivers_licence-photo-blur",
+    "ms": 4745,
+    "cer": 0.2961876832844575,
+    "cerFolded": 0.2434017595307918,
+    "keyFieldHits": {
+     "docNumber": false,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": false,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "nLines": 16
+   },
+   {
+    "id": "p02/drivers_licence-pdf",
+    "ms": 10164,
+    "cer": 0.026392961876832845,
+    "cerFolded": 0.026392961876832845,
+    "keyFieldHits": {
+     "docNumber": false,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": false,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "nLines": 30
+   },
+   {
+    "id": "p02/payslip-1-2026-03-20",
+    "ms": 12199,
+    "cer": 0.0015037593984962407,
+    "cerFolded": 0.0015037593984962407,
+    "keyFieldHits": {
+     "employee": true,
+     "net": true,
+     "gross": true,
+     "payDate": true
+    },
+    "keyFieldHitsFolded": {
+     "employee": true,
+     "net": true,
+     "gross": true,
+     "payDate": true
+    },
+    "nLines": 42
+   },
+   {
+    "id": "p02/employment_letter",
+    "ms": 8127,
+    "cer": 0.0,
+    "cerFolded": 0.0,
+    "keyFieldHits": {
+     "employee": true,
+     "employer": true
+    },
+    "keyFieldHitsFolded": {
+     "employee": true,
+     "employer": true
+    },
+    "nLines": 14
+   },
+   {
+    "id": "p02/bank_statement-2026-02",
+    "ms": 18641,
+    "cer": 0.0,
+    "cerFolded": 0.0,
+    "keyFieldHits": {
+     "accountHolder": true,
+     "closing": true,
+     "opening": true
+    },
+    "keyFieldHitsFolded": {
+     "accountHolder": true,
+     "closing": true,
+     "opening": true
+    },
+    "nLines": 79
+   },
+   {
+    "id": "p03/passport-photo-tilt",
+    "ms": 5699,
+    "cer": 0.023809523809523808,
+    "cerFolded": 0.01984126984126984,
+    "keyFieldHits": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "nLines": 26
+   },
+   {
+    "id": "p03/passport-photo-blur",
+    "ms": 2512,
+    "cer": 0.44246031746031744,
+    "cerFolded": 0.32341269841269843,
+    "keyFieldHits": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "nLines": 15
+   },
+   {
+    "id": "p03/passport-pdf",
+    "ms": 5148,
+    "cer": 0.023809523809523808,
+    "cerFolded": 0.021825396825396824,
+    "keyFieldHits": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "nLines": 28
+   },
+   {
+    "id": "p03/drivers_licence-photo-tilt",
+    "ms": 2871,
+    "cer": 0.006134969325153374,
+    "cerFolded": 0.006134969325153374,
+    "keyFieldHits": {
+     "docNumber": true,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "nLines": 23
+   },
+   {
+    "id": "p03/drivers_licence-photo-blur",
+    "ms": 2330,
+    "cer": 0.3098159509202454,
+    "cerFolded": 0.254601226993865,
+    "keyFieldHits": {
+     "docNumber": true,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "nLines": 15
+   },
+   {
+    "id": "p03/drivers_licence-pdf",
+    "ms": 5472,
+    "cer": 0.05828220858895705,
+    "cerFolded": 0.05828220858895705,
+    "keyFieldHits": {
+     "docNumber": true,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "nLines": 28
+   },
+   {
+    "id": "p03/bank_statement-2026-01",
+    "ms": 8845,
+    "cer": 0.0,
+    "cerFolded": 0.0,
+    "keyFieldHits": {
+     "accountHolder": true,
+     "closing": true,
+     "opening": true
+    },
+    "keyFieldHitsFolded": {
+     "accountHolder": true,
+     "closing": true,
+     "opening": true
+    },
+    "nLines": 67
+   },
+   {
+    "id": "p04/passport-photo-tilt",
+    "ms": 3992,
+    "cer": 0.03495145631067961,
+    "cerFolded": 0.03495145631067961,
+    "keyFieldHits": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": true,
+     "mrz2": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": true,
+     "mrz2": true
+    },
+    "nLines": 26
+   },
+   {
+    "id": "p04/passport-photo-blur",
+    "ms": 3869,
+    "cer": 0.42330097087378643,
+    "cerFolded": 0.3067961165048544,
+    "keyFieldHits": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": true,
+     "mrz2": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": true,
+     "mrz2": true
+    },
+    "nLines": 16
+   },
+   {
+    "id": "p04/passport-pdf",
+    "ms": 5917,
+    "cer": 0.001941747572815534,
+    "cerFolded": 0.001941747572815534,
+    "keyFieldHits": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": true,
+     "mrz2": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": true,
+     "mrz2": true
+    },
+    "nLines": 29
+   },
+   {
+    "id": "p04/drivers_licence-photo-tilt",
+    "ms": 2835,
+    "cer": 0.00684931506849315,
+    "cerFolded": 0.00684931506849315,
+    "keyFieldHits": {
+     "docNumber": true,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "nLines": 23
+   },
+   {
+    "id": "p04/drivers_licence-photo-blur",
+    "ms": 1901,
+    "cer": 0.3287671232876712,
+    "cerFolded": 0.3253424657534247,
+    "keyFieldHits": {
+     "docNumber": true,
+     "name": false,
+     "dob": true,
+     "expiry": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "name": false,
+     "dob": true,
+     "expiry": true
+    },
+    "nLines": 13
+   },
+   {
+    "id": "p04/drivers_licence-pdf",
+    "ms": 4872,
+    "cer": 0.003424657534246575,
+    "cerFolded": 0.003424657534246575,
+    "keyFieldHits": {
+     "docNumber": true,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "nLines": 25
+   },
+   {
+    "id": "p04/bank_statement-2026-01",
+    "ms": 8850,
+    "cer": 0.0,
+    "cerFolded": 0.0,
+    "keyFieldHits": {
+     "accountHolder": true,
+     "closing": true,
+     "opening": true
+    },
+    "keyFieldHitsFolded": {
+     "accountHolder": true,
+     "closing": true,
+     "opening": true
+    },
+    "nLines": 74
+   },
+   {
+    "id": "p05/passport-photo-tilt",
+    "ms": 3082,
+    "cer": 0.019417475728155338,
+    "cerFolded": 0.017475728155339806,
+    "keyFieldHits": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "nLines": 27
+   },
+   {
+    "id": "p05/passport-photo-blur",
+    "ms": 2408,
+    "cer": 0.44271844660194176,
+    "cerFolded": 0.3300970873786408,
+    "keyFieldHits": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": false,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": false,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "nLines": 15
+   },
+   {
+    "id": "p05/passport-pdf",
+    "ms": 5478,
+    "cer": 0.005825242718446602,
+    "cerFolded": 0.005825242718446602,
+    "keyFieldHits": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "nLines": 29
+   },
+   {
+    "id": "p05/drivers_licence-photo-tilt",
+    "ms": 2765,
+    "cer": 0.010169491525423728,
+    "cerFolded": 0.010169491525423728,
+    "keyFieldHits": {
+     "docNumber": true,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "nLines": 23
+   },
+   {
+    "id": "p05/drivers_licence-photo-blur",
+    "ms": 1952,
+    "cer": 0.2677966101694915,
+    "cerFolded": 0.2677966101694915,
+    "keyFieldHits": {
+     "docNumber": true,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "nLines": 14
+   },
+   {
+    "id": "p05/drivers_licence-pdf",
+    "ms": 4594,
+    "cer": 0.006779661016949152,
+    "cerFolded": 0.006779661016949152,
+    "keyFieldHits": {
+     "docNumber": true,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "nLines": 25
+   },
+   {
+    "id": "p05/payslip-1-2026-03-13",
+    "ms": 6160,
+    "cer": 0.0027624309392265192,
+    "cerFolded": 0.0027624309392265192,
+    "keyFieldHits": {
+     "employee": true,
+     "net": true,
+     "gross": true,
+     "payDate": true
+    },
+    "keyFieldHitsFolded": {
+     "employee": true,
+     "net": true,
+     "gross": true,
+     "payDate": true
+    },
+    "nLines": 39
+   },
+   {
+    "id": "p05/employment_letter",
+    "ms": 4977,
+    "cer": 0.0,
+    "cerFolded": 0.0,
+    "keyFieldHits": {
+     "employee": true,
+     "employer": true,
+     "salary": true
+    },
+    "keyFieldHitsFolded": {
+     "employee": true,
+     "employer": true,
+     "salary": true
+    },
+    "nLines": 14
+   },
+   {
+    "id": "p05/bank_statement-2026-02",
+    "ms": 11016,
+    "cer": 0.0,
+    "cerFolded": 0.0,
+    "keyFieldHits": {
+     "accountHolder": true,
+     "closing": true,
+     "opening": true
+    },
+    "keyFieldHitsFolded": {
+     "accountHolder": true,
+     "closing": true,
+     "opening": true
+    },
+    "nLines": 95
+   },
+   {
+    "id": "p06/passport-photo-tilt",
+    "ms": 3552,
+    "cer": 0.015296367112810707,
+    "cerFolded": 0.015296367112810707,
+    "keyFieldHits": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": false
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": false
+    },
+    "nLines": 26
+   },
+   {
+    "id": "p06/passport-photo-blur",
+    "ms": 3956,
+    "cer": 0.42829827915869984,
+    "cerFolded": 0.3078393881453155,
+    "keyFieldHits": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": false
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": false
+    },
+    "nLines": 16
+   },
+   {
+    "id": "p06/passport-pdf",
+    "ms": 6989,
+    "cer": 0.015296367112810707,
+    "cerFolded": 0.015296367112810707,
+    "keyFieldHits": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": false
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": false
+    },
+    "nLines": 29
+   },
+   {
+    "id": "p06/payslip-1-2026-09-30",
+    "ms": 6756,
+    "cer": 0.0014727540500736377,
+    "cerFolded": 0.0014727540500736377,
+    "keyFieldHits": {
+     "employee": true,
+     "net": true,
+     "gross": true,
+     "payDate": true
+    },
+    "keyFieldHitsFolded": {
+     "employee": true,
+     "net": true,
+     "gross": true,
+     "payDate": true
+    },
+    "nLines": 39
+   },
+   {
+    "id": "p06/employment_letter",
+    "ms": 5649,
+    "cer": 0.003134796238244514,
+    "cerFolded": 0.003134796238244514,
+    "keyFieldHits": {
+     "employee": true,
+     "employer": true,
+     "salary": true
+    },
+    "keyFieldHitsFolded": {
+     "employee": true,
+     "employer": true,
+     "salary": true
+    },
+    "nLines": 14
+   },
+   {
+    "id": "p06/bank_statement-2026-09",
+    "ms": 10182,
+    "cer": 0.0,
+    "cerFolded": 0.0,
+    "keyFieldHits": {
+     "accountHolder": true,
+     "closing": true,
+     "opening": true
+    },
+    "keyFieldHitsFolded": {
+     "accountHolder": true,
+     "closing": true,
+     "opening": true
+    },
+    "nLines": 74
+   }
+  ],
+  "tesseract-x1": [
+   {
+    "id": "p01/passport-photo-tilt",
+    "ms": 1657,
+    "cer": 0.5594541910331384,
+    "cerFolded": 0.44834307992202727,
+    "keyFieldHits": {
+     "docNumber": false,
+     "surname": true,
+     "givenNames": false,
+     "dob": false,
+     "expiry": false,
+     "mrz1": false,
+     "mrz2": false
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": false,
+     "surname": true,
+     "givenNames": false,
+     "dob": false,
+     "expiry": false,
+     "mrz1": false,
+     "mrz2": false
+    },
+    "nLines": 12
+   },
+   {
+    "id": "p01/passport-photo-blur",
+    "ms": 1285,
+    "cer": 0.5730994152046783,
+    "cerFolded": 0.5087719298245614,
+    "keyFieldHits": {
+     "docNumber": true,
+     "surname": false,
+     "givenNames": false,
+     "dob": false,
+     "expiry": false,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": false,
+     "dob": false,
+     "expiry": false,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "nLines": 9
+   },
+   {
+    "id": "p01/passport-pdf",
+    "ms": 1573,
+    "cer": 0.050682261208576995,
+    "cerFolded": 0.03313840155945419,
+    "keyFieldHits": {
+     "docNumber": true,
+     "surname": false,
+     "givenNames": false,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "nLines": 18
+   },
+   {
+    "id": "p01/drivers_licence-photo-tilt",
+    "ms": 888,
+    "cer": 0.26440677966101694,
+    "cerFolded": 0.2542372881355932,
+    "keyFieldHits": {
+     "docNumber": false,
+     "name": false,
+     "dob": true,
+     "expiry": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": false,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "nLines": 10
+   },
+   {
+    "id": "p01/drivers_licence-photo-blur",
+    "ms": 414,
+    "cer": 0.4406779661016949,
+    "cerFolded": 0.43389830508474575,
+    "keyFieldHits": {
+     "docNumber": false,
+     "name": true,
+     "dob": true,
+     "expiry": false
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": false,
+     "name": true,
+     "dob": true,
+     "expiry": false
+    },
+    "nLines": 7
+   },
+   {
+    "id": "p01/drivers_licence-pdf",
+    "ms": 1409,
+    "cer": 0.03389830508474576,
+    "cerFolded": 0.013559322033898305,
+    "keyFieldHits": {
+     "docNumber": true,
+     "name": false,
+     "dob": true,
+     "expiry": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "nLines": 16
+   },
+   {
+    "id": "p01/payslip-1-2026-03-13",
+    "ms": 1177,
+    "cer": 0.004451038575667656,
+    "cerFolded": 0.004451038575667656,
+    "keyFieldHits": {
+     "employee": true,
+     "net": true,
+     "gross": true,
+     "payDate": true
+    },
+    "keyFieldHitsFolded": {
+     "employee": true,
+     "net": true,
+     "gross": true,
+     "payDate": true
+    },
+    "nLines": 19
+   },
+   {
+    "id": "p01/employment_letter",
+    "ms": 1148,
+    "cer": 0.0032414910858995136,
+    "cerFolded": 0.0032414910858995136,
+    "keyFieldHits": {
+     "employee": true,
+     "employer": true,
+     "salary": true
+    },
+    "keyFieldHitsFolded": {
+     "employee": true,
+     "employer": true,
+     "salary": true
+    },
+    "nLines": 14
+   },
+   {
+    "id": "p01/bank_statement-2026-01",
+    "ms": 2319,
+    "cer": 0.0056315366049879325,
+    "cerFolded": 0.004827031375703942,
+    "keyFieldHits": {
+     "accountHolder": false,
+     "closing": true,
+     "opening": true
+    },
+    "keyFieldHitsFolded": {
+     "accountHolder": true,
+     "closing": true,
+     "opening": true
+    },
+    "nLines": 24
+   },
+   {
+    "id": "p02/passport-photo-tilt",
+    "ms": 1419,
+    "cer": 0.40038684719535783,
+    "cerFolded": 0.3655705996131528,
+    "keyFieldHits": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": false,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": false
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": false,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": false
+    },
+    "nLines": 13
+   },
+   {
+    "id": "p02/passport-photo-blur",
+    "ms": 1189,
+    "cer": 0.5067698259187621,
+    "cerFolded": 0.425531914893617,
+    "keyFieldHits": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": false,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": false,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "nLines": 10
+   },
+   {
+    "id": "p02/passport-pdf",
+    "ms": 1482,
+    "cer": 0.04448742746615087,
+    "cerFolded": 0.03288201160541586,
+    "keyFieldHits": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "nLines": 18
+   },
+   {
+    "id": "p02/drivers_licence-photo-tilt",
+    "ms": 1116,
+    "cer": 0.07624633431085044,
+    "cerFolded": 0.06451612903225806,
+    "keyFieldHits": {
+     "docNumber": false,
+     "name": true,
+     "dob": false,
+     "expiry": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": false,
+     "name": true,
+     "dob": false,
+     "expiry": true
+    },
+    "nLines": 13
+   },
+   {
+    "id": "p02/drivers_licence-photo-blur",
+    "ms": 420,
+    "cer": 0.4868035190615836,
+    "cerFolded": 0.4604105571847507,
+    "keyFieldHits": {
+     "docNumber": false,
+     "name": true,
+     "dob": false,
+     "expiry": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": false,
+     "name": true,
+     "dob": false,
+     "expiry": true
+    },
+    "nLines": 6
+   },
+   {
+    "id": "p02/drivers_licence-pdf",
+    "ms": 1582,
+    "cer": 0.01466275659824047,
+    "cerFolded": 0.011730205278592375,
+    "keyFieldHits": {
+     "docNumber": false,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": false,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "nLines": 16
+   },
+   {
+    "id": "p02/payslip-1-2026-03-20",
+    "ms": 1594,
+    "cer": 0.0030075187969924814,
+    "cerFolded": 0.0030075187969924814,
+    "keyFieldHits": {
+     "employee": true,
+     "net": true,
+     "gross": true,
+     "payDate": true
+    },
+    "keyFieldHitsFolded": {
+     "employee": true,
+     "net": true,
+     "gross": true,
+     "payDate": true
+    },
+    "nLines": 20
+   },
+   {
+    "id": "p02/employment_letter",
+    "ms": 1422,
+    "cer": 0.0033222591362126247,
+    "cerFolded": 0.0033222591362126247,
+    "keyFieldHits": {
+     "employee": true,
+     "employer": true
+    },
+    "keyFieldHitsFolded": {
+     "employee": true,
+     "employer": true
+    },
+    "nLines": 14
+   },
+   {
+    "id": "p02/bank_statement-2026-02",
+    "ms": 2928,
+    "cer": 0.004251700680272109,
+    "cerFolded": 0.004251700680272109,
+    "keyFieldHits": {
+     "accountHolder": true,
+     "closing": true,
+     "opening": true
+    },
+    "keyFieldHitsFolded": {
+     "accountHolder": true,
+     "closing": true,
+     "opening": true
+    },
+    "nLines": 24
+   },
+   {
+    "id": "p03/passport-photo-tilt",
+    "ms": 1131,
+    "cer": 0.48412698412698413,
+    "cerFolded": 0.36904761904761907,
+    "keyFieldHits": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "nLines": 10
+   },
+   {
+    "id": "p03/passport-photo-blur",
+    "ms": 1250,
+    "cer": 0.5376984126984127,
+    "cerFolded": 0.4801587301587302,
+    "keyFieldHits": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": false,
+     "dob": false,
+     "expiry": false,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": false,
+     "dob": false,
+     "expiry": false,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "nLines": 11
+   },
+   {
+    "id": "p03/passport-pdf",
+    "ms": 1758,
+    "cer": 0.09325396825396826,
+    "cerFolded": 0.07539682539682539,
+    "keyFieldHits": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "nLines": 18
+   },
+   {
+    "id": "p03/drivers_licence-photo-tilt",
+    "ms": 888,
+    "cer": 0.294478527607362,
+    "cerFolded": 0.2361963190184049,
+    "keyFieldHits": {
+     "docNumber": true,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "nLines": 9
+   },
+   {
+    "id": "p03/drivers_licence-photo-blur",
+    "ms": 390,
+    "cer": 0.5276073619631901,
+    "cerFolded": 0.4938650306748466,
+    "keyFieldHits": {
+     "docNumber": false,
+     "name": true,
+     "dob": false,
+     "expiry": false
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": false,
+     "name": true,
+     "dob": false,
+     "expiry": false
+    },
+    "nLines": 6
+   },
+   {
+    "id": "p03/drivers_licence-pdf",
+    "ms": 1443,
+    "cer": 0.015337423312883436,
+    "cerFolded": 0.006134969325153374,
+    "keyFieldHits": {
+     "docNumber": true,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "nLines": 16
+   },
+   {
+    "id": "p03/bank_statement-2026-01",
+    "ms": 2593,
+    "cer": 0.0009970089730807576,
+    "cerFolded": 0.0009970089730807576,
+    "keyFieldHits": {
+     "accountHolder": true,
+     "closing": true,
+     "opening": true
+    },
+    "keyFieldHitsFolded": {
+     "accountHolder": true,
+     "closing": true,
+     "opening": true
+    },
+    "nLines": 22
+   },
+   {
+    "id": "p04/passport-photo-tilt",
+    "ms": 1330,
+    "cer": 0.4796116504854369,
+    "cerFolded": 0.37475728155339805,
+    "keyFieldHits": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": false,
+     "dob": false,
+     "expiry": false,
+     "mrz1": false,
+     "mrz2": false
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": false,
+     "dob": false,
+     "expiry": false,
+     "mrz1": false,
+     "mrz2": false
+    },
+    "nLines": 11
+   },
+   {
+    "id": "p04/passport-photo-blur",
+    "ms": 1226,
+    "cer": 0.5339805825242718,
+    "cerFolded": 0.48349514563106794,
+    "keyFieldHits": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": false,
+     "expiry": false,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": false,
+     "expiry": false,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "nLines": 9
+   },
+   {
+    "id": "p04/passport-pdf",
+    "ms": 1586,
+    "cer": 0.036893203883495145,
+    "cerFolded": 0.02524271844660194,
+    "keyFieldHits": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": true,
+     "mrz2": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": true,
+     "mrz2": true
+    },
+    "nLines": 18
+   },
+   {
+    "id": "p04/drivers_licence-photo-tilt",
+    "ms": 883,
+    "cer": 0.2534246575342466,
+    "cerFolded": 0.25,
+    "keyFieldHits": {
+     "docNumber": true,
+     "name": true,
+     "dob": true,
+     "expiry": false
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "name": true,
+     "dob": true,
+     "expiry": false
+    },
+    "nLines": 10
+   },
+   {
+    "id": "p04/drivers_licence-photo-blur",
+    "ms": 428,
+    "cer": 0.4452054794520548,
+    "cerFolded": 0.4383561643835616,
+    "keyFieldHits": {
+     "docNumber": true,
+     "name": false,
+     "dob": false,
+     "expiry": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "name": false,
+     "dob": false,
+     "expiry": true
+    },
+    "nLines": 7
+   },
+   {
+    "id": "p04/drivers_licence-pdf",
+    "ms": 1556,
+    "cer": 0.023972602739726026,
+    "cerFolded": 0.0136986301369863,
+    "keyFieldHits": {
+     "docNumber": true,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "nLines": 16
+   },
+   {
+    "id": "p04/bank_statement-2026-01",
+    "ms": 2496,
+    "cer": 0.0008865248226950354,
+    "cerFolded": 0.0008865248226950354,
+    "keyFieldHits": {
+     "accountHolder": true,
+     "closing": true,
+     "opening": true
+    },
+    "keyFieldHitsFolded": {
+     "accountHolder": true,
+     "closing": true,
+     "opening": true
+    },
+    "nLines": 23
+   },
+   {
+    "id": "p05/passport-photo-tilt",
+    "ms": 995,
+    "cer": 0.43106796116504853,
+    "cerFolded": 0.3262135922330097,
+    "keyFieldHits": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": false,
+     "dob": true,
+     "expiry": false,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": false,
+     "dob": true,
+     "expiry": false,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "nLines": 11
+   },
+   {
+    "id": "p05/passport-photo-blur",
+    "ms": 1352,
+    "cer": 0.5339805825242718,
+    "cerFolded": 0.47572815533980584,
+    "keyFieldHits": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": false,
+     "dob": false,
+     "expiry": false,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": false,
+     "dob": false,
+     "expiry": false,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "nLines": 10
+   },
+   {
+    "id": "p05/passport-pdf",
+    "ms": 1657,
+    "cer": 0.04271844660194175,
+    "cerFolded": 0.031067961165048542,
+    "keyFieldHits": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "nLines": 18
+   },
+   {
+    "id": "p05/drivers_licence-photo-tilt",
+    "ms": 1035,
+    "cer": 0.24745762711864408,
+    "cerFolded": 0.22033898305084745,
+    "keyFieldHits": {
+     "docNumber": false,
+     "name": false,
+     "dob": true,
+     "expiry": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": false,
+     "name": false,
+     "dob": true,
+     "expiry": true
+    },
+    "nLines": 11
+   },
+   {
+    "id": "p05/drivers_licence-photo-blur",
+    "ms": 477,
+    "cer": 0.46779661016949153,
+    "cerFolded": 0.4610169491525424,
+    "keyFieldHits": {
+     "docNumber": true,
+     "name": true,
+     "dob": false,
+     "expiry": false
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "name": true,
+     "dob": false,
+     "expiry": false
+    },
+    "nLines": 7
+   },
+   {
+    "id": "p05/drivers_licence-pdf",
+    "ms": 1525,
+    "cer": 0.013559322033898305,
+    "cerFolded": 0.003389830508474576,
+    "keyFieldHits": {
+     "docNumber": true,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "nLines": 16
+   },
+   {
+    "id": "p05/payslip-1-2026-03-13",
+    "ms": 1375,
+    "cer": 0.0055248618784530384,
+    "cerFolded": 0.0055248618784530384,
+    "keyFieldHits": {
+     "employee": true,
+     "net": true,
+     "gross": true,
+     "payDate": true
+    },
+    "keyFieldHitsFolded": {
+     "employee": true,
+     "net": true,
+     "gross": true,
+     "payDate": true
+    },
+    "nLines": 19
+   },
+   {
+    "id": "p05/employment_letter",
+    "ms": 1119,
+    "cer": 0.0015432098765432098,
+    "cerFolded": 0.0015432098765432098,
+    "keyFieldHits": {
+     "employee": true,
+     "employer": true,
+     "salary": true
+    },
+    "keyFieldHitsFolded": {
+     "employee": true,
+     "employer": true,
+     "salary": true
+    },
+    "nLines": 14
+   },
+   {
+    "id": "p05/bank_statement-2026-02",
+    "ms": 3514,
+    "cer": 0.0007052186177715092,
+    "cerFolded": 0.0007052186177715092,
+    "keyFieldHits": {
+     "accountHolder": true,
+     "closing": true,
+     "opening": true
+    },
+    "keyFieldHitsFolded": {
+     "accountHolder": true,
+     "closing": true,
+     "opening": true
+    },
+    "nLines": 29
+   },
+   {
+    "id": "p06/passport-photo-tilt",
+    "ms": 1303,
+    "cer": 0.5296367112810707,
+    "cerFolded": 0.4378585086042065,
+    "keyFieldHits": {
+     "docNumber": true,
+     "surname": false,
+     "givenNames": false,
+     "dob": false,
+     "expiry": false,
+     "mrz1": false,
+     "mrz2": false
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": false,
+     "dob": false,
+     "expiry": false,
+     "mrz1": false,
+     "mrz2": false
+    },
+    "nLines": 10
+   },
+   {
+    "id": "p06/passport-photo-blur",
+    "ms": 1551,
+    "cer": 0.497131931166348,
+    "cerFolded": 0.4646271510516252,
+    "keyFieldHits": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": false,
+     "dob": false,
+     "expiry": false,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": false,
+     "dob": false,
+     "expiry": false,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "nLines": 10
+   },
+   {
+    "id": "p06/passport-pdf",
+    "ms": 1583,
+    "cer": 0.05353728489483748,
+    "cerFolded": 0.03824091778202677,
+    "keyFieldHits": {
+     "docNumber": true,
+     "surname": false,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": true,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "nLines": 18
+   },
+   {
+    "id": "p06/payslip-1-2026-09-30",
+    "ms": 1617,
+    "cer": 0.005891016200294551,
+    "cerFolded": 0.005891016200294551,
+    "keyFieldHits": {
+     "employee": false,
+     "net": true,
+     "gross": true,
+     "payDate": true
+    },
+    "keyFieldHitsFolded": {
+     "employee": false,
+     "net": true,
+     "gross": true,
+     "payDate": true
+    },
+    "nLines": 19
+   },
+   {
+    "id": "p06/employment_letter",
+    "ms": 1459,
+    "cer": 0.004702194357366771,
+    "cerFolded": 0.004702194357366771,
+    "keyFieldHits": {
+     "employee": false,
+     "employer": true,
+     "salary": true
+    },
+    "keyFieldHitsFolded": {
+     "employee": false,
+     "employer": true,
+     "salary": true
+    },
+    "nLines": 14
+   },
+   {
+    "id": "p06/bank_statement-2026-09",
+    "ms": 2523,
+    "cer": 0.0017937219730941704,
+    "cerFolded": 0.0017937219730941704,
+    "keyFieldHits": {
+     "accountHolder": false,
+     "closing": true,
+     "opening": true
+    },
+    "keyFieldHitsFolded": {
+     "accountHolder": false,
+     "closing": true,
+     "opening": true
+    },
+    "nLines": 23
+   }
+  ],
+  "tesseract-x4": [
+   {
+    "id": "p01/passport-photo-tilt",
+    "ms": 2229,
+    "cer": 0.5594541910331384,
+    "cerFolded": 0.44834307992202727,
+    "keyFieldHits": {
+     "docNumber": false,
+     "surname": true,
+     "givenNames": false,
+     "dob": false,
+     "expiry": false,
+     "mrz1": false,
+     "mrz2": false
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": false,
+     "surname": true,
+     "givenNames": false,
+     "dob": false,
+     "expiry": false,
+     "mrz1": false,
+     "mrz2": false
+    },
+    "nLines": 12
+   },
+   {
+    "id": "p01/passport-photo-blur",
+    "ms": 1914,
+    "cer": 0.5730994152046783,
+    "cerFolded": 0.5087719298245614,
+    "keyFieldHits": {
+     "docNumber": true,
+     "surname": false,
+     "givenNames": false,
+     "dob": false,
+     "expiry": false,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": false,
+     "dob": false,
+     "expiry": false,
+     "mrz1": false,
+     "mrz2": true
+    },
+    "nLines": 9
+   },
+   {
+    "id": "p01/drivers_licence-photo-tilt",
+    "ms": 1259,
+    "cer": 0.26440677966101694,
+    "cerFolded": 0.2542372881355932,
+    "keyFieldHits": {
+     "docNumber": false,
+     "name": false,
+     "dob": true,
+     "expiry": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": false,
+     "name": true,
+     "dob": true,
+     "expiry": true
+    },
+    "nLines": 10
+   },
+   {
+    "id": "p01/drivers_licence-photo-blur",
+    "ms": 591,
+    "cer": 0.4406779661016949,
+    "cerFolded": 0.43389830508474575,
+    "keyFieldHits": {
+     "docNumber": false,
+     "name": true,
+     "dob": true,
+     "expiry": false
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": false,
+     "name": true,
+     "dob": true,
+     "expiry": false
+    },
+    "nLines": 7
+   },
+   {
+    "id": "p01/payslip-1-2026-03-13",
+    "ms": 1740,
+    "cer": 0.004451038575667656,
+    "cerFolded": 0.004451038575667656,
+    "keyFieldHits": {
+     "employee": true,
+     "net": true,
+     "gross": true,
+     "payDate": true
+    },
+    "keyFieldHitsFolded": {
+     "employee": true,
+     "net": true,
+     "gross": true,
+     "payDate": true
+    },
+    "nLines": 19
+   },
+   {
+    "id": "p02/passport-photo-tilt",
+    "ms": 2042,
+    "cer": 0.40038684719535783,
+    "cerFolded": 0.3655705996131528,
+    "keyFieldHits": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": false,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": false
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": true,
+     "surname": true,
+     "givenNames": false,
+     "dob": true,
+     "expiry": true,
+     "mrz1": false,
+     "mrz2": false
+    },
+    "nLines": 13
+   },
+   {
+    "id": "p02/drivers_licence-photo-blur",
+    "ms": 565,
+    "cer": 0.4868035190615836,
+    "cerFolded": 0.4604105571847507,
+    "keyFieldHits": {
+     "docNumber": false,
+     "name": true,
+     "dob": false,
+     "expiry": true
+    },
+    "keyFieldHitsFolded": {
+     "docNumber": false,
+     "name": true,
+     "dob": false,
+     "expiry": true
+    },
+    "nLines": 6
+   },
+   {
+    "id": "p02/employment_letter",
+    "ms": 1929,
+    "cer": 0.0033222591362126247,
+    "cerFolded": 0.0033222591362126247,
+    "keyFieldHits": {
+     "employee": true,
+     "employer": true
+    },
+    "keyFieldHitsFolded": {
+     "employee": true,
+     "employer": true
+    },
+    "nLines": 14
+   }
+  ]
+ }
+}
