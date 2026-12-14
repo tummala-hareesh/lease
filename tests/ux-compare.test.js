@@ -112,3 +112,56 @@ test('vacant unit page shows the comparison; an occupied unit does not', () => {
   a.addTenancy(a.__app.data, 'u1', { tenants: 'Current Tenant', start: '2026-01-01', rent: '2000', rentDueDay: '1', term: 'monthly' }, () => 't1');
   assert.doesNotMatch(a.unitPageHtml(u), /Applicants for this unit/);
 });
+
+// B11: an applicant whose documents the v2 pipeline read is compared on its evidence file (fired signals by title,
+// observe-mode ones marked as in the Result card; completeness as the evidence file states it); an applicant read
+// before B11 keeps the legacy check. Still no ranking: order of application only.
+const { webcrypto } = require('node:crypto');
+const { filesOf, FIX } = require('./pipeline-run-cli.js');
+async function setupV2() {
+  const a = loadApp({ crypto: webcrypto }); const app = a.__app;
+  a.render = () => {}; a.toast = () => {};
+  app.data = a.migrateV1(null);
+  app.data.properties = [{ id: 'p1', address: '45 Demo Ave, Toronto' }];
+  app.data.units = [{ id: 'u1', propertyId: 'p1', label: 'Unit 2', rentControlExempt: null }];
+  const mk = (name, created) => { const s = a.blankScreening(); s.applicant.name = name; s.createdAt = created; s.unitId = 'u1';
+    a.recordConsent(app.data, s, { purposes: ['identity', 'credit', 'references', 'income', 'employment', 'public'], date: '2026-04-01', how: 'paper' }, created);
+    app.data.screenings.push(s); return s; };
+  const v2 = mk('Émilie Bélanger', '2026-11-01T00:00:00Z');
+  const base = path.join(FIX, 'variants', 'p01--pdf_incremental_amount_edit');
+  for (const f of filesOf(base)) {
+    const d = { id: f.id, fileName: f.name, type: f.textlayer ? 'other' : 'id', f: { kind: 'Passport' }, notes: [], over: {}, auth: { tier: 'clean', flags: [] } };
+    v2.docs.push(d);
+    await a.pipelineReadDoc(v2, d, f.bytes, { textlayer: f.textlayer });
+  }
+  await a.pipelineEvaluate(v2);
+  const old = mk('Legacy Applicant', '2026-11-02T00:00:00Z');
+  old.docs.push({ id: 'old1', fileName: 'stub.pdf', type: 'paystub', f: { employer: 'Acme', net: 1800 }, notes: [{ lvl: 'bad', txt: 'Gross minus deductions does not equal net pay.' }],
+    over: {}, auth: { tier: 'clean', flags: [] } });
+  return { a, u: app.data.units[0], v2, old };
+}
+
+test('v2 applicant: fired signals from the evidence file, observe mode marked; legacy applicant: the legacy check', async () => {
+  const { a, u, v2 } = await setupV2(); const h = a.unitApplicantsHtml(u);
+  assert.ok(a.hasPipeline(v2));
+  assert.match(h, /PDF was edited after it was created \(observe mode\)/);
+  assert.match(h, /Paystub &quot;stub\.pdf&quot;: the numbers on the payslip do not add up/);
+  assert.doesNotMatch(h, /payslip do not add up \(observe mode\)/);
+  assert.ok(h.indexOf('Émilie') < h.indexOf('Legacy Applicant'), 'order of application');
+});
+
+test('v2 applicant: completeness is the evidence file\'s', async () => {
+  const { a, u, v2, old } = await setupV2(); const h = a.unitApplicantsHtml(u);
+  for (const s of [v2, old]) {
+    const c = a.evidenceModelFor(s).completeness;
+    assert.match(h, new RegExp(c.complete + ' of ' + c.total + ' complete'));
+    for (const m of c.missing) assert.ok(h.includes(a.esc(m)), 'missing item shown: ' + m);
+  }
+});
+
+test('v2 applicants: still no verdict, score, band or points', async () => {
+  const { a, u } = await setupV2(); const h = a.unitApplicantsHtml(u);
+  const text = h.replace(/<[^>]+>/g, ' ');
+  assert.doesNotMatch(text, VERDICT);
+  assert.doesNotMatch(text, /Review attention|\bpts?\b|\bpoints?\b|\bband\b|\b(low|medium|high)\b/i);
+});
