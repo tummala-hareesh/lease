@@ -18,3 +18,24 @@ when its acceptance check passes. New checks are prototyped in the Python bench,
 | **B10** Policy + retention | Criteria/documents per unit, versioned (5d); 90-day / 1-year deletion with receipts (5h). | Clock-mocked deletion tests |
 | **B11** Browser integration | New pipeline replaces `doc-reader`/`risk` paths; Playwright smoke; GitHub Actions CI incl. parity + Docker smoke. | CI green on PR |
 | **B12** Self-host wiring | API runs the Python pipeline; browser "use my self-host URL" setting (opt-in). | Same persona gives identical evidence JSON via browser and self-host |
+
+## Status (2026-12-14)
+
+B0–B12 are done on `arch/v2`. Every scored rule fires on its own tamper variant only, and nothing fires on clean
+personas or tricky variants. JS and Python give the same evidence file for all 35 fixture folders, and the browser app
+runs the v2 pipeline (Playwright smoke test). B0: PRs #24, #26, #27 and #29 merged to `main`, #30 to `arch/v2`, #28
+closed (superseded by #30). Every rule is still in **observe mode** (0 points).
+
+## Next (unblocked by B6–B12)
+
+| Step | What | Acceptance |
+|---|---|---|
+| **B6b** OCR engine | Productionise the PP-OCRv5 runner (`spikes/ocr/ppocr.js` → `js/pipeline`): OCR words in the shared text-layer shape, lazy-loaded on the first photo, tesseract.js fallback; RapidOCR (same ONNX, sha256-pinned) in Python. Photos stop abstaining. Research 08. | Field accuracy per type for photos in `make bench-report`; JS ≈ Python within a field tolerance |
+| **B6c** MRZ repair | Alphabet `A-Z0-9<`, O/0 and I/1 by position, re-check digits; D-MRZ-01/02 then run on OCR'd MRZ (they abstain today). | MRZ fixtures from photos: no fires on clean personas; fires on `mrz_digit_break` |
+| **B6d** D-DL-02 | zxing-wasm + rotation sweep + AAMVA parse in JS; zxing-cpp + the same sweep in Python; DL-back photos in the fixtures. | Fires on a barcode ↔ front mismatch; silent on a re-issued card; JS = Python |
+| **B13** Rules leave observe mode | Per ADR-004/7d: review `make bench-report` precision and false positives, rule by rule; decide which rules start scoring. | A dated decision per rule; goldens regenerated |
+| **B14** Port credit report, NOA, T4 | Move the legacy readers into the v2 pipeline (ADR-003). Then retire `js/doc-reader.js`'s extract paths. | Same fields as today on their fixtures; legacy reader unused for them |
+| **B15** Ship v2 | Merge `arch/v2` into `main` (production on Vercel). Real-phone OCR timing first (research 08 limitation). | CI green; old saved data loads (tests/legacy-data.test.js) |
+
+Open notes: when the CSP is enforced, a self-host server at a non-localhost https address needs `connect-src`; the
+`/v1/evidence-file` request field is capped at 4 MB, including the audit log.
