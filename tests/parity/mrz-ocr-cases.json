@@ -1,0 +1,19 @@
+{
+  "about": "B11 + spike 08 (docs/research/08-b6-spikes): OCR reads only about half of MRZ lines exactly, with any engine. Until MRZ repair exists, D-MRZ-01 and D-MRZ-02 abstain (0 points, never fired) on an MRZ that comes from a photo or scan (Document source image or pdf_scan, or a Field extractor starting with 'ocr'). The same MRZ in a text PDF is still checked. Read by tests/pipeline-per-doc-signals.test.js and selfhost/tests/test_rules_mrz.py.",
+  "reason": "Could not read the machine-readable zone reliably: it was read from a photo or scan (OCR). Ask to see the original ID.",
+  "mrzMisread": "P<UTOERIKSSON<<ANNA<MARIA<<<<<<<<<<<<<<<<<<<\nL898902C86UTO7408122F1204159ZE184226B<<<<<10",
+  "cases": [
+    {"name": "photo of the passport, OCR'd MRZ with a misread character (3 read as 8: its check digit no longer adds up)", "source": "image", "extractor": "ocr/rapidocr@test",
+     "expect": {"D-MRZ-01": "abstained", "D-MRZ-02": "abstained"}},
+    {"name": "scanned PDF of the passport, OCR'd MRZ", "source": "pdf_scan", "extractor": "ocr/rapidocr@test",
+     "expect": {"D-MRZ-01": "abstained", "D-MRZ-02": "abstained"}},
+    {"name": "text PDF, but the MRZ field came from OCR", "source": "pdf_text", "extractor": "ocr/tesseract@test",
+     "expect": {"D-MRZ-01": "abstained", "D-MRZ-02": "abstained"}},
+    {"name": "text PDF, MRZ from the text layer (control: still checked)", "source": "pdf_text", "extractor": "pdf_text/passport@test",
+     "expect": {"D-MRZ-01": "fired", "D-MRZ-02": "fired"}}
+  ],
+  "printed": {"documentNumber": "L898902C3", "surname": "Eriksson", "givenNames": "Anna María", "dateOfBirth": "1974-08-12",
+              "expiryDate": "2012-04-15", "sex": "F", "nationality": "UTO"},
+  "mrzFields": {"mrzDocumentNumber": "L898902C8", "mrzSurname": "ERIKSSON", "mrzGivenNames": "ANNA MARIA",
+                "mrzDateOfBirth": "1974-08-12", "mrzExpiryDate": "2012-04-15", "mrzSex": "F", "mrzNationality": "UTO"}
+}
