@@ -27,7 +27,7 @@ const ITEMS = [
   { str: 'ROTATED', width: 30, height: 9, transform: [0, 9, -9, 0, 20, 400] },
 ];
 
-test('runs are split into words at spaces, with x shared out per character', () => {
+test('runs are split into words at spaces, the run width shared out by standard-14 character widths', () => {
   const pg = adaptPage(1, { width: 612, height: H }, { items: ITEMS });
   assert.equal(pg.page, 1);
   assert.equal(pg.width, 612);
@@ -35,10 +35,29 @@ test('runs are split into words at spaces, with x shared out per character', () 
   assert.deepEqual(texts, ['Employer:', 'Bellwood', 'Analytics', 'Inc.', 'Gross', 'Pay', '2,400.00', '14,400.00']);
   const [x0, y0, x1, y1] = pg.words[0].bbox;
   assert.equal(x0, 54);
-  assert.ok(Math.abs(x1 - (54 + 9 * 49.1 / 10)) <= 0.05);
+  // "Employer: " is Helvetica-Bold 9.5 (49.1 pt): the fixtures' dump puts "Employer:" at 54 + 4890/5168 x 49.1 = 100.46.
+  // Shared out evenly it would end at 98.2. (pdf.js gives the generic family only, so Helvetica proportions: 100.2.)
+  assert.ok(Math.abs(x1 - 100.46) <= 0.3, String(x1));
   // top-left origin, same vertical convention as the fixtures' dump: top = baseline - 0.8 size, bottom = top + size
   assert.ok(Math.abs(y0 - (99.67 - 0.8 * 9.5)) <= 0.05, String(y0));
   assert.ok(Math.abs(y1 - (99.67 + 0.2 * 9.5)) <= 0.05, String(y1));
+});
+
+test('narrow and wide letters: word edges follow the font widths, not the character count (B11)', () => {
+  // Helvetica 10 pt "Il WW": I 278 + l 222 + space 278 + W 944 + W 944 = 2666/1000 em -> 26.66 pt.
+  const pg = adaptPage(1, { width: 612, height: H }, { items: [item('Il WW', 100, 26.66, 300, 10)],
+    styles: { g_d0_f1: { fontFamily: 'sans-serif' } } });
+  assert.deepEqual(pg.words.map((w) => [w.text, w.bbox[0], w.bbox[2]]), [['Il', 100, 105], ['WW', 107.8, 126.7]]);
+});
+
+test('a monospace run is shared out evenly; a serif run by Times widths', () => {
+  const mono = adaptPage(1, { width: 612, height: H }, { items: [item('Il WW', 100, 30, 300, 10)],
+    styles: { g_d0_f1: { fontFamily: 'monospace' } } });
+  assert.deepEqual(mono.words.map((w) => [w.bbox[0], w.bbox[2]]), [[100, 112], [118, 130]]);
+  // Times-Roman: I 333 + l 278 + space 250 + W 944 + W 944 = 2749 -> 27.49 pt at 10 pt.
+  const serif = adaptPage(1, { width: 612, height: H }, { items: [item('Il WW', 100, 27.49, 300, 10)],
+    styles: { g_d0_f1: { fontFamily: 'serif' } } });
+  assert.deepEqual(serif.words.map((w) => [w.bbox[0], w.bbox[2]]), [[100, 106.1], [108.6, 127.5]]);
 });
 
 test('touching runs on one baseline join into one word; rotated and empty runs are skipped', () => {
