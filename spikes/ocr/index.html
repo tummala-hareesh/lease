@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>B6 spike A: OCR harness</title>
+</head>
+<body>
+<h1>B6 spike A: PP-OCRv5 (onnxruntime-web) vs tesseract.js vs paddle.js</h1>
+<p>Status: <span id="status">loading</span>. Driven by <code>spikes/ocr/drive.mjs</code>; manual use: open the console and call
+<code>await runSpike({engine:'ppv5'})</code> (engines: ppv5, ppu, tesseract, paddlejs). Synthetic fixtures only.</p>
+<script type="module" src="./harness.js"></script>
+</body>
+</html>

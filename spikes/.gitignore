@@ -1,0 +1,7 @@
+node_modules/
+package-lock.json
+.build/
+ocr/models/*.onnx
+ocr/models/*.txt
+ocr/data/
+pdf417/data/
