@@ -44,6 +44,8 @@ jobs:
         run: make selfhost
       - name: API docs respond
         run: curl -fsS -o /dev/null http://localhost:8000/docs && curl -fsS http://localhost:8000/health
+      - name: One persona end to end (POST /v1/evidence-file = its golden evidence file)
+        run: make selfhost-smoke
       - name: Stop self-host
         if: always()
         run: make selfhost-down

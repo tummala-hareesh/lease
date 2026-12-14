@@ -25,6 +25,17 @@ test('CI runs every check the build order requires', () => {
   assert.match(y, /make selfhost-down/, 'Docker smoke stop');
 });
 
+test('CI posts one persona to the self-host end to end and compares it with its golden (B12)', () => {
+  const y = fs.readFileSync(file, 'utf8');
+  const mk = fs.readFileSync(path.join(__dirname, '..', 'Makefile'), 'utf8');
+  const smoke = y.slice(y.indexOf('selfhost-smoke:'));
+  assert.match(smoke, /make selfhost-smoke\b/, 'the Docker smoke job runs make selfhost-smoke');
+  assert.ok(smoke.indexOf('make selfhost-smoke') < smoke.indexOf('make selfhost-down'), 'before the server stops');
+  assert.match(mk, /^selfhost-smoke:/m, 'Makefile target');
+  assert.match(mk, /scripts\/smoke_evidence\.py/, 'the target runs the stdlib smoke script');
+  assert.ok(fs.existsSync(path.join(__dirname, '..', 'selfhost', 'scripts', 'smoke_evidence.py')));
+});
+
 test('CI never needs secrets or real documents', () => {
   const y = fs.readFileSync(file, 'utf8');
   assert.doesNotMatch(y, /secrets\./);
