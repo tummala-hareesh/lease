@@ -5,7 +5,14 @@ fixture folder; goldens in tests/parity/evidence/, `make goldens`).
 
     run(files, *, consent, policy=None, now=None, header=None, audit_log=(), observe=None) -> evidence file (dict)
 
-files      [{"id", "content": bytes, "name"?, "type"?, "textlayer"?}] in the order the landlord added them.
+B11 split (what the browser uses: read each document as it is added, keep only Documents and Fields, re-run the rest
+whenever something changes); run() is read_document on each file + evaluate:
+
+    read_document(file, *, consent) -> {"document", "fields"} | {"refused": {...}}      stages 0-3, one file
+    evaluate(documents, fields, *, refused, policy, now, header, audit_log, observe)    stages 4-8 -> evidence file
+    correct_field(fields, doc_id, name, value, nth=0) -> fields    a landlord's correction, originalValue kept
+
+files     [{"id", "content": bytes, "name"?, "type"?, "textlayer"?}] in the order the landlord added them.
            "type" is the type the landlord gave the file: it is the declared type for the consent check and wins over
            the classifier (ADR-002: the user can override). Photos need it until OCR lands (nothing to classify).
            "textlayer" is optional: the text-layer dump (lease_pipeline.textlayer); read from the bytes if absent.
@@ -29,6 +36,7 @@ from __future__ import annotations
 from collections.abc import Iterable
 from datetime import datetime, timezone
 
+from .contract import Document, Field
 from .stages import (admit, assess, classify, cross_doc_signals, extract, normalize, per_doc_signals, report, resolve,
                      stage_versions)
 from .textlayer import dump
@@ -53,42 +61,76 @@ def _text(layer: dict | None) -> str:
     return "\n".join(p["text"] for p in layer["pages"]) if layer else ""
 
 
+def read_document(f: dict, *, consent: Iterable[str], index: int = 1) -> dict:
+    """Stages 0-3 for one file: {"document", "fields"} once admitted, classified and consented; {"refused": {...}}
+    otherwise. Only the contract Document and Fields come back (no bytes, no text layer): all the browser keeps."""
+    consented = list(consent)
+    doc_id = f.get("id") or f"doc{index}"
+    user_type = f.get("type")
+    if user_type is not None and user_type not in classify.RULES["typeOrder"]:
+        raise ValueError(f"unknown document type: {user_type!r}")
+    content = f["content"]
+    try:  # stage 0
+        doc = admit.run(content, doc_id=doc_id, name=f.get("name") or "", consented=consented, declared_type=user_type)
+    except admit.Refusal as r:
+        return {"refused": {"id": doc_id, **r.to_dict()}}
+    layer = None
+    if doc.source != "image":
+        layer = f.get("textlayer") or dump(doc_id, content)
+    doc = classify.run(doc, _text(layer), override=user_type)  # stage 1
+    if r := admit.recheck_consent(doc, consented):
+        return {"refused": {"id": doc_id, **r.to_dict()}}
+    return {"document": doc, "fields": normalize.run(extract.run(doc, textlayer=layer), [doc])}  # stages 2-3
+
+
+def evaluate(documents: Iterable[Document], fields: Iterable[Field], *, refused: Iterable[dict] = (),
+             policy: dict | None = None, now: str | None = None, header: dict | None = None,
+             audit_log: Iterable[dict] = (), observe: Iterable[str] | None = None) -> dict:
+    """Stages 4-8 over the documents and fields kept so far (and the files refused) -> the sealed evidence file."""
+    docs, flds = list(documents), list(fields)
+    now = now or now_iso()
+    comparisons = resolve.run(docs, flds)  # stage 4
+    obs = default_observe() if observe is None else frozenset(observe)
+    signals = per_doc_signals.run(docs, flds, observe=obs)  # stage 5
+    signals += cross_doc_signals.run(docs, flds, comparisons, observe=obs)  # stage 6
+    evaluation = assess.evaluate(signals, docs=docs, fields=flds, policy=policy, as_of=now[:10], observe=obs)
+    evidence = report.run(evaluation, documents=docs, fields=flds, comparisons=comparisons, refused=list(refused),
+                          policy=policy, header=header, generated_at=now,
+                          versions={"stages": stage_versions(), "rules": rule_catalogue()})
+    return report.seal(evidence, at=now, audit_log=audit_log)
+
+
 def run(files: Iterable[dict], *, consent: Iterable[str], policy: dict | None = None, now: str | None = None,
         header: dict | None = None, audit_log: Iterable[dict] = (), observe: Iterable[str] | None = None) -> dict:
     consented = list(consent)
-    now = now or now_iso()
-    docs, layers, refused, seen = [], {}, [], set()
+    docs, fields, refused, seen = [], [], [], set()
     for i, f in enumerate(files):
         doc_id = f.get("id") or f"doc{i + 1}"
         if doc_id in seen:
             raise ValueError(f"duplicate document id: {doc_id!r}")
         seen.add(doc_id)
-        user_type = f.get("type")
-        if user_type is not None and user_type not in classify.RULES["typeOrder"]:
-            raise ValueError(f"unknown document type: {user_type!r}")
-        content = f["content"]
-        try:  # stage 0
-            doc = admit.run(content, doc_id=doc_id, name=f.get("name") or "", consented=consented,
-                            declared_type=user_type)
-        except admit.Refusal as r:
-            refused.append({"id": doc_id, **r.to_dict()})
-            continue
-        layer = None
-        if doc.source != "image":
-            layer = f.get("textlayer") or dump(doc_id, content)
-        doc = classify.run(doc, _text(layer), override=user_type)  # stage 1
-        if r := admit.recheck_consent(doc, consented):
-            refused.append({"id": doc_id, **r.to_dict()})
-            continue
-        docs.append(doc)
-        layers[doc_id] = layer
-    fields = normalize.run([f for d in docs for f in extract.run(d, textlayer=layers[d.id])], docs)  # stages 2-3
-    comparisons = resolve.run(docs, fields)  # stage 4
-    obs = default_observe() if observe is None else frozenset(observe)
-    signals = per_doc_signals.run(docs, fields, observe=obs)  # stage 5
-    signals += cross_doc_signals.run(docs, fields, comparisons, observe=obs)  # stage 6
-    evaluation = assess.evaluate(signals, docs=docs, fields=fields, policy=policy, as_of=now[:10], observe=obs)
-    evidence = report.run(evaluation, documents=docs, fields=fields, comparisons=comparisons, refused=refused,
-                          policy=policy, header=header, generated_at=now,
-                          versions={"stages": stage_versions(), "rules": rule_catalogue()})
-    return report.seal(evidence, at=now, audit_log=audit_log)
+        r = read_document(f, consent=consented, index=i + 1)
+        if "refused" in r:
+            refused.append(r["refused"])
+        else:
+            docs.append(r["document"])
+            fields += r["fields"]
+    return evaluate(docs, fields, refused=refused, policy=policy, now=now, header=header, audit_log=audit_log,
+                    observe=observe)
+
+
+def correct_field(fields: Iterable[Field], doc_id: str, name: str, value, nth: int = 0) -> list[Field]:
+    """A landlord's correction (ADR-002): the nth field `name` of document `doc_id` gets `value`; originalValue keeps
+    what the extractor read (across repeated corrections); going back to that value undoes the correction. Returns a
+    new list; the fields given are not changed."""
+    out = list(fields)
+    hits = [i for i, f in enumerate(out) if f.doc_id == doc_id and f.name == name]
+    if nth >= len(hits):
+        raise LookupError(f"no field {name} #{nth} on document {doc_id}")
+    f = out[hits[nth]]
+    original = f.original_value if f.edited_by_user else f.value
+    if value == original:
+        out[hits[nth]] = f.model_copy(update={"value": original, "edited_by_user": False, "original_value": None})
+    else:
+        out[hits[nth]] = f.model_copy(update={"value": value, "edited_by_user": True, "original_value": original})
+    return out

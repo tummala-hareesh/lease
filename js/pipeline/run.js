@@ -57,46 +57,81 @@
 
   function nowIso() { return new Date().toISOString(); }
 
-  async function run(files, opts) {
+  // Stages 0-3 for one file: {document, fields} once admitted, classified and consented; {refused} otherwise. Only
+  // the contract Document and Fields come back (no bytes, no text layer), which is all the browser keeps (ADR-005 5h).
+  async function readDocument(file, opts) {
     const o = opts || {};
+    const f = file || {};
     const consented = Array.from(o.consent || []);
+    const docId = f.id || 'doc' + (o.index || 1);
+    const userType = f.type == null ? null : f.type;
+    if (userType != null && !M.classify.RULES.typeOrder.includes(userType)) throw new Error('unknown document type: ' + userType);
+    const bytes = toBytes(f.bytes);
+    let layer = f.textlayer || null;
+    if (!layer && M.admit.sniff(bytes) === 'pdf' && !o.textlayerOf) {
+      throw new TypeError(`readDocument: the PDF "${docId}" needs its text layer (file.textlayer or opts.textlayerOf)`);
+    }
+    const getLayer = async (u8) => { if (!layer) layer = await o.textlayerOf(u8, docId); return layer; };
+    const a = await M.admit.admit(bytes, { docId, name: f.name || '', consented, declaredType: userType,  // stage 0
+      pdfInfo: async (u8) => pdfInfoOf(await getLayer(u8)) });
+    if (a.refusal) return { refused: { id: docId, ...a.refusal } };
+    if (a.document.source === 'image') layer = null;
+    const doc = M.classify.classify(a.document, textOf(layer), { override: userType });  // stage 1
+    const r = M.admit.recheckConsent(doc, consented);
+    if (r) return { refused: { id: docId, ...r } };
+    return { document: doc, fields: M.normalize.run(M.extract.run(doc, layer), [doc]) };  // stages 2-3
+  }
+
+  // Stages 4-8 over the documents and fields kept so far (and the files refused) -> the sealed evidence file.
+  async function evaluate(documents, fields, opts) {
+    const o = opts || {};
+    const docs = documents || [], flds = fields || [];
     const now = o.now || nowIso();
     const crossDoc = o.crossDocSignals || M.crossDoc || CROSS_DOC_STUB;
-    const docs = [], layers = {}, refused = [], seen = new Set();
+    const comparisons = M.resolve.run(docs, flds);  // stage 4
+    const obs = o.observe == null ? defaultObserve(crossDoc) : new Set(o.observe);
+    const signals = M.perDoc.run(docs, flds, undefined, obs).concat(crossDoc.run(docs, flds, comparisons, obs));  // 5, 6
+    const evaluation = M.assess.evaluate(signals, { docs, fields: flds, policy: o.policy || null, asOf: now.slice(0, 10),  // 7
+      observe: [...obs] });
+    const evidence = M.report.run(evaluation, { documents: docs, fields: flds, comparisons, refused: o.refused || [],  // 8
+      policy: o.policy || null, header: o.header || null, generatedAt: now,
+      versions: { stages: stageVersions(crossDoc), rules: ruleCatalogue(crossDoc) } });
+    return M.report.seal(evidence, { at: now, auditLog: o.auditLog || [] });
+  }
+
+  async function run(files, opts) {
+    const o = opts || {};
+    const documents = [], fields = [], refused = [], seen = new Set();
     let i = 0;
     for (const f of files || []) {
       i++;
       const docId = f.id || 'doc' + i;
       if (seen.has(docId)) throw new Error('duplicate document id: ' + docId);
       seen.add(docId);
-      const userType = f.type == null ? null : f.type;
-      if (userType != null && !M.classify.RULES.typeOrder.includes(userType)) throw new Error('unknown document type: ' + userType);
-      const bytes = toBytes(f.bytes);
-      let layer = f.textlayer || null;
-      if (!layer && M.admit.sniff(bytes) === 'pdf' && !o.textlayerOf) {
-        throw new TypeError(`run: the PDF "${docId}" needs its text layer (file.textlayer or opts.textlayerOf)`);
-      }
-      const getLayer = async (u8) => { if (!layer) layer = await o.textlayerOf(u8, docId); return layer; };
-      const a = await M.admit.admit(bytes, { docId, name: f.name || '', consented, declaredType: userType,  // stage 0
-        pdfInfo: async (u8) => pdfInfoOf(await getLayer(u8)) });
-      if (a.refusal) { refused.push({ id: docId, ...a.refusal }); continue; }
-      if (a.document.source === 'image') layer = null;
-      const doc = M.classify.classify(a.document, textOf(layer), { override: userType });  // stage 1
-      const r = M.admit.recheckConsent(doc, consented);
-      if (r) { refused.push({ id: docId, ...r }); continue; }
-      docs.push(doc);
-      layers[docId] = layer;
+      const r = await readDocument(f, { consent: o.consent, textlayerOf: o.textlayerOf, index: i });
+      if (r.refused) refused.push(r.refused);
+      else { documents.push(r.document); fields.push(...r.fields); }
     }
-    const fields = M.normalize.run(docs.flatMap((d) => M.extract.run(d, layers[d.id])), docs);  // stages 2-3
-    const comparisons = M.resolve.run(docs, fields);  // stage 4
-    const obs = o.observe == null ? defaultObserve(crossDoc) : new Set(o.observe);
-    const signals = M.perDoc.run(docs, fields, undefined, obs).concat(crossDoc.run(docs, fields, comparisons, obs));  // 5, 6
-    const evaluation = M.assess.evaluate(signals, { docs, fields, policy: o.policy || null, asOf: now.slice(0, 10),  // 7
-      observe: [...obs] });
-    const evidence = M.report.run(evaluation, { documents: docs, fields, comparisons, refused, policy: o.policy || null,  // 8
-      header: o.header || null, generatedAt: now, versions: { stages: stageVersions(crossDoc), rules: ruleCatalogue(crossDoc) } });
-    return M.report.seal(evidence, { at: now, auditLog: o.auditLog || [] });
+    return evaluate(documents, fields, { ...o, refused });
   }
 
-  return { run, stageVersions, ruleCatalogue, CROSS_DOC_STUB };
+  // A landlord's correction (ADR-002): the nth field `name` of document `docId` gets `value`; originalValue keeps what
+  // the extractor read (across repeated corrections); going back to that value undoes the correction. Returns a new
+  // array; the input is not changed.
+  function correctField(fields, ref, value) {
+    const r = ref || {};
+    const nth = r.nth || 0;
+    let k = -1, at = -1;
+    (fields || []).forEach((f, i) => { if (f.docId === r.docId && f.name === r.name && ++k === nth) at = i; });
+    if (at < 0) throw new Error(`no field ${r.name} #${nth} on document ${r.docId}`);
+    const out = fields.slice();
+    const f = out[at];
+    const original = f.editedByUser ? f.originalValue : f.value;
+    out[at] = value === original
+      ? { ...f, value: original, editedByUser: false, originalValue: null }
+      : { ...f, value, editedByUser: true, originalValue: original };
+    return out;
+  }
+
+  return { run, readDocument, evaluate, correctField, stageVersions, ruleCatalogue, CROSS_DOC_STUB };
 });
