@@ -221,3 +221,16 @@ test('Test connection reports the server ruleset and a mismatch with this app', 
   await a.testSelfHost();
   assert.match(a.settingsPageHtml(), /Could not reach/);
 });
+
+test('the plain (unencrypted) export leaves the self-host access token out; the live data keeps it', () => {
+  const a = loadApp();
+  a.setSelfHost('url', 'http://localhost:8000');
+  a.setSelfHost('on', true);
+  a.setSelfHost('token', 'secret-token-123');
+  const text = a.plainBackupText();
+  assert.doesNotMatch(text, /secret-token-123/);
+  const out = JSON.parse(text);
+  assert.equal(out.version, 1);
+  assert.deepEqual(out.data.settings.selfhost, { on: true, url: 'http://localhost:8000' });
+  assert.equal(a.__app.data.settings.selfhost.token, 'secret-token-123', 'only the export is stripped');
+});

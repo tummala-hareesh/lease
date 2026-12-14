@@ -256,9 +256,15 @@ async function exportEncryptedBackup(){
     downloadText(text, backupFileName('encrypted')); markBackedUp(); toast('Encrypted backup saved. Keep the passphrase somewhere safe.');
   }catch(e){ toast(e.code?e.message:'Could not make the backup: '+e.message); }
 }
+// The unencrypted export never carries the self-host access token (B12); the encrypted backup keeps it.
+function plainBackupText(){
+  const copy=JSON.parse(JSON.stringify(data));
+  if(copy.settings&&copy.settings.selfhost) delete copy.settings.selfhost.token;
+  return JSON.stringify({exportedAt:new Date().toISOString(),version:1,data:copy},null,2);
+}
 function exportBackup(){
   if(!confirm('This file is not encrypted: anyone who opens it can read applicant names, incomes and documents details. Export anyway?')) return;
-  downloadText(JSON.stringify({exportedAt:new Date().toISOString(),version:1,data},null,2), backupFileName('plain'));
+  downloadText(plainBackupText(), backupFileName('plain'));
   markBackedUp(); toast('Backup exported');
 }
 function applyImportedData(imported){
