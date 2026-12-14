@@ -1,0 +1,40 @@
+{
+  "persona": "p04",
+  "operator": "bank_row_amount_edit",
+  "kind": "tamper",
+  "description": "One purchase on the latest bank statement raised by $100.00 while the printed running balances are unchanged.",
+  "expectedSignals": [
+    "D-BANK-01"
+  ],
+  "mustNotFire": [
+    "D-MRZ-01",
+    "D-MRZ-02",
+    "D-DL-01",
+    "D-DL-02",
+    "D-PAY-01",
+    "D-PAY-02",
+    "D-BANK-02",
+    "D-PDF-01",
+    "D-PDF-02",
+    "X-ID-01",
+    "X-ID-02",
+    "X-ID-04",
+    "X-PAY-01",
+    "X-PAY-02",
+    "X-YTD-01",
+    "X-YTD-04",
+    "X-INC-01",
+    "X-EMP-01",
+    "X-META-01",
+    "X-META-02",
+    "X-DATE-03"
+  ],
+  "changed": [
+    "bank_statement-2026-03"
+  ],
+  "editedRow": {
+    "date": "2026-03-04",
+    "from": -15.41,
+    "to": -115.41
+  }
+}

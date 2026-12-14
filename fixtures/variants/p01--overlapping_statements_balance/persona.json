@@ -30,7 +30,8 @@
       "P<CANBELANGER<<EMILIE<JOSEE<<<<<<<<<<<<<<<<<",
       "VX593731<4CAN9106237F2905017<<<<<<<<<<<<<<02"
     ],
-    "template": "passport-a"
+    "template": "passport-a",
+    "printedNumber": null
   },
   "driversLicence": {
     "number": "B7571-17839-10523",

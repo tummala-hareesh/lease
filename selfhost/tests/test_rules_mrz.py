@@ -20,7 +20,7 @@ def test_icao_specimen_including_composite():
 
 def test_rule_identity():
     r = MrzCheckDigitRule()
-    assert (r.rule_id, r.rule_version, r.points) == ("D-MRZ-01", "1", 5)
+    assert (r.rule_id, r.rule_version, r.points) == ("D-MRZ-01", "2", 5)
     assert RULESET_VERSION == "ON-2026.12"
 
 

@@ -1,11 +1,23 @@
-"""Stage 5 Per-document signals. Rules return a Signal (fired|passed|abstained) or None if not applicable."""
+"""Stage 5 Per-document signals (ADR-002, ADR-004). Rules return a Signal (fired|passed|abstained) or None if they do
+not apply to the document type. Browser twin: js/pipeline/per-doc-signals.js (JS = Python, tests/pipeline-signals-cli.js).
+
+Rules run in ADR-004 order of precision. Every rule starts in **observe mode**: it runs and its result is stored
+(fired, passed and abstained alike), but a fired signal carries 0 points until the rule leaves OBSERVE after passing
+the golden fixtures with acceptable false positives (ADR-004 scoring). D-DL-02 (licence barcode) waits for the
+zxing-wasm spike and is not in the list.
+"""
 from __future__ import annotations
 
 from typing import Protocol
 
 from ..contract import Document, Field, Signal
+from ..rules.bank import InstitutionTransitRule, RunningBalanceRule
+from ..rules.licence import OntarioLicenceNumberRule
+from ..rules.mrz import MrzCheckDigitRule, MrzPrintedPageRule
+from ..rules.payslip import PayslipArithmeticRule, PayslipRatesRule
+from ..rules.pdf import ContentAfterCreationRule, EditedAfterCreationRule
 
-STAGE_VERSION = "0.0.1"
+STAGE_VERSION = "0.1.0"  # 0.1.0 (B8a): ADR-004 per-document catalogue, all in observe mode
 
 
 class PerDocRule(Protocol):
@@ -15,14 +27,25 @@ class PerDocRule(Protocol):
     def evaluate(self, doc: Document, fields: list[Field]) -> Signal | None: ...
 
 
-# Empty until B8: rules start in observe mode and join once they pass golden fixtures (ADR-004).
-DEFAULT_RULES: list[PerDocRule] = []
+DEFAULT_RULES: list[PerDocRule] = [
+    MrzCheckDigitRule(), MrzPrintedPageRule(), OntarioLicenceNumberRule(), PayslipArithmeticRule(),
+    RunningBalanceRule(), ContentAfterCreationRule(), PayslipRatesRule(), InstitutionTransitRule(),
+    EditedAfterCreationRule(),
+]
+
+# Rules whose fired signals count 0 points for now (ADR-004: new rules start in observe mode).
+OBSERVE: frozenset[str] = frozenset(r.rule_id for r in DEFAULT_RULES)
 
 
-def run(docs: list[Document], fields: list[Field], rules: list[PerDocRule] | None = None) -> list[Signal]:
+def observed(s: Signal, observe: frozenset[str] | set[str]) -> Signal:
+    return s.model_copy(update={"points": 0}) if s.rule_id in observe and s.points else s
+
+
+def run(docs: list[Document], fields: list[Field], rules: list[PerDocRule] | None = None,
+        observe: frozenset[str] | set[str] = OBSERVE) -> list[Signal]:
     out = []
     for rule in DEFAULT_RULES if rules is None else rules:
         for doc in docs:
             if (s := rule.evaluate(doc, fields)) is not None:
-                out.append(s)
+                out.append(observed(s, observe))
     return out

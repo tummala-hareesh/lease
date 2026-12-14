@@ -122,7 +122,8 @@ def passport_card(p: Persona) -> Card:
     y = 96
     card.label_value(fx, y, "Type / Type", "P")
     card.label_value(fx + 160, y, "Issuing state / État émetteur", pp.issuing_state, name="issuingState")
-    card.label_value(fx + 520, y, "Passport No. / N° de passeport", pp.number, name="documentNumber")
+    card.label_value(fx + 520, y, "Passport No. / N° de passeport", pp.printed_number or pp.number,
+                     name="documentNumber")
     y += 70
     card.label_value(fx, y, "Surname / Nom", i.family_name.upper(), name="surname", field_value=i.family_name)
     y += 70

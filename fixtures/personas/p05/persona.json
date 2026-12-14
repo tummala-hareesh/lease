@@ -32,7 +32,8 @@
       "P<CANVENKATARAMAN<<ANJALI<RAO<<<<<<<<<<<<<<<",
       "HX116175<9CAN9409020F3010079<<<<<<<<<<<<<<00"
     ],
-    "template": "passport-b"
+    "template": "passport-b",
+    "printedNumber": null
   },
   "driversLicence": {
     "number": "V9807-84349-46102",

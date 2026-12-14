@@ -80,6 +80,8 @@ def test_six_personas_and_all_operators_present():
     assert set(OPERATORS) == {
         "pdf_incremental_amount_edit", "mrz_digit_break", "second_id_dob_change", "payslip_net_change", "ytd_break",
         "same_session_issuers", "overlapping_statements_balance", "remove_deposit",
+        "passport_printed_number_edit", "dl_number_day_edit", "payslip_cpp_shift", "bank_row_amount_edit",
+        "institution_number_mismatch", "pdf_created_before_content",
         "signed_pdf", "word_print_letter", "adp_payer", "split_deposit", "bonus_stub", "odsp_income",
         "nickname_transliteration", "two_employers_cpp"}
 
@@ -462,6 +464,64 @@ def test_remove_deposit_balance_still_consistent():
     st = next(s for s in pv.statements if s.id == target)
     check_statement(doc(base, target), st)
     assert meta["removedDeposit"]["amount"] not in [t.amount for t in st.transactions if t.kind == "payroll"]
+
+
+def test_passport_printed_number_edit_changes_the_page_not_the_mrz():
+    base = variant("passport_printed_number_edit")
+    fs = fields_of(base, "passport")
+    l2 = one(fs, "mrz").split("\n")[1]
+    assert one(fs, "documentNumber") != l2[0:9].replace("<", "")
+    assert all(mrz.verify_td3(*one(fs, "mrz").split("\n")).values())
+
+
+def test_dl_number_day_edit_changes_only_the_day_digits():
+    base = variant("dl_number_day_edit")
+    pid = load(base / "variant.json")["persona"]
+    old, new = one(fields_of(ROOT / "personas" / pid, "drivers_licence"), "licenceNumber"), \
+        one(fields_of(base, "drivers_licence"), "licenceNumber")
+    assert old[:-2] == new[:-2] and old[-2:] != new[-2:]
+    assert one(fields_of(base, "drivers_licence"), "dateOfBirth") == \
+        one(fields_of(ROOT / "personas" / pid, "drivers_licence"), "dateOfBirth")
+
+
+def test_payslip_cpp_shift_keeps_arithmetic_and_ytd():
+    base = variant("payslip_cpp_shift")
+    target = load(base / "variant.json")["changed"][0]
+    fs = fields_of(base, target)
+    assert round(one(fs, "gross") - one(fs, "totalDeductions"), 2) == one(fs, "net")
+    assert round(one(fs, "cpp") + one(fs, "ei") + one(fs, "tax"), 2) == one(fs, "totalDeductions")
+    assert round(one(fs, "ytdGross") - one(fs, "ytdCpp") - one(fs, "ytdEi") - one(fs, "ytdTax"), 2) == one(fs,
+                                                                                                         "ytdNet")
+    stubs = sorted((fields_of(base, d["id"]) for d in payslips(base)), key=lambda f: one(f, "payDate"))
+    prev = stubs[stubs.index(fs) - 1]
+    assert round(one(prev, "ytdCpp") + one(fs, "cpp"), 2) == one(fs, "ytdCpp")
+
+
+def test_bank_row_amount_edit_breaks_the_running_balance_once():
+    base = variant("bank_row_amount_edit")
+    meta = load(base / "variant.json")
+    target = next(c for c in meta["changed"] if c.startswith("bank_statement"))
+    pv = Persona.model_validate(load(base / "persona.json"))
+    st = next(s for s in pv.statements if s.id == target)
+    bal, breaks = round(st.opening_balance * 100), 0
+    for t in st.transactions:
+        bal += round(t.amount * 100)
+        breaks += bal != round(t.balance * 100)
+        bal = round(t.balance * 100)
+    assert breaks == 1
+    assert f"{abs(meta['editedRow']['to']):,.2f}" in pdf_text(doc(base, target))
+
+
+def test_institution_number_mismatch_and_pdf_created_before_content():
+    base = variant("institution_number_mismatch")
+    for d in statements(base):
+        assert one(fields_of(base, d["id"]), "institutionNumber") == "003"
+    base = variant("pdf_created_before_content")
+    meta = load(base / "variant.json")
+    (target,) = meta["changed"]
+    d = next(x for x in load(base / "expected" / "documents.json") if x["id"] == target)
+    end = one(fields_of(base, target), "periodEnd")
+    assert d["pdfMeta"]["creationDate"][:10] < end and d["pdfMeta"]["creationDate"] == d["pdfMeta"]["modDate"]
 
 
 # ---------- tricky variants ----------
