@@ -49,7 +49,7 @@ function downloadResultFile(){
   const s=cur(); if(!s) return; const e=evaluate(s);
   if(e.final==='incomplete'){ toast('Finish the screening first'); return; }
   const pkg=buildRentRollPackage(s);
-  const nm=(s.applicant.name||'applicant').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  const nm=fileSlug(s.applicant.name,'applicant');
   const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(pkg,null,2)],{type:'application/json'})); a.download='screening-result-'+nm+'-'+todayISO()+'.json';
   document.body.appendChild(a); a.click(); setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); },500);
   s.downloadedAt=nowISO(); s.updatedAt=nowISO(); save(); render(); toast('Result file downloaded. Import it in Rent Roll (Screening tab).');
