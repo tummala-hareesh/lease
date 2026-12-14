@@ -1,0 +1,296 @@
+[
+  {
+    "field": "name",
+    "docA": "passport",
+    "docB": "drivers_licence",
+    "level": "exact"
+  },
+  {
+    "field": "name",
+    "docA": "passport",
+    "docB": "payslip-1-2026-03-13",
+    "level": "compatible"
+  },
+  {
+    "field": "name",
+    "docA": "passport",
+    "docB": "payslip-1-2026-03-31",
+    "level": "compatible"
+  },
+  {
+    "field": "name",
+    "docA": "passport",
+    "docB": "payslip-2-2026-03-20",
+    "level": "compatible"
+  },
+  {
+    "field": "name",
+    "docA": "passport",
+    "docB": "payslip-2-2026-03-27",
+    "level": "compatible"
+  },
+  {
+    "field": "name",
+    "docA": "passport",
+    "docB": "bank_statement-2026-02",
+    "level": "compatible"
+  },
+  {
+    "field": "name",
+    "docA": "passport",
+    "docB": "bank_statement-2026-03",
+    "level": "compatible"
+  },
+  {
+    "field": "name",
+    "docA": "passport",
+    "docB": "employment_letter",
+    "level": "compatible"
+  },
+  {
+    "field": "name",
+    "docA": "drivers_licence",
+    "docB": "payslip-1-2026-03-13",
+    "level": "compatible"
+  },
+  {
+    "field": "name",
+    "docA": "drivers_licence",
+    "docB": "payslip-1-2026-03-31",
+    "level": "compatible"
+  },
+  {
+    "field": "name",
+    "docA": "drivers_licence",
+    "docB": "payslip-2-2026-03-20",
+    "level": "compatible"
+  },
+  {
+    "field": "name",
+    "docA": "drivers_licence",
+    "docB": "payslip-2-2026-03-27",
+    "level": "compatible"
+  },
+  {
+    "field": "name",
+    "docA": "drivers_licence",
+    "docB": "bank_statement-2026-02",
+    "level": "compatible"
+  },
+  {
+    "field": "name",
+    "docA": "drivers_licence",
+    "docB": "bank_statement-2026-03",
+    "level": "compatible"
+  },
+  {
+    "field": "name",
+    "docA": "drivers_licence",
+    "docB": "employment_letter",
+    "level": "compatible"
+  },
+  {
+    "field": "name",
+    "docA": "payslip-1-2026-03-13",
+    "docB": "payslip-1-2026-03-31",
+    "level": "exact"
+  },
+  {
+    "field": "name",
+    "docA": "payslip-1-2026-03-13",
+    "docB": "payslip-2-2026-03-20",
+    "level": "exact"
+  },
+  {
+    "field": "name",
+    "docA": "payslip-1-2026-03-13",
+    "docB": "payslip-2-2026-03-27",
+    "level": "exact"
+  },
+  {
+    "field": "name",
+    "docA": "payslip-1-2026-03-13",
+    "docB": "bank_statement-2026-02",
+    "level": "exact"
+  },
+  {
+    "field": "name",
+    "docA": "payslip-1-2026-03-13",
+    "docB": "bank_statement-2026-03",
+    "level": "exact"
+  },
+  {
+    "field": "name",
+    "docA": "payslip-1-2026-03-13",
+    "docB": "employment_letter",
+    "level": "exact"
+  },
+  {
+    "field": "name",
+    "docA": "payslip-1-2026-03-31",
+    "docB": "payslip-2-2026-03-20",
+    "level": "exact"
+  },
+  {
+    "field": "name",
+    "docA": "payslip-1-2026-03-31",
+    "docB": "payslip-2-2026-03-27",
+    "level": "exact"
+  },
+  {
+    "field": "name",
+    "docA": "payslip-1-2026-03-31",
+    "docB": "bank_statement-2026-02",
+    "level": "exact"
+  },
+  {
+    "field": "name",
+    "docA": "payslip-1-2026-03-31",
+    "docB": "bank_statement-2026-03",
+    "level": "exact"
+  },
+  {
+    "field": "name",
+    "docA": "payslip-1-2026-03-31",
+    "docB": "employment_letter",
+    "level": "exact"
+  },
+  {
+    "field": "name",
+    "docA": "payslip-2-2026-03-20",
+    "docB": "payslip-2-2026-03-27",
+    "level": "exact"
+  },
+  {
+    "field": "name",
+    "docA": "payslip-2-2026-03-20",
+    "docB": "bank_statement-2026-02",
+    "level": "exact"
+  },
+  {
+    "field": "name",
+    "docA": "payslip-2-2026-03-20",
+    "docB": "bank_statement-2026-03",
+    "level": "exact"
+  },
+  {
+    "field": "name",
+    "docA": "payslip-2-2026-03-20",
+    "docB": "employment_letter",
+    "level": "exact"
+  },
+  {
+    "field": "name",
+    "docA": "payslip-2-2026-03-27",
+    "docB": "bank_statement-2026-02",
+    "level": "exact"
+  },
+  {
+    "field": "name",
+    "docA": "payslip-2-2026-03-27",
+    "docB": "bank_statement-2026-03",
+    "level": "exact"
+  },
+  {
+    "field": "name",
+    "docA": "payslip-2-2026-03-27",
+    "docB": "employment_letter",
+    "level": "exact"
+  },
+  {
+    "field": "name",
+    "docA": "bank_statement-2026-02",
+    "docB": "bank_statement-2026-03",
+    "level": "exact"
+  },
+  {
+    "field": "name",
+    "docA": "bank_statement-2026-02",
+    "docB": "employment_letter",
+    "level": "exact"
+  },
+  {
+    "field": "name",
+    "docA": "bank_statement-2026-03",
+    "docB": "employment_letter",
+    "level": "exact"
+  },
+  {
+    "field": "dateOfBirth",
+    "docA": "passport",
+    "docB": "drivers_licence",
+    "level": "conflict"
+  },
+  {
+    "field": "employer",
+    "docA": "payslip-1-2026-03-13",
+    "docB": "payslip-1-2026-03-31",
+    "level": "exact"
+  },
+  {
+    "field": "employer",
+    "docA": "payslip-1-2026-03-13",
+    "docB": "employment_letter",
+    "level": "exact"
+  },
+  {
+    "field": "employer",
+    "docA": "payslip-1-2026-03-31",
+    "docB": "employment_letter",
+    "level": "exact"
+  },
+  {
+    "field": "employer",
+    "docA": "payslip-2-2026-03-20",
+    "docB": "payslip-2-2026-03-27",
+    "level": "exact"
+  },
+  {
+    "field": "depositPayer",
+    "docA": "payslip-1-2026-03-13",
+    "docB": "bank_statement-2026-02",
+    "level": "compatible"
+  },
+  {
+    "field": "depositPayer",
+    "docA": "payslip-1-2026-03-13",
+    "docB": "bank_statement-2026-03",
+    "level": "compatible"
+  },
+  {
+    "field": "depositPayer",
+    "docA": "payslip-1-2026-03-31",
+    "docB": "bank_statement-2026-02",
+    "level": "compatible"
+  },
+  {
+    "field": "depositPayer",
+    "docA": "payslip-1-2026-03-31",
+    "docB": "bank_statement-2026-03",
+    "level": "compatible"
+  },
+  {
+    "field": "depositPayer",
+    "docA": "payslip-2-2026-03-20",
+    "docB": "bank_statement-2026-02",
+    "level": "unknown"
+  },
+  {
+    "field": "depositPayer",
+    "docA": "payslip-2-2026-03-20",
+    "docB": "bank_statement-2026-03",
+    "level": "unknown"
+  },
+  {
+    "field": "depositPayer",
+    "docA": "payslip-2-2026-03-27",
+    "docB": "bank_statement-2026-02",
+    "level": "unknown"
+  },
+  {
+    "field": "depositPayer",
+    "docA": "payslip-2-2026-03-27",
+    "docB": "bank_statement-2026-03",
+    "level": "unknown"
+  }
+]
