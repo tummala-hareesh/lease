@@ -78,6 +78,7 @@ def test_signal_stages_and_assess_report():
 
 @pytest.mark.parametrize("points,band", [(0, "low"), (2, "low"), (3, "medium"), (7, "medium"), (8, "high")])
 def test_assess_bands_match_adr_004(points, band):
-    sigs = [Signal(rule_id=f"R-{i}", rule_version="1", status="fired", points=1, title="t", question="q?",
-                   assessability="assessable") for i in range(points)]
+    # One high-precision family (the high band also needs strong evidence, ADR-004; see test_stage_assess.py).
+    sigs = [Signal(rule_id="D-MRZ-01", rule_version="1", status="fired", points=1, title="t", question="q?",
+                   assessability="assessable") for _ in range(points)]
     assert assess.run(sigs, missing=[]).band == band
