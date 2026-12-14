@@ -3,9 +3,10 @@ prefixed, rotatable per-org API keys with scopes, stored in a secrets manager in
 from __future__ import annotations
 
 import hashlib
+import hmac
 from dataclasses import dataclass
 
-from fastapi import Depends
+from fastapi import Depends, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
 from .errors import ProblemError
@@ -44,3 +45,17 @@ def require(scope: str):
             raise ProblemError(403, "insufficient-scope", "Insufficient scope", f"This call needs '{scope}'.")
         return p
     return dep
+
+
+# ---------------------------------------------------------------- self-host access token (B12)
+# The landlord's own server, called from their browser (ADR-001 item 6). Optional: set LEASE_SELFHOST_TOKEN to require
+# "Authorization: Bearer <token>" on POST /v1/evidence-file (do it once the server is reachable beyond this machine).
+# Unset: open, which suits 127.0.0.1 (docker-compose binds there): nothing is stored, and a caller only gets back the
+# evidence file for the files it sent. GET /health stays open so the app can test the connection.
+def selfhost_access(request: Request, creds: HTTPAuthorizationCredentials | None = Depends(_bearer)) -> None:
+    token = getattr(request.app.state, "selfhost_token", None)
+    if not token:
+        return
+    if creds is None or not hmac.compare_digest(creds.credentials.encode(), token.encode()):
+        raise ProblemError(401, "unauthorized", "Missing or invalid access token",
+                           "This server needs its access token (LEASE_SELFHOST_TOKEN): add it in LEASE Settings.")
