@@ -1,12 +1,19 @@
-"""App factory. Run: uvicorn api.main:app --reload"""
+"""App factory. Run: uvicorn api.main:app --reload
+
+Environment (read when the app is created):
+  LEASE_SELFHOST_TOKEN    optional access token for POST /v1/evidence-file (api/auth.py selfhost_access)
+  LEASE_ALLOWED_ORIGINS   browser origins allowed by CORS (api/cors.py; default: the LEASE app + localhost)
+"""
+import os
+
 from fastapi import FastAPI
 
 from lease_pipeline.rules import RULESET_VERSION
 from lease_pipeline.stages import stage_versions
 
-from . import errors
+from . import cors, errors
 from .idempotency import IdempotencyMiddleware
-from .routers import applications, audit, documents, listings, signals, webhooks
+from .routers import applications, audit, documents, evidence, listings, signals, webhooks
 from .schemas import DISCLAIMER
 
 API_VERSION = "1.0.0"
@@ -23,8 +30,10 @@ def create_app() -> FastAPI:
         ),
     )
     errors.install(app)
+    app.state.selfhost_token = os.environ.get("LEASE_SELFHOST_TOKEN") or None
     app.add_middleware(IdempotencyMiddleware)
-    for r in (listings, applications, documents, signals, webhooks, audit):
+    cors.install(app)  # added last = outermost: error responses carry CORS headers too, so the app can show them
+    for r in (listings, applications, documents, signals, webhooks, audit, evidence):
         app.include_router(r.router)
 
     @app.get("/healthz", tags=["meta"])

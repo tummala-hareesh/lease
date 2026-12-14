@@ -2,6 +2,7 @@
 #   make bench          uv venv + pytest for selfhost/ (no Docker)
 #   make selfhost       build + start the self-host API in Docker, wait for /health
 #   make selfhost-down  stop it
+#   make selfhost-smoke POST one persona to the running self-host, compare with its golden evidence file
 #   make test           browser-app node tests + Python tests
 #   make schema         regenerate schema/*.json from the Pydantic contract
 #   make fixtures       regenerate the synthetic fixtures/ tree (deterministic, ADR-007)
@@ -17,7 +18,7 @@ URL      ?= http://localhost:8000
 # After `uv sync`, call the venv directly (works even where a sandboxed uv cannot write to stdout).
 VENV_BIN := .venv/bin
 
-.PHONY: bench bench-report selfhost selfhost-down test schema fixtures fixtures-check goldens goldens-check
+.PHONY: bench bench-report selfhost selfhost-down selfhost-smoke test schema fixtures fixtures-check goldens goldens-check
 
 bench:
 	cd selfhost && $(UV) sync && $(VENV_BIN)/pytest -q
@@ -38,6 +39,10 @@ selfhost:
 
 selfhost-down:
 	$(COMPOSE) down
+
+# Plain python3 (stdlib only): runs on the CI host against the container, no venv needed.
+selfhost-smoke:
+	python3 selfhost/scripts/smoke_evidence.py --url $(URL)
 
 test:
 	$(NODE) --test tests/*.test.js

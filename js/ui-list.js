@@ -71,6 +71,7 @@ function settingsPageHtml(){
   ${yourDataPanelHtml()}
   <div class="panel"><h2 class="panel-h">Owner profile</h2><div style="font-weight:600;margin:2px 0 0">${ownerSet?esc(o.name||'(name not set)'):'Not set: add your details'}</div>${ownerSet&&o.address?`<div class="hint" style="margin:0">${esc(o.address)}</div>`:''}${ownerBody}</div>
   ${agentPanelHtml()}
+  ${selfHostPanelHtml()}
   <p class="hint" style="margin:8px 0 0">LEASE is free and has no ads. If it saved you a paid check, you can <a href="https://www.buymeacoffee.com/haritum1989" target="_blank" rel="noopener">chip in ↗</a>.</p>`;
 }
 function yourDataPanelHtml(){
@@ -255,9 +256,15 @@ async function exportEncryptedBackup(){
     downloadText(text, backupFileName('encrypted')); markBackedUp(); toast('Encrypted backup saved. Keep the passphrase somewhere safe.');
   }catch(e){ toast(e.code?e.message:'Could not make the backup: '+e.message); }
 }
+// The unencrypted export never carries the self-host access token (B12); the encrypted backup keeps it.
+function plainBackupText(){
+  const copy=JSON.parse(JSON.stringify(data));
+  if(copy.settings&&copy.settings.selfhost) delete copy.settings.selfhost.token;
+  return JSON.stringify({exportedAt:new Date().toISOString(),version:1,data:copy},null,2);
+}
 function exportBackup(){
   if(!confirm('This file is not encrypted: anyone who opens it can read applicant names, incomes and documents details. Export anyway?')) return;
-  downloadText(JSON.stringify({exportedAt:new Date().toISOString(),version:1,data},null,2), backupFileName('plain'));
+  downloadText(plainBackupText(), backupFileName('plain'));
   markBackedUp(); toast('Backup exported');
 }
 function applyImportedData(imported){
