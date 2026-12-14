@@ -71,6 +71,7 @@ function settingsPageHtml(){
   ${yourDataPanelHtml()}
   <div class="panel"><h2 class="panel-h">Owner profile</h2><div style="font-weight:600;margin:2px 0 0">${ownerSet?esc(o.name||'(name not set)'):'Not set: add your details'}</div>${ownerSet&&o.address?`<div class="hint" style="margin:0">${esc(o.address)}</div>`:''}${ownerBody}</div>
   ${agentPanelHtml()}
+  ${selfHostPanelHtml()}
   <p class="hint" style="margin:8px 0 0">LEASE is free and has no ads. If it saved you a paid check, you can <a href="https://www.buymeacoffee.com/haritum1989" target="_blank" rel="noopener">chip in ↗</a>.</p>`;
 }
 function yourDataPanelHtml(){

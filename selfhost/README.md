@@ -17,6 +17,7 @@ From the repo root (or the VS Code **Run Task** menu: "LEASE: bench", "LEASE: st
 | `make bench` | `uv sync` and run the Python tests | [uv](https://docs.astral.sh/uv/) |
 | `make selfhost` | Build and start the API in Docker, wait for `/health`, then print http://localhost:8000/docs | Docker with Compose v2 |
 | `make selfhost-down` | Stop it | Docker |
+| `make selfhost-smoke` | POST one persona to the running server and compare the answer with its golden evidence file | python3 |
 | `make test` | `node --test tests/*.test.js` plus `make bench` | Node 18+, uv |
 | `make schema` | Regenerate `schema/*.json` from the Pydantic contract | uv |
 | `make fixtures` | Regenerate the synthetic `fixtures/` tree (6 personas + variants, deterministic) | uv |
@@ -26,6 +27,40 @@ From the repo root (or the VS Code **Run Task** menu: "LEASE: bench", "LEASE: st
 
 `GET /health` returns `{status, rulesetVersion, stageVersions}`. The partner API from research 07 is under `/v1`
 (demo keys `lk_test_org_a`, `lk_test_org_b`, `lk_test_readonly_a`; in-memory store).
+
+## Use it from the browser app (B12)
+
+In LEASE, **Settings > Self-host server**: tick *Use my self-host server*, enter the address (e.g.
+`http://localhost:8000`) and press **Test connection** (it calls `GET /health` and shows the server's ruleset next to
+the app's). Off by default; the setting is saved with the other settings and so is in your backups. With it off, or
+with an invalid address, nothing is sent anywhere. (Until the new document reader ships in the screening flow, the
+app still reads documents in the browser; the setting and the connection test work today.)
+
+`POST /v1/evidence-file` runs stages 0-8 (`lease_pipeline.pipeline.run`) on one application's files and returns the
+sealed evidence file, the same JSON `js/pipeline/run.js` gives in the browser. Client: `js/selfhost-client.js`.
+
+| Part (`multipart/form-data`) | Content |
+|---|---|
+| `request` (text field, JSON) | `consent` (required: purposes `identity`, `credit`, `references`, `income`, `employment`, `public`; none = every file refused unread), `documents` (one `{id, name?, type?}` per file part, same order; `type` = the type the landlord gave the file, it wins over the classifier; omitted: `doc1`, `doc2`, ... and the part's file name), `policy` (unit policy, `{version, requiredDocs}`), `header` (`{ref, applicant, unit}`), `now` (UTC, `2026-04-15T12:00:00.000Z`; default: server time), `auditLog` (your log, to chain this run's events onto). Unknown keys are refused. |
+| `files` (one part per file) | The files, in the order the landlord added them. |
+
+Answers: `200` the evidence file; errors are RFC 9457 problem details: `401` token missing or wrong, `411` no
+Content-Length, `413` more than 100 MB, `415` not multipart, `422` invalid `request`, `documents` not matching the
+files, more than 30 files, or an application the pipeline refuses (duplicate id, unknown document type or policy
+type). A file stage 0 will not read (no consent, over 20 MB or 30 pages, not PDF/JPEG/PNG, encrypted...) is listed
+under `refused` in the evidence file, not an error.
+
+Nothing is kept: the bytes are read into memory (never spooled to a temp file), run and dropped with the request; no
+store, no log line with content.
+
+| Environment | Default | Meaning |
+|---|---|---|
+| `LEASE_SELFHOST_TOKEN` | unset (open) | Require `Authorization: Bearer <token>` on `/v1/evidence-file`. Set it before exposing the server beyond `127.0.0.1`, and enter the same token in the app's Settings. `/health` stays open. |
+| `LEASE_ALLOWED_ORIGINS` | the public app (`https://tenant-screening-rose.vercel.app`) and `http://localhost` / `http://127.0.0.1` on any port | Comma-separated browser origins allowed by CORS. Set it to the address you open LEASE from if you host the app yourself. Replaces the default; a wildcard is refused. |
+
+Browsers block plain `http://` servers from an `https://` page unless the server is on this computer (`localhost`), so
+a server on another machine needs `https://`. A public page calling `localhost` may trigger the browser's local-network
+permission prompt: allow it.
 
 OCR models are optional so the default image builds fast. To include RapidOCR + onnxruntime:
 `docker compose -f selfhost/docker-compose.yml build --build-arg EXTRAS=barcode,ocr`, or locally
@@ -41,8 +76,10 @@ lease_pipeline/
   audit.py    hash-chained audit log, same entries and hashes as js/audit.js (ADR-006 6a)
   goldens.py  `make goldens`: tests/parity/report-case.json and tests/parity/evidence/*.json
   rules/      RULESET_VERSION (ON-2026.12) and rules, starting with D-MRZ-01 (MRZ check digits)
-api/          FastAPI app (grown from docs/research/07-fastapi-integration-api/reference-service)
-scripts/      export_schema.py -> ../schema/ (JSON Schema draft 2020-12, one file per model + index.json)
+api/          FastAPI app (grown from docs/research/07-fastapi-integration-api/reference-service);
+              routers/evidence.py = POST /v1/evidence-file, cors.py = allowed browser origins
+scripts/      export_schema.py -> ../schema/ (JSON Schema draft 2020-12, one file per model + index.json);
+              smoke_evidence.py: `make selfhost-smoke` (stdlib only)
 tests/        pytest: API compliance (ADR-005), contract, stages, rules, schema freshness, tooling
 ```
 
