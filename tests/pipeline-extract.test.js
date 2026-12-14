@@ -108,8 +108,10 @@ typeSuite('drivers_licence', ['pdf_text/drivers_licence@0.1.0']);
 test('drivers_licence: surname split out of "SURNAME, GIVEN" (D-DL-01 surname initial)', () => {
   for (const c of bench.cases('drivers_licence')) {
     const v = Object.fromEntries(bench.runCase(c).map((f) => [f.name, f.value]));
-    const ident = JSON.parse(fs.readFileSync(require('node:path').join(c.base, 'persona.json'), 'utf8')).identity;
-    assert.equal(v.surname.toUpperCase(), ident.familyName.toUpperCase(), c.id);
+    const persona = JSON.parse(fs.readFileSync(require('node:path').join(c.base, 'persona.json'), 'utf8'));
+    // the card's own surname when a variant prints another one (p01--second_id_name_change), else the identity's
+    const printed = (persona.driversLicence && persona.driversLicence.surname) || persona.identity.familyName;
+    assert.equal(v.surname.toUpperCase(), printed.toUpperCase(), c.id);
     assert.equal(v.licenceNumber[0], v.surname[0].toUpperCase(), c.id);
   }
 });

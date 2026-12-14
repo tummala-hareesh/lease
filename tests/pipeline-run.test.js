@@ -84,13 +84,29 @@ test('B9a applicant copy reads a fixture evidence file: questions only, nothing 
   assert.doesNotMatch(all, /\b(?:band|low|medium|high)\b|D-PDF/i);
 });
 
-test('stage 6 plugs in through run(docs, fields, comparisons)', async () => {
+test('stage 6 plugs in through run(docs, fields, comparisons, observe)', async () => {
   const seen = [];
-  const stage6 = { STAGE_VERSION: '0.0.1', run: (docs, fields, comparisons) => { seen.push([docs.length, comparisons.length]);
+  const stage6 = { STAGE_VERSION: '0.0.1', run: (docs, fields, comparisons, observe) => {
+    seen.push([docs.length, comparisons.length, observe instanceof Set]);
     return [{ ruleId: 'X-DATE-03', ruleVersion: '1', status: 'fired', points: 5, title: 't', evidence: [], question: 'q?',
       sourceLink: null, assessability: 'assessable' }]; } };
   const ev = await RUN.run(filesOf(P01), { consent: ALL, now: NOW, crossDocSignals: stage6 });
-  assert.equal(seen[0][0], 12); assert.ok(seen[0][1] > 0);
+  assert.equal(seen[0][0], 12); assert.ok(seen[0][1] > 0); assert.equal(seen[0][2], true);
   assert.deepEqual(ev.signals.map((s) => s.ruleId), ['X-DATE-03']);
   assert.equal(ev.assessment.band, 'medium');
+});
+
+test('B8b: the runner loads the real stage 6; its rules are versioned and stored in observe mode', async () => {
+  const X = require('../js/pipeline/cross-doc-signals.js');
+  const ev = await RUN.run(filesOf(P01), { consent: ALL, now: NOW });
+  assert.equal(ev.versions.stages.cross_doc_signals, X.STAGE_VERSION);
+  assert.notEqual(X.STAGE_VERSION, RUN.CROSS_DOC_STUB.STAGE_VERSION);
+  for (const r of X.RULES) assert.equal(ev.versions.rules[r.ruleId], r.ruleVersion, r.ruleId);
+  const r = INDEX.runs.find((x) => x.base === 'variants/p02--ytd_break');
+  const t = await RUN.run(filesOf(path.join(FIX, r.base)), { consent: ALL, policy: INDEX.policy, now: r.now, header: r.header });
+  assert.deepEqual(t.bandBasis.observed, ['X-YTD-01']);
+  assert.equal(t.assessment.band, 'low');
+  const live = await RUN.run(filesOf(path.join(FIX, r.base)), { consent: ALL, policy: INDEX.policy, now: r.now, header: r.header,
+    observe: [] });
+  assert.equal(live.assessment.band, 'medium');
 });

@@ -542,6 +542,6 @@
     return out;
   }
 
-  return { STAGE_VERSION, RULES, OBSERVE, RATES, INSTITUTIONS, run, money, mrzCheckOk, td3FailedDigits, mrzForm,
-    nameMatches, epoch };
+  return { STAGE_VERSION, RULES, OBSERVE, RATES, INSTITUTIONS, CRA_CPP, run, money, rnd, cents, mrzCheckOk, td3FailedDigits,
+    mrzForm, nameMatches, epoch, transactions };
 });

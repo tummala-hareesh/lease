@@ -140,6 +140,7 @@ test('golden: every fixture document admits to its expected Document (source, sh
     if (f.expected.pdfMeta === null) assert.equal(d.pdfMeta, null);
     else {
       for (const k of META_KEYS) assert.equal(d.pdfMeta[k], f.expected.pdfMeta[k], `${f.key} pdfMeta.${k}`);
+      assert.equal(d.pdfMeta.fontSubsets, f.expected.pdfMeta.fontSubsets, `${f.key} pdfMeta.fontSubsets`);
       // the signer appends itself to the Producer (signed_pdf: "...; pyHanko 0.38.2"); the file is the truth
       assert.ok(d.pdfMeta.producer.startsWith(f.expected.pdfMeta.producer), f.key);
     }
@@ -147,5 +148,15 @@ test('golden: every fixture document admits to its expected Document (source, sh
 });
 
 test('stage version', () => {
-  assert.equal(A.STAGE_VERSION, '1.0.0');
+  assert.equal(A.STAGE_VERSION, '1.1.0'); // 1.1.0 (B8b): pdfMeta.fontSubsets
+});
+
+test('font subsets (X-META-02 input) are read from the raw bytes, like admit.py', () => {
+  const raw = new TextEncoder().encode('%PDF-1.4\n1 0 obj << /Type /Font /BaseFont /QWERTY+ArialMT >> endobj\n' +
+    '2 0 obj << /Type /Font /BaseFont/ABCDEF+Arial-BoldMT /Subtype /TrueType >> endobj\n' +
+    '3 0 obj << /Type /Font /BaseFont /Helvetica >> endobj\n4 0 obj << /BaseFont /QWERTY+ArialMT >> endobj\n%%EOF\n');
+  assert.equal(A.fontSubsets(raw), 'ABCDEF+Arial-BoldMT QWERTY+ArialMT');
+  assert.equal(A.pdfMeta({}, raw).fontSubsets, 'ABCDEF+Arial-BoldMT QWERTY+ArialMT');
+  assert.equal(A.fontSubsets(PAYSLIP), null);
+  assert.equal('fontSubsets' in A.pdfMeta({}, PAYSLIP), false);
 });

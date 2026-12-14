@@ -14,7 +14,7 @@
 // uses). Pure apart from WebCrypto; no DOM, no pdf.js.
 const LeaseAdmit = (() => {
   const K = (typeof LEASE_PIPELINE !== 'undefined') ? LEASE_PIPELINE : require('./constants.js');
-  const STAGE_VERSION = '1.0.0';
+  const STAGE_VERSION = '1.1.0'; // 1.1.0 (B8b): pdfMeta.fontSubsets for X-META-02
   const L = K.limits;
   const HEIF_BRANDS = new Set(['heic', 'heix', 'hevc', 'hevx', 'heim', 'heis', 'hevm', 'hevs', 'mif1', 'msf1']);
 
@@ -58,12 +58,24 @@ const LeaseAdmit = (() => {
     return `${m[1]}-${m[2]}-${m[3]}T${m[4]}:${m[5]}:${m[6]}${tz}`;
   }
 
+  // Embedded subset font names ("ABCDEF+Arial-BoldMT"), sorted, space separated; null if none (= admit.py). Font
+  // dictionaries inside compressed object streams are not seen (then null: not a finding).
+  function fontSubsets(bytes) {
+    const raw = typeof bytes === 'string' ? bytes : latin1(toBytes(bytes));
+    const names = new Set();
+    for (const m of raw.matchAll(/\/BaseFont\s*\/([A-Z]{6}\+[^\s/[\]<>(){}%]+)/g)) names.add(m[1]);
+    return names.size ? [...names].sort().join(' ') : null;
+  }
+
   function pdfMeta(info, bytes) {
     const i = info || {};
     const s = (k) => (i[k] == null ? null : String(i[k]));
     const raw = latin1(toBytes(bytes));
-    return { producer: s('Producer'), creator: s('Creator'), creationDate: pdfDate(s('CreationDate')),
+    const out = { producer: s('Producer'), creator: s('Creator'), creationDate: pdfDate(s('CreationDate')),
       modDate: pdfDate(s('ModDate')), revisions: count(raw, /%%EOF/g), signed: raw.includes('/ByteRange') };
+    const subsets = fontSubsets(raw);
+    if (subsets) out.fontSubsets = subsets;
+    return out;
   }
 
   async function sha256Hex(u8) {
@@ -101,7 +113,8 @@ const LeaseAdmit = (() => {
     return { document: { ...base, source, pages, pdfMeta: pdfMeta(info.info, u) }, refusal: null };
   }
 
-  return { STAGE_VERSION, sniff, consentCheck, recheckConsent, structureCounts, pdfDate, pdfMeta, sha256Hex, admit };
+  return { STAGE_VERSION, sniff, consentCheck, recheckConsent, structureCounts, pdfDate, pdfMeta, fontSubsets, sha256Hex,
+    admit };
 })();
 
 if (typeof module !== 'undefined' && module.exports) module.exports = LeaseAdmit;

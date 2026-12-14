@@ -28,6 +28,9 @@ const TAMPER = {
   passport_printed_number_edit: ['D-MRZ-02'], dl_number_day_edit: ['D-DL-01'], payslip_cpp_shift: ['D-PAY-02'],
   bank_row_amount_edit: ['D-BANK-01'], institution_number_mismatch: ['D-BANK-02'],
   pdf_created_before_content: ['D-PDF-02'],
+  second_id_name_change: ['X-ID-01'], financial_name_change: ['X-ID-04'], ytd_cpp_stall: ['X-YTD-04'],
+  letter_salary_inflated: ['X-INC-01'], letter_employer_change: ['X-EMP-01'], deposit_payer_conflict: ['X-PAY-02'],
+  shared_font_subsets: ['X-META-02'],
 };
 const TRICKY = ['signed_pdf', 'word_print_letter', 'adp_payer', 'split_deposit', 'bonus_stub', 'odsp_income',
   'nickname_transliteration', 'two_employers_cpp'];

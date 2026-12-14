@@ -454,6 +454,6 @@
     return out;
   }
 
-  return { STAGE_VERSION, LEVELS, run, compareNames, compareDob, compareAddresses, compareEmployers, comparePayer,
-    parseAddress, payrollPayer, skeleton, fold };
+  return { STAGE_VERSION, LEVELS, RANK, MIN_CONF, NAME_FIELDS, SOURCES, run, compareNames, compareDob, compareAddresses,
+    compareEmployers, comparePayer, parseAddress, payrollPayer, skeleton, fold };
 });

@@ -109,13 +109,20 @@ test('every fixture: comparisons equal expected/comparisons.json and validate ag
   }
 });
 
-test('no false conflicts: personas and tricky variants have none; the DOB tamper has exactly one', () => {
+// Tamper signal -> the only Comparison field allowed to conflict in its variant (B8b: name, employer, payer tampers).
+const CONFLICT_FIELD = { 'X-ID-01': 'name', 'X-ID-04': 'name', 'X-EMP-01': 'employer', 'X-PAY-02': 'depositPayer' };
+
+test('no false conflicts: personas and tricky variants have none; tampers only in their own field', () => {
   for (const base of BASES) {
     const conflicts = readJson(path.join(base, 'expected', 'comparisons.json')).filter((c) => c.level === 'conflict');
     const vPath = path.join(base, 'variant.json');
     const v = fs.existsSync(vPath) ? readJson(vPath) : { kind: 'persona', expectedSignals: [] };
-    const want = v.expectedSignals.includes('X-ID-02')
-      ? [{ field: 'dateOfBirth', docA: 'passport', docB: 'drivers_licence', level: 'conflict' }] : [];
-    assert.deepEqual(conflicts, want, path.basename(base));
+    const fields = new Set(v.expectedSignals.filter((r) => CONFLICT_FIELD[r]).map((r) => CONFLICT_FIELD[r]));
+    if (v.expectedSignals.includes('X-ID-02')) {
+      assert.deepEqual(conflicts, [{ field: 'dateOfBirth', docA: 'passport', docB: 'drivers_licence', level: 'conflict' }]);
+    } else if (fields.size) {
+      assert.ok(conflicts.length, path.basename(base));
+      assert.deepEqual(new Set(conflicts.map((c) => c.field)), fields, path.basename(base));
+    } else assert.deepEqual(conflicts, [], path.basename(base));
   }
 });

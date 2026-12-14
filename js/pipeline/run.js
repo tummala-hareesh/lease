@@ -12,10 +12,11 @@
    policy    the unit policy (js/policy.js) for completeness; now: injected clock (ISO 8601; default new Date()), also
              the as-of date for ID expiry; header {ref, applicant, unit}; auditLog: the log to chain onto; observe:
              rule ids counted 0 (default: each stage's observe set; [] turns observe mode off).
-   crossDocSignals: stage 6 module ({STAGE_VERSION, run(docs, fields, comparisons)}); default js/pipeline/
-             cross-doc-signals.js when present (LEASE_PIPELINE.crossDocSignals in the browser), else a stage that
-             returns no signals (the Python stub, same version), so stage 6 plugs in when it lands.
-   Browser: LEASE_PIPELINE.run (after admit, classify, extract, normalize, resolve, per-doc-signals, assess, report).
+   crossDocSignals: stage 6 module ({STAGE_VERSION, RULES, OBSERVE, run(docs, fields, comparisons, observe)});
+             default js/pipeline/cross-doc-signals.js (B8b; LEASE_PIPELINE.crossDocSignals in the browser, loaded
+             after resolve.js and per-doc-signals.js), else a stage that returns no signals.
+   Browser: LEASE_PIPELINE.run (after admit, classify, extract, normalize, resolve, per-doc-signals,
+   cross-doc-signals, assess, report).
    Node: module.exports. */
 (function (root, factory) {
   const isNode = typeof module !== 'undefined' && module.exports;
@@ -38,7 +39,7 @@
   else (root.LEASE_PIPELINE = root.LEASE_PIPELINE || {}).run = mod;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function (M) {
   'use strict';
-  // Stage 6 until it lands: no signals, the version of the Python stub (selfhost/.../stages/cross_doc_signals.py).
+  // Fallback when stage 6 is not loaded (e.g. a page without cross-doc-signals.js): no signals.
   const CROSS_DOC_STUB = { STAGE_VERSION: '0.0.1', RULES: [], OBSERVE: new Set(), run: () => [] };
 
   const stageVersions = (crossDoc) => {
@@ -89,7 +90,7 @@
     const fields = M.normalize.run(docs.flatMap((d) => M.extract.run(d, layers[d.id])), docs);  // stages 2-3
     const comparisons = M.resolve.run(docs, fields);  // stage 4
     const obs = o.observe == null ? defaultObserve(crossDoc) : new Set(o.observe);
-    const signals = M.perDoc.run(docs, fields, undefined, obs).concat(crossDoc.run(docs, fields, comparisons));  // 5, 6
+    const signals = M.perDoc.run(docs, fields, undefined, obs).concat(crossDoc.run(docs, fields, comparisons, obs));  // 5, 6
     const evaluation = M.assess.evaluate(signals, { docs, fields, policy: o.policy || null, asOf: now.slice(0, 10),  // 7
       observe: [...obs] });
     const evidence = M.report.run(evaluation, { documents: docs, fields, comparisons, refused, policy: o.policy || null,  // 8
