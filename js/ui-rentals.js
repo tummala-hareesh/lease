@@ -125,7 +125,35 @@ function unitPageHtml(u){
     ten+=`<div class="panel"><div class="sec-no">Notices drafted</div>${ns.length?`<div class="rowlist">${ns.slice().reverse().map(n=>`<div class="r"><div class="t">${esc(n.form.toUpperCase())}</div><div class="m">Dated ${esc(fmtDate(n.noticeDate))}${n.terminationDate?' · termination '+esc(fmtDate(n.terminationDate)):''}</div></div>`).join('')}</div>`:'<p class="hint">None yet.</p>'}</div>`;
   }
   const hist=past.length?`<details class="panel"><summary class="sec-no" style="cursor:pointer">History (${past.length})</summary><div class="rowlist" style="margin-top:6px">${past.map(x=>`<div class="r"><div><div class="t">${esc(x.tenants.map(y=>y.name).join(', '))}</div><div class="m">${esc(fmtDate(x.start))} – ${x.endedOn?esc(fmtDate(x.endedOn)):'(upcoming)'}</div></div></div>`).join('')}</div></details>`:'';
-  return head+policyPanelHtml(u)+ten+hist;
+  return head+policyPanelHtml(u)+ten+(t?'':unitApplicantsHtml(u))+hist;
+}
+// Applicants for one vacant unit, side by side (#19; ADR-004, ADR-005 5a/5b). Per applicant: the policy version,
+// evidence n of m complete and what is missing, each check's recorded status, and the signals to review by name.
+// No result, score, income figure or ranking: applicants stay in the order they applied, and the decision is the
+// landlord's own, recorded in each screening.
+function unitApplicantsHtml(u){
+  const ss=(data.screenings||[]).filter(s=>s.unitId===u.id&&!s.leaseOnly).sort((a,b)=>(a.createdAt||'')<(b.createdAt||'')?-1:(a.createdAt||'')>(b.createdAt||'')?1:0);
+  if(!ss.length) return '';
+  const rows=ss.map(s=>{ const e=evaluate(s); let sig=[]; try{ sig=riskOf(s).signals.map(x=>x.title); }catch(err){}
+    return {s, e, signals:e.flags.concat(sig), st:Object.fromEntries(DIMS.map(d=>[d.key,dimStatus(s,d.key)]))}; });
+  const list=xs=>xs.length?`<ul style="margin:0;padding-left:16px">${xs.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'';
+  const cells={
+    policy:r=>r.s.policyVersion?'Version '+esc(r.s.policyVersion):'<span class="hint">No unit policy</span>',
+    evidence:r=>`<span class="chip ${evidenceClass(r.e)}">${r.e.complete} of ${r.e.total} complete</span>`,
+    missing:r=>r.e.missing.length?list(r.e.missing):'Nothing missing',
+    signals:r=>r.signals.length?`<b>${r.signals.length}</b>${list(r.signals)}`:'None',
+  };
+  const lines=[['Policy',cells.policy],['Evidence',cells.evidence],['Missing',cells.missing]]
+    .concat(DIMS.map(d=>[d.short,r=>chip(r.st[d.key])]))
+    .concat([['Signals to review',cells.signals]]);
+  const name=r=>`<a href="#/applicants/${esc(r.s.id)}">${esc(r.s.applicant.name||'Unnamed applicant')}</a>`;
+  const table=`<div class="tablewrap cmp-table"><table><thead><tr><th></th>${rows.map(r=>`<th>${name(r)}</th>`).join('')}</tr></thead><tbody>
+    ${lines.map(([lab,f])=>`<tr><td>${esc(lab)}</td>${rows.map(r=>`<td>${f(r)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  const cards=`<div class="cmp-cards">${rows.map(r=>`<div class="cmp-card"><div class="t">${name(r)}</div>
+    <div class="rowlist">${lines.map(([lab,f])=>`<div class="r"><div class="m">${esc(lab)}</div><div>${f(r)}</div></div>`).join('')}</div></div>`).join('')}</div>`;
+  return `<div class="panel"><h2 class="panel-h">Applicants for this unit</h2>
+    <p class="hint" style="margin:4px 0 10px">Evidence on file and signals to review for each applicant, in the order they applied. Screenings started from this unit appear here. Record your own decision and reason in each screening.</p>
+    ${table}${cards}</div>`;
 }
 // ADR-005 5d: one screening policy per unit, versioned. Saving a change makes version n+1 for new applicants only.
 function policyPanelHtml(u){
