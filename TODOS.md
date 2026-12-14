@@ -25,10 +25,6 @@
 - **Why:** `pdfClean` keeps Latin-1 only; other scripts are dropped from PDFs today.
 - **Effort:** M → S (CC). **Priority:** P2.
 
-## Verify LTB form versions
-- **What:** Confirm on tribunalsontario.ca the current N4/N5/N12/N13/L1 versions and the reported Nov 30, 2026 cutover for old forms; update the notice drafts' wording if needed.
-- **Priority:** P1 (do before serving notices).
-
 ## Enforce the Content Security Policy
 - **What:** After a few weeks of the report-only header showing no violations, switch to an enforced CSP (needs the ES-modules item to drop 'unsafe-inline').
 - **Priority:** P3. **Depends on:** Move to ES modules + strict CSP.
