@@ -29,7 +29,7 @@ def run(doc: Document, content: bytes | None = None, *, textlayer: dict | None =
         return abstain(doc, "mrz" if doc.type == "passport" else "text")
     if textlayer is None and content is not None:
         # B5's shared text-layer dump (pypdf + standard-14 metrics): the same JSON the fixtures carry.
-        from ..fixtures_gen.textlayer import dump
+        from ..textlayer import dump
         textlayer = dump(doc.id, content)
     if not has_words(textlayer):  # scanned PDF: no text layer
         return abstain(doc, "mrz" if doc.type == "passport" else "text")

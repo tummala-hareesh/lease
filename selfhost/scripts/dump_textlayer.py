@@ -13,7 +13,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from lease_pipeline.fixtures_gen.textlayer import dump  # noqa: E402
+from lease_pipeline.textlayer import dump  # noqa: E402
 
 
 def main(argv: list[str]) -> int:

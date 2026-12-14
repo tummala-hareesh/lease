@@ -17,7 +17,7 @@ from pathlib import Path
 
 from .contract import Document, Field
 from .stages import extract, normalize
-from .fixtures_gen.textlayer import textlayer_path as path_for
+from .textlayer import textlayer_path as path_for
 
 REPO = Path(__file__).resolve().parents[2]
 FIXTURES = REPO / "fixtures"
