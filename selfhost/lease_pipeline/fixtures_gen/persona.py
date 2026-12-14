@@ -68,6 +68,7 @@ class Passport(Model):
     expiry_date: date = date(1900, 1, 1)
     mrz: tuple[str, str] = ("", "")
     template: Literal["passport-a", "passport-b"]
+    printed_number: str | None = None  # printed number when it differs from the MRZ (tamper variants only)
 
 
 class DriversLicence(Model):

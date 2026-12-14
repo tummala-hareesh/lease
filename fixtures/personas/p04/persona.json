@@ -32,7 +32,8 @@
       "P<CANMACPHERSON<<ROBERT<JAMES<<<<<<<<<<<<<<<",
       "NG482136<5CAN7201301M2707130<<<<<<<<<<<<<<06"
     ],
-    "template": "passport-b"
+    "template": "passport-b",
+    "printedNumber": null
   },
   "driversLicence": {
     "number": "M2919-14127-20730",

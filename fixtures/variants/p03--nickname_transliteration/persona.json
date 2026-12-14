@@ -33,7 +33,8 @@
       "P<CANZHANG<<WEILIN<<<<<<<<<<<<<<<<<<<<<<<<<<",
       "VM449840<8CAN7903177<3102101<<<<<<<<<<<<<<04"
     ],
-    "template": "passport-a"
+    "template": "passport-a",
+    "printedNumber": null
   },
   "driversLicence": {
     "number": "Z7315-37247-96117",

@@ -66,6 +66,30 @@
       "kind": "tamper"
     },
     {
+      "id": "p06--passport_printed_number_edit",
+      "kind": "tamper"
+    },
+    {
+      "id": "p04--dl_number_day_edit",
+      "kind": "tamper"
+    },
+    {
+      "id": "p06--payslip_cpp_shift",
+      "kind": "tamper"
+    },
+    {
+      "id": "p04--bank_row_amount_edit",
+      "kind": "tamper"
+    },
+    {
+      "id": "p03--institution_number_mismatch",
+      "kind": "tamper"
+    },
+    {
+      "id": "p02--pdf_created_before_content",
+      "kind": "tamper"
+    },
+    {
       "id": "p01--signed_pdf",
       "kind": "tricky"
     },

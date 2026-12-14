@@ -59,6 +59,24 @@ OPERATORS: dict[str, Operator] = {o.name: o for o in [
     Operator("remove_deposit", "p02", "tamper", ("X-PAY-01",),
              "Latest payroll deposit removed from the last bank statement; running balance recomputed so the "
              "statement still adds up."),
+    Operator("passport_printed_number_edit", "p06", "tamper", ("D-MRZ-02",),
+             "Passport number on the printed data page changed in its last digit; the machine-readable zone (and "
+             "all its check digits) still carries the original number."),
+    Operator("dl_number_day_edit", "p04", "tamper", ("D-DL-01",),
+             "Driver's licence number changed in its last two digits (the day of birth), while the printed date "
+             "of birth is unchanged."),
+    Operator("payslip_cpp_shift", "p06", "tamper", ("D-PAY-02",),
+             "Latest payslip shows 30% less CPP and the same amount more income tax (current and year to date): "
+             "every total still adds up, but CPP no longer follows the 2026 rate."),
+    Operator("bank_row_amount_edit", "p04", "tamper", ("D-BANK-01",),
+             "One purchase on the latest bank statement raised by $100.00 while the printed running balances "
+             "are unchanged."),
+    Operator("institution_number_mismatch", "p03", "tamper", ("D-BANK-02",),
+             "Bank statements print institution number 003, which belongs to another bank than the one named on "
+             "the statement."),
+    Operator("pdf_created_before_content", "p02", "tamper", ("D-PDF-02",),
+             "Latest bank statement PDF created on 20 March, eleven days before the end of the statement period "
+             "it covers."),
     # ---- tricky (legitimate)
     Operator("signed_pdf", "p01", "tricky", (),
              "Employment letter digitally signed (pyHanko, self-signed test certificate): the signature is an "
@@ -208,6 +226,8 @@ def apply(name: str) -> tuple[Persona, Options, dict]:
         spec.employers[0].letter_template = "letter-word"
     elif name == "nickname_transliteration":
         spec.identity.name_on_financial_docs = "Wei-Lin Zhang"
+    elif name == "institution_number_mismatch":
+        spec.bank.institution_number = "003"
     elif name == "two_employers_cpp":
         spec.as_of = NOVEMBER
         spec.bank.months = ["2026-09", "2026-10"]
@@ -278,6 +298,39 @@ def apply(name: str) -> tuple[Persona, Options, dict]:
             return out
         opts.post["employment_letter"] = edit
         extra.update({"from": old, "to": new})
+    elif name == "passport_printed_number_edit":
+        n = p.passport.number
+        printed = n[:-1] + str((int(n[-1]) + 1) % 10)
+        p.passport = p.passport.model_copy(update={"printed_number": printed})
+        extra.update({"from": n, "to": printed})
+    elif name == "dl_number_day_edit":
+        n = p.drivers_licence.number
+        day = int(n[-2:]) % 28 + 1
+        p.drivers_licence = p.drivers_licence.model_copy(update={"number": f"{n[:-2]}{day:02d}"})
+        extra.update({"from": n, "to": f"{n[:-2]}{day:02d}"})
+    elif name == "payslip_cpp_shift":
+        s = _last_rendered(p)
+        shift = round(s.cpp * 0.3, 2)
+        s.printed = {"cpp": round(s.cpp - shift, 2), "ytd_cpp": round(s.ytd_cpp - shift, 2),
+                     "tax": round(s.tax + shift, 2), "ytd_tax": round(s.ytd_tax + shift, 2)}
+        extra["cppShift"] = shift
+    elif name == "bank_row_amount_edit":
+        st = p.statements[-1]
+        i = next(k for k, t in enumerate(st.transactions) if t.kind == "purchase")
+        t = st.transactions[i]
+        rows = list(st.transactions)
+        rows[i] = t.model_copy(update={"amount": round(t.amount - 100, 2)})  # balance left as printed
+        p.statements[-1] = st.model_copy(update={"transactions": rows})
+        extra["editedRow"] = {"date": t.date.isoformat(), "from": t.amount, "to": rows[i].amount}
+    elif name == "pdf_created_before_content":
+        target = p.statements[-1].id
+
+        def early(doc_id: str, m: Meta) -> Meta:
+            if doc_id != target:
+                return m
+            return Meta(creator=m.creator, producer=m.producer, created=datetime(2026, 3, 20, 3, 0), issuer=m.issuer,
+                        title=m.title, author=m.author)
+        opts.meta_hook = early
     elif name == "signed_pdf":
         opts.post["employment_letter"] = sign_pdf(datetime.combine(p.as_of - timedelta(days=5), time(10, 45)))
     return p, opts, extra

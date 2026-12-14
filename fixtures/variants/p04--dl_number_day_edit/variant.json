@@ -1,0 +1,39 @@
+{
+  "persona": "p04",
+  "operator": "dl_number_day_edit",
+  "kind": "tamper",
+  "description": "Driver's licence number changed in its last two digits (the day of birth), while the printed date of birth is unchanged.",
+  "expectedSignals": [
+    "D-DL-01"
+  ],
+  "mustNotFire": [
+    "D-MRZ-01",
+    "D-MRZ-02",
+    "D-DL-02",
+    "D-PAY-01",
+    "D-PAY-02",
+    "D-BANK-01",
+    "D-BANK-02",
+    "D-PDF-01",
+    "D-PDF-02",
+    "X-ID-01",
+    "X-ID-02",
+    "X-ID-04",
+    "X-PAY-01",
+    "X-PAY-02",
+    "X-YTD-01",
+    "X-YTD-04",
+    "X-INC-01",
+    "X-EMP-01",
+    "X-META-01",
+    "X-META-02",
+    "X-DATE-03"
+  ],
+  "changed": [
+    "drivers_licence",
+    "drivers_licence-photo-tilt",
+    "drivers_licence-photo-blur"
+  ],
+  "from": "M2919-14127-20730",
+  "to": "M2919-14127-20703"
+}
