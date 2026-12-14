@@ -84,6 +84,14 @@
       }
     },
     {
+      "base": "variants/p01--deposit_payer_conflict",
+      "golden": "p01--deposit_payer_conflict.json",
+      "now": "2026-04-15T12:00:00.000Z",
+      "header": {
+        "ref": "fixture:p01--deposit_payer_conflict"
+      }
+    },
+    {
       "base": "variants/p01--overlapping_statements_balance",
       "golden": "p01--overlapping_statements_balance.json",
       "now": "2026-04-15T12:00:00.000Z",
@@ -116,6 +124,14 @@
       }
     },
     {
+      "base": "variants/p01--second_id_name_change",
+      "golden": "p01--second_id_name_change.json",
+      "now": "2026-04-15T12:00:00.000Z",
+      "header": {
+        "ref": "fixture:p01--second_id_name_change"
+      }
+    },
+    {
       "base": "variants/p01--signed_pdf",
       "golden": "p01--signed_pdf.json",
       "now": "2026-04-15T12:00:00.000Z",
@@ -129,6 +145,14 @@
       "now": "2026-04-15T12:00:00.000Z",
       "header": {
         "ref": "fixture:p01--split_deposit"
+      }
+    },
+    {
+      "base": "variants/p02--letter_employer_change",
+      "golden": "p02--letter_employer_change.json",
+      "now": "2026-04-15T12:00:00.000Z",
+      "header": {
+        "ref": "fixture:p02--letter_employer_change"
       }
     },
     {
@@ -204,6 +228,14 @@
       }
     },
     {
+      "base": "variants/p04--financial_name_change",
+      "golden": "p04--financial_name_change.json",
+      "now": "2026-04-15T12:00:00.000Z",
+      "header": {
+        "ref": "fixture:p04--financial_name_change"
+      }
+    },
+    {
       "base": "variants/p05--second_id_dob_change",
       "golden": "p05--second_id_dob_change.json",
       "now": "2026-04-15T12:00:00.000Z",
@@ -228,6 +260,22 @@
       }
     },
     {
+      "base": "variants/p05--ytd_cpp_stall",
+      "golden": "p05--ytd_cpp_stall.json",
+      "now": "2026-04-15T12:00:00.000Z",
+      "header": {
+        "ref": "fixture:p05--ytd_cpp_stall"
+      }
+    },
+    {
+      "base": "variants/p06--letter_salary_inflated",
+      "golden": "p06--letter_salary_inflated.json",
+      "now": "2026-11-20T12:00:00.000Z",
+      "header": {
+        "ref": "fixture:p06--letter_salary_inflated"
+      }
+    },
+    {
       "base": "variants/p06--passport_printed_number_edit",
       "golden": "p06--passport_printed_number_edit.json",
       "now": "2026-11-20T12:00:00.000Z",
@@ -241,6 +289,14 @@
       "now": "2026-11-20T12:00:00.000Z",
       "header": {
         "ref": "fixture:p06--payslip_cpp_shift"
+      }
+    },
+    {
+      "base": "variants/p06--shared_font_subsets",
+      "golden": "p06--shared_font_subsets.json",
+      "now": "2026-11-20T12:00:00.000Z",
+      "header": {
+        "ref": "fixture:p06--shared_font_subsets"
       }
     }
   ]
