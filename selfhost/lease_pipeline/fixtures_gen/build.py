@@ -6,6 +6,7 @@
                           /expected/documents.json contract Documents (sha256, pdfMeta)
                           /expected/fields.json    contract Fields (what a perfect extractor reads, with bboxes)
                           /expected/signals.json   contract Signals (nothing fires on a clean persona)
+                          /expected/comparisons.json contract Comparisons (stage 4 Resolve ground truth, B7)
                           /textlayer/<doc>.json    text-layer dump of each PDF (B5; read by node --test)
     fixtures/variants/<persona>--<operator>/variant.json + persona.json + manifest.json + docs/ (changed documents
                           only; unchanged ones point into ../../personas/<id>/docs) + expected/
@@ -23,7 +24,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from ..contract import Document, Evidence, Field
-from . import catalogue, financial, ids, textlayer
+from . import catalogue, financial, ids, resolve_truth, textlayer
 from .pdfkit import Meta
 from .persona import Persona, seed_personas
 
@@ -152,11 +153,13 @@ def clean_statuses(p: Persona, docs: list[Doc]) -> dict[str, str]:
     return st
 
 
-def _expected(docs: list[Doc], signals) -> dict[str, bytes]:
+def _expected(p: Persona, docs: list[Doc], signals) -> dict[str, bytes]:
     return {
         "expected/documents.json": dumps([d.document().model_dump(mode="json", by_alias=True) for d in docs]),
         "expected/fields.json": dumps([f.model_dump(mode="json", by_alias=True) for d in docs for f in d.fields]),
         "expected/signals.json": dumps([s.model_dump(mode="json", by_alias=True) for s in signals]),
+        "expected/comparisons.json": dumps([c.model_dump(mode="json", by_alias=True)
+                                            for c in resolve_truth.comparisons(p, docs)]),
     }
 
 
@@ -175,7 +178,7 @@ def render_persona(p: Persona) -> dict[str, bytes]:
            "manifest.json": dumps({"persona": p.id, "documents": [d.manifest() for d in docs]})}
     out.update({d.path: d.data for d in docs})
     out.update(_textlayers(docs))
-    out.update(_expected(docs, catalogue.signals(clean_statuses(p, docs))))
+    out.update(_expected(p, docs, catalogue.signals(clean_statuses(p, docs))))
     return out
 
 
@@ -212,7 +215,7 @@ def render_variant(op_name: str, base_docs: dict[str, list[Doc]] | None = None) 
            "manifest.json": dumps({"persona": op.persona, "variant": name, "documents": manifest})}
     out.update({d.path: d.data for d in docs if d.id in changed})
     out.update(_textlayers([d for d in docs if d.id in changed]))
-    out.update(_expected(docs, catalogue.signals(statuses, evidence)))
+    out.update(_expected(persona, docs, catalogue.signals(statuses, evidence)))
     return name, out
 
 

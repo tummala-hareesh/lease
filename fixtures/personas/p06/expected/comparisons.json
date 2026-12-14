@@ -1,0 +1,134 @@
+[
+  {
+    "field": "name",
+    "docA": "passport",
+    "docB": "payslip-1-2026-09-30",
+    "level": "exact"
+  },
+  {
+    "field": "name",
+    "docA": "passport",
+    "docB": "payslip-1-2026-10-30",
+    "level": "exact"
+  },
+  {
+    "field": "name",
+    "docA": "passport",
+    "docB": "bank_statement-2026-09",
+    "level": "exact"
+  },
+  {
+    "field": "name",
+    "docA": "passport",
+    "docB": "bank_statement-2026-10",
+    "level": "exact"
+  },
+  {
+    "field": "name",
+    "docA": "passport",
+    "docB": "employment_letter",
+    "level": "exact"
+  },
+  {
+    "field": "name",
+    "docA": "payslip-1-2026-09-30",
+    "docB": "payslip-1-2026-10-30",
+    "level": "exact"
+  },
+  {
+    "field": "name",
+    "docA": "payslip-1-2026-09-30",
+    "docB": "bank_statement-2026-09",
+    "level": "exact"
+  },
+  {
+    "field": "name",
+    "docA": "payslip-1-2026-09-30",
+    "docB": "bank_statement-2026-10",
+    "level": "exact"
+  },
+  {
+    "field": "name",
+    "docA": "payslip-1-2026-09-30",
+    "docB": "employment_letter",
+    "level": "exact"
+  },
+  {
+    "field": "name",
+    "docA": "payslip-1-2026-10-30",
+    "docB": "bank_statement-2026-09",
+    "level": "exact"
+  },
+  {
+    "field": "name",
+    "docA": "payslip-1-2026-10-30",
+    "docB": "bank_statement-2026-10",
+    "level": "exact"
+  },
+  {
+    "field": "name",
+    "docA": "payslip-1-2026-10-30",
+    "docB": "employment_letter",
+    "level": "exact"
+  },
+  {
+    "field": "name",
+    "docA": "bank_statement-2026-09",
+    "docB": "bank_statement-2026-10",
+    "level": "exact"
+  },
+  {
+    "field": "name",
+    "docA": "bank_statement-2026-09",
+    "docB": "employment_letter",
+    "level": "exact"
+  },
+  {
+    "field": "name",
+    "docA": "bank_statement-2026-10",
+    "docB": "employment_letter",
+    "level": "exact"
+  },
+  {
+    "field": "employer",
+    "docA": "payslip-1-2026-09-30",
+    "docB": "payslip-1-2026-10-30",
+    "level": "exact"
+  },
+  {
+    "field": "employer",
+    "docA": "payslip-1-2026-09-30",
+    "docB": "employment_letter",
+    "level": "exact"
+  },
+  {
+    "field": "employer",
+    "docA": "payslip-1-2026-10-30",
+    "docB": "employment_letter",
+    "level": "exact"
+  },
+  {
+    "field": "depositPayer",
+    "docA": "payslip-1-2026-09-30",
+    "docB": "bank_statement-2026-09",
+    "level": "equivalent"
+  },
+  {
+    "field": "depositPayer",
+    "docA": "payslip-1-2026-09-30",
+    "docB": "bank_statement-2026-10",
+    "level": "equivalent"
+  },
+  {
+    "field": "depositPayer",
+    "docA": "payslip-1-2026-10-30",
+    "docB": "bank_statement-2026-09",
+    "level": "equivalent"
+  },
+  {
+    "field": "depositPayer",
+    "docA": "payslip-1-2026-10-30",
+    "docB": "bank_statement-2026-10",
+    "level": "equivalent"
+  }
+]
