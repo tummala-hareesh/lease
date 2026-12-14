@@ -234,3 +234,39 @@ test('the plain (unencrypted) export leaves the self-host access token out; the 
   assert.deepEqual(out.data.settings.selfhost, { on: true, url: 'http://localhost:8000' });
   assert.equal(a.__app.data.settings.selfhost.token, 'secret-token-123', 'only the export is stripped');
 });
+
+// ---------------------------------------------------------------- one document (the screening flow, B11 + B12)
+
+test('readOnSelfHost posts one document: the request JSON and a single file part; the token as a bearer', async () => {
+  const READ = { document: { id: 'pay1', type: 'payslip' }, fields: [{ docId: 'pay1', name: 'net', value: 1 }] };
+  const f = mockFetch(() => json(200, READ));
+  const out = await C.readOnSelfHost('http://localhost:8000/', { id: 'pay1', name: 'stub.pdf', bytes: new Uint8Array([37, 80, 68, 70]) },
+    { fetch: f, consent: ['income'], token: 'tok' });
+  assert.deepEqual(out, READ);
+  const { url, init } = f.calls[0];
+  assert.equal(url, 'http://localhost:8000/v1/documents/read');
+  assert.equal(init.method, 'POST');
+  assert.equal(init.credentials, 'omit');
+  assert.equal(init.headers.Authorization, 'Bearer tok');
+  assert.deepEqual(JSON.parse(init.body.get('request')), { consent: ['income'], document: { id: 'pay1', name: 'stub.pdf' } });
+  const parts = init.body.getAll('file');
+  assert.equal(parts.length, 1);
+  assert.equal(parts[0].name, 'stub.pdf');
+  assert.deepEqual([...new Uint8Array(await parts[0].arrayBuffer())], [37, 80, 68, 70]);
+  const typed = mockFetch(() => json(200, { refused: { id: 'pp', code: 'no_consent', message: 'x' } }));
+  const r = await C.readOnSelfHost('http://localhost:8000', { id: 'pp', name: 'p.jpg', type: 'passport', bytes: new Uint8Array([255]) },
+    { fetch: typed, consent: [] });
+  assert.equal(r.refused.id, 'pp');
+  assert.deepEqual(JSON.parse(typed.calls[0].init.body.get('request')).document, { id: 'pp', name: 'p.jpg', type: 'passport' });
+});
+
+test('readOnSelfHost: consent and an id are required; an answer that is not a read document is an error', async () => {
+  const f = mockFetch(() => json(200, EVIDENCE));
+  await assert.rejects(C.readOnSelfHost('http://localhost:8000', { id: 'a', bytes: new Uint8Array([1]) }, { fetch: f }), { code: 'bad_input' });
+  await assert.rejects(C.readOnSelfHost('http://localhost:8000', { bytes: new Uint8Array([1]) }, { fetch: f, consent: [] }), { code: 'bad_input' });
+  await assert.rejects(C.readOnSelfHost('http://localhost:8000', { id: 'a', bytes: new Uint8Array([1]) }, { fetch: f, consent: [] }), { code: 'bad_response' });
+  const down = mockFetch(() => { throw new TypeError('Failed to fetch'); });
+  await assert.rejects(C.readOnSelfHost('http://localhost:8000', { id: 'a', bytes: new Uint8Array([1]) }, { fetch: down, consent: [] }), { code: 'unreachable' });
+  const no = mockFetch(() => json(401, { title: 'Missing or invalid access token' }, 'application/problem+json'));
+  await assert.rejects(C.readOnSelfHost('http://localhost:8000', { id: 'a', bytes: new Uint8Array([1]) }, { fetch: no, consent: [] }), { code: 'unauthorized' });
+});

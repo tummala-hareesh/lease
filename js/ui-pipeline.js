@@ -15,6 +15,10 @@
 // The v2 run gets no unit policy: completeness stays the app's own count (evaluate.js: checks + required documents
 // read by either reader), so the evidence file says the same thing on every screen.
 // pipelineRunner() is the one place the screening reaches the pipeline ({readDocument, evaluate, correctField}).
+// Self-host (ADR-001 item 6, opt-in in Settings): when selfHostTarget() gives the landlord's server, stages 0-3 run
+// there (LeaseSelfHost.readOnSelfHost, POST /v1/documents/read) and stages 4-8 still run here, so the evidence file is
+// the same. If the server cannot read the file, it is read in this browser and the landlord is told. d.pipeReader
+// records which one read the document ('selfhost' | 'browser'). Tested in tests/ux-selfhost-read.test.js.
 const PIPE_V2_TYPE={paystub:'payslip', bank:'bank_statement', letter:'employment_letter', credit:'credit_report', noa:'notice_of_assessment', t4:'t4', lease:'previous_lease'};
 const PIPE_LEGACY_TYPE={passport:'id', drivers_licence:'id', pr_card:'id', payslip:'paystub', bank_statement:'bank', employment_letter:'letter', credit_report:'credit', notice_of_assessment:'noa', t4:'t4', previous_lease:'lease'};
 const PIPE_SKIP=new Set(['osb','court','police']); // public-records results: no v2 document type
@@ -30,6 +34,7 @@ const PIPE_SLIM=['documents','fields'];
 
 function pipelineLib(){ return (typeof globalThis!=='undefined'&&globalThis.LEASE_PIPELINE)||{}; }
 function pipelineRunner(){ return pipelineLib().run||null; }
+function selfHostReader(){ return typeof LeaseSelfHost!=='undefined'?LeaseSelfHost.readOnSelfHost:null; }
 function pipelineReady(){ const r=pipelineRunner(); return !!(r&&r.readDocument&&typeof auditCrypto==='function'&&auditCrypto()); }
 function pipeOf(s){ if(!s.pipeline||!Array.isArray(s.pipeline.documents)) s.pipeline={documents:[], fields:[], refused:[], evidence:null, evaluatedAt:null}; return s.pipeline; }
 function hasPipeline(s){ return !!(s&&s.pipeline&&s.pipeline.evidence); }
@@ -68,12 +73,20 @@ async function pipelineReadDoc(s,d,bytes,o){
   let type=opt.type||null;
   if(kind==='jpeg'||kind==='png'){ type=type||pipeV2Type(d.type, opt.kind!=null?opt.kind:(d.f&&d.f.kind)); if(!type){ d.pipeSkip='type'; return null; } }
   else if(kind!=='pdf'){ d.pipeSkip='format'; return null; }
-  let r;
+  let r=null, via='browser', hostError=null;
+  const file={id:d.id, name:d.fileName||'', bytes:u8, type};
+  const host=typeof selfHostTarget==='function'?selfHostTarget():null, read=host&&selfHostReader();
+  if(read){
+    try{ r=await read(host.url, file, {consent:pipelineConsent(s), token:host.token}); via='selfhost'; }
+    catch(e){ r=null; hostError=(e&&e.message)||String(e); }
+  }
   try{
-    r=await pipelineRunner().readDocument({id:d.id, name:d.fileName||'', bytes:u8, type, textlayer:opt.textlayer||null},
+    if(!r) r=await pipelineRunner().readDocument(Object.assign({}, file, {textlayer:opt.textlayer||null}),
       {consent:pipelineConsent(s), textlayerOf:(b)=>pipelineTextlayer(b,opt)});
   }catch(e){ console.warn('LEASE: the current rules could not read '+(d.fileName||'a file')+':', e&&e.message); return null; }
+  if(hostError) toast('Your self-host server could not read '+(d.fileName||'this file')+', so it was read in this browser. '+hostError);
   const p=pipeOf(s); pipelineDrop(s,d.id); delete d.pipeSkip;
+  d.pipeReader=via; if(hostError) d.pipeHostError=true; else delete d.pipeHostError;
   if(r.refused){ p.refused.push(r.refused); return 'refused'; }
   p.documents.push(r.document); p.fields.push(...r.fields);
   return 'read';
@@ -191,7 +204,10 @@ function pipelineDocHtml(s,d){
     return `<div><label for="${esc(id)}" class="hint" style="margin:0 0 2px;font-size:12px;display:flex;justify-content:space-between;gap:6px"><span>${esc(pipeFieldLabel(f.name))}</span><b style="color:${confColor(pct)}">${pct}%</b></label>${input}${f.editedByUser?`<div class="hint" style="margin:2px 0 0;color:var(--amber)">Edited by you (was ${esc(String(f.originalValue))})${ok?` <a class="tap-link" href="#" onclick="correctPipelineField('${d.id}','${f.name}',${esc(JSON.stringify(String(f.originalValue)))});return false">undo</a>`:''}</div>`:''}</div>`;
   }).join('');
   const many=Object.keys(count).filter(n=>count[n]>1).map(n=>pipeFieldLabel(n)+': '+count[n]+' rows').join(' · ');
+  const reader=d.pipeReader==='selfhost'?'<p class="hint" style="margin:6px 0">Read by your self-host server.</p>'
+    :d.pipeHostError?'<p class="hint" style="margin:6px 0">Read in this browser: your self-host server could not read it.</p>':'';
   return `<details style="margin-top:8px"><summary style="cursor:pointer;font-size:14px">Current rules: read as ${esc(PIPE_TYPE_LABEL[doc.type]||doc.type)}${doc.typeOverriddenByUser?' (your choice)':''} · ${one.length} value${one.length===1?'':'s'}</summary>
+    ${reader}
     ${unread?`<p class="hint" style="margin:6px 0">${doc.source==='image'?'A photo or scan: its values are not read by the current rules yet. Ask for the original PDF where there is one.':'Some values could not be read.'}</p>`:''}
     ${rows?`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px 14px;margin-top:8px">${rows}</div>`:''}
     ${many?`<p class="hint" style="margin:6px 0 0">${esc(many)}</p>`:''}

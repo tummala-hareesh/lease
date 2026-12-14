@@ -7,6 +7,9 @@
      LeaseSelfHost.checkUrl(raw, pageProtocol?)        -> {ok:true, url} | {ok:false, error}
      LeaseSelfHost.health(url, {fetch, token, timeoutMs}) -> {status, rulesetVersion, stageVersions}
      LeaseSelfHost.runOnSelfHost(url, files, opts)     -> the evidence file (Promise)
+     LeaseSelfHost.readOnSelfHost(url, file, opts)     -> {document, fields} | {refused} (Promise): stages 0-3 on one
+                                                          file (POST /v1/documents/read), what the screening flow
+                                                          keeps (js/ui-pipeline.js); stages 4-8 then run here.
 
    files: [{id, bytes (Uint8Array | ArrayBuffer | Blob), name?, type?}] as for run.js (type: the type the landlord gave
    the file). opts: consent (required), policy, header, now, auditLog (as run.js), token (the server's
@@ -15,6 +18,7 @@
    Browser: global LeaseSelfHost. Node: module.exports. */
 const LeaseSelfHost = (() => {
   const EVIDENCE_PATH = '/v1/evidence-file';
+  const READ_PATH = '/v1/documents/read';
   const RUN_TIMEOUT_MS = 180000;   // OCR on a slow machine can take a while; the server caps the request size
   const HEALTH_TIMEOUT_MS = 8000;
   const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
@@ -112,7 +116,28 @@ const LeaseSelfHost = (() => {
     return ev;
   }
 
-  return { EVIDENCE_PATH, SelfHostError, checkUrl, health, runOnSelfHost };
+  // file: {id, bytes, name?, type?}; opts: consent (required), token, timeoutMs, fetch (tests).
+  async function readOnSelfHost(url, file, opts) {
+    const o = opts || {};
+    const base = urlOrThrow(url);
+    if (!Array.isArray(o.consent)) throw new SelfHostError('bad_input', 'readOnSelfHost: opts.consent (the purposes the applicant consented to) is required.');
+    if (!file || !file.id || file.bytes == null) throw new SelfHostError('bad_input', 'readOnSelfHost: the file needs an id and bytes.');
+    const req = { consent: o.consent, document: Object.assign({ id: file.id, name: file.name || file.id }, file.type != null ? { type: file.type } : {}) };
+    const form = new FormData();
+    form.append('request', JSON.stringify(req));
+    form.append('file', blobOf(file.bytes), file.name || file.id);
+    const res = await call(base, READ_PATH, { method: 'POST', body: form }, o, o.timeoutMs || RUN_TIMEOUT_MS);
+    if (!res.ok) throw await failure(res, base);
+    const out = await bodyOf(res);
+    const read = out && out.document && typeof out.document === 'object' && Array.isArray(out.fields);
+    const refused = out && out.refused && typeof out.refused === 'object' && !out.document;
+    if (!read && !refused) {
+      throw new SelfHostError('bad_response', `${base} did not return a read document. Check that the server runs this version of LEASE.`);
+    }
+    return out;
+  }
+
+  return { EVIDENCE_PATH, READ_PATH, SelfHostError, checkUrl, health, runOnSelfHost, readOnSelfHost };
 })();
 
 if (typeof module !== 'undefined' && module.exports) module.exports = LeaseSelfHost;

@@ -33,8 +33,22 @@ From the repo root (or the VS Code **Run Task** menu: "LEASE: bench", "LEASE: st
 In LEASE, **Settings > Self-host server**: tick *Use my self-host server*, enter the address (e.g.
 `http://localhost:8000`) and press **Test connection** (it calls `GET /health` and shows the server's ruleset next to
 the app's). Off by default; the setting is saved with the other settings and so is in your backups. With it off, or
-with an invalid address, nothing is sent anywhere. (Until the new document reader ships in the screening flow, the
-app still reads documents in the browser; the setting and the connection test work today.)
+with an invalid address, nothing is sent anywhere.
+
+When it is on, each document the landlord adds to a screening is sent to `POST /v1/documents/read` (stages 0-3: admit,
+classify, extract, normalize) and the screening keeps only the returned Document and Fields; stages 4-8 (the checks and
+the evidence file) still run in the browser, which gives the same result as Python (`tests/parity`). If the server
+cannot read the file (not running, wrong token, not allowed for this site), the browser reads it itself and says so on
+the document card. `selfhost/tests/test_read_endpoint.py`: reading every fixture file through the endpoint and then
+evaluating gives each folder's golden evidence file.
+
+| `POST /v1/documents/read` part | Content |
+|---|---|
+| `request` (text field, JSON) | `consent` (required, as below) and `document`: `{id, name?, type?}` (`type` = the type the landlord gave the file; it wins over the classifier). Unknown keys are refused. |
+| `file` (exactly one) | The document. |
+
+Answers: `200` with `{document, fields}` (contract JSON) or `{refused}` (stage 0 or the consent re-check refused the
+file); `401`, `411`, `413` (over 21 MB), `415`, `422` (`validation-error`, or `invalid-document` for an unknown type).
 
 `POST /v1/evidence-file` runs stages 0-8 (`lease_pipeline.pipeline.run`) on one application's files and returns the
 sealed evidence file, the same JSON `js/pipeline/run.js` gives in the browser. Client: `js/selfhost-client.js`.
@@ -55,7 +69,7 @@ store, no log line with content.
 
 | Environment | Default | Meaning |
 |---|---|---|
-| `LEASE_SELFHOST_TOKEN` | unset (open) | Require `Authorization: Bearer <token>` on `/v1/evidence-file`. Set it before exposing the server beyond `127.0.0.1`, and enter the same token in the app's Settings. `/health` stays open. |
+| `LEASE_SELFHOST_TOKEN` | unset (open) | Require `Authorization: Bearer <token>` on `/v1/evidence-file` and `/v1/documents/read`. Set it before exposing the server beyond `127.0.0.1`, and enter the same token in the app's Settings. `/health` stays open. |
 | `LEASE_ALLOWED_ORIGINS` | the public app (`https://tenant-screening-rose.vercel.app`) and `http://localhost` / `http://127.0.0.1` on any port | Comma-separated browser origins allowed by CORS. Set it to the address you open LEASE from if you host the app yourself. Replaces the default; a wildcard is refused. |
 
 Browsers block plain `http://` servers from an `https://` page unless the server is on this computer (`localhost`), so
@@ -77,7 +91,7 @@ lease_pipeline/
   goldens.py  `make goldens`: tests/parity/report-case.json and tests/parity/evidence/*.json
   rules/      RULESET_VERSION (ON-2026.12) and rules, starting with D-MRZ-01 (MRZ check digits)
 api/          FastAPI app (grown from docs/research/07-fastapi-integration-api/reference-service);
-              routers/evidence.py = POST /v1/evidence-file, cors.py = allowed browser origins
+              routers/evidence.py = POST /v1/evidence-file and /v1/documents/read, cors.py = allowed browser origins
 scripts/      export_schema.py -> ../schema/ (JSON Schema draft 2020-12, one file per model + index.json);
               smoke_evidence.py: `make selfhost-smoke` (stdlib only)
 tests/        pytest: API compliance (ADR-005), contract, stages, rules, schema freshness, tooling

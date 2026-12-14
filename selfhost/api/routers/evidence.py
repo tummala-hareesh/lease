@@ -12,6 +12,12 @@ Request: multipart/form-data
   files    the files, in the order the landlord added them.
 Response: 200 application/json, the evidence file. Errors: RFC 9457 problem details (401, 411, 413, 415, 422).
 
+POST /v1/documents/read: stages 0-3 on ONE file -> {"document", "fields"} or {"refused"}: what the browser keeps for
+a screening when the landlord uses their own server to read documents (js/ui-pipeline.js). Stages 4-8 then run in the
+browser (JS = Python), so the evidence file is the same as for a document read in the browser.
+Request: multipart/form-data, a `request` JSON text field (ReadRequest: consent purposes, the document's {id, name?,
+type?}) and one `file` part. tests/test_read_endpoint.py: read each file + evaluate = the golden, every fixture.
+
 Nothing is kept (ADR-001 item 5, ADR-005 5h): the bytes are read into memory (uploads up to the size cap never spool
 to a temp file), run through stages 0-8 and dropped with the request. No store, no audit row, no log line with
 content. Size and page limits per file are stage 0's (a refused file is listed in the evidence file, not an error);
@@ -105,13 +111,13 @@ def _invalid(detail: str, errors: list[dict] | None = None) -> ProblemError:
     return ProblemError(422, "validation-error", "Request is not valid", detail, **ext)
 
 
-def _parse_request(raw) -> EvidenceRequest:
+def _parse_request(raw, model: type[BaseModel] | None = None) -> BaseModel:
     if raw is None:
         raise _invalid("The `request` field (JSON) is required.")
     if isinstance(raw, UploadFile):
         raise _invalid("The `request` field must be a text field, not a file.")
     try:
-        return EvidenceRequest.model_validate(json.loads(raw))
+        return (model or EvidenceRequest).model_validate(json.loads(raw))
     except json.JSONDecodeError as e:
         raise _invalid(f"The `request` field is not valid JSON: {e.msg}.") from None
     except ValidationError as e:
@@ -165,3 +171,68 @@ async def evidence_file(request: Request) -> JSONResponse:
     finally:
         files.clear()  # drop the bytes with the request
     return JSONResponse(evidence)
+
+
+# ---------------------------------------------------------------- one document (the browser's screening flow)
+
+MAX_READ_BYTES = MAX_BYTES + 1024 * 1024  # one file (stage 0's limit) plus the small request field
+MAX_READ_JSON_BYTES = 64 * 1024
+
+
+class ReadRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    consent: list[str] = Field(description="Purposes the applicant consented to (ADR-005 5f)")
+    document: EvidenceDocument
+
+    @field_validator("consent")
+    @classmethod
+    def _purposes(cls, v: list[str]) -> list[str]:
+        return EvidenceRequest._purposes(v)  # same purposes as /v1/evidence-file
+
+
+def _dump(x) -> dict:
+    return x.model_dump(mode="json", by_alias=True)
+
+
+def _read_one(f: dict, consent: list[str]) -> dict:
+    r = pipeline.read_document(f, consent=consent)
+    if "refused" in r:
+        return {"refused": r["refused"]}
+    return {"document": _dump(r["document"]), "fields": [_dump(x) for x in r["fields"]]}
+
+
+@router.post("/v1/documents/read", dependencies=[Depends(selfhost_access)],
+             summary="Read one document (stages 0-3) and return its Document and Fields",
+             responses={200: {"description": "{document, fields} once admitted and read, or {refused}"},
+                        401: {"description": "LEASE_SELFHOST_TOKEN is set and the bearer token is missing or wrong"},
+                        411: {"description": "No Content-Length"}, 413: {"description": "Request too large"},
+                        415: {"description": "Not multipart/form-data"},
+                        422: {"description": "Invalid request, not exactly one `file` part, or an unknown type"}})
+async def read_document(request: Request) -> JSONResponse:
+    if not request.headers.get("content-type", "").startswith("multipart/form-data"):
+        raise ProblemError(415, "unsupported-media-type", "Send multipart/form-data",
+                           "A `request` JSON field and one `file` part.")
+    length = request.headers.get("content-length")
+    if length is None or not length.isdigit():
+        raise ProblemError(411, "length-required", "Content-Length is required")
+    if int(length) > MAX_READ_BYTES:
+        raise ProblemError(413, "request-too-large", "Request too large",
+                           f"At most {MAX_BYTES // (1024 * 1024)} MB per document.")
+    async with request.form(max_files=2, max_fields=2, max_part_size=MAX_READ_JSON_BYTES) as form:
+        req = _parse_request(form.get("request"), ReadRequest)
+        parts = form.getlist("file")
+        if len(parts) != 1 or not isinstance(parts[0], UploadFile) or len(form.getlist("request")) != 1 or \
+                any(k not in ("request", "file") for k in form.keys()):
+            raise _invalid("Send exactly one `request` text field and one `file` part.")
+        d = req.document
+        f = {"id": d.id, "name": d.name if d.name is not None else (parts[0].filename or ""),
+             "content": await parts[0].read()}
+        if d.type is not None:
+            f["type"] = d.type
+    try:
+        out = await run_in_threadpool(_read_one, f, req.consent)
+    except ValueError as e:  # an unknown document type
+        raise ProblemError(422, "invalid-document", "The document cannot be read", str(e)) from None
+    finally:
+        f.clear()  # drop the bytes with the request
+    return JSONResponse(out)
