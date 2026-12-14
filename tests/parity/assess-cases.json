@@ -1,5 +1,5 @@
 {
-  "about": "Stage 7 Assess corpus (ADR-004 scoring), shared by selfhost/tests/test_stage_assess.py and tests/stage-assess.test.js so JS = Python by construction. Shorthand: a signal is [ruleId, status, points]; a document is {id, type[, source]} and a field {docId, name, value}; both sides expand them to full contract objects the same way. expect.families lists only families with counting points (fired, not in observe mode, points > 0).",
+  "about": "Stage 7 Assess corpus (ADR-004 scoring), shared by selfhost/tests/test_stage_assess.py and tests/stage-assess.test.js so JS = Python by construction. Shorthand: a signal is [ruleId, status, points]; a document is {id, type[, source]} and a field {docId, name, value}; both sides expand them to full contract objects the same way. expect.families lists only families with counting points (fired, not in observe mode, points > 0); expect.observed lists the rules that fired in observe mode.",
   "cases": [
     {"why": "no signals: low, nothing counted",
      "signals": [],
@@ -39,13 +39,13 @@
      "expect": {"band": "high", "points": 10, "families": {"PAY": {"points": 12, "counted": 10}}, "strongEvidence": true}},
     {"why": "observe mode: a fired rule in observe counts 0 points and is kept with 0 points",
      "signals": [["D-MRZ-01", "fired", 5]], "observe": ["D-MRZ-01"],
-     "expect": {"band": "low", "points": 0, "families": {}, "strongEvidence": false, "signalPoints": [0]}},
+     "expect": {"band": "low", "points": 0, "families": {}, "strongEvidence": false, "signalPoints": [0], "observed": ["D-MRZ-01"]}},
     {"why": "observe mode: an observed high-precision signal does not open the high band",
      "signals": [["D-PDF-01", "fired", 5], ["D-PDF-01", "fired", 5], ["D-MRZ-01", "fired", 5]], "observe": ["D-MRZ-01"],
-     "expect": {"band": "medium", "points": 10, "families": {"PDF": {"points": 10, "counted": 10}}, "strongEvidence": false, "signalPoints": [5, 5, 0]}},
+     "expect": {"band": "medium", "points": 10, "families": {"PDF": {"points": 10, "counted": 10}}, "strongEvidence": false, "signalPoints": [5, 5, 0], "observed": ["D-MRZ-01"]}},
     {"why": "the same signals with observe mode off are high",
      "signals": [["D-PDF-01", "fired", 5], ["D-PDF-01", "fired", 5], ["D-MRZ-01", "fired", 5]],
-     "expect": {"band": "high", "points": 15, "strongEvidence": true, "signalPoints": [5, 5, 5]}},
+     "expect": {"band": "high", "points": 15, "strongEvidence": true, "signalPoints": [5, 5, 5], "observed": []}},
     {"why": "a medium signal plus a rule with no precision entry in another family does not open the high band",
      "signals": [["D-PDF-01", "fired", 5], ["Z-NEW-01", "fired", 3]],
      "expect": {"band": "medium", "points": 8, "families": {"NEW": {"points": 3, "counted": 3}, "PDF": {"points": 5, "counted": 5}}, "strongEvidence": false}},

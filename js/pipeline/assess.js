@@ -69,7 +69,9 @@
     return (signals || []).map((s) => (obs.has(s.ruleId) && s.points ? { ...s, points: 0 } : s));
   }
 
-  function basis(signals) {
+  // `observed`: the rules that fired in observe mode (counted 0).
+  function basis(signals, observe) {
+    const obs = new Set(observe || []);
     const counting = signals.filter((s) => s.status === 'fired' && s.points > 0);
     const raw = {};
     for (const s of counting) raw[family(s.ruleId)] = (raw[family(s.ruleId)] || 0) + s.points;
@@ -78,7 +80,8 @@
     const high = counting.some((s) => precision(s.ruleId) === 'high');
     const mediumFamilies = new Set(counting.filter((s) => precision(s.ruleId) === 'medium').map((s) => family(s.ruleId)));
     return { points: Object.values(families).reduce((n, f) => n + f.counted, 0), families,
-      strongEvidence: high || mediumFamilies.size >= 2 };
+      strongEvidence: high || mediumFamilies.size >= 2,
+      observed: [...new Set(signals.filter((s) => s.status === 'fired' && obs.has(s.ruleId)).map((s) => s.ruleId))] };
   }
 
   function expiry(fields, docId) {
@@ -127,7 +130,7 @@
   function evaluate(signals, opts) {
     const o = opts || {};
     const sigs = observed(signals, o.observe);
-    const b = basis(sigs);
+    const b = basis(sigs, o.observe);
     let band = bandFor(b.points);
     if (band === 'high' && !b.strongEvidence) band = 'medium';
     const comp = completeness(o.docs, o.fields, o.policy, o.asOf);

@@ -57,7 +57,8 @@ def test_corpus(case):
     assert isinstance(a, Assessment)
     got = {"band": a.band, "points": basis["points"], "families": basis["families"],
            "strongEvidence": basis["strongEvidence"], "missing": a.missing, "complete": comp["complete"],
-           "total": comp["total"], "toCollect": comp["toCollect"], "signalPoints": [s.points for s in a.signals]}
+           "total": comp["total"], "toCollect": comp["toCollect"], "signalPoints": [s.points for s in a.signals],
+           "observed": basis["observed"]}
     assert {k: got[k] for k in exp} == exp
     # the assessment keeps every signal (fired, passed, abstained) in order, and its missing list is the completeness one
     assert [(s.rule_id, s.status) for s in a.signals] == [(s[0], s[1]) for s in case["signals"]]

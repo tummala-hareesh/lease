@@ -73,7 +73,9 @@ def test_signal_stages_and_assess_report():
     a = assess.run([fired], missing=["payslip"])
     assert isinstance(a, Assessment) and a.band == "medium" and a.missing == ["payslip"]
     assert assess.run([], missing=[]).band == "low"
-    assert report.run(a) == a
+    evidence = report.run(assess.evaluate([fired]), documents=[doc], fields=[], comparisons=[])
+    assert evidence["disclaimer"] == report.DISCLAIMER
+    assert evidence["assessment"]["band"] == "medium" and "outcome" not in evidence
 
 
 @pytest.mark.parametrize("points,band", [(0, "low"), (2, "low"), (3, "medium"), (7, "medium"), (8, "high")])

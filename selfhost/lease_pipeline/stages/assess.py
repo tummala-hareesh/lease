@@ -99,8 +99,10 @@ def observed(signals: Iterable[Signal], observe: Iterable[str] = ()) -> list[Sig
     return [s.model_copy(update={"points": 0}) if s.rule_id in obs and s.points else s for s in signals]
 
 
-def basis(signals: Iterable[Signal]) -> dict:
-    """{points, families: {family: {points, counted}}, strongEvidence} over signals already observed."""
+def basis(signals: Iterable[Signal], observe: Iterable[str] = ()) -> dict:
+    """{points, families: {family: {points, counted}}, strongEvidence, observed} over signals already observed;
+    `observed` lists the rules that fired in observe mode (counted 0)."""
+    signals, obs = list(signals), set(observe)
     counting = [s for s in signals if s.status == "fired" and s.points > 0]
     raw: dict[str, int] = {}
     for s in counting:
@@ -110,7 +112,8 @@ def basis(signals: Iterable[Signal]) -> dict:
     high = any(precision(s.rule_id) == "high" for s in counting)
     medium_families = {family(s.rule_id) for s in counting if precision(s.rule_id) == "medium"}
     return {"points": sum(f["counted"] for f in families.values()), "families": families,
-            "strongEvidence": high or len(medium_families) >= 2}
+            "strongEvidence": high or len(medium_families) >= 2,
+            "observed": list(dict.fromkeys(s.rule_id for s in signals if s.status == "fired" and s.rule_id in obs))}
 
 
 def _expiry(fields: list[Field], doc_id: str) -> str | None:
@@ -163,8 +166,9 @@ def evaluate(signals: Iterable[Signal], missing: Iterable[str] = (), *, docs: It
              fields: Iterable[Field] = (), policy: dict | None = None, as_of: str | None = None,
              observe: Iterable[str] = ()) -> dict:
     """{assessment: Assessment, completeness: {...}, basis: {...}}: the Assessment plus what the report explains."""
+    observe = frozenset(observe)
     sigs = observed(signals, observe)
-    b = basis(sigs)
+    b = basis(sigs, observe)
     band = band_for(b["points"])
     if band == "high" and not b["strongEvidence"]:
         band = "medium"

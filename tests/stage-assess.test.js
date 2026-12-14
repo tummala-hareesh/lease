@@ -36,7 +36,7 @@ for (const c of CORPUS) {
     const { assessment: a, basis, completeness: comp } = evaluate(c);
     const got = { band: a.band, points: basis.points, families: basis.families, strongEvidence: basis.strongEvidence,
       missing: a.missing, complete: comp.complete, total: comp.total, toCollect: comp.toCollect,
-      signalPoints: a.signals.map((s) => s.points) };
+      signalPoints: a.signals.map((s) => s.points), observed: basis.observed };
     const want = c.expect;
     assert.deepEqual(Object.fromEntries(Object.keys(want).map((k) => [k, got[k]])), want);
     assert.deepEqual(a.signals.map((s) => [s.ruleId, s.status]), c.signals.map((s) => [s[0], s[1]]));

@@ -7,6 +7,8 @@
 #   make fixtures       regenerate the synthetic fixtures/ tree (deterministic, ADR-007)
 #   make fixtures-check fail if the committed fixtures/ are not what the generator produces
 #   make bench-report   metrics over the fixtures (classify accuracy; extract+normalize field accuracy, JS = Python)
+#   make goldens        regenerate the golden evidence files (stage 8 snapshot + one per fixture folder); review the diff
+#   make goldens-check  fail if the committed golden evidence files are not what the pipeline produces
 
 UV       ?= uv
 NODE     ?= node
@@ -15,7 +17,7 @@ URL      ?= http://localhost:8000
 # After `uv sync`, call the venv directly (works even where a sandboxed uv cannot write to stdout).
 VENV_BIN := .venv/bin
 
-.PHONY: bench bench-report selfhost selfhost-down test schema fixtures fixtures-check
+.PHONY: bench bench-report selfhost selfhost-down test schema fixtures fixtures-check goldens goldens-check
 
 bench:
 	cd selfhost && $(UV) sync && $(VENV_BIN)/pytest -q
@@ -49,3 +51,9 @@ fixtures:
 
 fixtures-check:
 	cd selfhost && $(UV) sync -q && $(VENV_BIN)/python -m lease_pipeline.fixtures_gen --check
+
+goldens:
+	cd selfhost && $(UV) sync -q && $(VENV_BIN)/python -m lease_pipeline.goldens
+
+goldens-check:
+	cd selfhost && $(UV) sync -q && $(VENV_BIN)/python -m lease_pipeline.goldens --check
