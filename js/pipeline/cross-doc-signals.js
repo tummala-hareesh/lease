@@ -6,7 +6,8 @@
      of the document types the rule compares. Passed and abstained results are stored as well (ADR-002).
    - Name, date-of-birth, employer and deposit-payer agreement come from stage 4's Comparisons (B7), never re-matched.
      A value read with confidence below 0.8 counts as not read (the same floor as stage 4).
-   - Every rule starts in observe mode (ADR-004): a fired signal is stored with 0 points until the rule leaves OBSERVE.
+   - Every rule starts in observe mode (ADR-004): a fired signal is stored with 0 points until the rule leaves OBSERVE
+     (B13, 2026-12-15: SCORING, the dated decisions in tests/parity/rule-decisions.json).
      Info-only rules (X-META-03, X-EMP-02) always carry 0 points.
    - Money compares in integer cents; evidence text formats money as "$1,234.56"; dates are ISO strings.
      run(docs, fields, comparisons, observe = OBSERVE, rules = RULES) -> [Signal]
@@ -20,7 +21,7 @@
   else (root.LEASE_PIPELINE = root.LEASE_PIPELINE || {}).crossDocSignals = mod;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function (R, D) {
   'use strict';
-  const STAGE_VERSION = '0.1.0'; // 0.1.0 (B8b): ADR-004 cross-document catalogue, all in observe mode
+  const STAGE_VERSION = '0.2.0'; // 0.1.0 (B8b): ADR-004 cross-document catalogue, all in observe mode; 0.2.0 (B13)
 
   /* ---------------- shared helpers (rules/cross_common.py) ---------------- */
   const { money, rnd, cents, transactions, epoch, RATES, CRA_CPP } = D;
@@ -844,7 +845,10 @@
     netPayDeposit, depositPayer, letterSalary, employerName, sameTool,
     copiesOnly, freeMailContact]; // info only
   const INFO = new Set(RULES.filter((r) => r.info).map((r) => r.ruleId));
-  const OBSERVE = new Set(RULES.map((r) => r.ruleId));
+  // B13 (2026-12-15, tests/parity/rule-decisions.json): high-precision rules on text-layer PDFs score; ID rules
+  // (photos, OCR) and medium-precision rules stay in observe mode until real documents are measured.
+  const SCORING = new Set(['X-YTD-01', 'X-YTD-04', 'X-META-02', 'X-DATE-03']);
+  const OBSERVE = new Set(RULES.map((r) => r.ruleId).filter((id) => !SCORING.has(id)));
 
   const observed = (s, obs) => ((obs.has(s.ruleId) || INFO.has(s.ruleId)) && s.points ? { ...s, points: 0 } : s);
 
@@ -858,5 +862,5 @@
     return out;
   }
 
-  return { STAGE_VERSION, RULES, OBSERVE, INFO, run, days, iso, weekday, shiftBusinessDays, streams };
+  return { STAGE_VERSION, RULES, SCORING, OBSERVE, INFO, run, days, iso, weekday, shiftBusinessDays, streams };
 });

@@ -551,7 +551,7 @@
     {"field": "depositPayer", "docA": "payslip-1-2026-03-27", "docB": "bank_statement-2026-03", "level": "equivalent"}
   ],
   "signals": [
-    {"ruleId": "D-PAY-01", "ruleVersion": "1", "status": "fired", "points": 0, "title": "Payslip arithmetic (gross, deductions, net, year to date)", "evidence": [{"docId": "payslip-1-2026-03-27", "page": 1, "bbox": [413.0, 344.0, 450.0, 353.5], "text": "Gross $2,400.00 - deductions $540.87 = $1,859.13, net pay shows $2,009.13"}], "question": "Can you ask your employer or payroll office for an original copy of this payslip?", "sourceLink": null, "assessability": "assessable"},
+    {"ruleId": "D-PAY-01", "ruleVersion": "1", "status": "fired", "points": 3, "title": "Payslip arithmetic (gross, deductions, net, year to date)", "evidence": [{"docId": "payslip-1-2026-03-27", "page": 1, "bbox": [413.0, 344.0, 450.0, 353.5], "text": "Gross $2,400.00 - deductions $540.87 = $1,859.13, net pay shows $2,009.13"}], "question": "Can you ask your employer or payroll office for an original copy of this payslip?", "sourceLink": null, "assessability": "assessable"},
     {"ruleId": "X-PAY-01", "ruleVersion": "1", "status": "fired", "points": 0, "title": "Payslip net pay not found in bank deposits", "evidence": [{"docId": "payslip-1-2026-03-27", "page": 1, "bbox": [413.0, 344.0, 450.0, 353.5], "text": "Net pay $2,009.13 on the payslip of 2026-03-27: no credit of that amount (within $1.00, or two same-day credits adding up to it) on the bank statements from 2026-03-24 to 2026-04-01."}, {"docId": "bank_statement-2026-03", "page": null, "bbox": null, "text": "The bank statement of 2026-03-01 to 2026-03-31 covers the pay date of 2026-03-27."}], "question": "Can you show us the bank account your pay is deposited to?", "sourceLink": null, "assessability": "assessable"}
   ],
   "rules": {
@@ -564,7 +564,7 @@
   },
   "assessment": {
     "rulesetVersion": "ON-2026.12",
-    "band": "low",
+    "band": "medium",
     "missing": ["Document: Credit report", "Document: Previous lease"],
     "signals": [
       {"ruleId": "D-MRZ-01", "ruleVersion": "3", "status": "passed", "points": 0, "title": "Passport: machine-readable zone check digits", "evidence": [{"docId": "passport", "page": 1, "bbox": [68.5, 370.3, 473.0, 413.8], "text": "P<CANBELANGER<<EMILIE<JOSEE<<<<<<<<<<<<<<<<<\nVX593731<4CAN9106237F2905017<<<<<<<<<<<<<<02"}], "question": "Can you show us the original passport, or a clearer photo of the photo page?", "sourceLink": "https://www.icao.int/publications/pages/publication.aspx?docnum=9303", "assessability": "assessable"},
@@ -577,7 +577,7 @@
       {"ruleId": "D-DL-01", "ruleVersion": "1", "status": "passed", "points": 0, "title": "Ontario licence number matches surname initial and birth date (year, day)", "evidence": [{"docId": "drivers_licence-photo-tilt", "page": null, "bbox": null, "text": "Licence number B7571-17839-10523 matches surname initial, birth year (YY), day of birth (DD)."}], "question": "Can you show us the original driver's licence?", "sourceLink": null, "assessability": "assessable"},
       {"ruleId": "D-DL-01", "ruleVersion": "1", "status": "passed", "points": 0, "title": "Ontario licence number matches surname initial and birth date (year, day)", "evidence": [{"docId": "drivers_licence-photo-blur", "page": null, "bbox": null, "text": "Licence number B7571-17839-10523 matches surname initial, birth year (YY), day of birth (DD)."}], "question": "Can you show us the original driver's licence?", "sourceLink": null, "assessability": "assessable"},
       {"ruleId": "D-PAY-01", "ruleVersion": "1", "status": "passed", "points": 0, "title": "Payslip arithmetic (gross, deductions, net, year to date)", "evidence": [{"docId": "payslip-1-2026-03-13", "page": null, "bbox": null, "text": "5 arithmetic lines add up."}], "question": "Can you ask your employer or payroll office for an original copy of this payslip?", "sourceLink": null, "assessability": "assessable"},
-      {"ruleId": "D-PAY-01", "ruleVersion": "1", "status": "fired", "points": 0, "title": "Payslip arithmetic (gross, deductions, net, year to date)", "evidence": [{"docId": "payslip-1-2026-03-27", "page": 1, "bbox": [413.0, 344.0, 450.0, 353.5], "text": "Gross $2,400.00 - deductions $540.87 = $1,859.13, net pay shows $2,009.13"}], "question": "Can you ask your employer or payroll office for an original copy of this payslip?", "sourceLink": null, "assessability": "assessable"},
+      {"ruleId": "D-PAY-01", "ruleVersion": "1", "status": "fired", "points": 3, "title": "Payslip arithmetic (gross, deductions, net, year to date)", "evidence": [{"docId": "payslip-1-2026-03-27", "page": 1, "bbox": [413.0, 344.0, 450.0, 353.5], "text": "Gross $2,400.00 - deductions $540.87 = $1,859.13, net pay shows $2,009.13"}], "question": "Can you ask your employer or payroll office for an original copy of this payslip?", "sourceLink": null, "assessability": "assessable"},
       {"ruleId": "D-BANK-01", "ruleVersion": "1", "status": "passed", "points": 0, "title": "Bank statement running balance adds up", "evidence": [{"docId": "bank_statement-2026-01", "page": null, "bbox": null, "text": "16 transactions add up from the opening to the closing balance (17 balances checked)."}], "question": "Can you download the statement again directly from your bank's website?", "sourceLink": null, "assessability": "assessable"},
       {"ruleId": "D-BANK-01", "ruleVersion": "1", "status": "passed", "points": 0, "title": "Bank statement running balance adds up", "evidence": [{"docId": "bank_statement-2026-02", "page": null, "bbox": null, "text": "15 transactions add up from the opening to the closing balance (16 balances checked)."}], "question": "Can you download the statement again directly from your bank's website?", "sourceLink": null, "assessability": "assessable"},
       {"ruleId": "D-BANK-01", "ruleVersion": "1", "status": "passed", "points": 0, "title": "Bank statement running balance adds up", "evidence": [{"docId": "bank_statement-2026-03", "page": null, "bbox": null, "text": "13 transactions add up from the opening to the closing balance (14 balances checked)."}], "question": "Can you download the statement again directly from your bank's website?", "sourceLink": null, "assessability": "assessable"},
@@ -633,16 +633,16 @@
     ]
   },
   "bandBasis": {
-    "points": 0,
-    "families": {},
-    "strongEvidence": false,
-    "observed": ["D-PAY-01", "X-PAY-01"],
+    "points": 3,
+    "families": {"PAY": {"points": 3, "counted": 3}},
+    "strongEvidence": true,
+    "observed": ["X-PAY-01"],
     "note": "Review attention, not a decision about the applicant. Points of fired signals: under 3 low, 3 to 7 medium, 8 or more high; at most 10 points count per family of checks; high also needs one high-precision signal, or medium-precision signals from two families. Rules in observe mode count 0 points."
   },
   "versions": {
     "contract": "1.1.0",
     "ruleset": "ON-2026.12",
-    "stages": {"admit": "1.1.0", "classify": "1.0.0", "extract": "0.3.0", "normalize": "0.3.0", "resolve": "0.1.0", "per_doc_signals": "0.2.0", "cross_doc_signals": "0.1.0", "assess": "1.0.0", "report": "1.0.0"},
+    "stages": {"admit": "1.1.0", "classify": "1.0.0", "extract": "0.3.0", "normalize": "0.3.0", "resolve": "0.1.0", "per_doc_signals": "0.3.0", "cross_doc_signals": "0.2.0", "assess": "1.0.0", "report": "1.0.0"},
     "rules": {"D-MRZ-01": "3", "D-MRZ-02": "2", "D-DL-01": "1", "D-PAY-01": "1", "D-BANK-01": "1", "D-PDF-02": "1", "D-PAY-02": "1", "D-BANK-02": "1", "D-PDF-01": "1", "D-DL-02": "1", "X-ID-02": "1", "X-YTD-01": "1", "X-DATE-03": "1", "X-YTD-04": "1", "X-META-02": "1", "X-ID-01": "1", "X-ID-04": "1", "X-PAY-01": "1", "X-PAY-02": "1", "X-INC-01": "1", "X-EMP-01": "1", "X-META-01": "1", "X-META-03": "1", "X-EMP-02": "1"}
   },
   "decision": {
@@ -674,15 +674,15 @@
       {"seq": 17, "at": "2026-04-15T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p01--payslip_net_change", "stage": "extract", "version": "0.3.0", "prev": "c303c2d15d0ce99ccdedbdaabfd9bb282f6d899d6870dfc0ee8294c0c538c2e1", "hash": "0f58bf2b5105beeb71fb4616cdd08ef4a1e28dd4570403eef2aa04b6159dcecb"},
       {"seq": 18, "at": "2026-04-15T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p01--payslip_net_change", "stage": "normalize", "version": "0.3.0", "prev": "0f58bf2b5105beeb71fb4616cdd08ef4a1e28dd4570403eef2aa04b6159dcecb", "hash": "2a30b1d06fd0a8a90c7cc3422ddec3c5bdaf643315e272de0e464910e6c8f5ef"},
       {"seq": 19, "at": "2026-04-15T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p01--payslip_net_change", "stage": "resolve", "version": "0.1.0", "prev": "2a30b1d06fd0a8a90c7cc3422ddec3c5bdaf643315e272de0e464910e6c8f5ef", "hash": "1ded391c4036620762be4c0ec053f5d9b73b2b416a16eb5a2dae37870a5dfc32"},
-      {"seq": 20, "at": "2026-04-15T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p01--payslip_net_change", "stage": "per_doc_signals", "version": "0.2.0", "prev": "1ded391c4036620762be4c0ec053f5d9b73b2b416a16eb5a2dae37870a5dfc32", "hash": "22cbea2eb66a7bf3bd36ac593568e899c9b308d96bdd35a52be21d4515b82656"},
-      {"seq": 21, "at": "2026-04-15T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p01--payslip_net_change", "stage": "cross_doc_signals", "version": "0.1.0", "prev": "22cbea2eb66a7bf3bd36ac593568e899c9b308d96bdd35a52be21d4515b82656", "hash": "b3af684d7bdbb7a8a34307a05c03150312acebc851f094046c353b8e4d626850"},
-      {"seq": 22, "at": "2026-04-15T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p01--payslip_net_change", "stage": "assess", "version": "1.0.0", "prev": "b3af684d7bdbb7a8a34307a05c03150312acebc851f094046c353b8e4d626850", "hash": "a74011a02e51f669eaa8fcf8f9daa9cf8ed53f6954d0c37ea82ff5f5646bd2e6"},
-      {"seq": 23, "at": "2026-04-15T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p01--payslip_net_change", "stage": "report", "version": "1.0.0", "prev": "a74011a02e51f669eaa8fcf8f9daa9cf8ed53f6954d0c37ea82ff5f5646bd2e6", "hash": "70288057a93824e7ebbcbc95642b9e901f9d62e484061bb6b624d723f1686219"},
-      {"seq": 24, "at": "2026-04-15T12:00:00.000Z", "type": "signals_run", "ref": "fixture:p01--payslip_net_change", "ruleset": "ON-2026.12", "fired": ["D-PAY-01", "X-PAY-01"], "passed": ["D-MRZ-01", "D-MRZ-02", "D-DL-01", "D-BANK-01", "D-PDF-02", "D-PAY-02", "D-BANK-02", "D-PDF-01", "D-DL-02", "X-ID-02", "X-YTD-01", "X-DATE-03", "X-YTD-04", "X-ID-01", "X-ID-04", "X-PAY-02", "X-INC-01", "X-EMP-01", "X-META-01", "X-META-03", "X-EMP-02"], "abstained": ["X-META-02"], "prev": "70288057a93824e7ebbcbc95642b9e901f9d62e484061bb6b624d723f1686219", "hash": "204b4497fc3cb9d5c99fc1cf0cf257414b12bce071519b82086961ffd881759c"}
+      {"seq": 20, "at": "2026-04-15T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p01--payslip_net_change", "stage": "per_doc_signals", "version": "0.3.0", "prev": "1ded391c4036620762be4c0ec053f5d9b73b2b416a16eb5a2dae37870a5dfc32", "hash": "a217c6f81143bee8ae7c57fc610f720841c6fefd921ef84d9034f79eeb9c4c1e"},
+      {"seq": 21, "at": "2026-04-15T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p01--payslip_net_change", "stage": "cross_doc_signals", "version": "0.2.0", "prev": "a217c6f81143bee8ae7c57fc610f720841c6fefd921ef84d9034f79eeb9c4c1e", "hash": "9a8ff4cd835d5f08edf957d70fd4fe08c08bf45bb97c0f9c0409766cd5824995"},
+      {"seq": 22, "at": "2026-04-15T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p01--payslip_net_change", "stage": "assess", "version": "1.0.0", "prev": "9a8ff4cd835d5f08edf957d70fd4fe08c08bf45bb97c0f9c0409766cd5824995", "hash": "044b275cd3d4f6a5820110c946451138f101b41dc9aed6be33c73f877bd75d67"},
+      {"seq": 23, "at": "2026-04-15T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p01--payslip_net_change", "stage": "report", "version": "1.0.0", "prev": "044b275cd3d4f6a5820110c946451138f101b41dc9aed6be33c73f877bd75d67", "hash": "626dd48a2c0787c7149a9a8a411193b90109d385cc9a97107578a263eba87e2b"},
+      {"seq": 24, "at": "2026-04-15T12:00:00.000Z", "type": "signals_run", "ref": "fixture:p01--payslip_net_change", "ruleset": "ON-2026.12", "fired": ["D-PAY-01", "X-PAY-01"], "passed": ["D-MRZ-01", "D-MRZ-02", "D-DL-01", "D-BANK-01", "D-PDF-02", "D-PAY-02", "D-BANK-02", "D-PDF-01", "D-DL-02", "X-ID-02", "X-YTD-01", "X-DATE-03", "X-YTD-04", "X-ID-01", "X-ID-04", "X-PAY-02", "X-INC-01", "X-EMP-01", "X-META-01", "X-META-03", "X-EMP-02"], "abstained": ["X-META-02"], "prev": "626dd48a2c0787c7149a9a8a411193b90109d385cc9a97107578a263eba87e2b", "hash": "1e32b01ec521d0cb7cf011ce1aa4d30d06c7eaa508a7c2708ecb62fae4152196"}
     ]
   },
   "footer": {
-    "auditHead": "204b4497fc3cb9d5c99fc1cf0cf257414b12bce071519b82086961ffd881759c",
+    "auditHead": "1e32b01ec521d0cb7cf011ce1aa4d30d06c7eaa508a7c2708ecb62fae4152196",
     "auditEvents": 24,
     "note": "Audit log head (SHA-256). The log is tamper-evident, not tamper-proof."
   }

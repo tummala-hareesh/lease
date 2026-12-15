@@ -296,3 +296,10 @@ test('the screening and report screens render a v2 screening: document cards, Re
   assert.match(r.innerHTML, /PDF was edited after it was created/);
   assert.match(r.innerHTML, /observe mode/);
 });
+
+test('B13: the observe-mode hint says what an observed check still waits for (real documents)', () => {
+  const src = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'js', 'ui-pipeline.js'), 'utf8')
+    + require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'js', 'ui-evidence.js'), 'utf8');
+  assert.ok(!src.includes("passed LEASE's test documents"));
+  assert.equal((src.match(/shown to be reliable on real documents/g) || []).length, 2);
+});

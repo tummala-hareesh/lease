@@ -104,6 +104,9 @@ new credit file, missing NOA.
 **Scoring:** bands <3 low / 3–7 medium / ≥8 high; cap 10 per family; **high also needs** ≥1 high-precision signal
 fired or 2 medium signals from different families; expired ID → completeness item (0 points); new rules start in
 observe mode (0 points) until they pass golden fixtures with acceptable false positives.
+*B13 (2026-12-15):* scoring D-PAY-01, D-BANK-01, D-PDF-02, X-YTD-01, X-YTD-04, X-META-02, X-DATE-03 (high precision,
+text-layer PDF inputs); every other rule stays observed until real documents are measured. One dated decision and
+reason per rule: `tests/parity/rule-decisions.json`.
 *Families (B9, stage 7):* the middle part of the rule id: MRZ, DL, ID, PAY (D-PAY and X-PAY), BANK, PDF (D-PDF and
 X-META: how a file was produced), YTD, INC, EMP, DATE; a new middle part is its own family. X-META-01 (M–H) counts as
 medium for the high-band rule. A rule with no precision entry never opens the high band.

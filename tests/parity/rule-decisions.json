@@ -1,0 +1,30 @@
+{
+  "about": "B13 (ADR-004 scoring, ADR-007 7d): which rules leave observe mode. A rule scores only when (1) it passes the golden fixtures: fires on its own tamper variant(s), silent on the clean personas, the tricky variants and every other tamper variant (make bench-report; tests/test_per_doc_signals_fixtures.py, test_cross_doc_signals_fixtures.py); (2) its ADR-004 precision is high: a medium-precision rule has known legitimate causes (payroll providers, name variants, shared tools, re-saved PDFs) that synthetic fixtures cannot measure; (3) its usual real-world input is a text-layer PDF: ID rules judge photos read by OCR, whose accuracy on real phone photos is not measured yet (research 08 limitation; B15). Info-only rules (ADR-004) never score. Each decision is dated; review again with real-document results. Read by selfhost/tests/test_rule_decisions.py and tests/rule-decisions.test.js: each runtime's OBSERVE sets must equal the rules marked observe or info.",
+  "decided": "2026-12-15",
+  "rules": {
+    "D-MRZ-01": {"decision": "observe", "reason": "Passports arrive as photos; an OCR misread of a check digit itself looks like a changed one (B6c). Needs real-phone OCR accuracy."},
+    "D-MRZ-02": {"decision": "observe", "reason": "The printed page and MRZ of a photo are both OCR'd. Needs real-phone OCR accuracy."},
+    "D-DL-01": {"decision": "observe", "reason": "Licence fronts arrive as photos; a misread digit in the number or date of birth looks like a mismatch. Needs real-phone OCR accuracy."},
+    "D-DL-02": {"decision": "observe", "reason": "New in B6d; whether real Ontario licences carry a full AAMVA payload is unverified (research 02)."},
+    "D-PAY-01": {"decision": "score", "reason": "Arithmetic on text-layer payslips (high precision); fires only on payslip_net_change; silent on bonus_stub, two_employers_cpp, adp_payer."},
+    "D-PAY-02": {"decision": "observe", "reason": "Medium precision: payroll rounding and mid-year rate changes are legitimate."},
+    "D-BANK-01": {"decision": "score", "reason": "Running-balance arithmetic on text-layer statements (high precision); fires only on bank_row_amount_edit."},
+    "D-BANK-02": {"decision": "observe", "reason": "Medium precision: the institution table is incomplete and banks merge."},
+    "D-PDF-01": {"decision": "observe", "reason": "Medium precision: legitimate tools re-save PDFs (forms, annotations); only signed PDFs are exempt."},
+    "D-PDF-02": {"decision": "score", "reason": "A statement or payslip PDF created before the period it reports ended (high precision); fires only on pdf_created_before_content."},
+    "X-ID-01": {"decision": "observe", "reason": "Medium precision (nicknames, transliterations) and ID names come from photos."},
+    "X-ID-02": {"decision": "observe", "reason": "High precision, but dates of birth come from ID photos (OCR). Needs real-phone OCR accuracy."},
+    "X-ID-04": {"decision": "observe", "reason": "Medium precision: names on financial documents legitimately differ (initials, married names)."},
+    "X-PAY-01": {"decision": "observe", "reason": "Medium precision: pay can go to an account the applicant did not include."},
+    "X-PAY-02": {"decision": "observe", "reason": "Medium precision: payroll providers and parent companies pay under other names."},
+    "X-YTD-01": {"decision": "score", "reason": "Year-to-date gross must progress between stubs from one employer (high precision); fires only on ytd_break."},
+    "X-YTD-04": {"decision": "score", "reason": "Year-to-date CPP/EI over the annual maximum or not progressing, per employer (high precision); silent on two_employers_cpp."},
+    "X-INC-01": {"decision": "observe", "reason": "Medium precision: raises, overtime and bonuses legitimately move the annualised figure."},
+    "X-EMP-01": {"decision": "observe", "reason": "Medium precision: trade names, legal names and parent companies differ."},
+    "X-META-01": {"decision": "observe", "reason": "Medium precision: an applicant may download every document in one evening with one browser."},
+    "X-META-02": {"decision": "score", "reason": "Identical embedded font subsets across issuers (random subset tags; high precision); fires only on shared_font_subsets."},
+    "X-DATE-03": {"decision": "score", "reason": "Two statements covering the same days with different balances (high precision); fires only on overlapping_statements_balance."},
+    "X-META-03": {"decision": "info", "reason": "ADR-004 info only: every financial document a photo, scan or print-to-PDF. Never scores."},
+    "X-EMP-02": {"decision": "info", "reason": "ADR-004 info only: a personal email as the employer contact. Never scores."}
+  }
+}

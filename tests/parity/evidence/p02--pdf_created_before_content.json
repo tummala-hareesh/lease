@@ -478,7 +478,7 @@
     {"field": "depositPayer", "docA": "payslip-1-2026-03-27", "docB": "bank_statement-2026-03", "level": "unknown"}
   ],
   "signals": [
-    {"ruleId": "D-PDF-02", "ruleVersion": "1", "status": "fired", "points": 0, "title": "Document content is dated after the PDF was created", "evidence": [{"docId": "bank_statement-2026-03", "page": 1, "bbox": [213.5, 140.0, 270.2, 150.0], "text": "Statement period end 2026-03-31; the PDF was created 2026-03-20T03:00:00-04:00"}], "question": "Can you send the file exactly as you downloaded it from the issuer?", "sourceLink": null, "assessability": "assessable"}
+    {"ruleId": "D-PDF-02", "ruleVersion": "1", "status": "fired", "points": 3, "title": "Document content is dated after the PDF was created", "evidence": [{"docId": "bank_statement-2026-03", "page": 1, "bbox": [213.5, 140.0, 270.2, 150.0], "text": "Statement period end 2026-03-31; the PDF was created 2026-03-20T03:00:00-04:00"}], "question": "Can you send the file exactly as you downloaded it from the issuer?", "sourceLink": null, "assessability": "assessable"}
   ],
   "rules": {
     "ruleset": "ON-2026.12",
@@ -490,7 +490,7 @@
   },
   "assessment": {
     "rulesetVersion": "ON-2026.12",
-    "band": "low",
+    "band": "medium",
     "missing": ["Document: Credit report", "Document: Previous lease"],
     "signals": [
       {"ruleId": "D-MRZ-01", "ruleVersion": "3", "status": "passed", "points": 0, "title": "Passport: machine-readable zone check digits", "evidence": [{"docId": "passport", "page": 1, "bbox": [68.5, 370.3, 473.0, 413.8], "text": "P<CANOKAFOR<MENSAH<<KWAME<ADJEI<<<<<<<<<<<<<\nYA132478<3CAN8511043M2809193<<<<<<<<<<<<<<04"}], "question": "Can you show us the original passport, or a clearer photo of the photo page?", "sourceLink": "https://www.icao.int/publications/pages/publication.aspx?docnum=9303", "assessability": "assessable"},
@@ -517,7 +517,7 @@
       {"ruleId": "D-PDF-02", "ruleVersion": "1", "status": "passed", "points": 0, "title": "Document content is dated after the PDF was created", "evidence": [{"docId": "payslip-1-2026-03-20", "page": null, "bbox": null, "text": "Pay date 2026-03-20; PDF created 2026-03-20."}], "question": "Can you send the file exactly as you downloaded it from the issuer?", "sourceLink": null, "assessability": "assessable"},
       {"ruleId": "D-PDF-02", "ruleVersion": "1", "status": "passed", "points": 0, "title": "Document content is dated after the PDF was created", "evidence": [{"docId": "payslip-1-2026-03-27", "page": null, "bbox": null, "text": "Pay date 2026-03-27; PDF created 2026-03-27."}], "question": "Can you send the file exactly as you downloaded it from the issuer?", "sourceLink": null, "assessability": "assessable"},
       {"ruleId": "D-PDF-02", "ruleVersion": "1", "status": "passed", "points": 0, "title": "Document content is dated after the PDF was created", "evidence": [{"docId": "bank_statement-2026-02", "page": null, "bbox": null, "text": "Statement period end 2026-02-28; PDF created 2026-03-02."}], "question": "Can you send the file exactly as you downloaded it from the issuer?", "sourceLink": null, "assessability": "assessable"},
-      {"ruleId": "D-PDF-02", "ruleVersion": "1", "status": "fired", "points": 0, "title": "Document content is dated after the PDF was created", "evidence": [{"docId": "bank_statement-2026-03", "page": 1, "bbox": [213.5, 140.0, 270.2, 150.0], "text": "Statement period end 2026-03-31; the PDF was created 2026-03-20T03:00:00-04:00"}], "question": "Can you send the file exactly as you downloaded it from the issuer?", "sourceLink": null, "assessability": "assessable"},
+      {"ruleId": "D-PDF-02", "ruleVersion": "1", "status": "fired", "points": 3, "title": "Document content is dated after the PDF was created", "evidence": [{"docId": "bank_statement-2026-03", "page": 1, "bbox": [213.5, 140.0, 270.2, 150.0], "text": "Statement period end 2026-03-31; the PDF was created 2026-03-20T03:00:00-04:00"}], "question": "Can you send the file exactly as you downloaded it from the issuer?", "sourceLink": null, "assessability": "assessable"},
       {"ruleId": "D-PDF-02", "ruleVersion": "1", "status": "passed", "points": 0, "title": "Document content is dated after the PDF was created", "evidence": [{"docId": "employment_letter", "page": null, "bbox": null, "text": "Letter date 2026-04-10; PDF created 2026-04-10."}], "question": "Can you send the file exactly as you downloaded it from the issuer?", "sourceLink": null, "assessability": "assessable"},
       {"ruleId": "D-PAY-02", "ruleVersion": "1", "status": "passed", "points": 0, "title": "Payslip CPP and EI match the rates for the pay year", "evidence": [{"docId": "payslip-1-2026-03-20", "page": null, "bbox": null, "text": "CPP and EI follow the 2026 rates."}], "question": "Can you ask your payroll office how CPP and EI were calculated on this payslip?", "sourceLink": "https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/payroll-deductions-contributions/canada-pension-plan-cpp/cpp-contribution-rates-maximums-exemptions.html", "assessability": "assessable"},
       {"ruleId": "D-PAY-02", "ruleVersion": "1", "status": "passed", "points": 0, "title": "Payslip CPP and EI match the rates for the pay year", "evidence": [{"docId": "payslip-1-2026-03-27", "page": null, "bbox": null, "text": "CPP and EI follow the 2026 rates."}], "question": "Can you ask your payroll office how CPP and EI were calculated on this payslip?", "sourceLink": "https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/payroll-deductions-contributions/canada-pension-plan-cpp/cpp-contribution-rates-maximums-exemptions.html", "assessability": "assessable"},
@@ -555,16 +555,16 @@
     ]
   },
   "bandBasis": {
-    "points": 0,
-    "families": {},
-    "strongEvidence": false,
-    "observed": ["D-PDF-02"],
+    "points": 3,
+    "families": {"PDF": {"points": 3, "counted": 3}},
+    "strongEvidence": true,
+    "observed": [],
     "note": "Review attention, not a decision about the applicant. Points of fired signals: under 3 low, 3 to 7 medium, 8 or more high; at most 10 points count per family of checks; high also needs one high-precision signal, or medium-precision signals from two families. Rules in observe mode count 0 points."
   },
   "versions": {
     "contract": "1.1.0",
     "ruleset": "ON-2026.12",
-    "stages": {"admit": "1.1.0", "classify": "1.0.0", "extract": "0.3.0", "normalize": "0.3.0", "resolve": "0.1.0", "per_doc_signals": "0.2.0", "cross_doc_signals": "0.1.0", "assess": "1.0.0", "report": "1.0.0"},
+    "stages": {"admit": "1.1.0", "classify": "1.0.0", "extract": "0.3.0", "normalize": "0.3.0", "resolve": "0.1.0", "per_doc_signals": "0.3.0", "cross_doc_signals": "0.2.0", "assess": "1.0.0", "report": "1.0.0"},
     "rules": {"D-MRZ-01": "3", "D-MRZ-02": "2", "D-DL-01": "1", "D-PAY-01": "1", "D-BANK-01": "1", "D-PDF-02": "1", "D-PAY-02": "1", "D-BANK-02": "1", "D-PDF-01": "1", "D-DL-02": "1", "X-ID-02": "1", "X-YTD-01": "1", "X-DATE-03": "1", "X-YTD-04": "1", "X-META-02": "1", "X-ID-01": "1", "X-ID-04": "1", "X-PAY-01": "1", "X-PAY-02": "1", "X-INC-01": "1", "X-EMP-01": "1", "X-META-01": "1", "X-META-03": "1", "X-EMP-02": "1"}
   },
   "decision": {
@@ -595,15 +595,15 @@
       {"seq": 16, "at": "2026-04-15T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p02--pdf_created_before_content", "stage": "extract", "version": "0.3.0", "prev": "d304cacaa51b6510ee7725fbfe43497334e47a509ac8be500b27e67d45af84b7", "hash": "f610cba6151189b303710af9cacd9392a12a7e9a353e382b07590b644facd0c3"},
       {"seq": 17, "at": "2026-04-15T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p02--pdf_created_before_content", "stage": "normalize", "version": "0.3.0", "prev": "f610cba6151189b303710af9cacd9392a12a7e9a353e382b07590b644facd0c3", "hash": "1e92d5bfb47ecfefeff680ead5fe5a3517186bea5b086638cb0860eaee94a63f"},
       {"seq": 18, "at": "2026-04-15T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p02--pdf_created_before_content", "stage": "resolve", "version": "0.1.0", "prev": "1e92d5bfb47ecfefeff680ead5fe5a3517186bea5b086638cb0860eaee94a63f", "hash": "db330c73253eb5d08ef83915a4857caed1c5ee5e97d9bb00752dc4a8606426c0"},
-      {"seq": 19, "at": "2026-04-15T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p02--pdf_created_before_content", "stage": "per_doc_signals", "version": "0.2.0", "prev": "db330c73253eb5d08ef83915a4857caed1c5ee5e97d9bb00752dc4a8606426c0", "hash": "03b3942b3d4e46ecdbdcabe5643de5ccd8d3b4ba291d1f00232e41546567d539"},
-      {"seq": 20, "at": "2026-04-15T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p02--pdf_created_before_content", "stage": "cross_doc_signals", "version": "0.1.0", "prev": "03b3942b3d4e46ecdbdcabe5643de5ccd8d3b4ba291d1f00232e41546567d539", "hash": "7c690b78cb7e7eabb838e278c7cfeacbe0acb875ca34e9d363eaa85926a070ed"},
-      {"seq": 21, "at": "2026-04-15T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p02--pdf_created_before_content", "stage": "assess", "version": "1.0.0", "prev": "7c690b78cb7e7eabb838e278c7cfeacbe0acb875ca34e9d363eaa85926a070ed", "hash": "ea57d05db813f24056744286147dc699bd59c340875d2cee76c00d17a58945e3"},
-      {"seq": 22, "at": "2026-04-15T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p02--pdf_created_before_content", "stage": "report", "version": "1.0.0", "prev": "ea57d05db813f24056744286147dc699bd59c340875d2cee76c00d17a58945e3", "hash": "14d5b2b7fd4e5f7d4eca650f5a19f47a92e9bc2a5db75caf8125f628d292bf7c"},
-      {"seq": 23, "at": "2026-04-15T12:00:00.000Z", "type": "signals_run", "ref": "fixture:p02--pdf_created_before_content", "ruleset": "ON-2026.12", "fired": ["D-PDF-02"], "passed": ["D-MRZ-01", "D-MRZ-02", "D-DL-01", "D-PAY-01", "D-BANK-01", "D-PAY-02", "D-BANK-02", "D-PDF-01", "D-DL-02", "X-ID-02", "X-YTD-01", "X-DATE-03", "X-YTD-04", "X-ID-01", "X-ID-04", "X-PAY-01", "X-INC-01", "X-EMP-01", "X-META-01", "X-META-03", "X-EMP-02"], "abstained": ["X-META-02", "X-PAY-02"], "prev": "14d5b2b7fd4e5f7d4eca650f5a19f47a92e9bc2a5db75caf8125f628d292bf7c", "hash": "e497896981ace85ad4399efc5daf5a6581e9d6fc92235f4783b9f77b631c2ab5"}
+      {"seq": 19, "at": "2026-04-15T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p02--pdf_created_before_content", "stage": "per_doc_signals", "version": "0.3.0", "prev": "db330c73253eb5d08ef83915a4857caed1c5ee5e97d9bb00752dc4a8606426c0", "hash": "0ea8fc4c675fa9ac5b193d98357d62879c5e0dd9e64ee475b2ca56679c58c347"},
+      {"seq": 20, "at": "2026-04-15T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p02--pdf_created_before_content", "stage": "cross_doc_signals", "version": "0.2.0", "prev": "0ea8fc4c675fa9ac5b193d98357d62879c5e0dd9e64ee475b2ca56679c58c347", "hash": "243286221dcf12a4b2f7f901a8ca52fa1f1ab7ba34546c2711e892d2e6f55113"},
+      {"seq": 21, "at": "2026-04-15T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p02--pdf_created_before_content", "stage": "assess", "version": "1.0.0", "prev": "243286221dcf12a4b2f7f901a8ca52fa1f1ab7ba34546c2711e892d2e6f55113", "hash": "5162eb792a6955b643037f24124cc8ffc65a4ee00979a9abc929eb0b46f4d79f"},
+      {"seq": 22, "at": "2026-04-15T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p02--pdf_created_before_content", "stage": "report", "version": "1.0.0", "prev": "5162eb792a6955b643037f24124cc8ffc65a4ee00979a9abc929eb0b46f4d79f", "hash": "fed17a3f1f6574b7d9a750bd70a4677c5ace183c13680256cfd5803de1001a0d"},
+      {"seq": 23, "at": "2026-04-15T12:00:00.000Z", "type": "signals_run", "ref": "fixture:p02--pdf_created_before_content", "ruleset": "ON-2026.12", "fired": ["D-PDF-02"], "passed": ["D-MRZ-01", "D-MRZ-02", "D-DL-01", "D-PAY-01", "D-BANK-01", "D-PAY-02", "D-BANK-02", "D-PDF-01", "D-DL-02", "X-ID-02", "X-YTD-01", "X-DATE-03", "X-YTD-04", "X-ID-01", "X-ID-04", "X-PAY-01", "X-INC-01", "X-EMP-01", "X-META-01", "X-META-03", "X-EMP-02"], "abstained": ["X-META-02", "X-PAY-02"], "prev": "fed17a3f1f6574b7d9a750bd70a4677c5ace183c13680256cfd5803de1001a0d", "hash": "890923d6b8e576f424148f533cbc2d8ad7c747aac5873057ad2d86e6d6c0921f"}
     ]
   },
   "footer": {
-    "auditHead": "e497896981ace85ad4399efc5daf5a6581e9d6fc92235f4783b9f77b631c2ab5",
+    "auditHead": "890923d6b8e576f424148f533cbc2d8ad7c747aac5873057ad2d86e6d6c0921f",
     "auditEvents": 23,
     "note": "Audit log head (SHA-256). The log is tamper-evident, not tamper-proof."
   }

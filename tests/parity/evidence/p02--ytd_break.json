@@ -478,7 +478,7 @@
     {"field": "depositPayer", "docA": "payslip-1-2026-03-27", "docB": "bank_statement-2026-03", "level": "unknown"}
   ],
   "signals": [
-    {"ruleId": "X-YTD-01", "ruleVersion": "1", "status": "fired", "points": 0, "title": "Year-to-date gross does not progress between payslips", "evidence": [{"docId": "payslip-1-2026-03-27", "page": 1, "bbox": [496.7, 250.0, 548.0, 259.5], "text": "Year-to-date gross on the payslip of 2026-03-27: $12,544.00. The payslip of 2026-03-20 shows $10,976.00; plus this period's gross $784.00 that makes $11,760.00."}], "question": "Can you ask your payroll office for the payslips in between?", "sourceLink": null, "assessability": "assessable"}
+    {"ruleId": "X-YTD-01", "ruleVersion": "1", "status": "fired", "points": 4, "title": "Year-to-date gross does not progress between payslips", "evidence": [{"docId": "payslip-1-2026-03-27", "page": 1, "bbox": [496.7, 250.0, 548.0, 259.5], "text": "Year-to-date gross on the payslip of 2026-03-27: $12,544.00. The payslip of 2026-03-20 shows $10,976.00; plus this period's gross $784.00 that makes $11,760.00."}], "question": "Can you ask your payroll office for the payslips in between?", "sourceLink": null, "assessability": "assessable"}
   ],
   "rules": {
     "ruleset": "ON-2026.12",
@@ -490,7 +490,7 @@
   },
   "assessment": {
     "rulesetVersion": "ON-2026.12",
-    "band": "low",
+    "band": "medium",
     "missing": ["Document: Credit report", "Document: Previous lease"],
     "signals": [
       {"ruleId": "D-MRZ-01", "ruleVersion": "3", "status": "passed", "points": 0, "title": "Passport: machine-readable zone check digits", "evidence": [{"docId": "passport", "page": 1, "bbox": [68.5, 370.3, 473.0, 413.8], "text": "P<CANOKAFOR<MENSAH<<KWAME<ADJEI<<<<<<<<<<<<<\nYA132478<3CAN8511043M2809193<<<<<<<<<<<<<<04"}], "question": "Can you show us the original passport, or a clearer photo of the photo page?", "sourceLink": "https://www.icao.int/publications/pages/publication.aspx?docnum=9303", "assessability": "assessable"},
@@ -539,7 +539,7 @@
       {"ruleId": "D-DL-02", "ruleVersion": "1", "status": "passed", "points": 0, "title": "Ontario licence barcode matches the front", "evidence": [{"docId": "drivers_licence-back", "page": null, "bbox": null, "text": "The barcode matches the front (12 fields on 3 licence fronts)."}], "question": "Can you show us the back of the driver's licence?", "sourceLink": null, "assessability": "assessable"},
       {"ruleId": "D-DL-02", "ruleVersion": "1", "status": "passed", "points": 0, "title": "Ontario licence barcode matches the front", "evidence": [{"docId": "drivers_licence-back-photo-tilt", "page": null, "bbox": null, "text": "The barcode matches the front (12 fields on 3 licence fronts)."}], "question": "Can you show us the back of the driver's licence?", "sourceLink": null, "assessability": "assessable"},
       {"ruleId": "X-ID-02", "ruleVersion": "1", "status": "passed", "points": 0, "title": "Date of birth differs between ID documents", "evidence": [{"docId": "passport", "page": null, "bbox": null, "text": "The date of birth agrees on 6 ID documents."}], "question": "Can you show us the original ID documents?", "sourceLink": null, "assessability": "assessable"},
-      {"ruleId": "X-YTD-01", "ruleVersion": "1", "status": "fired", "points": 0, "title": "Year-to-date gross does not progress between payslips", "evidence": [{"docId": "payslip-1-2026-03-27", "page": 1, "bbox": [496.7, 250.0, 548.0, 259.5], "text": "Year-to-date gross on the payslip of 2026-03-27: $12,544.00. The payslip of 2026-03-20 shows $10,976.00; plus this period's gross $784.00 that makes $11,760.00."}], "question": "Can you ask your payroll office for the payslips in between?", "sourceLink": null, "assessability": "assessable"},
+      {"ruleId": "X-YTD-01", "ruleVersion": "1", "status": "fired", "points": 4, "title": "Year-to-date gross does not progress between payslips", "evidence": [{"docId": "payslip-1-2026-03-27", "page": 1, "bbox": [496.7, 250.0, 548.0, 259.5], "text": "Year-to-date gross on the payslip of 2026-03-27: $12,544.00. The payslip of 2026-03-20 shows $10,976.00; plus this period's gross $784.00 that makes $11,760.00."}], "question": "Can you ask your payroll office for the payslips in between?", "sourceLink": null, "assessability": "assessable"},
       {"ruleId": "X-DATE-03", "ruleVersion": "1", "status": "passed", "points": 0, "title": "Overlapping bank statements show different balances", "evidence": [{"docId": "bank_statement-2026-02", "page": null, "bbox": null, "text": "No two bank statements cover the same days."}], "question": "Can you download both statements again directly from your bank's website?", "sourceLink": null, "assessability": "assessable"},
       {"ruleId": "X-YTD-04", "ruleVersion": "1", "status": "passed", "points": 0, "title": "Year-to-date CPP or EI over the annual maximum or not progressing", "evidence": [{"docId": "payslip-1-2026-03-20", "page": null, "bbox": null, "text": "Year-to-date CPP and EI stay within the annual maximums and progress between payslips."}], "question": "Can you ask your payroll office about the CPP and EI amounts?", "sourceLink": "https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/payroll-deductions-contributions/canada-pension-plan-cpp/cpp-contribution-rates-maximums-exemptions.html", "assessability": "assessable"},
       {"ruleId": "X-META-02", "ruleVersion": "1", "status": "abstained", "points": 0, "title": "Documents from different issuers share identical font subsets", "evidence": [{"docId": "payslip-1-2026-03-20", "page": null, "bbox": null, "text": "Fewer than two documents from different issuers embed font subsets: nothing to compare."}], "question": "Can you send the files exactly as you downloaded them from each issuer?", "sourceLink": null, "assessability": "unassessable"},
@@ -555,16 +555,16 @@
     ]
   },
   "bandBasis": {
-    "points": 0,
-    "families": {},
-    "strongEvidence": false,
-    "observed": ["X-YTD-01"],
+    "points": 4,
+    "families": {"YTD": {"points": 4, "counted": 4}},
+    "strongEvidence": true,
+    "observed": [],
     "note": "Review attention, not a decision about the applicant. Points of fired signals: under 3 low, 3 to 7 medium, 8 or more high; at most 10 points count per family of checks; high also needs one high-precision signal, or medium-precision signals from two families. Rules in observe mode count 0 points."
   },
   "versions": {
     "contract": "1.1.0",
     "ruleset": "ON-2026.12",
-    "stages": {"admit": "1.1.0", "classify": "1.0.0", "extract": "0.3.0", "normalize": "0.3.0", "resolve": "0.1.0", "per_doc_signals": "0.2.0", "cross_doc_signals": "0.1.0", "assess": "1.0.0", "report": "1.0.0"},
+    "stages": {"admit": "1.1.0", "classify": "1.0.0", "extract": "0.3.0", "normalize": "0.3.0", "resolve": "0.1.0", "per_doc_signals": "0.3.0", "cross_doc_signals": "0.2.0", "assess": "1.0.0", "report": "1.0.0"},
     "rules": {"D-MRZ-01": "3", "D-MRZ-02": "2", "D-DL-01": "1", "D-PAY-01": "1", "D-BANK-01": "1", "D-PDF-02": "1", "D-PAY-02": "1", "D-BANK-02": "1", "D-PDF-01": "1", "D-DL-02": "1", "X-ID-02": "1", "X-YTD-01": "1", "X-DATE-03": "1", "X-YTD-04": "1", "X-META-02": "1", "X-ID-01": "1", "X-ID-04": "1", "X-PAY-01": "1", "X-PAY-02": "1", "X-INC-01": "1", "X-EMP-01": "1", "X-META-01": "1", "X-META-03": "1", "X-EMP-02": "1"}
   },
   "decision": {
@@ -595,15 +595,15 @@
       {"seq": 16, "at": "2026-04-15T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p02--ytd_break", "stage": "extract", "version": "0.3.0", "prev": "2ec943e8c2abd7b7a49ce0832aec040041dda5bdc25479a81e4c02f7ecef3d47", "hash": "c39636655b4624733d6e56280cda358d44fbbe640bec064474a98856b14bf5f7"},
       {"seq": 17, "at": "2026-04-15T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p02--ytd_break", "stage": "normalize", "version": "0.3.0", "prev": "c39636655b4624733d6e56280cda358d44fbbe640bec064474a98856b14bf5f7", "hash": "fa62bff38a8005db4202b2a336b5e48d32b7f8754cade0b2d8735fcfa82021a2"},
       {"seq": 18, "at": "2026-04-15T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p02--ytd_break", "stage": "resolve", "version": "0.1.0", "prev": "fa62bff38a8005db4202b2a336b5e48d32b7f8754cade0b2d8735fcfa82021a2", "hash": "9c42ca6eef535957674338734c58aaa56e36a87e6d73d3008e3545ff26cf4fd6"},
-      {"seq": 19, "at": "2026-04-15T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p02--ytd_break", "stage": "per_doc_signals", "version": "0.2.0", "prev": "9c42ca6eef535957674338734c58aaa56e36a87e6d73d3008e3545ff26cf4fd6", "hash": "c9168a947614b1e08f47234fb35898b315e16d2d84333c5c658f8ff02c92a9e4"},
-      {"seq": 20, "at": "2026-04-15T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p02--ytd_break", "stage": "cross_doc_signals", "version": "0.1.0", "prev": "c9168a947614b1e08f47234fb35898b315e16d2d84333c5c658f8ff02c92a9e4", "hash": "ad20381a4de8953901ad9063fe2753cb8e400972099751aebdafc33b068abed3"},
-      {"seq": 21, "at": "2026-04-15T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p02--ytd_break", "stage": "assess", "version": "1.0.0", "prev": "ad20381a4de8953901ad9063fe2753cb8e400972099751aebdafc33b068abed3", "hash": "07ff12a453b353d5199b7eaf9e78535298ee50d2841ff078a223aff2f3d54116"},
-      {"seq": 22, "at": "2026-04-15T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p02--ytd_break", "stage": "report", "version": "1.0.0", "prev": "07ff12a453b353d5199b7eaf9e78535298ee50d2841ff078a223aff2f3d54116", "hash": "231d14ffba080bfe0d29f22476f5d2a5615e962ab8e4f9dbf0b1f7dcbb0f1dc9"},
-      {"seq": 23, "at": "2026-04-15T12:00:00.000Z", "type": "signals_run", "ref": "fixture:p02--ytd_break", "ruleset": "ON-2026.12", "fired": ["X-YTD-01"], "passed": ["D-MRZ-01", "D-MRZ-02", "D-DL-01", "D-PAY-01", "D-BANK-01", "D-PDF-02", "D-PAY-02", "D-BANK-02", "D-PDF-01", "D-DL-02", "X-ID-02", "X-DATE-03", "X-YTD-04", "X-ID-01", "X-ID-04", "X-PAY-01", "X-INC-01", "X-EMP-01", "X-META-01", "X-META-03", "X-EMP-02"], "abstained": ["X-META-02", "X-PAY-02"], "prev": "231d14ffba080bfe0d29f22476f5d2a5615e962ab8e4f9dbf0b1f7dcbb0f1dc9", "hash": "df4128e22f6d09ecedfeb94851c096e3a41ae0aa8c3758e2ae155df756d5cab0"}
+      {"seq": 19, "at": "2026-04-15T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p02--ytd_break", "stage": "per_doc_signals", "version": "0.3.0", "prev": "9c42ca6eef535957674338734c58aaa56e36a87e6d73d3008e3545ff26cf4fd6", "hash": "e256b2e04095f78609374e440038b7af8808a696330ee552b81b8f84a5d736e5"},
+      {"seq": 20, "at": "2026-04-15T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p02--ytd_break", "stage": "cross_doc_signals", "version": "0.2.0", "prev": "e256b2e04095f78609374e440038b7af8808a696330ee552b81b8f84a5d736e5", "hash": "14919a9629b6917fd2c39e888f6a8d5931cd6705669110aa4e40b0e191af9d59"},
+      {"seq": 21, "at": "2026-04-15T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p02--ytd_break", "stage": "assess", "version": "1.0.0", "prev": "14919a9629b6917fd2c39e888f6a8d5931cd6705669110aa4e40b0e191af9d59", "hash": "b193e053ae9b0360eb2f83c0b6cb4d3391540772bfd31bf2bc1872c0d2832107"},
+      {"seq": 22, "at": "2026-04-15T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p02--ytd_break", "stage": "report", "version": "1.0.0", "prev": "b193e053ae9b0360eb2f83c0b6cb4d3391540772bfd31bf2bc1872c0d2832107", "hash": "4e9a5774e9030f14184f464a1118719ccc99ca43aa115aa0f5767fd9226b9dfe"},
+      {"seq": 23, "at": "2026-04-15T12:00:00.000Z", "type": "signals_run", "ref": "fixture:p02--ytd_break", "ruleset": "ON-2026.12", "fired": ["X-YTD-01"], "passed": ["D-MRZ-01", "D-MRZ-02", "D-DL-01", "D-PAY-01", "D-BANK-01", "D-PDF-02", "D-PAY-02", "D-BANK-02", "D-PDF-01", "D-DL-02", "X-ID-02", "X-DATE-03", "X-YTD-04", "X-ID-01", "X-ID-04", "X-PAY-01", "X-INC-01", "X-EMP-01", "X-META-01", "X-META-03", "X-EMP-02"], "abstained": ["X-META-02", "X-PAY-02"], "prev": "4e9a5774e9030f14184f464a1118719ccc99ca43aa115aa0f5767fd9226b9dfe", "hash": "7bb82bbdc9352c1f125f2e8c00a6d26573dc27f0e85c23eb873413ee7fd2ab55"}
     ]
   },
   "footer": {
-    "auditHead": "df4128e22f6d09ecedfeb94851c096e3a41ae0aa8c3758e2ae155df756d5cab0",
+    "auditHead": "7bb82bbdc9352c1f125f2e8c00a6d26573dc27f0e85c23eb873413ee7fd2ab55",
     "auditEvents": 23,
     "note": "Audit log head (SHA-256). The log is tamper-evident, not tamper-proof."
   }

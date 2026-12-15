@@ -180,7 +180,7 @@ function pipelineCardHtml(s,r){
   return `<div class="panel" id="risk-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><div class="sec-no">Things to verify in the documents</div><span class="chip ${RISK_CHIP[r.band]||'c-clear'}">Review attention: ${esc(r.band)} · ${r.score} pt${r.score===1?'':'s'}</span></div>
     <p class="hint" style="margin:6px 0 8px">${esc(r.summary)}</p>
     ${v2.length?`<div class="rowlist">${v2.map(pipeSignalHtml).join('')}</div>`:''}
-    ${nObs?`<p class="hint" style="margin:8px 0 0">${nObs===1?'This check is new and runs':'These checks are new and run'} in observe mode: what ${nObs===1?'it finds is':'they find is'} listed for you to review, but counts 0 points until the check has passed LEASE's test documents.</p>`:''}
+    ${nObs?`<p class="hint" style="margin:8px 0 0">${nObs===1?'This check is new and runs':'These checks are new and run'} in observe mode: what ${nObs===1?'it finds is':'they find is'} listed for you to review, but counts 0 points until the check has been shown to be reliable on real documents.</p>`:''}
     ${old.length?`<p class="hint" style="margin:8px 0 4px">From the earlier document check, for what the current rules do not cover yet (no points):</p><div class="rowlist">${old.map(pipeSignalHtml).join('')}</div>`:''}
     ${todo?`<p class="hint" style="margin:8px 0 4px">Still to collect (no points):</p><div class="rowlist">${todo}</div>`:''}
     ${refused?`<p class="hint" style="margin:8px 0 4px">Not read by the current rules:</p><div class="rowlist">${refused}</div>`:''}

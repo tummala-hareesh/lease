@@ -22,7 +22,7 @@ from ..rules.meta import CopiesOnlyRule, SameToolRule, SharedFontSubsetsRule
 from ..rules.statements import OverlappingStatementsRule
 from ..rules.ytd import YtdCppEiRule, YtdGrossRule
 
-STAGE_VERSION = "0.1.0"  # 0.1.0 (B8b): ADR-004 cross-document catalogue, all in observe mode
+STAGE_VERSION = "0.2.0"  # 0.1.0 (B8b): ADR-004 cross-document catalogue, all in observe mode; 0.2.0 (B13): SCORING
 
 
 class CrossDocRule(Protocol):
@@ -44,7 +44,10 @@ DEFAULT_RULES: list[CrossDocRule] = [
 # Info-only rules: 0 points by design (ADR-004 "Info only"), whatever the observe set says.
 INFO: frozenset[str] = frozenset(r.rule_id for r in DEFAULT_RULES if r.info)
 # Rules whose fired signals count 0 points for now (ADR-004: new rules start in observe mode).
-OBSERVE: frozenset[str] = frozenset(r.rule_id for r in DEFAULT_RULES)
+# B13 (2026-12-15, tests/parity/rule-decisions.json): high-precision rules on text-layer PDFs score; ID rules (photos,
+# OCR) and medium-precision rules stay in observe mode until real documents are measured.
+SCORING: frozenset[str] = frozenset({"X-YTD-01", "X-YTD-04", "X-META-02", "X-DATE-03"})
+OBSERVE: frozenset[str] = frozenset(r.rule_id for r in DEFAULT_RULES) - SCORING
 
 
 def observed(s: Signal, observe: frozenset[str] | set[str]) -> Signal:

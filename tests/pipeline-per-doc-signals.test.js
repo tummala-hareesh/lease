@@ -37,10 +37,11 @@ function abstained(s) {
 test('catalogue order, versions, observe mode', () => {
   assert.deepEqual(S.RULES.map((r) => r.ruleId), ['D-MRZ-01', 'D-MRZ-02', 'D-DL-01', 'D-PAY-01', 'D-BANK-01',
     'D-PDF-02', 'D-PAY-02', 'D-BANK-02', 'D-PDF-01', 'D-DL-02']);
-  assert.deepEqual([...S.OBSERVE].sort(), S.RULES.map((r) => r.ruleId).sort());
+  assert.deepEqual([...S.SCORING].sort(), ['D-BANK-01', 'D-PAY-01', 'D-PDF-02']); // B13, 2026-12-15
+  assert.deepEqual([...S.OBSERVE].sort(), S.RULES.map((r) => r.ruleId).filter((id) => !S.SCORING.has(id)).sort());
   assert.equal(rule('D-MRZ-01').ruleVersion, '3');
   assert.equal(rule('D-MRZ-02').ruleVersion, '2'); // B6c: both judge an OCR'd MRZ
-  assert.equal(S.STAGE_VERSION, '0.2.0'); // B6d: D-DL-02 joined
+  assert.equal(S.STAGE_VERSION, '0.3.0'); // B6d: D-DL-02 joined; B13: SCORING
 });
 
 const ICAO = ['P<UTOERIKSSON<<ANNA<MARIA<<<<<<<<<<<<<<<<<<<', 'L898902C36UTO7408122F1204159ZE184226B<<<<<10'];
@@ -184,13 +185,13 @@ test('D-PDF-01 edited after creation (signed exempt) and D-PDF-02 content after 
   assert.equal(S.epoch('2026-03-13T06:00:00-04:00'), S.epoch('2026-03-13T10:00:00+00:00'));
 });
 
-test('stage run: observe mode stores fired signals at 0 points', () => {
+test('stage run: a scoring rule carries its points; observe mode stores a fired signal at 0 points', () => {
   const out = S.run([doc('payslip')], fields({ ...PAY, net: 2009.13 }));
   const pay = out.find((s) => s.ruleId === 'D-PAY-01');
   assert.equal(pay.status, 'fired');
-  assert.equal(pay.points, 0);
-  assert.equal(S.run([doc('payslip')], fields({ ...PAY, net: 2009.13 }), null, new Set())
-    .find((s) => s.ruleId === 'D-PAY-01').points, 3);
+  assert.equal(pay.points, 3); // B13: D-PAY-01 scores
+  assert.equal(S.run([doc('payslip')], fields({ ...PAY, net: 2009.13 }), null, new Set(['D-PAY-01']))
+    .find((s) => s.ruleId === 'D-PAY-01').points, 0);
 });
 
 test('ADR-005: titles, questions, evidence and reasons use neutral wording', () => {
@@ -231,7 +232,7 @@ test('golden fixtures: each rule fires on its tamper variant only; silent on cle
     assert.deepEqual(fired, want, name);
     for (const s of sigs) {
       assert.deepEqual(validate(s, SIGNAL_SCHEMA), [], `${name} ${s.ruleId}`);
-      assert.equal(s.points, 0);
+      assert.equal(s.points > 0, s.status === 'fired' && S.SCORING.has(s.ruleId), `${name} ${s.ruleId} points`); // B13
     }
   }
 });
