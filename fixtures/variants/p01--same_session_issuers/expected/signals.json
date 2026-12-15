@@ -250,6 +250,18 @@
         "page": null,
         "bbox": null,
         "text": "Payslips, bank statements and employment letter all produced by the same editing tool within one hour, the evening before the application."
+      },
+      {
+        "docId": "t4-2025",
+        "page": null,
+        "bbox": null,
+        "text": "Payslips, bank statements and employment letter all produced by the same editing tool within one hour, the evening before the application."
+      },
+      {
+        "docId": "credit_report",
+        "page": null,
+        "bbox": null,
+        "text": "Payslips, bank statements and employment letter all produced by the same editing tool within one hour, the evening before the application."
       }
     ],
     "question": "Can you send the files exactly as you downloaded them from each issuer?",

@@ -131,10 +131,11 @@ async function readOne(s,file){
   const d={id,fileName,size:file.size,sha256:sha,type,typeAuto,method,conf,ocrLabel,readAt:nowISO(),f:ex.f,notes:ex.notes,guess:ex.guess||{},over:{},auth,nameHit:null};
   (s.docs||(s.docs=[])).push(d); DOC_MEM[id]={text,lines,csvRows,file};
   logAudit({type:'document_admitted', ref:'screening:'+s.id, docType:type, sha256:sha||null});
-  if(typeof pipelineReadDoc==='function'){ setBusy('Checking '+file.name+' with the current rules...'); await pipelineReadDoc(s,d,bytes,{pdfDoc,info:pdfInfo,kind:ex.f&&ex.f.kind,textlayer:ocrLayer?Object.assign({},ocrLayer,{docId:id}):null}); } // B11: stages 0-3
-  if(type==='id'&&!s.applicant.name&&ex.f.name) s.applicant.name=ex.f.name;
-  if(type==='credit'&&ex.f.score!=null&&(s.credit.score===''||s.credit.score==null)){
-    s.credit.score=String(ex.f.score);
+  if(typeof pipelineReadDoc==='function'){ setBusy('Checking '+file.name+' with the current rules...'); await pipelineReadDoc(s,d,bytes,{pdfDoc,info:pdfInfo,kind:ex.f&&ex.f.kind,textlayer:ocrLayer?Object.assign({},ocrLayer,{docId:id}):null}); // B11: stages 0-3
+    if(typeof pipelineApplyFields==='function') pipelineApplyFields(s,d); } // B14: the card's values from the v2 reader
+  if(type==='id'&&!s.applicant.name&&d.f.name&&!(d.guess&&d.guess.name)) s.applicant.name=d.f.name;
+  if(type==='credit'&&d.f.score!=null&&(s.credit.score===''||s.credit.score==null)){
+    s.credit.score=String(d.f.score);
     s.credit.autoFrom=id;
   }
   if(['paystub','letter','noa','t4'].includes(type)&&incomeAllowed(s)&&(s.income.monthly===''||s.income.monthly==null)){
@@ -164,7 +165,9 @@ async function removeDoc(id){ const s=cur(); if(!s) return; s.docs=(s.docs||[]).
 async function reclassifyDoc(id,type){ const s=cur(); const d=(s.docs||[]).find(x=>x.id===id); const m=DOC_MEM[id]; if(!d) return; if(!m){ toast('Add the file again to change its type'); render(); return; }
   d.type=type; const ex=extractDoc(type,m.lines,d.fileName,m.csvRows); d.f=ex.f; d.notes=ex.notes; d.guess=ex.guess||{}; d.over={}; refreshNameHits(s);
   if(m.file&&typeof pipelineReadDoc==='function'){ // B11: the landlord's type wins over the classifier (ADR-002)
-    await pipelineReadDoc(s,d,new Uint8Array(await m.file.arrayBuffer()),{type:pipeV2Type(type,d.f&&d.f.kind)||undefined}); await pipelineEvaluate(s); auditSignalsRun(s); }
+    await pipelineReadDoc(s,d,new Uint8Array(await m.file.arrayBuffer()),{type:pipeV2Type(type,d.f&&d.f.kind)||undefined});
+    if(typeof pipelineApplyFields==='function') pipelineApplyFields(s,d); // B14
+    await pipelineEvaluate(s); auditSignalsRun(s); }
   s.updatedAt=nowISO(); save(); render(); }
 
 /* ---------- field specs and confidence ---------- */

@@ -16,7 +16,8 @@ const { filesOf, FIX } = require('./pipeline-run-cli.js');
 
 const NOW = '2026-04-15T12:00:00.000Z';
 const ALL = ['identity', 'credit', 'references', 'income', 'employment', 'public'];
-const LEGACY = { passport: 'id', drivers_licence: 'id', payslip: 'paystub', bank_statement: 'bank', employment_letter: 'letter' };
+const LEGACY = { passport: 'id', drivers_licence: 'id', payslip: 'paystub', bank_statement: 'bank', employment_letter: 'letter',
+  t4: 't4', notice_of_assessment: 'noa', credit_report: 'credit' };
 const plain = (x) => JSON.parse(JSON.stringify(x));
 const manifest = (base) => JSON.parse(fs.readFileSync(path.join(FIX, base, 'manifest.json'), 'utf8'));
 
@@ -302,4 +303,35 @@ test('B13: the observe-mode hint says what an observed check still waits for (re
     + require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'js', 'ui-evidence.js'), 'utf8');
   assert.ok(!src.includes("passed LEASE's test documents"));
   assert.equal((src.match(/shown to be reliable on real documents/g) || []).length, 2);
+});
+
+// B14: the T4, Notice of Assessment and credit report screens read the v2 reader's fields (js/pipeline/extract.js), in
+// the shape js/extract.js gave them (d.f); the legacy reader stays only for when the current rules cannot run.
+test('B14: T4, NOA and credit report values on the screens come from the v2 reader', async () => {
+  const a = app(); const s = screening(a);
+  await addFixture(a, s, 'personas/p01', (f) => ['t4-2025', 'credit_report'].includes(f.id));
+  await addFixture(a, s, 'personas/p04', (f) => f.id === 'notice_of_assessment-2025');
+  const f = (id) => plain(a.pipelineLegacyFields(s, s.docs.find((d) => d.id === id)));
+  assert.deepEqual(f('t4-2025'), { year: 2025, employer: 'Bellwood Analytics Inc.', employee: 'Émilie Josée Bélanger',
+    employment: 62400, tax: 9184.32 });
+  assert.deepEqual(f('credit_report'), { bureau: 'Equifax', score: 742, reportDate: '2026-04-10', collections: 0,
+    latePayments: 1, inquiries: 2, publicRecords: 0, bankruptcy: false });
+  assert.deepEqual(f('notice_of_assessment-2025'), { year: 2025, totalIncome: 71250, netIncome: 64980.5 });
+  // a payslip keeps the legacy reader's fields: nothing to map
+  const ps = legacyDoc(s, { id: 'ps', name: 'p.pdf', bytes: new Uint8Array(1) }, 'paystub');
+  assert.equal(a.pipelineLegacyFields(s, ps), null);
+});
+
+test('B14: an ID card takes its name and expiry from the v2 fields, not the legacy OCR name guess', async () => {
+  const a = app(); const s = screening(a);
+  await addFixture(a, s, 'personas/p01', (f) => ['drivers_licence-photo-tilt', 'passport'].includes(f.id));
+  const f = (id) => plain(a.pipelineLegacyFields(s, s.docs.find((d) => d.id === id)));
+  assert.deepEqual(f('drivers_licence-photo-tilt'), { name: 'Émilie Josée Bélanger', expiry: '2027-06-23' });
+  assert.deepEqual(f('passport'), { name: 'Émilie Josée Bélanger', expiry: '2029-05-01' });
+});
+
+test('B14: reading a file puts the v2 values on the document card (doc-reader)', () => {
+  const src = fs.readFileSync(path.join(__dirname, '..', 'js', 'doc-reader.js'), 'utf8');
+  assert.equal((src.match(/pipelineApplyFields\(s,d\)/g) || []).length, 2); // readOne and reclassifyDoc
+  assert.ok(!/ex\.f\.score/.test(src), 'the credit score comes from d.f, after the v2 values are applied');
 });

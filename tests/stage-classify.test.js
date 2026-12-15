@@ -98,7 +98,8 @@ test('photos without OCR text are admitted as image and left unknown (OCR text a
 });
 
 test('golden: every fixture PDF classifies as its true type; agrees with the legacy classifyDoc family', async () => {
-  const family = { passport: 'id', drivers_licence: 'id', payslip: 'paystub', bank_statement: 'bank', employment_letter: 'letter' };
+  const family = { passport: 'id', drivers_licence: 'id', payslip: 'paystub', bank_statement: 'bank', employment_letter: 'letter',
+    t4: 't4', notice_of_assessment: 'noa', credit_report: 'credit' }; // B14
   for (const f of fixtureDocs()) {
     const bytes = fs.readFileSync(f.file);
     const { document } = await A.admit(bytes, { docId: f.manifest.id, consented: ALL, pdfInfo: f.isPdf ? pdfInfoOf(f.textlayer) : undefined });

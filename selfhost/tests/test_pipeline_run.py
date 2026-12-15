@@ -38,7 +38,7 @@ def test_runs_every_stage_and_returns_the_evidence_file(p01, p01_files):
         Document.model_validate(d)
         assert d["sha256"] == hashlib.sha256(f["content"]).hexdigest()
     assert {d["type"] for d in p01["documents"]} == {"passport", "drivers_licence", "payslip", "bank_statement",
-                                                    "employment_letter"}
+                                                    "employment_letter", "t4", "credit_report"}  # B14
     assert all(Field.model_validate(f) for f in p01["fields"]) and len(p01["fields"]) > 50
     assert all(Comparison.model_validate(c) for c in p01["comparisons"]) and p01["comparisons"]
     a = Assessment.model_validate(p01["assessment"])
@@ -81,8 +81,8 @@ def test_pdfs_are_classified_by_the_rules(p01):
 
 def test_clean_persona_in_observe_mode_is_low_with_policy_completeness(p01):
     assert p01["assessment"]["band"] == "low" and p01["signals"] == []
-    assert p01["completeness"]["missing"] == ["Document: Credit report", "Document: Previous lease"]
-    assert (p01["completeness"]["complete"], p01["completeness"]["total"]) == (3, 5)
+    assert p01["completeness"]["missing"] == ["Document: Previous lease"]  # B14: p01 sends a credit report
+    assert (p01["completeness"]["complete"], p01["completeness"]["total"]) == (4, 5)
     assert p01["header"]["policyVersion"] == goldens.POLICY["version"]
 
 
@@ -98,7 +98,7 @@ def test_consent_is_rechecked_after_classify(p01_files):
     ev = pipeline.run(p01_files, consent=("identity",), now=NOW)
     assert {d["type"] for d in ev["documents"]} == {"passport", "drivers_licence"}
     income = [r for r in ev["refused"] if r.get("purpose") == "income"]
-    assert len(income) == 6 and all(r["code"] == "consent_missing" for r in income)
+    assert len(income) == 7 and all(r["code"] == "consent_missing" for r in income)
     assert not any(f["docId"].startswith(("payslip", "bank", "employment")) for f in ev["fields"])
 
 
@@ -178,7 +178,7 @@ def test_stage_6_plugs_in_through_its_run_signature(monkeypatch, p01_files):
     monkeypatch.setattr(cross_doc_signals, "run", fake)
     ev = pipeline.run(p01_files, consent=ALL, now=NOW, observe=())  # observe mode off: the fired signal counts
     assert seen["observe"] == frozenset()
-    assert seen["n"][0] == 14 and seen["n"][2] > 0
+    assert seen["n"][0] == 16 and seen["n"][2] > 0
     assert [s["ruleId"] for s in ev["signals"]] == ["X-DATE-03"]
     assert ev["assessment"]["band"] == "medium" and ev["bandBasis"]["families"] == {"DATE": {"points": 5,
                                                                                             "counted": 5}}

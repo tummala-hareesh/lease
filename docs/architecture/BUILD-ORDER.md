@@ -59,6 +59,17 @@ new tricky variant `dl_reissued_back` (the back of the previous card) fires noth
 photo on the self-host, even on a front, where the whole sweep finds nothing. Whether real Ontario licences carry a full
 AAMVA payload is still UNVERIFIED (research 02): D-DL-02 starts in observe mode.
 
+B14 done (2026-12-15): the T4, Notice of Assessment and credit report are read by the pipeline
+(`extractors/taxcredit.py` = `js/pipeline/extract.js` TAXCREDIT; extract 0.4.0, normalize 0.4.0), with the legacy
+reader's facts plus what stage 4 compares: T4 taxYear, employer, employee, box 14, box 22; NOA taxYear, assessmentDate,
+taxpayerName, address, lines 15000 and 23600; credit report bureau, fullName, dateOfBirth, address, reportDate, score,
+collections, latePayments, inquiries, publicRecords, bankruptcies. New fixtures (one fictional layout each, labelled
+synthetic): p01 T4 2025 + Equifax-named report, p04 NOA 2025 + TransUnion-named report; no rule fires on them (no
+ADR-004 rule reads these types yet). In the app, their document cards (`d.f`) and the ID card's name and expiry come
+from the v2 fields (`pipelineApplyFields`), which retires the legacy OCR name guess; `js/extract.js` reads them only
+when the current rules cannot run (LEASE not opened from its web address). A guessed ID name no longer fills in the
+applicant's name.
+
 B13 done (2026-12-15): a dated decision for each of the 22 rules (`tests/parity/rule-decisions.json`, checked against
 both runtimes). Every rule passes the golden fixtures (it fires on its own tamper variant only), so two more conditions
 decided: ADR-004 precision high, and the usual real-world input a text-layer PDF. **Scoring now:** D-PAY-01, D-BANK-01,
@@ -80,12 +91,12 @@ Backlog (2026-12-15): issues #19 (applicant comparison per unit), #21 (ES module
 | ~~**B6c** MRZ repair~~ | Done 2026-12-15 (see Status). | `tests/parity/mrz-ocr-cases.json`, `mrz-repair-cases.json` |
 | ~~**B6d** D-DL-02~~ | Done 2026-12-15 (see Status). | `tests/parity/dl-barcode-cases.json`; `tests/e2e/barcode.spec.js` |
 | ~~**B13** Rules leave observe mode~~ | Done 2026-12-15 (see Status). | `tests/parity/rule-decisions.json` |
-| **B14** Port credit report, NOA, T4 | Move the legacy readers into the v2 pipeline (ADR-003). Then retire `js/doc-reader.js`'s extract paths. | Same fields as today on their fixtures; legacy reader unused for them |
+| ~~**B14** Port credit report, NOA, T4~~ | Done 2026-12-15 (see Status). | `test_extract_fixtures.py` (B14 cases); `tests/e2e/smoke.spec.js` |
 | **B15** Ship v2 | Merge `arch/v2` into `main` (production on Vercel). Real-phone OCR timing first (research 08 limitation). | CI green; old saved data loads (tests/legacy-data.test.js) |
 
 Open notes: when the CSP is enforced, a self-host server at a non-localhost https address needs `connect-src`; the
 `/v1/evidence-file` request field is capped at 4 MB, including the audit log.
 B6b–B6d notes: scanned PDFs (no text layer) are not OCR'd, nor their barcodes read, by the v2 pipeline yet, only photos (render the page with pdf.js
 / pypdfium2, then the same path). The legacy ID reader's name guess on OCR text is poor (it read "On Kiv Ottawa" as
-the name on a licence photo and flags a name mismatch the v2 fields do not show): retire it in B14. A CSP that is
+the name on a licence photo and flags a name mismatch the v2 fields do not show): retired in B14. A CSP that is
 enforced needs `'wasm-unsafe-eval'` in `script-src` for onnxruntime-web.

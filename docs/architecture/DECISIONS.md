@@ -60,7 +60,7 @@ interface, with their own key and their own residency responsibility).
 | Payslip | PDF text, else OCR | pdf.js text with positions | pdfplumber + pikepdf |
 | Bank statement | Original PDF requested | pdf.js | pdfplumber (Docling later) |
 | Employment letter | PDF text or OCR | pdf.js / OCR | pdfplumber / RapidOCR |
-| Credit report, NOA/T4 | PDF text (current extractors; ported later); SIN removed | existing JS | pdfplumber |
+| Credit report, NOA/T4 | PDF text (ported in B14: `extractors/taxcredit.py`); SIN never read | js/pipeline/extract.js | pdfplumber |
 | All PDFs | Metadata, revisions, signatures | pdf.js | pikepdf + pyHanko |
 
 - (a) **OCR:** PP-OCRv5 ONNX models on onnxruntime-web in the browser = same models as RapidOCR in Python (parity).

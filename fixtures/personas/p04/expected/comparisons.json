@@ -25,6 +25,18 @@
   },
   {
     "field": "name",
+    "docA": "passport",
+    "docB": "notice_of_assessment-2025",
+    "level": "exact"
+  },
+  {
+    "field": "name",
+    "docA": "passport",
+    "docB": "credit_report",
+    "level": "exact"
+  },
+  {
+    "field": "name",
     "docA": "drivers_licence",
     "docB": "bank_statement-2026-01",
     "level": "compatible"
@@ -43,6 +55,18 @@
   },
   {
     "field": "name",
+    "docA": "drivers_licence",
+    "docB": "notice_of_assessment-2025",
+    "level": "exact"
+  },
+  {
+    "field": "name",
+    "docA": "drivers_licence",
+    "docB": "credit_report",
+    "level": "exact"
+  },
+  {
+    "field": "name",
     "docA": "bank_statement-2026-01",
     "docB": "bank_statement-2026-02",
     "level": "exact"
@@ -55,14 +79,86 @@
   },
   {
     "field": "name",
+    "docA": "bank_statement-2026-01",
+    "docB": "notice_of_assessment-2025",
+    "level": "compatible"
+  },
+  {
+    "field": "name",
+    "docA": "bank_statement-2026-01",
+    "docB": "credit_report",
+    "level": "compatible"
+  },
+  {
+    "field": "name",
     "docA": "bank_statement-2026-02",
     "docB": "bank_statement-2026-03",
+    "level": "exact"
+  },
+  {
+    "field": "name",
+    "docA": "bank_statement-2026-02",
+    "docB": "notice_of_assessment-2025",
+    "level": "compatible"
+  },
+  {
+    "field": "name",
+    "docA": "bank_statement-2026-02",
+    "docB": "credit_report",
+    "level": "compatible"
+  },
+  {
+    "field": "name",
+    "docA": "bank_statement-2026-03",
+    "docB": "notice_of_assessment-2025",
+    "level": "compatible"
+  },
+  {
+    "field": "name",
+    "docA": "bank_statement-2026-03",
+    "docB": "credit_report",
+    "level": "compatible"
+  },
+  {
+    "field": "name",
+    "docA": "notice_of_assessment-2025",
+    "docB": "credit_report",
     "level": "exact"
   },
   {
     "field": "dateOfBirth",
     "docA": "passport",
     "docB": "drivers_licence",
+    "level": "exact"
+  },
+  {
+    "field": "dateOfBirth",
+    "docA": "passport",
+    "docB": "credit_report",
+    "level": "exact"
+  },
+  {
+    "field": "dateOfBirth",
+    "docA": "drivers_licence",
+    "docB": "credit_report",
+    "level": "exact"
+  },
+  {
+    "field": "address",
+    "docA": "drivers_licence",
+    "docB": "notice_of_assessment-2025",
+    "level": "exact"
+  },
+  {
+    "field": "address",
+    "docA": "drivers_licence",
+    "docB": "credit_report",
+    "level": "exact"
+  },
+  {
+    "field": "address",
+    "docA": "notice_of_assessment-2025",
+    "docB": "credit_report",
     "level": "exact"
   }
 ]

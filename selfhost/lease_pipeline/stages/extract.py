@@ -12,7 +12,8 @@ from __future__ import annotations
 from ..contract import Document, Field
 from ..extractors import EXTRACTORS, aamva
 
-STAGE_VERSION = "0.3.0"  # 0.2.0 (B6b): photos read from their OCR layer; 0.3.0 (B6d): licence barcodes
+STAGE_VERSION = "0.4.0"  # 0.2.0 (B6b): photos read from their OCR layer; 0.3.0 (B6d): licence barcodes;
+# 0.4.0 (B14): T4, Notice of Assessment, credit report
 NEEDS_OCR = f"abstain/needs_ocr@{STAGE_VERSION}"
 
 

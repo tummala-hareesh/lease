@@ -25,7 +25,7 @@ from pathlib import Path
 from ..contract import Document, Evidence, Field
 from ..extractors import aamva
 from ..stages.admit import font_subsets
-from . import catalogue, dl_back, financial, ids, resolve_truth, textlayer
+from . import catalogue, dl_back, financial, ids, resolve_truth, taxcredit, textlayer
 from .pdfkit import Meta
 from .persona import Persona, seed_personas
 
@@ -137,6 +137,14 @@ def render_docs(p: Persona, opts: Options | None = None) -> list[Doc]:
             docs.append(_pdf_doc(financial.render_letter(p, e, "employment_letter", meta), "employment_letter",
                                  e.letter_template))
             break  # one letter per persona (from the main employer)
+    for doc_id, type_, template, render, meta_of, have in (  # B14
+            (f"t4-{p.t4.year}" if p.t4 else "", "t4", "t4-a", taxcredit.render_t4, taxcredit.t4_meta, p.t4),
+            (f"notice_of_assessment-{p.notice_of_assessment.year}" if p.notice_of_assessment else "",
+             "notice_of_assessment", "noa-a", taxcredit.render_noa, taxcredit.noa_meta, p.notice_of_assessment),
+            ("credit_report", "credit_report", "credit-a", taxcredit.render_credit, taxcredit.credit_meta,
+             p.credit_report)):
+        if have:
+            docs.append(_pdf_doc(render(p, doc_id, hook(doc_id, meta_of(p))), type_, template))
     return [opts.post[d.id](d) if d.id in opts.post else d for d in docs]
 
 

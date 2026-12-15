@@ -68,7 +68,7 @@ test('photos abstain until OCR lands (needs OCR, confidence 0)', () => {
   const extract = require('../js/pipeline/extract.js');
   const photo = { id: 'passport-photo-tilt', type: 'passport', typeConfidence: 1, source: 'image', sha256: '0'.repeat(64) };
   const [f] = extract.run(photo, null);
-  assert.deepEqual([f.name, f.value, f.confidence, f.extractor], ['mrz', null, 0, 'abstain/needs_ocr@0.3.0']);
+  assert.deepEqual([f.name, f.value, f.confidence, f.extractor], ['mrz', null, 0, 'abstain/needs_ocr@0.4.0']);
 });
 
 typeSuite('employment_letter', ['pdf_text/employment_letter@0.1.0']);

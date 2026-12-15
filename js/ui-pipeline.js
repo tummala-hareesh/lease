@@ -106,6 +106,39 @@ async function pipelineReadDoc(s,d,bytes,o){
   return 'read';
 }
 
+/* ---------- B14: the document card's values from the v2 reader ----------
+   T4, Notice of Assessment and credit report: every value the screens read (d.f, in js/extract.js's shape) comes from
+   the v2 fields. ID cards: the name and expiry do (the legacy OCR name guess read "On Kiv Ottawa" off a licence photo);
+   the kind and the MRZ line stay. js/extract.js reads these documents only when the current rules cannot run. */
+const PIPE_CARD_FIELDS={
+  t4:{taxYear:'year', employer:'employer', employee:'employee', employmentIncome:'employment', incomeTaxDeducted:'tax'},
+  notice_of_assessment:{taxYear:'year', totalIncome:'totalIncome', netIncome:'netIncome'},
+  credit_report:{bureau:'bureau', score:'score', reportDate:'reportDate', collections:'collections', latePayments:'latePayments',
+    inquiries:'inquiries', publicRecords:'publicRecords'}};
+const PIPE_ID_TYPES=new Set(['passport','drivers_licence','pr_card']);
+const PIPE_CARD_MIN_CONF=0.8; // the floor stage 4 uses: below it a value counts as not read
+function pipelineLegacyFields(s,d){
+  const doc=d&&pipelineDoc(s,d.id); if(!doc||PIPE_LEGACY_TYPE[doc.type]!==d.type) return null;
+  const by={}; for(const x of s.pipeline.fields) if(x.docId===d.id&&x.value!=null&&x.confidence>=PIPE_CARD_MIN_CONF&&!(x.name in by)) by[x.name]=x.value;
+  if(PIPE_ID_TYPES.has(doc.type)){
+    const name=by.name||(by.givenNames&&by.surname?by.givenNames+' '+by.surname:null);
+    const f={}; if(name) f.name=name; if(by.expiryDate) f.expiry=by.expiryDate;
+    return f;
+  }
+  const map=PIPE_CARD_FIELDS[doc.type]; if(!map) return null;
+  const f={}; for(const [k,v] of Object.entries(map)) if(k in by) f[v]=by[k];
+  if(doc.type==='credit_report'&&'bankruptcies' in by) f.bankruptcy=by.bankruptcies>0;
+  return f;
+}
+// After pipelineReadDoc: put the v2 values on the document card. True when it did.
+function pipelineApplyFields(s,d){
+  const f=pipelineLegacyFields(s,d); if(!f) return false;
+  if(d.type==='id'){ d.f=Object.assign({},d.f,f); if(f.name&&d.guess) delete d.guess.name; }
+  else { d.f=f; d.guess={}; d.notes=[]; }
+  d.fieldsFrom='pipeline';
+  return true;
+}
+
 /* ---------- stages 4-8: the application ---------- */
 async function pipelineEvaluate(s){
   const p=s&&s.pipeline; if(!p) return null;

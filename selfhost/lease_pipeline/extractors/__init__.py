@@ -7,7 +7,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
-from . import bank, letter, licence, passport, payslip
+from . import bank, letter, licence, passport, payslip, taxcredit
 
 EXTRACTORS: dict[str, Callable] = {
     "payslip": payslip.extract,
@@ -15,4 +15,7 @@ EXTRACTORS: dict[str, Callable] = {
     "passport": passport.extract,
     "employment_letter": letter.extract,
     "drivers_licence": licence.extract,
+    "t4": taxcredit.extract_t4,  # B14
+    "notice_of_assessment": taxcredit.extract_noa,
+    "credit_report": taxcredit.extract_credit,
 }

@@ -164,5 +164,45 @@
     },
     "typeCues": [],
     "typeOverriddenByUser": false
+  },
+  {
+    "id": "notice_of_assessment-2025",
+    "type": "notice_of_assessment",
+    "typeConfidence": 1.0,
+    "source": "pdf_text",
+    "sha256": "8e041bd278aec618ca44ba9ba1db8e587e0c82f62fb5b93eb5ff367579c7db99",
+    "pages": 1,
+    "pdfMeta": {
+      "issuer": "Canada Revenue Agency (synthetic)",
+      "template": "noa-a",
+      "creator": "Tax account portal (synthetic)",
+      "producer": "Synthetic tax authority PDF service 2.1",
+      "creationDate": "2026-03-24T04:15:00-04:00",
+      "modDate": "2026-03-24T04:15:00-04:00",
+      "revisions": 1,
+      "signed": false
+    },
+    "typeCues": [],
+    "typeOverriddenByUser": false
+  },
+  {
+    "id": "credit_report",
+    "type": "credit_report",
+    "typeConfidence": 1.0,
+    "source": "pdf_text",
+    "sha256": "5cf3ea2b77a4de9430fac9ed4ba19b05cb87a4cd00824299688307d56f8cea29",
+    "pages": 1,
+    "pdfMeta": {
+      "issuer": "TransUnion (synthetic)",
+      "template": "credit-a",
+      "creator": "TransUnion consumer portal (synthetic)",
+      "producer": "TransUnion report service 5.0 (synthetic)",
+      "creationDate": "2026-04-08T19:05:00-04:00",
+      "modDate": "2026-04-08T19:05:00-04:00",
+      "revisions": 1,
+      "signed": false
+    },
+    "typeCues": [],
+    "typeOverriddenByUser": false
   }
 ]
