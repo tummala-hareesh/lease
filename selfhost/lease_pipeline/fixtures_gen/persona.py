@@ -81,6 +81,7 @@ class DriversLicence(Model):
     date_of_birth: date | None = None  # printed DOB when it differs from the identity (tamper variants only)
     surname: str | None = None         # printed name when it differs from the identity (tamper variants only)
     given_names: str | None = None
+    barcode: dict[str, str] = {}       # AAMVA elements on the back that differ from the front (variants only, B6d)
 
 
 class Bonus(Model):

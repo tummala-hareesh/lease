@@ -323,8 +323,8 @@
     "fired": ["D-MRZ-02"],
     "passed": ["D-MRZ-01", "D-PAY-01", "D-BANK-01", "D-PDF-02", "D-PAY-02", "D-BANK-02", "D-PDF-01", "X-ID-02", "X-YTD-01", "X-DATE-03", "X-YTD-04", "X-ID-01", "X-ID-04", "X-PAY-01", "X-PAY-02", "X-INC-01", "X-EMP-01", "X-META-01", "X-META-03", "X-EMP-02"],
     "abstained": ["X-META-02"],
-    "notApplicable": ["D-DL-01"],
-    "line": "23 rules ran, the same for every applicant: 1 fired, 20 passed, 1 abstained, 1 did not apply (no document of that kind)."
+    "notApplicable": ["D-DL-01", "D-DL-02"],
+    "line": "24 rules ran, the same for every applicant: 1 fired, 20 passed, 1 abstained, 2 did not apply (no document of that kind)."
   },
   "assessment": {
     "rulesetVersion": "ON-2026.12",
@@ -387,8 +387,8 @@
   "versions": {
     "contract": "1.1.0",
     "ruleset": "ON-2026.12",
-    "stages": {"admit": "1.1.0", "classify": "1.0.0", "extract": "0.2.0", "normalize": "0.3.0", "resolve": "0.1.0", "per_doc_signals": "0.1.0", "cross_doc_signals": "0.1.0", "assess": "1.0.0", "report": "1.0.0"},
-    "rules": {"D-MRZ-01": "3", "D-MRZ-02": "2", "D-DL-01": "1", "D-PAY-01": "1", "D-BANK-01": "1", "D-PDF-02": "1", "D-PAY-02": "1", "D-BANK-02": "1", "D-PDF-01": "1", "X-ID-02": "1", "X-YTD-01": "1", "X-DATE-03": "1", "X-YTD-04": "1", "X-META-02": "1", "X-ID-01": "1", "X-ID-04": "1", "X-PAY-01": "1", "X-PAY-02": "1", "X-INC-01": "1", "X-EMP-01": "1", "X-META-01": "1", "X-META-03": "1", "X-EMP-02": "1"}
+    "stages": {"admit": "1.1.0", "classify": "1.0.0", "extract": "0.3.0", "normalize": "0.3.0", "resolve": "0.1.0", "per_doc_signals": "0.2.0", "cross_doc_signals": "0.1.0", "assess": "1.0.0", "report": "1.0.0"},
+    "rules": {"D-MRZ-01": "3", "D-MRZ-02": "2", "D-DL-01": "1", "D-PAY-01": "1", "D-BANK-01": "1", "D-PDF-02": "1", "D-PAY-02": "1", "D-BANK-02": "1", "D-PDF-01": "1", "D-DL-02": "1", "X-ID-02": "1", "X-YTD-01": "1", "X-DATE-03": "1", "X-YTD-04": "1", "X-META-02": "1", "X-ID-01": "1", "X-ID-04": "1", "X-PAY-01": "1", "X-PAY-02": "1", "X-INC-01": "1", "X-EMP-01": "1", "X-META-01": "1", "X-META-03": "1", "X-EMP-02": "1"}
   },
   "decision": {
     "label": "Landlord's decision and reason",
@@ -410,18 +410,18 @@
       {"seq": 8, "at": "2026-11-20T12:00:00.000Z", "type": "document_admitted", "ref": "fixture:p06--passport_printed_number_edit", "docType": "employment_letter", "sha256": "eea61400a80499fb86d57c4480908c9374aa71752687bdac4fdc6b33478d6305", "prev": "b45d78ed62fe642767a5f2d8c92c154bbccafd13c560c70ba9f11a992349b4e2", "hash": "dbc494319de7a9162ad27697a9586d3820f35cd5a17e74870d7a13501b9055a7"},
       {"seq": 9, "at": "2026-11-20T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p06--passport_printed_number_edit", "stage": "admit", "version": "1.1.0", "prev": "dbc494319de7a9162ad27697a9586d3820f35cd5a17e74870d7a13501b9055a7", "hash": "2196d2b2a02a21a8f03e9b7ffdc6b1cbd4bc57727ede40a85dc938217d5d2608"},
       {"seq": 10, "at": "2026-11-20T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p06--passport_printed_number_edit", "stage": "classify", "version": "1.0.0", "prev": "2196d2b2a02a21a8f03e9b7ffdc6b1cbd4bc57727ede40a85dc938217d5d2608", "hash": "d7821e0e68d41caa33585d229e4e55f2ace9cae50e6ea2dd16411c1bd4407e7e"},
-      {"seq": 11, "at": "2026-11-20T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p06--passport_printed_number_edit", "stage": "extract", "version": "0.2.0", "prev": "d7821e0e68d41caa33585d229e4e55f2ace9cae50e6ea2dd16411c1bd4407e7e", "hash": "bf577495d1d2ff19fa02929be151de6d6a3e3b5996b4682aac537e6f32d30d4b"},
-      {"seq": 12, "at": "2026-11-20T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p06--passport_printed_number_edit", "stage": "normalize", "version": "0.3.0", "prev": "bf577495d1d2ff19fa02929be151de6d6a3e3b5996b4682aac537e6f32d30d4b", "hash": "b8cdedf572f608ac0bb4e5458ade8ec6149868ea7fb4c850d7fe93e436aed906"},
-      {"seq": 13, "at": "2026-11-20T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p06--passport_printed_number_edit", "stage": "resolve", "version": "0.1.0", "prev": "b8cdedf572f608ac0bb4e5458ade8ec6149868ea7fb4c850d7fe93e436aed906", "hash": "17b5cf96de33f5455c553f7a0d02e81a3d936998014556b47fc0688f46473589"},
-      {"seq": 14, "at": "2026-11-20T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p06--passport_printed_number_edit", "stage": "per_doc_signals", "version": "0.1.0", "prev": "17b5cf96de33f5455c553f7a0d02e81a3d936998014556b47fc0688f46473589", "hash": "53d7a4fb49f52993c1a8e8054df3f3e54512f8ed6b3875f127c6a415d4b6715a"},
-      {"seq": 15, "at": "2026-11-20T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p06--passport_printed_number_edit", "stage": "cross_doc_signals", "version": "0.1.0", "prev": "53d7a4fb49f52993c1a8e8054df3f3e54512f8ed6b3875f127c6a415d4b6715a", "hash": "36da1490f09b85686670968c700edddf98e3b0458662c2bf0204d65b6c7a616b"},
-      {"seq": 16, "at": "2026-11-20T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p06--passport_printed_number_edit", "stage": "assess", "version": "1.0.0", "prev": "36da1490f09b85686670968c700edddf98e3b0458662c2bf0204d65b6c7a616b", "hash": "d946402b9360b8ed8ad94c430dbaada0469ce7205a38a7e1f18a4de0b098e6ac"},
-      {"seq": 17, "at": "2026-11-20T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p06--passport_printed_number_edit", "stage": "report", "version": "1.0.0", "prev": "d946402b9360b8ed8ad94c430dbaada0469ce7205a38a7e1f18a4de0b098e6ac", "hash": "6d38e3291bf5b9f455c2a952ef22555b1f612ea7c43387508c1689174672669a"},
-      {"seq": 18, "at": "2026-11-20T12:00:00.000Z", "type": "signals_run", "ref": "fixture:p06--passport_printed_number_edit", "ruleset": "ON-2026.12", "fired": ["D-MRZ-02"], "passed": ["D-MRZ-01", "D-PAY-01", "D-BANK-01", "D-PDF-02", "D-PAY-02", "D-BANK-02", "D-PDF-01", "X-ID-02", "X-YTD-01", "X-DATE-03", "X-YTD-04", "X-ID-01", "X-ID-04", "X-PAY-01", "X-PAY-02", "X-INC-01", "X-EMP-01", "X-META-01", "X-META-03", "X-EMP-02"], "abstained": ["X-META-02"], "prev": "6d38e3291bf5b9f455c2a952ef22555b1f612ea7c43387508c1689174672669a", "hash": "bd5e35d73b1932e66dc83960c01505c9c0d3d7174c6afab22aa44019ec4a53c1"}
+      {"seq": 11, "at": "2026-11-20T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p06--passport_printed_number_edit", "stage": "extract", "version": "0.3.0", "prev": "d7821e0e68d41caa33585d229e4e55f2ace9cae50e6ea2dd16411c1bd4407e7e", "hash": "b1ac5660d06398c32628b01abe25255cc9a735434ba9fa9a5b2660010613f738"},
+      {"seq": 12, "at": "2026-11-20T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p06--passport_printed_number_edit", "stage": "normalize", "version": "0.3.0", "prev": "b1ac5660d06398c32628b01abe25255cc9a735434ba9fa9a5b2660010613f738", "hash": "637609428219501c27028ef19b9e6d1e4c9f718a1a13bdeebbbab2bed23cd1c9"},
+      {"seq": 13, "at": "2026-11-20T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p06--passport_printed_number_edit", "stage": "resolve", "version": "0.1.0", "prev": "637609428219501c27028ef19b9e6d1e4c9f718a1a13bdeebbbab2bed23cd1c9", "hash": "51f104cd16939177b2f1963d3f31b87d29da83a311eed20bccf32ac97d611d59"},
+      {"seq": 14, "at": "2026-11-20T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p06--passport_printed_number_edit", "stage": "per_doc_signals", "version": "0.2.0", "prev": "51f104cd16939177b2f1963d3f31b87d29da83a311eed20bccf32ac97d611d59", "hash": "e84566f45d1aec1fe6a83d4140cf6c9724d54e171250eef1c969cec9a0665fc1"},
+      {"seq": 15, "at": "2026-11-20T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p06--passport_printed_number_edit", "stage": "cross_doc_signals", "version": "0.1.0", "prev": "e84566f45d1aec1fe6a83d4140cf6c9724d54e171250eef1c969cec9a0665fc1", "hash": "8932a47fc97f528a269bcb13ccc481898bd7cd0619234e9ce9742cdc2b227d0f"},
+      {"seq": 16, "at": "2026-11-20T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p06--passport_printed_number_edit", "stage": "assess", "version": "1.0.0", "prev": "8932a47fc97f528a269bcb13ccc481898bd7cd0619234e9ce9742cdc2b227d0f", "hash": "fff40f66f061c392710cf25afad3effa86dd1bcff3509ac8a06dc8c38549069c"},
+      {"seq": 17, "at": "2026-11-20T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p06--passport_printed_number_edit", "stage": "report", "version": "1.0.0", "prev": "fff40f66f061c392710cf25afad3effa86dd1bcff3509ac8a06dc8c38549069c", "hash": "37e8c73d404374a19548138f1d7967375328ec4dd441517b02b559ed31677d31"},
+      {"seq": 18, "at": "2026-11-20T12:00:00.000Z", "type": "signals_run", "ref": "fixture:p06--passport_printed_number_edit", "ruleset": "ON-2026.12", "fired": ["D-MRZ-02"], "passed": ["D-MRZ-01", "D-PAY-01", "D-BANK-01", "D-PDF-02", "D-PAY-02", "D-BANK-02", "D-PDF-01", "X-ID-02", "X-YTD-01", "X-DATE-03", "X-YTD-04", "X-ID-01", "X-ID-04", "X-PAY-01", "X-PAY-02", "X-INC-01", "X-EMP-01", "X-META-01", "X-META-03", "X-EMP-02"], "abstained": ["X-META-02"], "prev": "37e8c73d404374a19548138f1d7967375328ec4dd441517b02b559ed31677d31", "hash": "b69d045d8eae66ee9aafd52e9a087e663d7db268030366fa2038740bc0d8b6d3"}
     ]
   },
   "footer": {
-    "auditHead": "bd5e35d73b1932e66dc83960c01505c9c0d3d7174c6afab22aa44019ec4a53c1",
+    "auditHead": "b69d045d8eae66ee9aafd52e9a087e663d7db268030366fa2038740bc0d8b6d3",
     "auditEvents": 18,
     "note": "Audit log head (SHA-256). The log is tamper-evident, not tamper-proof."
   }

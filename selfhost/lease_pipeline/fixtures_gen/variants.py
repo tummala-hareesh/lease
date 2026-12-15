@@ -62,9 +62,9 @@ OPERATORS: dict[str, Operator] = {o.name: o for o in [
     Operator("passport_printed_number_edit", "p06", "tamper", ("D-MRZ-02",),
              "Passport number on the printed data page changed in its last digit; the machine-readable zone (and "
              "all its check digits) still carries the original number."),
-    Operator("dl_number_day_edit", "p04", "tamper", ("D-DL-01",),
+    Operator("dl_number_day_edit", "p04", "tamper", ("D-DL-01", "D-DL-02"),
              "Driver's licence number changed in its last two digits (the day of birth), while the printed date "
-             "of birth is unchanged."),
+             "of birth is unchanged; the barcode on the back still carries the real number."),
     Operator("payslip_cpp_shift", "p06", "tamper", ("D-PAY-02",),
              "Latest payslip shows 30% less CPP and the same amount more income tax (current and year to date): "
              "every total still adds up, but CPP no longer follows the 2026 rate."),
@@ -112,6 +112,9 @@ OPERATORS: dict[str, Operator] = {o.name: o for o in [
              "regular pay matches it."),
     Operator("odsp_income", "p03", "tricky", (),
              "ODSP recipient with part-time earnings (allowed under ODSP): ODSP deposits plus payroll deposits."),
+    Operator("dl_reissued_back", "p03", "tricky", (),
+             "Back of the licence photographed from the previous card: its barcode has the earlier issue and expiry "
+             "dates and the old address; number, name and date of birth are the same as on the front."),
     Operator("nickname_transliteration", "p03", "tricky", (),
              "Bank statements use another transliteration of the name (Wei-Lin Zhang vs passport ZHANG, WEILIN)."),
     Operator("two_employers_cpp", "p05", "tricky", (),
@@ -275,6 +278,14 @@ def apply(name: str) -> tuple[Persona, Options, dict]:
         bad = bad[:43] + mrzmod.check_digit(bad[0:10] + bad[13:20] + bad[21:43])
         p.passport = p.passport.model_copy(update={"mrz": (l1, bad)})
         extra["mrzBreak"] = "documentNumber"
+    elif name == "dl_reissued_back":
+        lic = p.drivers_licence
+        years = lambda d, n: d.replace(year=d.year - n)  # noqa: E731
+        p.drivers_licence = lic.model_copy(update={"barcode": {
+            "DBD": years(lic.issue_date, 5).strftime("%Y%m%d"), "DBA": years(lic.expiry_date, 5).strftime("%Y%m%d"),
+            "DAG": "41 CEDARVALE CRESCENT", "DAI": "SCARBOROUGH", "DAK": "M1K2X6".ljust(11)}})
+        extra["previousCard"] = {"issueDate": years(lic.issue_date, 5).isoformat(),
+                                 "expiryDate": years(lic.expiry_date, 5).isoformat()}
     elif name == "second_id_dob_change":
         dob = p.identity.date_of_birth + timedelta(days=1)
         number = dlmod.ontario_dl_number(p.identity.family_name, dob, _rng(p, "dl"))
@@ -352,7 +363,8 @@ def apply(name: str) -> tuple[Persona, Options, dict]:
     elif name == "dl_number_day_edit":
         n = p.drivers_licence.number
         day = int(n[-2:]) % 28 + 1
-        p.drivers_licence = p.drivers_licence.model_copy(update={"number": f"{n[:-2]}{day:02d}"})
+        p.drivers_licence = p.drivers_licence.model_copy(update={"number": f"{n[:-2]}{day:02d}",
+                                                                 "barcode": {"DAQ": n.replace("-", "")}})
         extra.update({"from": n, "to": f"{n[:-2]}{day:02d}"})
     elif name == "payslip_cpp_shift":
         s = _last_rendered(p)

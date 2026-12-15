@@ -20,3 +20,10 @@ def test_no_photo_field_gets_another_fields_value():
 def test_report_is_a_markdown_table():
     md = bench_ocr.photo_report()
     assert md.startswith("## Photos (B6b)") and "| drivers_licence | blur | printed |" in md
+
+
+def test_licence_backs_row():
+    """B6d: every licence back photo (straight and tilted) decoded, its barcode* fields = what the generator wrote."""
+    r = bench_ocr.barcode_accuracy()
+    assert r["photos"] >= 10 and r["decoded"] == r["photos"] and r["exact"] == r["fields"] > 0
+    assert "Licence backs (B6d)" in bench_ocr.photo_report()

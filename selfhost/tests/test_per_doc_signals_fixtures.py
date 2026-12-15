@@ -19,6 +19,7 @@ TAMPER_FOR = {
     "D-MRZ-01": {"p02--mrz_digit_break"},
     "D-MRZ-02": {"p06--passport_printed_number_edit"},
     "D-DL-01": {"p04--dl_number_day_edit"},
+    "D-DL-02": {"p04--dl_number_day_edit"},
     "D-PAY-01": {"p01--payslip_net_change"},
     "D-BANK-01": {"p04--bank_row_amount_edit"},
     "D-PDF-02": {"p02--pdf_created_before_content"},

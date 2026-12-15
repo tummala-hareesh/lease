@@ -288,6 +288,94 @@
     "originalValue": null
   },
   {
+    "docId": "drivers_licence-back",
+    "name": "barcodeLicenceNumber",
+    "value": "O8381-92918-55804",
+    "page": 1,
+    "bbox": null,
+    "extractor": "aamva/drivers_licence@0.1.0",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "drivers_licence-back",
+    "name": "barcodeSurname",
+    "value": "OKAFOR-MENSAH",
+    "page": 1,
+    "bbox": null,
+    "extractor": "aamva/drivers_licence@0.1.0",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "drivers_licence-back",
+    "name": "barcodeGivenNames",
+    "value": "KWAME ADJEI",
+    "page": 1,
+    "bbox": null,
+    "extractor": "aamva/drivers_licence@0.1.0",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "drivers_licence-back",
+    "name": "barcodeDateOfBirth",
+    "value": "1985-11-04",
+    "page": 1,
+    "bbox": null,
+    "extractor": "aamva/drivers_licence@0.1.0",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "drivers_licence-back",
+    "name": "barcodeIssueDate",
+    "value": "2023-11-04",
+    "page": 1,
+    "bbox": null,
+    "extractor": "aamva/drivers_licence@0.1.0",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "drivers_licence-back",
+    "name": "barcodeExpiryDate",
+    "value": "2028-11-04",
+    "page": 1,
+    "bbox": null,
+    "extractor": "aamva/drivers_licence@0.1.0",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "drivers_licence-back",
+    "name": "barcodeSex",
+    "value": "M",
+    "page": 1,
+    "bbox": null,
+    "extractor": "aamva/drivers_licence@0.1.0",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "drivers_licence-back",
+    "name": "barcodeIssuer",
+    "value": "636012",
+    "page": 1,
+    "bbox": null,
+    "extractor": "aamva/drivers_licence@0.1.0",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
     "docId": "payslip-1-2026-03-20",
     "name": "employer",
     "value": "Brambleton Logistics Ltd.",

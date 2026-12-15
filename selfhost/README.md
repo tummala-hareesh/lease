@@ -84,6 +84,10 @@ lease_pipeline.ocr --fetch` (models go to `~/.cache/lease/ocr`, or `$LEASE_OCR_M
 OCR output differs slightly between machines, so `make selfhost-smoke` compares photo values within a tolerance
 (`scripts/smoke_evidence.py`), and everything else exactly.
 
+The back of a driver's licence is read from its PDF417 barcode (B6d): zxing-cpp 3.2.2 (`lease_pipeline/barcode.py`, the
+`barcode` extra, in the Docker image), with a rotation sweep for tilted photos. `LEASE_BARCODE=off` turns it off; without
+it, a licence back gives only its OCR'd text and D-DL-02 abstains.
+
 ## Layout
 
 ```

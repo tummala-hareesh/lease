@@ -158,10 +158,10 @@ def layer_from_lines(doc_id: str, sha256: str, width: float, height: float, line
                        "text": "\n".join(t for t, _ in kept), "words": words}]}
 
 
-def ocr_path(doc_path: str) -> str:
-    """docs/<doc>.<ext> -> ocr/<doc>.json (sibling of textlayer/)."""
+def ocr_path(doc_path: str, folder: str = "ocr") -> str:
+    """docs/<doc>.<ext> -> ocr/<doc>.json (sibling of textlayer/); folder="barcode" for decoded barcodes (B6d)."""
     head, _, name = doc_path.rpartition("docs/")
-    return f"{head}ocr/{name.rsplit('.', 1)[0]}.json"
+    return f"{head}{folder}/{name.rsplit('.', 1)[0]}.json"
 
 
 # ---------------------------------------------------------------- engine

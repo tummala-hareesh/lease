@@ -32,19 +32,31 @@
         "docId": "drivers_licence",
         "page": null,
         "bbox": null,
-        "text": "Driver's licence number changed in its last two digits (the day of birth), while the printed date of birth is unchanged."
+        "text": "Driver's licence number changed in its last two digits (the day of birth), while the printed date of birth is unchanged; the barcode on the back still carries the real number."
       },
       {
         "docId": "drivers_licence-photo-tilt",
         "page": null,
         "bbox": null,
-        "text": "Driver's licence number changed in its last two digits (the day of birth), while the printed date of birth is unchanged."
+        "text": "Driver's licence number changed in its last two digits (the day of birth), while the printed date of birth is unchanged; the barcode on the back still carries the real number."
       },
       {
         "docId": "drivers_licence-photo-blur",
         "page": null,
         "bbox": null,
-        "text": "Driver's licence number changed in its last two digits (the day of birth), while the printed date of birth is unchanged."
+        "text": "Driver's licence number changed in its last two digits (the day of birth), while the printed date of birth is unchanged; the barcode on the back still carries the real number."
+      },
+      {
+        "docId": "drivers_licence-back",
+        "page": null,
+        "bbox": null,
+        "text": "Driver's licence number changed in its last two digits (the day of birth), while the printed date of birth is unchanged; the barcode on the back still carries the real number."
+      },
+      {
+        "docId": "drivers_licence-back-photo-tilt",
+        "page": null,
+        "bbox": null,
+        "text": "Driver's licence number changed in its last two digits (the day of birth), while the printed date of birth is unchanged; the barcode on the back still carries the real number."
       }
     ],
     "question": "Can you show us the original driver's licence?",
@@ -54,13 +66,44 @@
   {
     "ruleId": "D-DL-02",
     "ruleVersion": "1",
-    "status": "abstained",
-    "points": 0,
+    "status": "fired",
+    "points": 5,
     "title": "Ontario licence barcode matches the front",
-    "evidence": [],
+    "evidence": [
+      {
+        "docId": "drivers_licence",
+        "page": null,
+        "bbox": null,
+        "text": "Driver's licence number changed in its last two digits (the day of birth), while the printed date of birth is unchanged; the barcode on the back still carries the real number."
+      },
+      {
+        "docId": "drivers_licence-photo-tilt",
+        "page": null,
+        "bbox": null,
+        "text": "Driver's licence number changed in its last two digits (the day of birth), while the printed date of birth is unchanged; the barcode on the back still carries the real number."
+      },
+      {
+        "docId": "drivers_licence-photo-blur",
+        "page": null,
+        "bbox": null,
+        "text": "Driver's licence number changed in its last two digits (the day of birth), while the printed date of birth is unchanged; the barcode on the back still carries the real number."
+      },
+      {
+        "docId": "drivers_licence-back",
+        "page": null,
+        "bbox": null,
+        "text": "Driver's licence number changed in its last two digits (the day of birth), while the printed date of birth is unchanged; the barcode on the back still carries the real number."
+      },
+      {
+        "docId": "drivers_licence-back-photo-tilt",
+        "page": null,
+        "bbox": null,
+        "text": "Driver's licence number changed in its last two digits (the day of birth), while the printed date of birth is unchanged; the barcode on the back still carries the real number."
+      }
+    ],
     "question": "Can you show us the back of the driver's licence?",
     "sourceLink": null,
-    "assessability": "unassessable"
+    "assessability": "assessable"
   },
   {
     "ruleId": "D-BANK-01",

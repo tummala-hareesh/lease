@@ -188,6 +188,14 @@
       }
     },
     {
+      "base": "variants/p03--dl_reissued_back",
+      "golden": "p03--dl_reissued_back.json",
+      "now": "2026-04-15T12:00:00.000Z",
+      "header": {
+        "ref": "fixture:p03--dl_reissued_back"
+      }
+    },
+    {
       "base": "variants/p03--institution_number_mismatch",
       "golden": "p03--institution_number_mismatch.json",
       "now": "2026-04-15T12:00:00.000Z",

@@ -47,19 +47,26 @@ def test_runs_every_stage_and_returns_the_evidence_file(p01, p01_files):
 
 
 def test_photos_are_typed_by_the_user_and_read_by_ocr(p01):
-    """B6b: a photo is read from its OCR layer; every field names the OCR engine first."""
+    """B6b: a photo is read from its OCR layer; every field names the OCR engine first. B6d: a licence back is read
+    from its barcode."""
     photos = [d for d in p01["documents"] if d["source"] == "image"]
-    assert len(photos) == 4 and all(d["typeOverriddenByUser"] for d in photos)
-    for d in photos:
+    assert len(photos) == 6 and all(d["typeOverriddenByUser"] for d in photos)
+    backs = [d for d in photos if d["id"].startswith("drivers_licence-back")]
+    for d in backs:
+        mine = [f for f in p01["fields"] if f["docId"] == d["id"]]
+        assert mine and all(f["extractor"].startswith("barcode/zxing-cpp@") for f in mine)
+        assert any(f["name"] == "barcodeLicenceNumber" and f["value"] for f in mine)
+    for d in [d for d in photos if d not in backs]:
         mine = [f for f in p01["fields"] if f["docId"] == d["id"]]
         assert mine and all(f["extractor"].startswith("ocr/rapidocr@") for f in mine)
         assert any(f["name"] in ("dateOfBirth", "documentNumber", "licenceNumber") and f["value"] for f in mine)
 
 
 def test_a_photo_with_no_ocr_here_abstains(p01_files, monkeypatch):
-    from lease_pipeline import ocr
+    from lease_pipeline import barcode, ocr
     monkeypatch.setattr(ocr, "_engine", None)
-    files = [{k: v for k, v in f.items() if k != "textlayer"} for f in p01_files]
+    monkeypatch.setattr(barcode, "_engine", None)
+    files = [{k: v for k, v in f.items() if k not in ("textlayer", "barcode")} for f in p01_files]
     ev = pipeline.run(files, consent=ALL, now=NOW)
     photos = {d["id"] for d in ev["documents"] if d["source"] == "image"}
     mine = [f for f in ev["fields"] if f["docId"] in photos]
@@ -171,7 +178,7 @@ def test_stage_6_plugs_in_through_its_run_signature(monkeypatch, p01_files):
     monkeypatch.setattr(cross_doc_signals, "run", fake)
     ev = pipeline.run(p01_files, consent=ALL, now=NOW, observe=())  # observe mode off: the fired signal counts
     assert seen["observe"] == frozenset()
-    assert seen["n"][0] == 12 and seen["n"][2] > 0
+    assert seen["n"][0] == 14 and seen["n"][2] > 0
     assert [s["ruleId"] for s in ev["signals"]] == ["X-DATE-03"]
     assert ev["assessment"]["band"] == "medium" and ev["bandBasis"]["families"] == {"DATE": {"points": 5,
                                                                                             "counted": 5}}
@@ -189,5 +196,5 @@ def test_goldens_are_current():
 def test_every_fixture_folder_has_a_golden():
     idx = json.loads(goldens.INDEX.read_text(encoding="utf-8"))
     bases = [f"{b.parent.name}/{b.name}" for b in goldens.bases()]
-    assert [r["base"] for r in idx["runs"]] == bases and len(bases) == 35  # 6 personas + 29 variants (B8b: +7)
+    assert [r["base"] for r in idx["runs"]] == bases and len(bases) == 36  # 6 personas + 30 variants (B6d: +1)
     assert idx["policy"] == goldens.POLICY and idx["consent"] == list(ALL)

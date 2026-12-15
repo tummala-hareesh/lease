@@ -32,7 +32,9 @@
   "changed": [
     "drivers_licence",
     "drivers_licence-photo-tilt",
-    "drivers_licence-photo-blur"
+    "drivers_licence-photo-blur",
+    "drivers_licence-back",
+    "drivers_licence-back-photo-tilt"
   ],
   "printedDateOfBirth": "1994-09-03"
 }

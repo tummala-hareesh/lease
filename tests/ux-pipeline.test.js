@@ -93,6 +93,19 @@ test('a photo gets the landlord type (passport from the ID kind) and its repaire
   assert.ok(mrz.length && mrz.every((x) => x.status === 'passed' && x.points === 0));
 });
 
+test('B6d: a licence photo is also read by the browser barcode reader (LEASE_PIPELINE.barcode)', async () => {
+  const a = app(); const s = screening(a);
+  const back = filesOf(path.join(FIX, 'personas', 'p01')).find((f) => f.id === 'drivers_licence-back');
+  const seen = [];
+  a.LEASE_PIPELINE.ocr = { read: async () => back.textlayer };
+  a.LEASE_PIPELINE.barcode = { read: async (bytes, id) => { seen.push(id); return back.barcode; } };
+  const d = legacyDoc(s, back, 'id');
+  assert.equal(await a.pipelineReadDoc(s, d, back.bytes, { kind: "Driver's licence" }), 'read');
+  assert.deepEqual(seen, ['drivers_licence-back']);
+  const fields = s.pipeline.fields.filter((f) => f.docId === d.id);
+  assert.ok(fields.find((f) => f.name === 'barcodeLicenceNumber' && f.value === 'B7571-17839-10523'));
+});
+
 test('B6b: a photo with no OCR layer yet is read by the browser OCR engine (LEASE_PIPELINE.ocr), progress shown', async () => {
   const a = app(); const s = screening(a);
   const photo = filesOf(path.join(FIX, 'personas', 'p01')).find((f) => f.id === 'drivers_licence-photo-blur');

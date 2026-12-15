@@ -15,6 +15,7 @@ from pathlib import Path
 
 from .bench_extract import FIXTURES, REPO, bases, node
 from .contract import Comparison, Document, Field, Signal
+from .ocr import ocr_path
 from .stages import cross_doc_signals, extract, normalize, per_doc_signals, resolve
 from .textlayer import textlayer_path
 
@@ -34,10 +35,12 @@ def inputs(base: Path) -> tuple[list[Document], list[Field]]:
     paths = {m["id"]: m["path"] for m in _load(base / "manifest.json")["documents"]}
     fields: list[Field] = []
     for d in docs:
-        layer = None
+        layer = code = None
         if paths[d.id].endswith(".pdf"):
             layer = _load((base / textlayer_path(paths[d.id])).resolve())
-        fields += normalize.run(extract.run(d, textlayer=layer), [d])
+        elif (cp := (base / ocr_path(paths[d.id], "barcode")).resolve()).exists():
+            code = _load(cp)  # B6d: a licence back's decoded PDF417 (photos are otherwise not read here)
+        fields += normalize.run(extract.run(d, textlayer=layer, barcode=code), [d])
     return docs, fields
 
 

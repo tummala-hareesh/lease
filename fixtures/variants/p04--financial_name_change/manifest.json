@@ -53,6 +53,23 @@
       "degradation": "blur"
     },
     {
+      "id": "drivers_licence-back",
+      "type": "drivers_licence",
+      "template": "dl-a",
+      "role": "back",
+      "path": "../../personas/p04/docs/drivers_licence-back.jpg",
+      "of": "drivers_licence"
+    },
+    {
+      "id": "drivers_licence-back-photo-tilt",
+      "type": "drivers_licence",
+      "template": "dl-a",
+      "role": "photo_variant",
+      "path": "../../personas/p04/docs/drivers_licence-back-photo-tilt.jpg",
+      "of": "drivers_licence-back",
+      "degradation": "tilt"
+    },
+    {
       "id": "bank_statement-2026-01",
       "type": "bank_statement",
       "template": "bank-a",

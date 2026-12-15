@@ -1,7 +1,7 @@
 """ADR-004 signals catalogue v1, as the fixture generator needs it: ids, nominal points, titles, questions.
 
 Expected signals for a persona list one result per applicable rule: `passed` on clean personas, `abstained` where
-the rule cannot assess (e.g. X-PAY-02 when a payroll provider pays, D-DL-02 without a barcode image). Variants flip
+the rule cannot assess (e.g. X-PAY-02 when a payroll provider pays, D-DL-02 without the licence back). Variants flip
 their expected rules to `fired` with the rule's nominal points. (New rules start in observe mode with 0 points at
 runtime, ADR-004; fixtures record the nominal points the rule will carry once it leaves observe mode.)
 """
@@ -74,7 +74,7 @@ RULE_IDS: tuple[str, ...] = tuple(r.id for r in CATALOGUE)
 
 
 def applicable(doc_types: list[str], *, issuers: int, statements: int, payslip_employers: list[int],
-               id_count: int) -> dict[str, str]:
+               id_count: int, dl_back: bool = False) -> dict[str, str]:
     """Rule id -> "passed" | "abstained" for a clean document set."""
     has = set(doc_types)
     out: dict[str, str] = {}
@@ -82,7 +82,7 @@ def applicable(doc_types: list[str], *, issuers: int, statements: int, payslip_e
         out["D-MRZ-01"] = out["D-MRZ-02"] = "passed"
     if "drivers_licence" in has:
         out["D-DL-01"] = "passed"
-        out["D-DL-02"] = "abstained"  # front only: no barcode image in the fixtures yet
+        out["D-DL-02"] = "passed" if dl_back else "abstained"  # B6d: the back's barcode vs the front
     if "payslip" in has:
         out["D-PAY-01"] = out["D-PAY-02"] = "passed"
     if "bank_statement" in has:

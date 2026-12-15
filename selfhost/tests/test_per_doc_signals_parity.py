@@ -36,6 +36,17 @@ def _synthetic() -> dict:
                                                   transit="10482")),
         "bank-format": ([d("bank_statement")], u.fs(institution="Testland Savings Bank", institutionNumber="951",
                                                     transit="1048")),
+        "dl-back": ([d("drivers_licence"), d("drivers_licence", "b", source="image")],
+                    u.fs(**u.DL, givenNames="Émilie Josée")
+                    + u.fs("b", barcodeLicenceNumber="B7571-17839-10524", barcodeSurname="BELANGER",
+                           barcodeGivenNames="EMILIE", barcodeDateOfBirth="1991-06-24")),
+        "dl-back-ocr": ([d("drivers_licence", source="image"), d("drivers_licence", "b", source="image")],
+                        [f.model_copy(update={"extractor": "ocr/x+pdf_text@test"})
+                         for f in u.fs(**dict(u.DL, licenceNumber="B757I-17839-10523", surname="Belamger"))]
+                        + u.fs("b", barcodeLicenceNumber="B7571-17839-10523", barcodeSurname="BELANGER",
+                               barcodeDateOfBirth="1991-06-23")),
+        "dl-back-alone": ([d("drivers_licence", "b", source="image"), d("drivers_licence", "c")],
+                          u.fs("b", barcodeLicenceNumber="B7571-17839-10523")),
         "pdf": ([d("employment_letter", meta=dict(u.META, revisions=2)),
                  d("bank_statement", "d2", meta=dict(u.META, modDate="2026-03-15T06:00:01-04:00")),
                  d("bank_statement", "d3", meta=dict(u.META, creationDate="2026-03-20T03:00:00-04:00"))],

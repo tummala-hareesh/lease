@@ -14,7 +14,7 @@
   else (root.LEASE_PIPELINE = root.LEASE_PIPELINE || {}).extract = mod;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function (L, X) {
   'use strict';
-  const STAGE_VERSION = '0.2.0'; // 0.2.0 (B6b): photos are read from their OCR layer
+  const STAGE_VERSION = '0.3.0'; // 0.2.0 (B6b): photos read from their OCR layer; 0.3.0 (B6d): licence barcodes
   const NEEDS_OCR = 'abstain/needs_ocr@' + STAGE_VERSION;
   const { buildLines, segHit, DATE, MONEY_RX } = L;
 
@@ -614,6 +614,61 @@
     return out.fields;
   }
 
+  /* ---------------- B6d: AAMVA DL/ID barcode payload (= selfhost/lease_pipeline/extractors/aamva.py) ----------------
+   * The PDF417 on the back of a licence, decoded (js/pipeline/barcode.js). parse(text) -> {iin, elements} | null;
+   * fields(docId, text) -> barcode* Fields (licence number, names, dates as ISO, sex, issuer). */
+  const AAMVA = (() => {
+    const EXTRACTOR = 'aamva/drivers_licence@0.1.0';
+    const SEX = { 1: 'M', 2: 'F', 9: 'X', M: 'M', F: 'F', X: 'X' };
+    const EMPTY = new Set(['', 'NONE', 'UNAVL', 'UNK']);
+    const digits = (x) => /^[0-9]+$/.test(x);
+    function parse(text) {
+      const i = text.indexOf('ANSI ');
+      if (!text.startsWith('@') || i < 0 || text.length < i + 27) return null;
+      const iin = text.slice(i + 5, i + 11), typ = text.slice(i + 17, i + 19);
+      const off = text.slice(i + 19, i + 23), ln = text.slice(i + 23, i + 27);
+      if (!digits(iin) || !digits(off) || !digits(ln)) return null;
+      let start = Number(off);
+      if (!text.startsWith(typ, start)) {
+        start = text.indexOf(typ, i + 27);
+        if (start < 0) return null;
+      }
+      const sub = text.slice(start + 2, start + Number(ln));
+      const el = {};
+      for (const line of sub.split(/[\n\r]/)) {
+        if (/^D[A-Z]{2}/.test(line) && !(line.slice(0, 3) in el)) el[line.slice(0, 3)] = line.slice(3).trim();
+      }
+      return el.DAQ ? { iin, elements: el } : null;
+    }
+    function iso(y, m, d) {
+      if (m < 1 || m > 12) return null;
+      const days = [31, (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0 ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+      return d >= 1 && d <= days[m - 1] ? `${String(y).padStart(4, '0')}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}` : null;
+    }
+    function date(s) { // CCYYMMDD (Canada) or MMDDCCYY (United States)
+      if (!/^[0-9]{8}$/.test(s || '')) return null;
+      const y = Number(s.slice(0, 4));
+      if (y >= 1900 && y <= 2100) return iso(y, Number(s.slice(4, 6)), Number(s.slice(6)));
+      return iso(Number(s.slice(4)), Number(s.slice(0, 2)), Number(s.slice(2, 4)));
+    }
+    const licenceNumber = (s) => (/^[A-Z][0-9]{14}$/.test(s) ? `${s.slice(0, 5)}-${s.slice(5, 10)}-${s.slice(10)}` : s);
+    function fields(docId, text) {
+      const a = parse(text);
+      if (!a) return [];
+      const el = a.elements;
+      const given = [el.DAC || el.DCT || '', el.DAD || ''].filter((v) => !EMPTY.has(v)).join(' ');
+      const values = [
+        ['barcodeLicenceNumber', licenceNumber(el.DAQ)], ['barcodeSurname', el.DCS],
+        ['barcodeGivenNames', given || null], ['barcodeDateOfBirth', date(el.DBB || '')],
+        ['barcodeIssueDate', date(el.DBD || '')], ['barcodeExpiryDate', date(el.DBA || '')],
+        ['barcodeSex', SEX[el.DBC || ''] || null], ['barcodeIssuer', a.iin],
+      ];
+      return values.filter(([, v]) => v != null && v !== '').map(([name, value]) => ({ docId, name, value, page: 1,
+        bbox: null, extractor: EXTRACTOR, confidence: 1.0, editedByUser: false, originalValue: null }));
+    }
+    return { EXTRACTOR, parse, date, licenceNumber, fields };
+  })();
+
   const EXTRACTORS = { payslip, bank_statement: bankStatement, passport, employment_letter: employmentLetter,
     drivers_licence: driversLicence };
 
@@ -623,17 +678,20 @@
   }
   const hasWords = (layer) => !!layer && (layer.pages || []).some((p) => p.words && p.words.length);
 
-  // doc: contract Document; layer: text-layer JSON (from pdfjs-textlayer.js in the browser).
-  function run(doc, layer) {
+  // doc: contract Document; layer: text-layer JSON (from pdfjs-textlayer.js in the browser); code: a licence photo's
+  // decoded PDF417 ({engine, text}, js/pipeline/barcode.js; B6d).
+  const prefixed = (engine, fields) => fields.map((f) => ({ ...f, extractor: engine + '+' + f.extractor }));
+  function run(doc, layer, code) {
     const fn = EXTRACTORS[doc.type];
     if (!fn) return [];
-    if (!hasWords(layer)) return abstain(doc, doc.type === 'passport' ? 'mrz' : 'text');
     if (doc.source === 'image') { // B6b: read from the OCR layer; every Field names the engine first
-      const engine = layer.extractor;
-      return fn(doc.id, layer).map((f) => ({ ...f, extractor: engine + '+' + f.extractor }));
+      const coded = code && doc.type === 'drivers_licence' ? prefixed(code.engine, AAMVA.fields(doc.id, code.text)) : [];
+      if (!hasWords(layer)) return coded.length ? coded : abstain(doc, doc.type === 'passport' ? 'mrz' : 'text');
+      return prefixed(layer.extractor, fn(doc.id, layer)).concat(coded);
     }
+    if (!hasWords(layer)) return abstain(doc, doc.type === 'passport' ? 'mrz' : 'text');
     return fn(doc.id, layer);
   }
 
-  return { STAGE_VERSION, NEEDS_OCR, run, EXTRACTORS, OCR, MRZ_REPAIR, makeOut, columns, nearestColumn, maskAccount };
+  return { STAGE_VERSION, NEEDS_OCR, run, EXTRACTORS, OCR, MRZ_REPAIR, AAMVA, makeOut, columns, nearestColumn, maskAccount };
 });

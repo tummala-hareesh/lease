@@ -321,8 +321,8 @@
     "fired": ["D-PAY-02"],
     "passed": ["D-MRZ-01", "D-MRZ-02", "D-PAY-01", "D-BANK-01", "D-PDF-02", "D-BANK-02", "D-PDF-01", "X-ID-02", "X-YTD-01", "X-DATE-03", "X-YTD-04", "X-ID-01", "X-ID-04", "X-PAY-01", "X-PAY-02", "X-INC-01", "X-EMP-01", "X-META-01", "X-META-03", "X-EMP-02"],
     "abstained": ["X-META-02"],
-    "notApplicable": ["D-DL-01"],
-    "line": "23 rules ran, the same for every applicant: 1 fired, 20 passed, 1 abstained, 1 did not apply (no document of that kind)."
+    "notApplicable": ["D-DL-01", "D-DL-02"],
+    "line": "24 rules ran, the same for every applicant: 1 fired, 20 passed, 1 abstained, 2 did not apply (no document of that kind)."
   },
   "assessment": {
     "rulesetVersion": "ON-2026.12",
@@ -385,8 +385,8 @@
   "versions": {
     "contract": "1.1.0",
     "ruleset": "ON-2026.12",
-    "stages": {"admit": "1.1.0", "classify": "1.0.0", "extract": "0.2.0", "normalize": "0.3.0", "resolve": "0.1.0", "per_doc_signals": "0.1.0", "cross_doc_signals": "0.1.0", "assess": "1.0.0", "report": "1.0.0"},
-    "rules": {"D-MRZ-01": "3", "D-MRZ-02": "2", "D-DL-01": "1", "D-PAY-01": "1", "D-BANK-01": "1", "D-PDF-02": "1", "D-PAY-02": "1", "D-BANK-02": "1", "D-PDF-01": "1", "X-ID-02": "1", "X-YTD-01": "1", "X-DATE-03": "1", "X-YTD-04": "1", "X-META-02": "1", "X-ID-01": "1", "X-ID-04": "1", "X-PAY-01": "1", "X-PAY-02": "1", "X-INC-01": "1", "X-EMP-01": "1", "X-META-01": "1", "X-META-03": "1", "X-EMP-02": "1"}
+    "stages": {"admit": "1.1.0", "classify": "1.0.0", "extract": "0.3.0", "normalize": "0.3.0", "resolve": "0.1.0", "per_doc_signals": "0.2.0", "cross_doc_signals": "0.1.0", "assess": "1.0.0", "report": "1.0.0"},
+    "rules": {"D-MRZ-01": "3", "D-MRZ-02": "2", "D-DL-01": "1", "D-PAY-01": "1", "D-BANK-01": "1", "D-PDF-02": "1", "D-PAY-02": "1", "D-BANK-02": "1", "D-PDF-01": "1", "D-DL-02": "1", "X-ID-02": "1", "X-YTD-01": "1", "X-DATE-03": "1", "X-YTD-04": "1", "X-META-02": "1", "X-ID-01": "1", "X-ID-04": "1", "X-PAY-01": "1", "X-PAY-02": "1", "X-INC-01": "1", "X-EMP-01": "1", "X-META-01": "1", "X-META-03": "1", "X-EMP-02": "1"}
   },
   "decision": {
     "label": "Landlord's decision and reason",
@@ -408,18 +408,18 @@
       {"seq": 8, "at": "2026-11-20T12:00:00.000Z", "type": "document_admitted", "ref": "fixture:p06--payslip_cpp_shift", "docType": "employment_letter", "sha256": "eea61400a80499fb86d57c4480908c9374aa71752687bdac4fdc6b33478d6305", "prev": "605987d512cac40cd8fd82c802f0158e97050da9c964f43b9f3464bf3c8685f1", "hash": "b5fb3d8e3b69172f6ff3f3719c636b2fa0fb3d512bcefa607ae6b51e45f50e46"},
       {"seq": 9, "at": "2026-11-20T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p06--payslip_cpp_shift", "stage": "admit", "version": "1.1.0", "prev": "b5fb3d8e3b69172f6ff3f3719c636b2fa0fb3d512bcefa607ae6b51e45f50e46", "hash": "9ddce8f2fae484104d0a10564dc3d31eb1cc37be129a0f68a48b9cbc040fe817"},
       {"seq": 10, "at": "2026-11-20T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p06--payslip_cpp_shift", "stage": "classify", "version": "1.0.0", "prev": "9ddce8f2fae484104d0a10564dc3d31eb1cc37be129a0f68a48b9cbc040fe817", "hash": "0d7d1c4fecf8b121b4ae4d6a9a085ac2fee0497d11e8daac4f6d8cd16331fc08"},
-      {"seq": 11, "at": "2026-11-20T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p06--payslip_cpp_shift", "stage": "extract", "version": "0.2.0", "prev": "0d7d1c4fecf8b121b4ae4d6a9a085ac2fee0497d11e8daac4f6d8cd16331fc08", "hash": "20b59153c8e944e35834343a6df062bd8dbbfad76758ed6f611c117aa1de438a"},
-      {"seq": 12, "at": "2026-11-20T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p06--payslip_cpp_shift", "stage": "normalize", "version": "0.3.0", "prev": "20b59153c8e944e35834343a6df062bd8dbbfad76758ed6f611c117aa1de438a", "hash": "f9ebae65c63b7148209826fc0f1dc4f5bf31274c91ecdc27249c008f8fcad7e2"},
-      {"seq": 13, "at": "2026-11-20T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p06--payslip_cpp_shift", "stage": "resolve", "version": "0.1.0", "prev": "f9ebae65c63b7148209826fc0f1dc4f5bf31274c91ecdc27249c008f8fcad7e2", "hash": "0ead29d9c38e22f43e96e0fd442e86148e8440451e1da3c4f04597d4ecf949e3"},
-      {"seq": 14, "at": "2026-11-20T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p06--payslip_cpp_shift", "stage": "per_doc_signals", "version": "0.1.0", "prev": "0ead29d9c38e22f43e96e0fd442e86148e8440451e1da3c4f04597d4ecf949e3", "hash": "1b87684d98b8ec3449401f1a1d4f3e486704df3baf2eb917ff67e4ca243b528a"},
-      {"seq": 15, "at": "2026-11-20T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p06--payslip_cpp_shift", "stage": "cross_doc_signals", "version": "0.1.0", "prev": "1b87684d98b8ec3449401f1a1d4f3e486704df3baf2eb917ff67e4ca243b528a", "hash": "5f4caa1ca312814ea461c947ba4a218d70e628679401846aae6060b373acb659"},
-      {"seq": 16, "at": "2026-11-20T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p06--payslip_cpp_shift", "stage": "assess", "version": "1.0.0", "prev": "5f4caa1ca312814ea461c947ba4a218d70e628679401846aae6060b373acb659", "hash": "1b3352dbfe18d3e914880930c5843b4a5319f05ae875d22a7339175c339ce968"},
-      {"seq": 17, "at": "2026-11-20T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p06--payslip_cpp_shift", "stage": "report", "version": "1.0.0", "prev": "1b3352dbfe18d3e914880930c5843b4a5319f05ae875d22a7339175c339ce968", "hash": "3fd69bbda2357d0c7472e8651064c243ed90c7cc071fbf1b2f1e36c81559175f"},
-      {"seq": 18, "at": "2026-11-20T12:00:00.000Z", "type": "signals_run", "ref": "fixture:p06--payslip_cpp_shift", "ruleset": "ON-2026.12", "fired": ["D-PAY-02"], "passed": ["D-MRZ-01", "D-MRZ-02", "D-PAY-01", "D-BANK-01", "D-PDF-02", "D-BANK-02", "D-PDF-01", "X-ID-02", "X-YTD-01", "X-DATE-03", "X-YTD-04", "X-ID-01", "X-ID-04", "X-PAY-01", "X-PAY-02", "X-INC-01", "X-EMP-01", "X-META-01", "X-META-03", "X-EMP-02"], "abstained": ["X-META-02"], "prev": "3fd69bbda2357d0c7472e8651064c243ed90c7cc071fbf1b2f1e36c81559175f", "hash": "f988e0d85f8962763303e67e5d53e2a3b8ff7b22500464413af6a3bd395edb9e"}
+      {"seq": 11, "at": "2026-11-20T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p06--payslip_cpp_shift", "stage": "extract", "version": "0.3.0", "prev": "0d7d1c4fecf8b121b4ae4d6a9a085ac2fee0497d11e8daac4f6d8cd16331fc08", "hash": "d47308395eeb477b3393480e5b847fbcd82bb42f2c1b60f2de589386207e1c39"},
+      {"seq": 12, "at": "2026-11-20T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p06--payslip_cpp_shift", "stage": "normalize", "version": "0.3.0", "prev": "d47308395eeb477b3393480e5b847fbcd82bb42f2c1b60f2de589386207e1c39", "hash": "346d47ee2f37f6d302a17054b285fb6dab645fc8e1363951e696a1eb70884e52"},
+      {"seq": 13, "at": "2026-11-20T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p06--payslip_cpp_shift", "stage": "resolve", "version": "0.1.0", "prev": "346d47ee2f37f6d302a17054b285fb6dab645fc8e1363951e696a1eb70884e52", "hash": "724d85a51d2c713df21bbde8e0fb23d4b67186288dbecad9a0d9e635f10021dd"},
+      {"seq": 14, "at": "2026-11-20T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p06--payslip_cpp_shift", "stage": "per_doc_signals", "version": "0.2.0", "prev": "724d85a51d2c713df21bbde8e0fb23d4b67186288dbecad9a0d9e635f10021dd", "hash": "094e6213b14701eec9acb659de9426a43326673e2b86889b976f6b11f42ee156"},
+      {"seq": 15, "at": "2026-11-20T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p06--payslip_cpp_shift", "stage": "cross_doc_signals", "version": "0.1.0", "prev": "094e6213b14701eec9acb659de9426a43326673e2b86889b976f6b11f42ee156", "hash": "3913ef82919bd13daee3ca75b197876dd7ec6a054810197e8f00db5bbc023495"},
+      {"seq": 16, "at": "2026-11-20T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p06--payslip_cpp_shift", "stage": "assess", "version": "1.0.0", "prev": "3913ef82919bd13daee3ca75b197876dd7ec6a054810197e8f00db5bbc023495", "hash": "2b5635c1259c4d05669558d18adb14ac72f9fddf2da67c269fd1c2589a7df22d"},
+      {"seq": 17, "at": "2026-11-20T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p06--payslip_cpp_shift", "stage": "report", "version": "1.0.0", "prev": "2b5635c1259c4d05669558d18adb14ac72f9fddf2da67c269fd1c2589a7df22d", "hash": "c30c9cb886b2eb7b53583304f43141691631bf5ffc3426a1e48bb50fb25c6629"},
+      {"seq": 18, "at": "2026-11-20T12:00:00.000Z", "type": "signals_run", "ref": "fixture:p06--payslip_cpp_shift", "ruleset": "ON-2026.12", "fired": ["D-PAY-02"], "passed": ["D-MRZ-01", "D-MRZ-02", "D-PAY-01", "D-BANK-01", "D-PDF-02", "D-BANK-02", "D-PDF-01", "X-ID-02", "X-YTD-01", "X-DATE-03", "X-YTD-04", "X-ID-01", "X-ID-04", "X-PAY-01", "X-PAY-02", "X-INC-01", "X-EMP-01", "X-META-01", "X-META-03", "X-EMP-02"], "abstained": ["X-META-02"], "prev": "c30c9cb886b2eb7b53583304f43141691631bf5ffc3426a1e48bb50fb25c6629", "hash": "7241c5d18ff4f1565e5a1cad02c39e17be089741c7d99c726267d06a4220775d"}
     ]
   },
   "footer": {
-    "auditHead": "f988e0d85f8962763303e67e5d53e2a3b8ff7b22500464413af6a3bd395edb9e",
+    "auditHead": "7241c5d18ff4f1565e5a1cad02c39e17be089741c7d99c726267d06a4220775d",
     "auditEvents": 18,
     "note": "Audit log head (SHA-256). The log is tamper-evident, not tamper-proof."
   }

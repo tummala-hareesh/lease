@@ -321,8 +321,8 @@
     "fired": ["X-INC-01"],
     "passed": ["D-MRZ-01", "D-MRZ-02", "D-PAY-01", "D-BANK-01", "D-PDF-02", "D-PAY-02", "D-BANK-02", "D-PDF-01", "X-ID-02", "X-YTD-01", "X-DATE-03", "X-YTD-04", "X-ID-01", "X-ID-04", "X-PAY-01", "X-PAY-02", "X-EMP-01", "X-META-01", "X-META-03", "X-EMP-02"],
     "abstained": ["X-META-02"],
-    "notApplicable": ["D-DL-01"],
-    "line": "23 rules ran, the same for every applicant: 1 fired, 20 passed, 1 abstained, 1 did not apply (no document of that kind)."
+    "notApplicable": ["D-DL-01", "D-DL-02"],
+    "line": "24 rules ran, the same for every applicant: 1 fired, 20 passed, 1 abstained, 2 did not apply (no document of that kind)."
   },
   "assessment": {
     "rulesetVersion": "ON-2026.12",
@@ -385,8 +385,8 @@
   "versions": {
     "contract": "1.1.0",
     "ruleset": "ON-2026.12",
-    "stages": {"admit": "1.1.0", "classify": "1.0.0", "extract": "0.2.0", "normalize": "0.3.0", "resolve": "0.1.0", "per_doc_signals": "0.1.0", "cross_doc_signals": "0.1.0", "assess": "1.0.0", "report": "1.0.0"},
-    "rules": {"D-MRZ-01": "3", "D-MRZ-02": "2", "D-DL-01": "1", "D-PAY-01": "1", "D-BANK-01": "1", "D-PDF-02": "1", "D-PAY-02": "1", "D-BANK-02": "1", "D-PDF-01": "1", "X-ID-02": "1", "X-YTD-01": "1", "X-DATE-03": "1", "X-YTD-04": "1", "X-META-02": "1", "X-ID-01": "1", "X-ID-04": "1", "X-PAY-01": "1", "X-PAY-02": "1", "X-INC-01": "1", "X-EMP-01": "1", "X-META-01": "1", "X-META-03": "1", "X-EMP-02": "1"}
+    "stages": {"admit": "1.1.0", "classify": "1.0.0", "extract": "0.3.0", "normalize": "0.3.0", "resolve": "0.1.0", "per_doc_signals": "0.2.0", "cross_doc_signals": "0.1.0", "assess": "1.0.0", "report": "1.0.0"},
+    "rules": {"D-MRZ-01": "3", "D-MRZ-02": "2", "D-DL-01": "1", "D-PAY-01": "1", "D-BANK-01": "1", "D-PDF-02": "1", "D-PAY-02": "1", "D-BANK-02": "1", "D-PDF-01": "1", "D-DL-02": "1", "X-ID-02": "1", "X-YTD-01": "1", "X-DATE-03": "1", "X-YTD-04": "1", "X-META-02": "1", "X-ID-01": "1", "X-ID-04": "1", "X-PAY-01": "1", "X-PAY-02": "1", "X-INC-01": "1", "X-EMP-01": "1", "X-META-01": "1", "X-META-03": "1", "X-EMP-02": "1"}
   },
   "decision": {
     "label": "Landlord's decision and reason",
@@ -408,18 +408,18 @@
       {"seq": 8, "at": "2026-11-20T12:00:00.000Z", "type": "document_admitted", "ref": "fixture:p06--letter_salary_inflated", "docType": "employment_letter", "sha256": "bd1e83b54a0a5ad7e4429428ab69b7f34d899b8c783ed3bbde21f34efe0c7eab", "prev": "45c858c1edb9f6dd0bd5af4bbd9b99d2c853d54018bd1c92d1766f48ca718233", "hash": "2c29b473a1404c87ccb2bf9c2bdaf5594845a4d2b4bae4a92cbeb01d9836569e"},
       {"seq": 9, "at": "2026-11-20T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p06--letter_salary_inflated", "stage": "admit", "version": "1.1.0", "prev": "2c29b473a1404c87ccb2bf9c2bdaf5594845a4d2b4bae4a92cbeb01d9836569e", "hash": "89622ac6655b80bfd7313124c12d767c2d55c3720032248a5323e40d2fe288a0"},
       {"seq": 10, "at": "2026-11-20T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p06--letter_salary_inflated", "stage": "classify", "version": "1.0.0", "prev": "89622ac6655b80bfd7313124c12d767c2d55c3720032248a5323e40d2fe288a0", "hash": "cb8c1f513cc9d74ba0ef0783607336fc9fbcee080b4ded848af2cd5d2e0b2a64"},
-      {"seq": 11, "at": "2026-11-20T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p06--letter_salary_inflated", "stage": "extract", "version": "0.2.0", "prev": "cb8c1f513cc9d74ba0ef0783607336fc9fbcee080b4ded848af2cd5d2e0b2a64", "hash": "4bb31b80ff4b775326f354eeebed0cf8ff16a2af99c6263cfffbf60c9074be7f"},
-      {"seq": 12, "at": "2026-11-20T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p06--letter_salary_inflated", "stage": "normalize", "version": "0.3.0", "prev": "4bb31b80ff4b775326f354eeebed0cf8ff16a2af99c6263cfffbf60c9074be7f", "hash": "fa51b528a1de3d7f1beb71c63d449d4659aaad897482d6408cd25b471ac6442d"},
-      {"seq": 13, "at": "2026-11-20T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p06--letter_salary_inflated", "stage": "resolve", "version": "0.1.0", "prev": "fa51b528a1de3d7f1beb71c63d449d4659aaad897482d6408cd25b471ac6442d", "hash": "e4d1b97e0229ed13eed76ee6413e02163f7a7922af733a493bc1e4403569c241"},
-      {"seq": 14, "at": "2026-11-20T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p06--letter_salary_inflated", "stage": "per_doc_signals", "version": "0.1.0", "prev": "e4d1b97e0229ed13eed76ee6413e02163f7a7922af733a493bc1e4403569c241", "hash": "bc9b39287db76a09bd568b208634af0033d0acaf56dbb5c7d6995c13a483f9de"},
-      {"seq": 15, "at": "2026-11-20T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p06--letter_salary_inflated", "stage": "cross_doc_signals", "version": "0.1.0", "prev": "bc9b39287db76a09bd568b208634af0033d0acaf56dbb5c7d6995c13a483f9de", "hash": "29f23fbf00d7b526103b07203edbb57c919c2423670e43bb602dcf0213e6bf50"},
-      {"seq": 16, "at": "2026-11-20T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p06--letter_salary_inflated", "stage": "assess", "version": "1.0.0", "prev": "29f23fbf00d7b526103b07203edbb57c919c2423670e43bb602dcf0213e6bf50", "hash": "70cd32b6c69dd20bc28126878c4ab29b905a082335d15d963f0d1ef5ffa35438"},
-      {"seq": 17, "at": "2026-11-20T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p06--letter_salary_inflated", "stage": "report", "version": "1.0.0", "prev": "70cd32b6c69dd20bc28126878c4ab29b905a082335d15d963f0d1ef5ffa35438", "hash": "95ff78537be7df8e16f83b9cd22020e7e73efb127efd5a2e15e673be13ee59dd"},
-      {"seq": 18, "at": "2026-11-20T12:00:00.000Z", "type": "signals_run", "ref": "fixture:p06--letter_salary_inflated", "ruleset": "ON-2026.12", "fired": ["X-INC-01"], "passed": ["D-MRZ-01", "D-MRZ-02", "D-PAY-01", "D-BANK-01", "D-PDF-02", "D-PAY-02", "D-BANK-02", "D-PDF-01", "X-ID-02", "X-YTD-01", "X-DATE-03", "X-YTD-04", "X-ID-01", "X-ID-04", "X-PAY-01", "X-PAY-02", "X-EMP-01", "X-META-01", "X-META-03", "X-EMP-02"], "abstained": ["X-META-02"], "prev": "95ff78537be7df8e16f83b9cd22020e7e73efb127efd5a2e15e673be13ee59dd", "hash": "9269f7fc321bfe88b3f18e3cac62ce40b1c593c10bf454cf6a6f47e8f9a21e18"}
+      {"seq": 11, "at": "2026-11-20T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p06--letter_salary_inflated", "stage": "extract", "version": "0.3.0", "prev": "cb8c1f513cc9d74ba0ef0783607336fc9fbcee080b4ded848af2cd5d2e0b2a64", "hash": "26fadeb12d5c08145282d22cc32ef87fc08591ce765c0ae5641f6169acd2e164"},
+      {"seq": 12, "at": "2026-11-20T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p06--letter_salary_inflated", "stage": "normalize", "version": "0.3.0", "prev": "26fadeb12d5c08145282d22cc32ef87fc08591ce765c0ae5641f6169acd2e164", "hash": "4d5a1f42f64762739b817bb60b5b3cc15cf8fd85024d0d2daf09776c55105b0f"},
+      {"seq": 13, "at": "2026-11-20T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p06--letter_salary_inflated", "stage": "resolve", "version": "0.1.0", "prev": "4d5a1f42f64762739b817bb60b5b3cc15cf8fd85024d0d2daf09776c55105b0f", "hash": "96c68ad6e853f6312cde2014254c904c5fc25d9c615e23f2f662464433f2ea8b"},
+      {"seq": 14, "at": "2026-11-20T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p06--letter_salary_inflated", "stage": "per_doc_signals", "version": "0.2.0", "prev": "96c68ad6e853f6312cde2014254c904c5fc25d9c615e23f2f662464433f2ea8b", "hash": "ca8a7cefefd371686e919fadd08273a475639c470854fa7efb05bff6d0c985f1"},
+      {"seq": 15, "at": "2026-11-20T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p06--letter_salary_inflated", "stage": "cross_doc_signals", "version": "0.1.0", "prev": "ca8a7cefefd371686e919fadd08273a475639c470854fa7efb05bff6d0c985f1", "hash": "d0a9b5ee9036ba4705e828dd01882eed38221519668a62beea0820209c58636a"},
+      {"seq": 16, "at": "2026-11-20T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p06--letter_salary_inflated", "stage": "assess", "version": "1.0.0", "prev": "d0a9b5ee9036ba4705e828dd01882eed38221519668a62beea0820209c58636a", "hash": "f60f80ca8bae5651642e82a8cc184647b6d249903657868e60eb43659bf6dbcb"},
+      {"seq": 17, "at": "2026-11-20T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p06--letter_salary_inflated", "stage": "report", "version": "1.0.0", "prev": "f60f80ca8bae5651642e82a8cc184647b6d249903657868e60eb43659bf6dbcb", "hash": "cd64d091a21a0bfae83b4a2c2ad1110a73880186e75a6a133fa3084a39a1f945"},
+      {"seq": 18, "at": "2026-11-20T12:00:00.000Z", "type": "signals_run", "ref": "fixture:p06--letter_salary_inflated", "ruleset": "ON-2026.12", "fired": ["X-INC-01"], "passed": ["D-MRZ-01", "D-MRZ-02", "D-PAY-01", "D-BANK-01", "D-PDF-02", "D-PAY-02", "D-BANK-02", "D-PDF-01", "X-ID-02", "X-YTD-01", "X-DATE-03", "X-YTD-04", "X-ID-01", "X-ID-04", "X-PAY-01", "X-PAY-02", "X-EMP-01", "X-META-01", "X-META-03", "X-EMP-02"], "abstained": ["X-META-02"], "prev": "cd64d091a21a0bfae83b4a2c2ad1110a73880186e75a6a133fa3084a39a1f945", "hash": "029fbfed93bbaa6e2b7773e3844d1c6bde8f3cbb7f57852a316d5d91a767cfad"}
     ]
   },
   "footer": {
-    "auditHead": "9269f7fc321bfe88b3f18e3cac62ce40b1c593c10bf454cf6a6f47e8f9a21e18",
+    "auditHead": "029fbfed93bbaa6e2b7773e3844d1c6bde8f3cbb7f57852a316d5d91a767cfad",
     "auditEvents": 18,
     "note": "Audit log head (SHA-256). The log is tamper-evident, not tamper-proof."
   }

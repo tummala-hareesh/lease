@@ -1,0 +1,204 @@
+{
+ "docId": "drivers_licence-back-photo-tilt",
+ "sha256": "d5215cfc87464aef4910dd4c62e37b20f273534c59adccac903f377e54cde095",
+ "extractor": "ocr/rapidocr@3.10.1",
+ "numPages": 1,
+ "info": null,
+ "pages": [
+  {
+   "page": 1,
+   "width": 902,
+   "height": 633,
+   "deskew": -4.8,
+   "text": "SPECIMEN – SYNTHETIC TEST DOCUMENT\nONTARIO DRIVER'S LICENCE (BACK) / PERMIS DE CONDUIRE (VERSO)",
+   "words": [
+    {
+     "text": "SPECIMEN",
+     "bbox": [
+      62.4,
+      141.9,
+      141.7,
+      152.5
+     ],
+     "line": 0
+    },
+    {
+     "text": "–",
+     "bbox": [
+      146.7,
+      141.5,
+      156.6,
+      150.7
+     ],
+     "line": 0
+    },
+    {
+     "text": "SYNTHETIC",
+     "bbox": [
+      161.5,
+      139.1,
+      250.8,
+      150.3
+     ],
+     "line": 0
+    },
+    {
+     "text": "TEST",
+     "bbox": [
+      255.8,
+      138.0,
+      295.5,
+      148.2
+     ],
+     "line": 0
+    },
+    {
+     "text": "DOCUMENT",
+     "bbox": [
+      300.4,
+      135.8,
+      379.8,
+      147.2
+     ],
+     "line": 0
+    },
+    {
+     "text": "ONTARIO",
+     "bbox": [
+      77.6,
+      523.7,
+      140.1,
+      535.1
+     ],
+     "line": 1
+    },
+    {
+     "text": "DRIVER'S",
+     "bbox": [
+      144.5,
+      525.4,
+      215.9,
+      537.0
+     ],
+     "line": 1
+    },
+    {
+     "text": "LICENCE",
+     "bbox": [
+      220.3,
+      527.3,
+      282.7,
+      538.7
+     ],
+     "line": 1
+    },
+    {
+     "text": "(BACK)",
+     "bbox": [
+      287.2,
+      529.0,
+      340.7,
+      540.2
+     ],
+     "line": 1
+    },
+    {
+     "text": "/",
+     "bbox": [
+      345.1,
+      530.5,
+      354.1,
+      540.5
+     ],
+     "line": 1
+    },
+    {
+     "text": "PERMIS",
+     "bbox": [
+      358.5,
+      530.8,
+      412.1,
+      542.0
+     ],
+     "line": 1
+    },
+    {
+     "text": "DE",
+     "bbox": [
+      416.5,
+      532.3,
+      434.4,
+      542.5
+     ],
+     "line": 1
+    },
+    {
+     "text": "CONDUIRE",
+     "bbox": [
+      438.8,
+      532.9,
+      510.2,
+      544.4
+     ],
+     "line": 1
+    },
+    {
+     "text": "(VERSO)",
+     "bbox": [
+      514.6,
+      534.8,
+      577.0,
+      546.1
+     ],
+     "line": 1
+    }
+   ]
+  }
+ ],
+ "lines": [
+  {
+   "text": "SPECIMEN – SYNTHETIC TEST DOCUMENT",
+   "score": 0.9924,
+   "box": [
+    [
+     42.0,
+     171.0
+    ],
+    [
+     371.0,
+     135.0
+    ],
+    [
+     373.0,
+     158.0
+    ],
+    [
+     44.0,
+     193.0
+    ]
+   ]
+  },
+  {
+   "text": "ONTARIO DRIVER'S LICENCE (BACK) / PERMIS DE CONDUIRE (VERSO)",
+   "score": 0.98747,
+   "box": [
+    [
+     88.0,
+     547.0
+    ],
+    [
+     602.0,
+     517.0
+    ],
+    [
+     604.0,
+     542.0
+    ],
+    [
+     90.0,
+     572.0
+    ]
+   ]
+  }
+ ]
+}

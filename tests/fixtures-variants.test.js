@@ -25,7 +25,7 @@ const TAMPER = {
   pdf_incremental_amount_edit: ['D-PDF-01'], mrz_digit_break: ['D-MRZ-01'], second_id_dob_change: ['X-ID-02'],
   payslip_net_change: ['D-PAY-01', 'X-PAY-01'], ytd_break: ['X-YTD-01'], same_session_issuers: ['X-META-01'],
   overlapping_statements_balance: ['X-DATE-03'], remove_deposit: ['X-PAY-01'],
-  passport_printed_number_edit: ['D-MRZ-02'], dl_number_day_edit: ['D-DL-01'], payslip_cpp_shift: ['D-PAY-02'],
+  passport_printed_number_edit: ['D-MRZ-02'], dl_number_day_edit: ['D-DL-01', 'D-DL-02'], payslip_cpp_shift: ['D-PAY-02'],
   bank_row_amount_edit: ['D-BANK-01'], institution_number_mismatch: ['D-BANK-02'],
   pdf_created_before_content: ['D-PDF-02'],
   second_id_name_change: ['X-ID-01'], financial_name_change: ['X-ID-04'], ytd_cpp_stall: ['X-YTD-04'],
@@ -33,7 +33,7 @@ const TAMPER = {
   shared_font_subsets: ['X-META-02'],
 };
 const TRICKY = ['signed_pdf', 'word_print_letter', 'adp_payer', 'split_deposit', 'bonus_stub', 'odsp_income',
-  'nickname_transliteration', 'two_employers_cpp'];
+  'nickname_transliteration', 'two_employers_cpp', 'dl_reissued_back'];
 
 const variants = () => fs.readdirSync(path.join(FIX, 'variants')).sort()
   .map((d) => ({ dir: path.join(FIX, 'variants', d), meta: readJson(path.join(FIX, 'variants', d, 'variant.json')) }));

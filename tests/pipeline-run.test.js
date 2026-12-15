@@ -42,7 +42,7 @@ test('every stage runs and is versioned; documents carry the sha256 of their byt
     'cross_doc_signals', 'assess', 'report']);
   assert.deepEqual(Object.keys(RUN.stageVersions()), Object.keys(ev.versions.stages));
   ev.documents.forEach((d, i) => assert.equal(d.sha256, crypto.createHash('sha256').update(files[i].bytes).digest('hex')));
-  assert.equal(ev.documents.filter((d) => d.source === 'image' && d.typeOverriddenByUser).length, 4);
+  assert.equal(ev.documents.filter((d) => d.source === 'image' && d.typeOverriddenByUser).length, 6); // 4 ID photos + 2 licence backs (B6d)
 });
 
 test('consent first: nothing is read without consent; consent is re-checked once the type is known', async () => {
@@ -91,7 +91,7 @@ test('stage 6 plugs in through run(docs, fields, comparisons, observe)', async (
     return [{ ruleId: 'X-DATE-03', ruleVersion: '1', status: 'fired', points: 5, title: 't', evidence: [], question: 'q?',
       sourceLink: null, assessability: 'assessable' }]; } };
   const ev = await RUN.run(filesOf(P01), { consent: ALL, now: NOW, crossDocSignals: stage6 });
-  assert.equal(seen[0][0], 12); assert.ok(seen[0][1] > 0); assert.equal(seen[0][2], true);
+  assert.equal(seen[0][0], 14); assert.ok(seen[0][1] > 0); assert.equal(seen[0][2], true);
   assert.deepEqual(ev.signals.map((s) => s.ruleId), ['X-DATE-03']);
   assert.equal(ev.assessment.band, 'medium');
 });

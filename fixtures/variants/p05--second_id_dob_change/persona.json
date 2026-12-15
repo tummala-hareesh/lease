@@ -44,7 +44,8 @@
     "template": "dl-a",
     "dateOfBirth": "1994-09-03",
     "surname": null,
-    "givenNames": null
+    "givenNames": null,
+    "barcode": {}
   },
   "employers": [
     {

@@ -3,8 +3,8 @@ not apply to the document type. Browser twin: js/pipeline/per-doc-signals.js (JS
 
 Rules run in ADR-004 order of precision. Every rule starts in **observe mode**: it runs and its result is stored
 (fired, passed and abstained alike), but a fired signal carries 0 points until the rule leaves OBSERVE after passing
-the golden fixtures with acceptable false positives (ADR-004 scoring). D-DL-02 (licence barcode) waits for the
-zxing-wasm spike and is not in the list.
+the golden fixtures with acceptable false positives (ADR-004 scoring). D-DL-02 (licence barcode, B6d) comes last:
+it is new, and runs on the back of a licence, a document the others mostly leave alone.
 """
 from __future__ import annotations
 
@@ -12,12 +12,12 @@ from typing import Protocol
 
 from ..contract import Document, Field, Signal
 from ..rules.bank import InstitutionTransitRule, RunningBalanceRule
-from ..rules.licence import OntarioLicenceNumberRule
+from ..rules.licence import LicenceBarcodeRule, OntarioLicenceNumberRule
 from ..rules.mrz import MrzCheckDigitRule, MrzPrintedPageRule
 from ..rules.payslip import PayslipArithmeticRule, PayslipRatesRule
 from ..rules.pdf import ContentAfterCreationRule, EditedAfterCreationRule
 
-STAGE_VERSION = "0.1.0"  # 0.1.0 (B8a): ADR-004 per-document catalogue, all in observe mode
+STAGE_VERSION = "0.2.0"  # 0.1.0 (B8a): ADR-004 per-document catalogue, all in observe mode; 0.2.0 (B6d): D-DL-02
 
 
 class PerDocRule(Protocol):
@@ -30,7 +30,7 @@ class PerDocRule(Protocol):
 DEFAULT_RULES: list[PerDocRule] = [
     MrzCheckDigitRule(), MrzPrintedPageRule(), OntarioLicenceNumberRule(), PayslipArithmeticRule(),
     RunningBalanceRule(), ContentAfterCreationRule(), PayslipRatesRule(), InstitutionTransitRule(),
-    EditedAfterCreationRule(),
+    EditedAfterCreationRule(), LicenceBarcodeRule(),
 ]
 
 # Rules whose fired signals count 0 points for now (ADR-004: new rules start in observe mode).

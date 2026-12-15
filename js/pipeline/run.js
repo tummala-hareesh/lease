@@ -2,14 +2,18 @@
    Mirror of selfhost/lease_pipeline/pipeline.py: same JSON for the same inputs (selfhost/tests/test_pipeline_parity.py
    on every fixture folder; goldens in tests/parity/evidence/).
 
-     run(files, {consent, policy, now, header, auditLog, observe, textlayerOf, crossDocSignals}) -> Promise<evidence>
+     run(files, {consent, policy, now, header, auditLog, observe, textlayerOf, ocrOf, barcodeOf, crossDocSignals})
+       -> Promise<evidence>
 
-   files     [{id, bytes (Uint8Array | ArrayBuffer), name?, type?, textlayer?}] in the order the landlord added them.
+   files     [{id, bytes (Uint8Array | ArrayBuffer), name?, type?, textlayer?, barcode?}] in the order the landlord added
+             them.
              type: the type the landlord gave the file (declared type for consent; wins over the classifier).
              textlayer: the text-layer JSON for a PDF (js/pipeline/pdfjs-textlayer.js in the browser, the fixtures'
              textlayer/*.json in Node); or give opts.textlayerOf(bytes, id) -> Promise<textlayer>. For a photo: its OCR
              layer (js/pipeline/ocr-layer.js; the fixtures' ocr/*.json in Node), or opts.ocrOf(bytes, id) ->
-             Promise<layer | null>; none -> stage 2 abstains ("needs OCR").
+             Promise<layer | null>; none -> stage 2 abstains ("needs OCR"). barcode: a licence photo's decoded PDF417
+             ({engine, text}: js/pipeline/barcode.js; the fixtures' barcode/*.json in Node), or opts.barcodeOf(bytes,
+             id) -> Promise<code | null> (B6d).
    consent   the purposes the applicant consented to (ADR-005 5f); none -> every file is refused unread.
    policy    the unit policy (js/policy.js) for completeness; now: injected clock (ISO 8601; default new Date()), also
              the as-of date for ID expiry; header {ref, applicant, unit}; auditLog: the log to chain onto; observe:
@@ -82,7 +86,12 @@
     const doc = M.classify.classify(a.document, textOf(layer), { override: userType });  // stage 1
     const r = M.admit.recheckConsent(doc, consented);
     if (r) return { refused: { id: docId, ...r } };
-    return { document: doc, fields: M.normalize.run(M.extract.run(doc, layer), [doc]) };  // stages 2-3
+    // B6d: a licence photo's PDF417 (file.barcode, or opts.barcodeOf(bytes, id) -> Promise<{engine, text} | null>)
+    let code = null;
+    if (doc.source === 'image' && doc.type === 'drivers_licence') {
+      code = f.barcode || (o.barcodeOf ? await o.barcodeOf(bytes, docId) : null);
+    }
+    return { document: doc, fields: M.normalize.run(M.extract.run(doc, layer, code), [doc]) };  // stages 2-3
   }
 
   // Stages 4-8 over the documents and fields kept so far (and the files refused) -> the sealed evidence file.
@@ -111,7 +120,8 @@
       const docId = f.id || 'doc' + i;
       if (seen.has(docId)) throw new Error('duplicate document id: ' + docId);
       seen.add(docId);
-      const r = await readDocument(f, { consent: o.consent, textlayerOf: o.textlayerOf, ocrOf: o.ocrOf, index: i });
+      const r = await readDocument(f, { consent: o.consent, textlayerOf: o.textlayerOf, ocrOf: o.ocrOf,
+        barcodeOf: o.barcodeOf, index: i });
       if (r.refused) refused.push(r.refused);
       else { documents.push(r.document); fields.push(...r.fields); }
     }
