@@ -125,3 +125,34 @@ def fixture_ocr(monkeypatch):
     from lease_pipeline import ocr
     monkeypatch.setattr(ocr, "_engine", _FIXTURE_OCR)
     return _FIXTURE_OCR
+
+
+class FixtureBarcode:
+    """B6d: the barcode decoder in tests. Replays the committed payload of a fixture licence back (fixtures/**/barcode/,
+    found by the photo's sha256), so a test that sends the photo's bytes gets what the goldens got, with or without
+    zxing-cpp on this machine (CI's `make bench` has no barcode extra). tests/test_barcode.py runs the real decoder."""
+
+    name = "barcode/fixture"
+
+    def __init__(self):
+        root = Path(__file__).resolve().parents[2] / "fixtures"
+        self.by_sha = {}
+        for p in root.glob("**/barcode/*.json"):
+            photo = next(p.parent.parent.glob(f"docs/{p.stem}.*"), None)
+            if photo is not None:
+                self.by_sha[hashlib.sha256(photo.read_bytes()).hexdigest()] = json.loads(p.read_text(encoding="utf-8"))
+
+    def read(self, content: bytes):
+        from lease_pipeline import barcode
+        return self.by_sha.get(hashlib.sha256(content).hexdigest()) if barcode._engine else None
+
+
+_FIXTURE_BARCODE = FixtureBarcode()
+
+
+@pytest.fixture(autouse=True)
+def fixture_barcode(monkeypatch):
+    from lease_pipeline import barcode
+    monkeypatch.setattr(barcode, "_engine", _FIXTURE_BARCODE.name)
+    monkeypatch.setattr(barcode, "read", _FIXTURE_BARCODE.read)
+    return _FIXTURE_BARCODE
