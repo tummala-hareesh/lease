@@ -115,3 +115,38 @@ test('drivers_licence: surname split out of "SURNAME, GIVEN" (D-DL-01 surname in
     assert.equal(v.licenceNumber[0], v.surname[0].toUpperCase(), c.id);
   }
 });
+
+// B6c: MRZ repair, JS = Python on the shared cases (written by selfhost/tests/test_mrz_repair.py).
+test('MRZ repair (B6c): JS = Python on tests/parity/mrz-repair-cases.json', () => {
+  const { MRZ_REPAIR } = require('../js/pipeline/extract.js');
+  const C = JSON.parse(fs.readFileSync(require('node:path').join(__dirname, 'parity', 'mrz-repair-cases.json'), 'utf8'));
+  assert.deepEqual(MRZ_REPAIR.SPANS, C.spans);
+  for (const c of C.cases) assert.deepEqual(MRZ_REPAIR.repairTd3(c.line1, c.line2), c.expect, `${c.line1} / ${c.line2}`);
+});
+
+test('MRZ repair (B6c): every fixture passport photo gives the PDF\'s MRZ line 2', () => {
+  const path = require('node:path');
+  const { EXTRACTORS } = require('../js/pipeline/extract.js');
+  const FIX = path.join(__dirname, '..', 'fixtures');
+  const read = (p) => JSON.parse(fs.readFileSync(p, 'utf8'));
+  let n = 0;
+  for (const kind of ['personas', 'variants']) {
+    for (const name of fs.readdirSync(path.join(FIX, kind))) {
+      const base = path.join(FIX, kind, name);
+      for (const d of read(path.join(base, 'manifest.json')).documents) {
+        if (d.type !== 'passport' || d.role !== 'photo_variant') continue;
+        const by = (fsx) => Object.fromEntries(fsx.map((f) => [f.name, f.value]));
+        const img = path.join(base, d.path);
+        const layer = path.join(path.dirname(path.dirname(img)), 'ocr', path.basename(img).replace(/\.[^.]+$/, '.json'));
+        const photo = by(EXTRACTORS.passport(d.id, read(layer)));
+        const pdfDoc = read(path.join(base, 'manifest.json')).documents.find((x) => x.id === d.of);
+        const pdfPath = path.join(base, pdfDoc.path);
+        const pdf = by(EXTRACTORS.passport(d.of, read(path.join(path.dirname(path.dirname(pdfPath)), 'textlayer',
+          path.basename(pdfPath).replace(/\.pdf$/, '.json')))));
+        assert.equal(photo.mrz.split('\n')[1], pdf.mrz.split('\n')[1], `${name} ${d.id}`);
+        n += 1;
+      }
+    }
+  }
+  assert.ok(n >= 12);
+});

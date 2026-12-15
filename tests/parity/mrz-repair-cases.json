@@ -1,0 +1,281 @@
+{
+ "about": "B6c MRZ repair: JS (js/pipeline/extract.js MRZ_REPAIR) = Python (extractors/mrz_repair.py). Written by selfhost/tests/test_mrz_repair.py (LEASE_WRITE_PARITY=1).",
+ "spans": {
+  "document number": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "date of birth": [
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19
+  ],
+  "expiry date": [
+   21,
+   22,
+   23,
+   24,
+   25,
+   26,
+   27
+  ],
+  "personal number": [
+   28,
+   29,
+   30,
+   31,
+   32,
+   33,
+   34,
+   35,
+   36,
+   37,
+   38,
+   39,
+   40,
+   41,
+   42
+  ],
+  "composite": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19,
+   21,
+   22,
+   23,
+   24,
+   25,
+   26,
+   27,
+   28,
+   29,
+   30,
+   31,
+   32,
+   33,
+   34,
+   35,
+   36,
+   37,
+   38,
+   39,
+   40,
+   41,
+   42,
+   43
+  ]
+ },
+ "cases": [
+  {
+   "line1": "P<CANBELANGER<<EMILIE<JOSEE<<<<<<<<<<<<<<<<<",
+   "line2": "VX593731<4CAN9106237F2905017<<<<<<<<<<<<<<02",
+   "expect": {
+    "lines": [
+     "P<CANBELANGER<<EMILIE<JOSEE<<<<<<<<<<<<<<<<<",
+     "VX593731<4CAN9106237F2905017<<<<<<<<<<<<<<02"
+    ],
+    "repaired": [],
+    "namesOk": true
+   }
+  },
+  {
+   "line1": "P<CANBELANGER<<EM1L1|E<}0SEE<<<<<<<<<<<<<<<<<",
+   "line2": "VX593731<4CAN9106237F2905017<<<<<<<<<<<<<<02",
+   "expect": {
+    "lines": [
+     "P<CANBELANGER<<EMILIIE<JOSEE<<<<<<<<<<<<<<<<",
+     "VX593731<4CAN9106237F2905017<<<<<<<<<<<<<<02"
+    ],
+    "repaired": [],
+    "namesOk": false
+   }
+  },
+  {
+   "line1": "p<CANZHANG<<WE |L |N<<<<<<<<<<<<<<<<<<<<<<<<<<",
+   "line2": "VM449840<8CAN7903177<3102101<<<<<<<<<<<<<<04",
+   "expect": {
+    "lines": [
+     "P<CANZHANG<<WEILIN<<<<<<<<<<<<<<<<<<<<<<<<<<",
+     "VM449840<8CAN7903177<3102101<<<<<<<<<<<<<<04"
+    ],
+    "repaired": [],
+    "namesOk": false
+   }
+  },
+  {
+   "line1": "p<CANZHANG<dWE1L|N<<<<<<<<<<<<<<<<<<<<<<<<<<",
+   "line2": "VM449840<8CAN7903177<3102101<<<<<<<<<<<<<<04",
+   "expect": {
+    "lines": [
+     "P<CANZHANG<DWEILIN<<<<<<<<<<<<<<<<<<<<<<<<<<",
+     "VM449840<8CAN7903177<3102101<<<<<<<<<<<<<<04"
+    ],
+    "repaired": [],
+    "namesOk": false
+   }
+  },
+  {
+   "line1": "P<UTOGONCALVES<<J0ANA<BEATR1Z<<<<<<<<<<<<<<<",
+   "line2": "LA081592<0UT09805116F3301155<<<<<<<<<<<<<<08",
+   "expect": {
+    "lines": [
+     "P<UTOGONCALVES<<JOANA<BEATRIZ<<<<<<<<<<<<<<<",
+     "LA081592<0UTO9805116F3301155<<<<<<<<<<<<<<08"
+    ],
+    "repaired": [
+     12
+    ],
+    "namesOk": false
+   }
+  },
+  {
+   "line1": "P<CANBELANGER<<EMILIE<JOSEE<<<<<<<<<<<<<<<<<",
+   "line2": "VX593731<4CAN91O6237F29O5017<<<<<<<<<<<<<<02",
+   "expect": {
+    "lines": [
+     "P<CANBELANGER<<EMILIE<JOSEE<<<<<<<<<<<<<<<<<",
+     "VX593731<4CAN9106237F2905017<<<<<<<<<<<<<<02"
+    ],
+    "repaired": [
+     15,
+     23
+    ],
+    "namesOk": true
+   }
+  },
+  {
+   "line1": "P<CANBELANGER<<EMILIE<JOSEE<<<<<<<<<<<<<<<<<",
+   "line2": "VX593731<4CAN9106237F2905017<<<<<<<<<<<<<02",
+   "expect": {
+    "lines": [
+     "P<CANBELANGER<<EMILIE<JOSEE<<<<<<<<<<<<<<<<<",
+     "VX593731<4CAN9106237F2905017<<<<<<<<<<<<<<02"
+    ],
+    "repaired": [
+     41
+    ],
+    "namesOk": true
+   }
+  },
+  {
+   "line1": "P<CANBELANGER<<EMILIE<JOSEE<<<<<<<<<<<<<<<<<",
+   "line2": "VX593731<4CAN9106237F2905017<<<<<<<<<<<<<<<02",
+   "expect": {
+    "lines": [
+     "P<CANBELANGER<<EMILIE<JOSEE<<<<<<<<<<<<<<<<<",
+     "VX593731<4CAN9106237F2905017<<<<<<<<<<<<<<02"
+    ],
+    "repaired": [],
+    "namesOk": true
+   }
+  },
+  {
+   "line1": "P<CANBELANGER<<EMILIE<JOSEE<<<<<<<<<<<<<<<",
+   "line2": "VX593731<4CAN9106237F2905017<<<<<<<<<<<<<<02",
+   "expect": {
+    "lines": [
+     "P<CANBELANGER<<EMILIE<JOSEE<<<<<<<<<<<<<<<<<",
+     "VX593731<4CAN9106237F2905017<<<<<<<<<<<<<<02"
+    ],
+    "repaired": [],
+    "namesOk": true
+   }
+  },
+  {
+   "line1": "P<CANBELANGER<<EMILIE<JOSEE<<<<<<<<<<<<<<<<<<<",
+   "line2": "VX593731<4CAN9106237F2905017<<<<<<<<<<<<<<02",
+   "expect": {
+    "lines": [
+     "P<CANBELANGER<<EMILIE<JOSEE<<<<<<<<<<<<<<<<<",
+     "VX593731<4CAN9106237F2905017<<<<<<<<<<<<<<02"
+    ],
+    "repaired": [],
+    "namesOk": true
+   }
+  },
+  {
+   "line1": "P<CANMÜLLER<<ANNA<<<<<<<<<<<<<<<<<<<<<<<<<<<",
+   "line2": "VX593731<4CAN9106237F2905017<<<<<<<<<<<<<<02",
+   "expect": {
+    "lines": [
+     "P<CANM<LLER<<ANNA<<<<<<<<<<<<<<<<<<<<<<<<<<<",
+     "VX593731<4CAN9106237F2905017<<<<<<<<<<<<<<02"
+    ],
+    "repaired": [],
+    "namesOk": false
+   }
+  },
+  {
+   "line1": "P<CANSTRASSE«ßANNA<<<<<<<<<<<<<<<<<<<<<<<<<<<",
+   "line2": "VX593731<4CAN9106237F2905017<<<<<<<<<<<<<<02",
+   "expect": {
+    "lines": [
+     "P<CANSTRASSE<<ANNA<<<<<<<<<<<<<<<<<<<<<<<<<<",
+     "VX593731<4CAN9106237F2905017<<<<<<<<<<<<<<02"
+    ],
+    "repaired": [],
+    "namesOk": false
+   }
+  },
+  {
+   "line1": "P<CANBELANGER<<EMILIE<JOSEE<<<<<<<<<<<<<<<<<",
+   "line2": "VX593731<4CAN9106237Q2905017<<<<<<<<<<<<<<02",
+   "expect": null
+  },
+  {
+   "line1": "P<CANBELANGER<<EMILIE<JOSEE<<<<<<<<<<<<<<<<<",
+   "line2": "VX593731<4CAN9106237F2905017<<<<<<<<<<<<<<O2",
+   "expect": {
+    "lines": [
+     "P<CANBELANGER<<EMILIE<JOSEE<<<<<<<<<<<<<<<<<",
+     "VX593731<4CAN9106237F2905017<<<<<<<<<<<<<<02"
+    ],
+    "repaired": [
+     42
+    ],
+    "namesOk": true
+   }
+  },
+  {
+   "line1": "PASSPORT / PASSEPORT",
+   "line2": "VX593731<4CAN9106237F2905017<<<<<<<<<<<<<<02",
+   "expect": null
+  },
+  {
+   "line1": "P<CANBELANGER<<EMILIE<JOSEE<<<<<<<<<<<<<<<<<",
+   "line2": "VX593731<4CAN9106237F2905017",
+   "expect": null
+  },
+  {
+   "line1": "P<CANBELANGER<<EMILIE<JOSEE<<<<<<<<<<<<<<<<<",
+   "line2": "VX5937#1<4CAN9106237F2905017<<<<<<<<<<<<<<02",
+   "expect": null
+  }
+ ]
+}

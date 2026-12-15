@@ -36,6 +36,17 @@ read the committed OCR layers (`fixtures/**/ocr/`, `make ocr-fixtures`), so JS =
 engines are held to them within a tolerance (`tests/e2e/ocr.spec.js`, `selfhost-smoke`). One OCR pass per photo:
 the legacy reader reads the same text.
 
+B6c done (2026-12-15): OCR'd MRZ lines are repaired by position (`extractors/mrz_repair.py` = `extract.js`
+MRZ_REPAIR): look-alikes become letters in names and nationality and digits in dates and check digits, and a filler
+run one `<` short or long is fixed. Line 2 of every fixture passport photo now matches its PDF exactly; MRZ fields
+are 87 % exact on photos (`make bench-report`; it was 16 %), the rest being names left unread on purpose.
+D-MRZ-01 (v3) fires on an OCR'd MRZ only when nothing the failing digit covers was repaired and its data matches the
+printed page; otherwise it abstains. D-MRZ-02 (v2) compares only MRZ fields whose check digit adds up, and names only
+when line 1 needed no repair (no check digit covers them: EMILIE read as EM1L1|E would repair to EMILIIE). Fixtures:
+the photos of `mrz_digit_break` fire D-MRZ-01 and those of `passport_printed_number_edit` fire D-MRZ-02, exactly as
+their PDFs do; no clean photo fires. A misread check digit itself (3 read as 8) on otherwise clean data still fires:
+nothing tells it from a changed one, so a fire on a photo asks for the original.
+
 Backlog (2026-12-15): issues #19 (applicant comparison per unit), #21 (ES modules + data-action delegation) and #22
 (enforce the CSP) are researched and labelled `megastar:backlog`; none is picked for a build yet.
 
@@ -44,7 +55,7 @@ Backlog (2026-12-15): issues #19 (applicant comparison per unit), #21 (ES module
 | Step | What | Acceptance |
 |---|---|---|
 | ~~**B6b** OCR engine~~ | Done 2026-12-15 (see Status). | `make bench-report` "Photos (B6b)"; `tests/e2e/ocr.spec.js` |
-| **B6c** MRZ repair | Alphabet `A-Z0-9<`, O/0 and I/1 by position, re-check digits; D-MRZ-01/02 then run on OCR'd MRZ (they abstain today). | MRZ fixtures from photos: no fires on clean personas; fires on `mrz_digit_break` |
+| ~~**B6c** MRZ repair~~ | Done 2026-12-15 (see Status). | `tests/parity/mrz-ocr-cases.json`, `mrz-repair-cases.json` |
 | **B6d** D-DL-02 | zxing-wasm + rotation sweep + AAMVA parse in JS; zxing-cpp + the same sweep in Python; DL-back photos in the fixtures. | Fires on a barcode ↔ front mismatch; silent on a re-issued card; JS = Python |
 | **B13** Rules leave observe mode | Per ADR-004/7d: review `make bench-report` precision and false positives, rule by rule; decide which rules start scoring. | A dated decision per rule; goldens regenerated |
 | **B14** Port credit report, NOA, T4 | Move the legacy readers into the v2 pipeline (ADR-003). Then retire `js/doc-reader.js`'s extract paths. | Same fields as today on their fixtures; legacy reader unused for them |
