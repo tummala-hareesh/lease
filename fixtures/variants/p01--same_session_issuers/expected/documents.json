@@ -224,5 +224,45 @@
     },
     "typeCues": [],
     "typeOverriddenByUser": false
+  },
+  {
+    "id": "t4-2025",
+    "type": "t4",
+    "typeConfidence": 1.0,
+    "source": "pdf_text",
+    "sha256": "9ea5602cc12531ac24cb109011b026a54d9bc9a6b34cfc89ac11bb97e43bdeb0",
+    "pages": 1,
+    "pdfMeta": {
+      "issuer": "Bellwood Analytics Inc.",
+      "template": "t4-a",
+      "creator": "PageSmith Editor 3.1",
+      "producer": "PageSmith Editor 3.1 (synthetic)",
+      "creationDate": "2026-04-14T21:36:00-04:00",
+      "modDate": "2026-04-14T21:36:00-04:00",
+      "revisions": 1,
+      "signed": false
+    },
+    "typeCues": [],
+    "typeOverriddenByUser": false
+  },
+  {
+    "id": "credit_report",
+    "type": "credit_report",
+    "typeConfidence": 1.0,
+    "source": "pdf_text",
+    "sha256": "63bc3910c2abcd07b6a91da2c1a4650b6f53b15ff5f0abec7cb23719b93b5187",
+    "pages": 1,
+    "pdfMeta": {
+      "issuer": "Equifax (synthetic)",
+      "template": "credit-a",
+      "creator": "PageSmith Editor 3.1",
+      "producer": "PageSmith Editor 3.1 (synthetic)",
+      "creationDate": "2026-04-14T21:42:00-04:00",
+      "modDate": "2026-04-14T21:42:00-04:00",
+      "revisions": 1,
+      "signed": false
+    },
+    "typeCues": [],
+    "typeOverriddenByUser": false
   }
 ]

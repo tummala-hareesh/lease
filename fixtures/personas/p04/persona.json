@@ -459,5 +459,25 @@
       ]
     }
   ],
+  "t4": null,
+  "noticeOfAssessment": {
+    "year": 2025,
+    "assessmentDate": "2026-03-24",
+    "totalIncome": 71250.0,
+    "netIncome": 64980.5,
+    "taxableIncome": 64980.5,
+    "balance": 0.0
+  },
+  "creditReport": {
+    "bureau": "TransUnion",
+    "reportDate": "2026-04-08",
+    "score": 688,
+    "collections": 1,
+    "latePayments": 3,
+    "inquiries": 4,
+    "publicRecords": 0,
+    "bankruptcies": 0,
+    "tradeLines": 9
+  },
   "notes": []
 }

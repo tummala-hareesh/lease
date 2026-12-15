@@ -180,6 +180,39 @@ class OtherIncome(Model):
     clients: list[str] = []              # self-employed
 
 
+class T4Slip(Model):
+    """B14: last year's T4 from the main employer (boxes 14, 16, 18, 22)."""
+    year: int
+    employment_income: float  # box 14
+    cpp: float                # box 16
+    ei: float                 # box 18
+    income_tax: float         # box 22
+    employer: str = ""        # legal name; finalize() fills it from the first employer
+
+
+class NoticeOfAssessment(Model):
+    """B14: last year's CRA Notice of Assessment (lines 15000, 23600, 26000)."""
+    year: int
+    assessment_date: date
+    total_income: float
+    net_income: float
+    taxable_income: float
+    balance: float = 0.0
+
+
+class CreditReport(Model):
+    """B14: an applicant-supplied consumer credit report (fictional bureau layout, real bureau name)."""
+    bureau: Literal["Equifax", "TransUnion"]
+    report_date: date
+    score: int
+    collections: int = 0
+    late_payments: int = 0
+    inquiries: int = 0
+    public_records: int = 0
+    bankruptcies: int = 0  # bankruptcies and consumer proposals
+    trade_lines: int = 0
+
+
 class Persona(Model):
     id: str
     label: str
@@ -195,6 +228,9 @@ class Persona(Model):
     payslips_per_employer: int = 2
     pay_stubs: list[PayStub] = []
     statements: list[Statement] = []
+    t4: T4Slip | None = None
+    notice_of_assessment: NoticeOfAssessment | None = None
+    credit_report: CreditReport | None = None
     notes: list[str] = []
 
 
@@ -355,6 +391,8 @@ def finalize(p: Persona) -> Persona:
     p.drivers_licence = _licence(p)
     p.pay_stubs = _stubs(p)
     p.statements = _statements(p)
+    if p.t4 and not p.t4.employer:
+        p.t4.employer = p.employers[0].legal_name
     return p
 
 
@@ -398,7 +436,10 @@ def seed_specs() -> list[Persona]:
                                 employment_type="full-time, permanent", payslip_template="payslip-a",
                                 letter_template="letter-a")],
             bank=Bank(**TESTLAND, transit="10482", account_masked="XXXXXX4821", months=["2026-01", "2026-02",
-                                                                                       "2026-03"], rent=1650.0)),
+                                                                                       "2026-03"], rent=1650.0),
+            t4=T4Slip(year=2025, employment_income=62400.0, cpp=3507.75, ei=1022.58, income_tax=9184.32),
+            credit_report=CreditReport(bureau="Equifax", report_date=date(2026, 4, 10), score=742, late_payments=1,
+                                       inquiries=2, trade_lines=6)),
         Persona(
             id="p02", label="Hyphenated surname, hourly (weekly), paid through a payroll provider",
             income_type="hourly", as_of=APRIL,
@@ -439,7 +480,11 @@ def seed_specs() -> list[Persona]:
                                       clients=["GREYSTONE PROPERTY MGMT", "HARBOURVIEW CONDO CORP",
                                                "A. NAKAMURA", "T. OYELARAN"])],
             bank=Bank(**TESTLAND, transit="10733", account_masked="XXXXXX0457", months=["2026-01", "2026-02",
-                                                                                       "2026-03"], rent=1720.0)),
+                                                                                       "2026-03"], rent=1720.0),
+            notice_of_assessment=NoticeOfAssessment(year=2025, assessment_date=date(2026, 3, 24),
+                                                    total_income=71250.0, net_income=64980.5, taxable_income=64980.5),
+            credit_report=CreditReport(bureau="TransUnion", report_date=date(2026, 4, 8), score=688, collections=1,
+                                       late_payments=3, inquiries=4, trade_lines=9)),
         Persona(
             id="p05", label="Initials on financial documents, two employers", income_type="two_employers",
             as_of=APRIL,

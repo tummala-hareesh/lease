@@ -22,7 +22,7 @@ import re
 
 from ..contract import Document, Field
 
-STAGE_VERSION = "0.3.0"
+STAGE_VERSION = "0.4.0"  # 0.4.0 (B14): T4, NOA and credit report fields
 
 _SIN_NAME = re.compile(r"(^|[^a-z])(sin|nas)([^a-z]|$)|social_?insurance|assurance_?sociale", re.I)
 _SIN_VALUE = re.compile(r"^\s*(\d{3})([ -]?)(\d{3})\2(\d{3})\s*$")
@@ -66,13 +66,17 @@ def run(fields: list[Field], documents: list[Document] | None = None) -> list[Fi
 # ---------------------------------------------------------------- typing
 
 DATE_FIELDS = frozenset({"payDate", "payPeriodStart", "payPeriodEnd", "periodStart", "periodEnd", "dateOfBirth",
-                         "issueDate", "expiryDate", "letterDate", "startDate"})
+                         "issueDate", "expiryDate", "letterDate", "startDate", "assessmentDate", "reportDate"})
 MRZ_DATE_FIELDS = frozenset({"mrzDateOfBirth", "mrzExpiryDate"})
 MONEY_FIELDS = frozenset({"regular", "bonus", "gross", "cpp", "ei", "tax", "totalDeductions", "net", "ytdRegular",
                           "ytdBonus", "ytdGross", "ytdCpp", "ytdEi", "ytdTax", "ytdTotalDeductions", "ytdNet", "rate",
-                          "openingBalance", "closingBalance", "deposit", "annualSalary", "hourlyRate"})
+                          "openingBalance", "closingBalance", "deposit", "annualSalary", "hourlyRate",
+                          "employmentIncome", "incomeTaxDeducted", "totalIncome", "netIncome"})
 NUMBER_FIELDS = frozenset({"hours", "hoursPerWeek"})
-CAPS_NAME_FIELDS = frozenset({"surname", "givenNames", "employee", "accountHolder", "signerName", "contactName"})
+INT_FIELDS = frozenset({"taxYear", "score", "collections", "latePayments", "inquiries", "publicRecords",  # B14
+                        "bankruptcies"})
+CAPS_NAME_FIELDS = frozenset({"surname", "givenNames", "employee", "accountHolder", "signerName", "contactName",
+                              "taxpayerName", "fullName"})
 FREQUENCY = {"weekly": "weekly", "biweekly": "biweekly", "bi-weekly": "biweekly", "every two weeks": "biweekly",
              "semimonthly": "semimonthly", "semi-monthly": "semimonthly", "twice a month": "semimonthly",
              "monthly": "monthly"}
@@ -201,6 +205,8 @@ def _convert(f: Field, fields: list[Field]):
     if kind in MONEY_FIELDS or kind in ("amount", "balance"):
         x = to_money(v)
         return (x, True) if x is not None else (v, False)
+    if kind in INT_FIELDS:
+        return (int(v.strip()), True) if re.fullmatch(r"\d{1,4}", v.strip()) else (v, False)
     if kind in NUMBER_FIELDS:
         return (round(float(v), 2), True) if _NUMBER.match(v.strip()) else (v, False)
     if kind == "frequency":

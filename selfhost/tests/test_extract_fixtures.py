@@ -11,7 +11,8 @@ import pytest
 from lease_pipeline import bench_extract as bench
 from lease_pipeline.contract import Field
 
-TYPES_DONE = ["payslip", "bank_statement", "passport", "employment_letter", "drivers_licence"]
+TYPES_DONE = ["payslip", "bank_statement", "passport", "employment_letter", "drivers_licence", "t4",
+              "notice_of_assessment", "credit_report"]
 
 
 def _cases(t):
@@ -93,7 +94,7 @@ def test_photo_without_ocr_abstains_with_reason():
     from lease_pipeline.stages import extract
     photo = Document(id="passport-photo-tilt", type="passport", type_confidence=1.0, source="image", sha256="0" * 64)
     (f,) = extract.run(photo, b"\xff\xd8\xff")
-    assert (f.name, f.value, f.confidence, f.extractor) == ("mrz", None, 0.0, "abstain/needs_ocr@0.3.0")
+    assert (f.name, f.value, f.confidence, f.extractor) == ("mrz", None, 0.0, "abstain/needs_ocr@0.4.0")
     scan = photo.model_copy(update={"source": "pdf_scan"})
     assert extract.run(scan, textlayer={"pages": [{"page": 1, "width": 612, "height": 792, "words": []}]})[0].value \
         is None
@@ -141,3 +142,42 @@ def test_drivers_licence_fields_match_ground_truth(case):
     printed = (persona.get("driversLicence") or {}).get("surname") or persona["identity"]["familyName"]
     assert v["surname"].upper() == printed.upper()
     assert v["licenceNumber"][0] == v["surname"][0].upper()
+
+
+# ---------------------------------------------------------------- B14: T4, Notice of Assessment, credit report
+# The legacy browser reader (js/extract.js xT4 / xNoa / xCredit) read these; B14 moves them into the pipeline with the
+# same facts: tax year, employer, employee, box 14, box 22; tax year, total and net income; bureau, score, report date,
+# collections, late payments, inquiries, public records.
+
+@_cases("t4")
+def test_t4_fields_match_ground_truth(case):
+    got = bench.run_case(case)
+    assert bench.misses(case, got) == []
+    assert {f.extractor for f in got} == {"pdf_text/t4@0.1.0"}
+    assert {f.name for f in got} >= {"taxYear", "employer", "employee", "employmentIncome", "incomeTaxDeducted"}
+    assert not any("sin" in f.name.lower() for f in got)  # the SIN box is never read
+
+
+@_cases("notice_of_assessment")
+def test_notice_of_assessment_fields_match_ground_truth(case):
+    got = bench.run_case(case)
+    assert bench.misses(case, got) == []
+    assert {f.extractor for f in got} == {"pdf_text/notice_of_assessment@0.1.0"}
+    assert {f.name for f in got} >= {"taxYear", "taxpayerName", "address", "assessmentDate", "totalIncome",
+                                       "netIncome"}
+
+
+@_cases("credit_report")
+def test_credit_report_fields_match_ground_truth(case):
+    got = bench.run_case(case)
+    assert bench.misses(case, got) == []
+    assert {f.extractor for f in got} == {"pdf_text/credit_report@0.1.0"}
+    v = {f.name: f.value for f in got}
+    assert v["bureau"] in ("Equifax", "TransUnion") and 300 <= v["score"] <= 900
+    assert {"fullName", "dateOfBirth", "address", "reportDate", "collections", "bankruptcies", "latePayments", "inquiries", "publicRecords"} <= set(v)
+
+
+def test_b14_documents_are_in_the_personas():
+    have = {(c.base.name, c.doc.type) for t in ("t4", "notice_of_assessment", "credit_report") for c in bench.cases(t)}
+    assert {("p01", "t4"), ("p01", "credit_report"), ("p04", "notice_of_assessment"),
+            ("p04", "credit_report")} <= have

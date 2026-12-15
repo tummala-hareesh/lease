@@ -14,7 +14,7 @@
   else (root.LEASE_PIPELINE = root.LEASE_PIPELINE || {}).extract = mod;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function (L, X) {
   'use strict';
-  const STAGE_VERSION = '0.3.0'; // 0.2.0 (B6b): photos read from their OCR layer; 0.3.0 (B6d): licence barcodes
+  const STAGE_VERSION = '0.4.0'; // 0.2.0 (B6b): OCR layer; 0.3.0 (B6d): licence barcodes; 0.4.0 (B14): T4, NOA, credit
   const NEEDS_OCR = 'abstain/needs_ocr@' + STAGE_VERSION;
   const { buildLines, segHit, DATE, MONEY_RX } = L;
 
@@ -669,8 +669,62 @@
     return { EXTRACTOR, parse, date, licenceNumber, fields };
   })();
 
+  /* ---------------- B14: T4, Notice of Assessment, credit report (= extractors/taxcredit.py) ----------------
+     Ports js/extract.js xT4 / xNoa / xCredit: each pattern line by line, top to bottom, first match wins; box and line
+     rows take the amount printed last. The SIN is never read. */
+  const TAXCREDIT = (() => {
+    const LAST_AMOUNT = '.*? (' + L.MONEY + ')$';
+    const YEAR = /\b(?:tax year|year)\s*:?\s*(20\d\d)\b/i;
+    const ADDRESS = /^(?:address|current address|mailing address)\s*:\s*(.+)$/i;
+    const T4 = ['pdf_text/t4@0.1.0', [
+      ['taxYear', YEAR],
+      ['employer', /^employer'?s name\s*:?\s*(.+)$/i],
+      ['employee', /^employee'?s name\s*:?\s*(.+)$/i],
+      ['employmentIncome', new RegExp('^(?:box 14\\b|employment income\\b)' + LAST_AMOUNT, 'i')],
+      ['incomeTaxDeducted', new RegExp('^(?:box 22\\b|income tax deducted\\b)' + LAST_AMOUNT, 'i')],
+    ]];
+    const NOA = ['pdf_text/notice_of_assessment@0.1.0', [
+      ['taxYear', YEAR],
+      ['assessmentDate', new RegExp('^(?:date issued|date of notice|notice date)\\s*:?\\s*(' + DATE + ')', 'i')],
+      ['taxpayerName', /^(?:taxpayer|name)\s*:\s*(.+)$/i],
+      ['address', ADDRESS],
+      ['totalIncome', new RegExp('^(?:line 15000\\b|total income\\b)' + LAST_AMOUNT, 'i')],
+      ['netIncome', new RegExp('^(?:line 23600\\b|net income\\b)' + LAST_AMOUNT, 'i')],
+    ]];
+    const CREDIT = ['pdf_text/credit_report@0.1.0', [
+      ['bureau', /\b(Equifax|TransUnion|Trans Union)\b/i],
+      ['fullName', /^(?:consumer|consumer name|name)\s*:\s*(.+)$/i],
+      ['dateOfBirth', new RegExp('^(?:date of birth|birth date|dob)\\s*:?\\s*(' + DATE + ')', 'i')],
+      ['address', ADDRESS],
+      ['reportDate', new RegExp('^(?:report date|date of report|date issued|file date)\\s*:?\\s*(' + DATE + ')', 'i')],
+      ['score', /\b(?:credit score|beacon score|score)\s*:?\s*([3-9]\d\d)\b/i],
+      ['collections', /^collections?\s*:?\s*(\d+)$/i],
+      ['latePayments', /^(?:late payments?|past due)\b.*? (\d+)$/i],
+      ['inquiries', /^inquiries\b.*? (\d+)$/i],
+      ['publicRecords', /^public records?\s*:?\s*(\d+)$/i],
+      ['bankruptcies', /^(?:bankruptc(?:y|ies)|consumer proposals?)\b.*? (\d+)$/i],
+    ]];
+    const BUREAU = { equifax: 'Equifax', transunion: 'TransUnion', 'trans union': 'TransUnion' };
+    const read = ([extractor, patterns]) => (docId, layer) => {
+      const out = makeOut(docId, extractor);
+      const lines = buildLines(layer);
+      for (const [name, rx] of patterns) {
+        for (const ln of lines) {
+          const hit = L.makeText([ln]).search(rx);
+          if (hit) {
+            out.put(name, name === 'bureau' ? (BUREAU[hit.value.toLowerCase()] || hit.value) : hit.value, hit.words);
+            break;
+          }
+        }
+      }
+      return out.fields;
+    };
+    return { t4: read(T4), noticeOfAssessment: read(NOA), creditReport: read(CREDIT) };
+  })();
+
   const EXTRACTORS = { payslip, bank_statement: bankStatement, passport, employment_letter: employmentLetter,
-    drivers_licence: driversLicence };
+    drivers_licence: driversLicence, t4: TAXCREDIT.t4, notice_of_assessment: TAXCREDIT.noticeOfAssessment,
+    credit_report: TAXCREDIT.creditReport };
 
   function abstain(doc, name) {
     return [{ docId: doc.id, name, value: null, page: null, bbox: null, extractor: NEEDS_OCR, confidence: 0.0,

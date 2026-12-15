@@ -109,6 +109,20 @@
       "template": "letter-a",
       "role": "primary",
       "path": "docs/employment_letter.pdf"
+    },
+    {
+      "id": "t4-2025",
+      "type": "t4",
+      "template": "t4-a",
+      "role": "primary",
+      "path": "docs/t4-2025.pdf"
+    },
+    {
+      "id": "credit_report",
+      "type": "credit_report",
+      "template": "credit-a",
+      "role": "primary",
+      "path": "docs/credit_report.pdf"
     }
   ]
 }

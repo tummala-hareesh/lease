@@ -224,5 +224,45 @@
     },
     "typeCues": [],
     "typeOverriddenByUser": false
+  },
+  {
+    "id": "t4-2025",
+    "type": "t4",
+    "typeConfidence": 1.0,
+    "source": "pdf_text",
+    "sha256": "1216e9cb40a298fca8b3347019817f7bd5b30fcad07baec2ef898e931f845a80",
+    "pages": 1,
+    "pdfMeta": {
+      "issuer": "Bellwood Analytics Inc.",
+      "template": "t4-a",
+      "creator": "Bellwood Analytics HR Portal",
+      "producer": "Bellwood Analytics HR Portal (PayDocs Engine 4.2)",
+      "creationDate": "2026-02-20T09:00:00-05:00",
+      "modDate": "2026-02-20T09:00:00-05:00",
+      "revisions": 1,
+      "signed": false
+    },
+    "typeCues": [],
+    "typeOverriddenByUser": false
+  },
+  {
+    "id": "credit_report",
+    "type": "credit_report",
+    "typeConfidence": 1.0,
+    "source": "pdf_text",
+    "sha256": "2ca7fd7445ac83d51da966e06df994f98a83e252b271c1e6d6ca104a4d46ea39",
+    "pages": 1,
+    "pdfMeta": {
+      "issuer": "Equifax (synthetic)",
+      "template": "credit-a",
+      "creator": "Equifax consumer portal (synthetic)",
+      "producer": "Equifax report service 5.0 (synthetic)",
+      "creationDate": "2026-04-10T19:05:00-04:00",
+      "modDate": "2026-04-10T19:05:00-04:00",
+      "revisions": 1,
+      "signed": false
+    },
+    "typeCues": [],
+    "typeOverriddenByUser": false
   }
 ]

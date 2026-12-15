@@ -52,7 +52,8 @@ test('consent first: nothing is read without consent; consent is re-checked once
   assert.deepEqual(none.refused.map((r) => r.id), files.map((f) => f.id));
   const idOnly = await RUN.run(files, { consent: ['identity'], now: NOW });
   assert.deepEqual([...new Set(idOnly.documents.map((d) => d.type))].sort(), ['drivers_licence', 'passport']);
-  assert.equal(idOnly.refused.filter((r) => r.purpose === 'income').length, 6);
+  assert.equal(idOnly.refused.filter((r) => r.purpose === 'income').length, 7); // B14: + the T4
+  assert.deepEqual(idOnly.refused.filter((r) => r.purpose === 'credit').map((r) => r.id), ['credit_report']);
 });
 
 test('a PDF without its text layer is a programming error, not a silent refusal', async () => {
@@ -78,7 +79,7 @@ test('B9a applicant copy reads a fixture evidence file: questions only, nothing 
   const ev = await RUN.run(filesOf(path.join(FIX, r.base)), { consent: ALL, policy: INDEX.policy, now: r.now, header: r.header });
   const m = E.applicantCopyModel(ev, {});
   assert.ok(m.items.includes('Can you send the file exactly as you downloaded it from the issuer?'));
-  assert.ok(m.items.includes('Please send: Credit report.'));
+  assert.ok(m.items.includes('Please send: Previous lease.')); // B14: p01 now sends a credit report
   const all = JSON.stringify(m);
   assert.doesNotMatch(all, /\d+\s*(?:pts?|points?)\b/i);
   assert.doesNotMatch(all, /\b(?:band|low|medium|high)\b|D-PDF/i);
@@ -91,7 +92,7 @@ test('stage 6 plugs in through run(docs, fields, comparisons, observe)', async (
     return [{ ruleId: 'X-DATE-03', ruleVersion: '1', status: 'fired', points: 5, title: 't', evidence: [], question: 'q?',
       sourceLink: null, assessability: 'assessable' }]; } };
   const ev = await RUN.run(filesOf(P01), { consent: ALL, now: NOW, crossDocSignals: stage6 });
-  assert.equal(seen[0][0], 14); assert.ok(seen[0][1] > 0); assert.equal(seen[0][2], true);
+  assert.equal(seen[0][0], 16); // B14: + T4, credit report assert.ok(seen[0][1] > 0); assert.equal(seen[0][2], true);
   assert.deepEqual(ev.signals.map((s) => s.ruleId), ['X-DATE-03']);
   assert.equal(ev.assessment.band, 'medium');
 });

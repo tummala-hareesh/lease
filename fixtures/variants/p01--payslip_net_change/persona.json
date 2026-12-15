@@ -637,5 +637,25 @@
       ]
     }
   ],
+  "t4": {
+    "year": 2025,
+    "employmentIncome": 62400.0,
+    "cpp": 3507.75,
+    "ei": 1022.58,
+    "incomeTax": 9184.32,
+    "employer": "Bellwood Analytics Inc."
+  },
+  "noticeOfAssessment": null,
+  "creditReport": {
+    "bureau": "Equifax",
+    "reportDate": "2026-04-10",
+    "score": 742,
+    "collections": 0,
+    "latePayments": 1,
+    "inquiries": 2,
+    "publicRecords": 0,
+    "bankruptcies": 0,
+    "tradeLines": 6
+  },
   "notes": []
 }

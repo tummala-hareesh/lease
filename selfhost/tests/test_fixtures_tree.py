@@ -141,8 +141,10 @@ def test_at_least_two_issuer_templates_per_document_type():
         for d in manifest(ROOT / "personas" / pid):
             if d["role"] == "primary":
                 seen.setdefault(d["type"], set()).add(d["template"])
-    assert set(seen) == {"passport", "drivers_licence", "payslip", "bank_statement", "employment_letter"}
-    assert all(len(t) >= 2 for t in seen.values()), seen
+    one_layout = {"t4", "notice_of_assessment", "credit_report"}  # B14: one fictional layout each, label-based reader
+    assert set(seen) == {"passport", "drivers_licence", "payslip", "bank_statement", "employment_letter"} | one_layout
+    assert all(len(t) >= 2 for k, t in seen.items() if k not in one_layout), seen
+    assert all(len(seen[k]) == 1 for k in one_layout), seen
 
 
 @pytest.mark.parametrize("pid", PERSONAS)

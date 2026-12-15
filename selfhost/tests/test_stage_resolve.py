@@ -196,8 +196,10 @@ def test_name_employer_and_payer_tampers_conflict_where_expected():
         return {(c["field"], c["docA"], c["docB"]) for c in expected(base) if c["level"] == "conflict"}
     assert ("name", "passport", "drivers_licence") in conflicts("p01--second_id_name_change")
     assert not {c for c in conflicts("p01--second_id_name_change") if "passport" in c and "drivers_licence" not in c}
-    assert {c[2] for c in conflicts("p04--financial_name_change")} == {
-        "bank_statement-2026-01", "bank_statement-2026-02", "bank_statement-2026-03"}
+    fin = conflicts("p04--financial_name_change")  # the statements' name against every other document
+    assert all(c[1].startswith("bank_statement") or c[2].startswith("bank_statement") for c in fin)
+    assert {c[2] for c in fin} == {"bank_statement-2026-01", "bank_statement-2026-02", "bank_statement-2026-03",
+                                   "notice_of_assessment-2025", "credit_report"}  # B14: both print the legal name
     assert {c[0] for c in conflicts("p02--letter_employer_change")} == {"employer"}
     assert {c[0] for c in conflicts("p01--deposit_payer_conflict")} == {"depositPayer"}
 

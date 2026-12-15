@@ -43,6 +43,18 @@
   },
   {
     "field": "name",
+    "docA": "passport",
+    "docB": "t4-2025",
+    "level": "exact"
+  },
+  {
+    "field": "name",
+    "docA": "passport",
+    "docB": "credit_report",
+    "level": "exact"
+  },
+  {
+    "field": "name",
     "docA": "drivers_licence",
     "docB": "payslip-1-2026-03-13",
     "level": "conflict"
@@ -79,6 +91,18 @@
   },
   {
     "field": "name",
+    "docA": "drivers_licence",
+    "docB": "t4-2025",
+    "level": "conflict"
+  },
+  {
+    "field": "name",
+    "docA": "drivers_licence",
+    "docB": "credit_report",
+    "level": "conflict"
+  },
+  {
+    "field": "name",
     "docA": "payslip-1-2026-03-13",
     "docB": "payslip-1-2026-03-27",
     "level": "exact"
@@ -109,6 +133,18 @@
   },
   {
     "field": "name",
+    "docA": "payslip-1-2026-03-13",
+    "docB": "t4-2025",
+    "level": "exact"
+  },
+  {
+    "field": "name",
+    "docA": "payslip-1-2026-03-13",
+    "docB": "credit_report",
+    "level": "exact"
+  },
+  {
+    "field": "name",
     "docA": "payslip-1-2026-03-27",
     "docB": "bank_statement-2026-01",
     "level": "exact"
@@ -133,6 +169,18 @@
   },
   {
     "field": "name",
+    "docA": "payslip-1-2026-03-27",
+    "docB": "t4-2025",
+    "level": "exact"
+  },
+  {
+    "field": "name",
+    "docA": "payslip-1-2026-03-27",
+    "docB": "credit_report",
+    "level": "exact"
+  },
+  {
+    "field": "name",
     "docA": "bank_statement-2026-01",
     "docB": "bank_statement-2026-02",
     "level": "exact"
@@ -151,6 +199,18 @@
   },
   {
     "field": "name",
+    "docA": "bank_statement-2026-01",
+    "docB": "t4-2025",
+    "level": "exact"
+  },
+  {
+    "field": "name",
+    "docA": "bank_statement-2026-01",
+    "docB": "credit_report",
+    "level": "exact"
+  },
+  {
+    "field": "name",
     "docA": "bank_statement-2026-02",
     "docB": "bank_statement-2026-03",
     "level": "exact"
@@ -159,6 +219,18 @@
     "field": "name",
     "docA": "bank_statement-2026-02",
     "docB": "employment_letter",
+    "level": "exact"
+  },
+  {
+    "field": "name",
+    "docA": "bank_statement-2026-02",
+    "docB": "t4-2025",
+    "level": "exact"
+  },
+  {
+    "field": "name",
+    "docA": "bank_statement-2026-02",
+    "docB": "credit_report",
     "level": "exact"
   },
   {
@@ -168,9 +240,57 @@
     "level": "exact"
   },
   {
+    "field": "name",
+    "docA": "bank_statement-2026-03",
+    "docB": "t4-2025",
+    "level": "exact"
+  },
+  {
+    "field": "name",
+    "docA": "bank_statement-2026-03",
+    "docB": "credit_report",
+    "level": "exact"
+  },
+  {
+    "field": "name",
+    "docA": "employment_letter",
+    "docB": "t4-2025",
+    "level": "exact"
+  },
+  {
+    "field": "name",
+    "docA": "employment_letter",
+    "docB": "credit_report",
+    "level": "exact"
+  },
+  {
+    "field": "name",
+    "docA": "t4-2025",
+    "docB": "credit_report",
+    "level": "exact"
+  },
+  {
     "field": "dateOfBirth",
     "docA": "passport",
     "docB": "drivers_licence",
+    "level": "exact"
+  },
+  {
+    "field": "dateOfBirth",
+    "docA": "passport",
+    "docB": "credit_report",
+    "level": "exact"
+  },
+  {
+    "field": "dateOfBirth",
+    "docA": "drivers_licence",
+    "docB": "credit_report",
+    "level": "exact"
+  },
+  {
+    "field": "address",
+    "docA": "drivers_licence",
+    "docB": "credit_report",
     "level": "exact"
   },
   {
@@ -187,8 +307,26 @@
   },
   {
     "field": "employer",
+    "docA": "payslip-1-2026-03-13",
+    "docB": "t4-2025",
+    "level": "exact"
+  },
+  {
+    "field": "employer",
     "docA": "payslip-1-2026-03-27",
     "docB": "employment_letter",
+    "level": "exact"
+  },
+  {
+    "field": "employer",
+    "docA": "payslip-1-2026-03-27",
+    "docB": "t4-2025",
+    "level": "exact"
+  },
+  {
+    "field": "employer",
+    "docA": "employment_letter",
+    "docB": "t4-2025",
     "level": "exact"
   },
   {

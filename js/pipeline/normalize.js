@@ -13,7 +13,7 @@
   else (root.LEASE_PIPELINE = root.LEASE_PIPELINE || {}).normalize = mod;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
-  const STAGE_VERSION = '0.3.0';
+  const STAGE_VERSION = '0.4.0'; // 0.4.0 (B14): T4, NOA and credit report fields
 
   /* ---------------- SIN (ADR-005 5g) ---------------- */
   const SIN_NAME = /(^|[^a-z])(sin|nas)([^a-z]|$)|social_?insurance|assurance_?sociale/i;
@@ -42,13 +42,17 @@
 
   /* ---------------- typing ---------------- */
   const DATE_FIELDS = new Set(['payDate', 'payPeriodStart', 'payPeriodEnd', 'periodStart', 'periodEnd', 'dateOfBirth',
-    'issueDate', 'expiryDate', 'letterDate', 'startDate']);
+    'issueDate', 'expiryDate', 'letterDate', 'startDate', 'assessmentDate', 'reportDate']);
   const MRZ_DATE_FIELDS = new Set(['mrzDateOfBirth', 'mrzExpiryDate']);
   const MONEY_FIELDS = new Set(['regular', 'bonus', 'gross', 'cpp', 'ei', 'tax', 'totalDeductions', 'net', 'ytdRegular',
     'ytdBonus', 'ytdGross', 'ytdCpp', 'ytdEi', 'ytdTax', 'ytdTotalDeductions', 'ytdNet', 'rate', 'openingBalance',
-    'closingBalance', 'deposit', 'annualSalary', 'hourlyRate']);
+    'closingBalance', 'deposit', 'annualSalary', 'hourlyRate', 'employmentIncome', 'incomeTaxDeducted', 'totalIncome',
+    'netIncome']);
   const NUMBER_FIELDS = new Set(['hours', 'hoursPerWeek']);
-  const CAPS_NAME_FIELDS = new Set(['surname', 'givenNames', 'employee', 'accountHolder', 'signerName', 'contactName']);
+  const INT_FIELDS = new Set(['taxYear', 'score', 'collections', 'latePayments', 'inquiries', 'publicRecords',
+    'bankruptcies']); // B14
+  const CAPS_NAME_FIELDS = new Set(['surname', 'givenNames', 'employee', 'accountHolder', 'signerName', 'contactName',
+    'taxpayerName', 'fullName']);
   const FREQUENCY = { weekly: 'weekly', biweekly: 'biweekly', 'bi-weekly': 'biweekly', 'every two weeks': 'biweekly',
     semimonthly: 'semimonthly', 'semi-monthly': 'semimonthly', 'twice a month': 'semimonthly', monthly: 'monthly' };
   const NATIONALITY = { CANADIAN: 'CAN', CANADIENNE: 'CAN', UTOPIAN: 'UTO', AMERICAN: 'USA', BRITISH: 'GBR',
@@ -139,6 +143,7 @@
       return res(mrzDate(v, ey, kind === 'mrzExpiryDate'));
     }
     if (MONEY_FIELDS.has(kind) || kind === 'amount' || kind === 'balance') return res(toMoney(v));
+    if (INT_FIELDS.has(kind)) return res(/^\d{1,4}$/.test(v.trim()) ? parseInt(v.trim(), 10) : null);
     if (NUMBER_FIELDS.has(kind)) return res(NUMBER.test(v.trim()) ? Math.round(parseFloat(v) * 100) / 100 : null);
     if (kind === 'frequency') return res(FREQUENCY[squash(v.toLowerCase())]);
     if (kind === 'nationality') return res(nationality(v));

@@ -24,7 +24,10 @@ NAME_RELATIONS = {
 }
 LEGAL_FORMS = ("Professional Corporation", "Inc.", "Ltd.", "Limited", "Corp.")
 ID_TYPES = ("passport", "drivers_licence")
-STREAM_TYPES = ("payslip",)
+STREAM_TYPES = ("payslip", "t4")  # issued by payroll: one per job (= stages/resolve.py)
+LEGAL_NAME_TYPES = (*ID_TYPES, "credit_report", "notice_of_assessment")  # B14: bureaus and CRA print the legal name
+DOB_TYPES = (*ID_TYPES, "credit_report")
+ADDRESS_TYPES = ("drivers_licence", "credit_report", "notice_of_assessment")
 
 
 def _name_level(a: str, b: str) -> str:
@@ -37,6 +40,8 @@ def _name_level(a: str, b: str) -> str:
 def _employer_of(p: Persona, doc) -> str | None:
     if doc.type == "payslip":
         return p.employers[int(doc.id.split("-")[1]) - 1].legal_name
+    if doc.type == "t4":  # B14
+        return p.t4.employer
     if doc.type == "employment_letter":
         return next(e.letter_employer or e.legal_name for e in p.employers if e.letter_template)
     return None
@@ -80,7 +85,7 @@ def comparisons(p: Persona, docs) -> list[Comparison]:
         dl = p.drivers_licence
         if d.type == "drivers_licence" and dl and (dl.surname or dl.given_names):
             return f"{dl.given_names or p.identity.given_names} {dl.surname or p.identity.family_name}"
-        return p.identity.legal_name if d.type in ID_TYPES else p.identity.financial_name
+        return p.identity.legal_name if d.type in LEGAL_NAME_TYPES else p.identity.financial_name
     names = {d.id: name(d) for d in prim}
     for a, b in pairs(prim):
         add("name", a, b, _name_level(names[a.id], names[b.id]))
@@ -89,9 +94,9 @@ def comparisons(p: Persona, docs) -> list[Comparison]:
         dl = p.drivers_licence
         return (dl.date_of_birth if d.type == "drivers_licence" and dl and dl.date_of_birth
                 else p.identity.date_of_birth)
-    for a, b in pairs([d for d in prim if d.type in ID_TYPES]):
+    for a, b in pairs([d for d in prim if d.type in DOB_TYPES]):
         add("dateOfBirth", a, b, "exact" if dob(a) == dob(b) else "conflict")
-    for a, b in pairs([d for d in prim if d.type == "drivers_licence"]):  # the only document printing the address
+    for a, b in pairs([d for d in prim if d.type in ADDRESS_TYPES]):  # every one prints the persona's address
         add("address", a, b, "exact")
 
     emp_docs = [d for d in prim if _employer_of(p, d)]

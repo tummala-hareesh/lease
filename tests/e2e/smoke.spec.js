@@ -75,7 +75,7 @@ test('p01: the browser reads the PDFs with the current rules; the Result step sh
   await upload(page, files);
   // Each tab lists its document cards, each with what the current rules read (the v2 Document and its Fields).
   const tabs = { 'Photo ID': ['Passport', "Driver's licence"], Paystubs: ['Payslip', 'Payslip'], 'Bank stmt': ['Bank statement', 'Bank statement', 'Bank statement'],
-    'Emp. letter': ['Employment letter'] };
+    'Emp. letter': ['Employment letter'], Credit: ['Credit report'], T4: ['T4 slip'] }; // B14: + T4, credit report
   let n = 0;
   for (const [tab, read] of Object.entries(tabs)) {
     await page.getByRole('tab', { name: new RegExp('^' + tab.replace('.', '\\.')) }).click();
@@ -92,7 +92,16 @@ test('p01: the browser reads the PDFs with the current rules; the Result step sh
   await expect(card).not.toContainText('PDF was edited after it was created');
   const ev = page.locator('#evidence');
   await expect(ev).toContainText(/Evidence: \d+ of \d+ complete/);
-  await expect(ev).toContainText('Credit report'); // p01 has none: still to collect
+  await expect(ev).toContainText('Previous lease'); // p01 has none: still to collect
+  // B14: the T4 and credit report cards carry the v2 reader's values (js/pipeline/extract.js), not js/extract.js's
+  const cards = await page.evaluate(() => cur().docs.filter((d) => ['t4', 'credit'].includes(d.type))
+    .map((d) => [d.type, d.fieldsFrom, d.f]));
+  expect(cards).toEqual([
+    ['credit', 'pipeline', { bureau: 'Equifax', score: 742, reportDate: '2026-04-10', collections: 0, latePayments: 1,
+      inquiries: 2, publicRecords: 0, bankruptcy: false }],
+    ['t4', 'pipeline', { year: 2025, employer: 'Bellwood Analytics Inc.', employee: 'Émilie Josée Bélanger', employment: 62400,
+      tax: 9184.32 }]]);
+  expect(await page.evaluate(() => cur().credit.score)).toBe('742');
 });
 
 test('tamper: an employment letter edited after it was created shows D-PDF-01, in observe mode', async ({ page }) => {

@@ -88,6 +88,20 @@
       "template": "bank-a",
       "role": "primary",
       "path": "docs/bank_statement-2026-03.pdf"
+    },
+    {
+      "id": "notice_of_assessment-2025",
+      "type": "notice_of_assessment",
+      "template": "noa-a",
+      "role": "primary",
+      "path": "docs/notice_of_assessment-2025.pdf"
+    },
+    {
+      "id": "credit_report",
+      "type": "credit_report",
+      "template": "credit-a",
+      "role": "primary",
+      "path": "docs/credit_report.pdf"
     }
   ]
 }
