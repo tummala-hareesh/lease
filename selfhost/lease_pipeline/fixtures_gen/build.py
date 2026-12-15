@@ -274,7 +274,8 @@ def check(root: Path = FIXTURES) -> list[str]:
 
         def walk(base: Path) -> set[str]:
             return {str(p.relative_to(base)) for p in base.rglob("*") if p.is_file()} if base.exists() else set()
-        a = walk(root) - {"README.md"}
+        # OCR layers (fixtures/**/ocr/) are engine output, written by fixtures_gen.ocr_layers, not by this generator
+        a = {x for x in walk(root) - {"README.md"} if "/ocr/" not in f"/{x}"}
         b = walk(fresh)
         diffs += [f"missing: {x}" for x in sorted(b - a)]
         diffs += [f"stale extra file: {x}" for x in sorted(a - b)]

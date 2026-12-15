@@ -10,6 +10,8 @@
 #   make bench-report   metrics over the fixtures (classify accuracy; extract+normalize field accuracy, JS = Python)
 #   make goldens        regenerate the golden evidence files (stage 8 snapshot + one per fixture folder); review the diff
 #   make goldens-check  fail if the committed golden evidence files are not what the pipeline produces
+#   make ocr-fixtures   OCR every fixture photo with RapidOCR (uv extra `ocr` + pinned models) -> fixtures/**/ocr/*.json
+#                       (engine output the goldens read; rerun only when a photo, the models or RapidOCR change)
 #   make e2e            browser smoke test (Playwright, Chromium): the app served as static files, p01 uploaded end to
 #                       end, a tamper variant, data saved before B11. Skipped with a message if Chromium cannot start.
 
@@ -20,13 +22,17 @@ URL      ?= http://localhost:8000
 # After `uv sync`, call the venv directly (works even where a sandboxed uv cannot write to stdout).
 VENV_BIN := .venv/bin
 
-.PHONY: bench bench-report selfhost selfhost-down selfhost-smoke test schema fixtures fixtures-check goldens goldens-check e2e
+.PHONY: ocr-fixtures bench bench-report selfhost selfhost-down selfhost-smoke test schema fixtures fixtures-check goldens goldens-check e2e
 
 bench:
-	cd selfhost && $(UV) sync && $(VENV_BIN)/pytest -q
+	cd selfhost && $(UV) sync --inexact && $(VENV_BIN)/pytest -q
+
+ocr-fixtures:
+	cd selfhost && $(UV) sync -q --inexact --extra ocr && $(VENV_BIN)/python -m lease_pipeline.ocr --fetch && \
+	  $(VENV_BIN)/python -m lease_pipeline.fixtures_gen.ocr_layers
 
 bench-report:
-	cd selfhost && $(UV) sync -q && $(VENV_BIN)/python scripts/bench_report.py
+	cd selfhost && $(UV) sync -q --inexact && $(VENV_BIN)/python scripts/bench_report.py
 
 selfhost:
 	$(COMPOSE) up --build -d
@@ -51,19 +57,19 @@ test:
 	$(MAKE) bench
 
 schema:
-	cd selfhost && $(UV) sync -q && $(VENV_BIN)/python scripts/export_schema.py
+	cd selfhost && $(UV) sync -q --inexact && $(VENV_BIN)/python scripts/export_schema.py
 
 fixtures:
-	cd selfhost && $(UV) sync -q && $(VENV_BIN)/python -m lease_pipeline.fixtures_gen
+	cd selfhost && $(UV) sync -q --inexact && $(VENV_BIN)/python -m lease_pipeline.fixtures_gen
 
 fixtures-check:
-	cd selfhost && $(UV) sync -q && $(VENV_BIN)/python -m lease_pipeline.fixtures_gen --check
+	cd selfhost && $(UV) sync -q --inexact && $(VENV_BIN)/python -m lease_pipeline.fixtures_gen --check
 
 goldens:
-	cd selfhost && $(UV) sync -q && $(VENV_BIN)/python -m lease_pipeline.goldens
+	cd selfhost && $(UV) sync -q --inexact && $(VENV_BIN)/python -m lease_pipeline.goldens
 
 goldens-check:
-	cd selfhost && $(UV) sync -q && $(VENV_BIN)/python -m lease_pipeline.goldens --check
+	cd selfhost && $(UV) sync -q --inexact && $(VENV_BIN)/python -m lease_pipeline.goldens --check
 
 # npm ci needs the registry once; the Chromium install may fail offline: then the test skips and says so
 # (tests/e2e/global-setup.js). CI installs the browser in its own step and sets LEASE_E2E_REQUIRE_BROWSER=1.

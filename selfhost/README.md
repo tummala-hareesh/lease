@@ -76,9 +76,13 @@ Browsers block plain `http://` servers from an `https://` page unless the server
 a server on another machine needs `https://`. A public page calling `localhost` may trigger the browser's local-network
 permission prompt: allow it.
 
-OCR models are optional so the default image builds fast. To include RapidOCR + onnxruntime:
-`docker compose -f selfhost/docker-compose.yml build --build-arg EXTRAS=barcode,ocr`, or locally
-`cd selfhost && uv sync --extra ocr`.
+Photos are read with OCR (B6b): RapidOCR 3.10.1 with the PP-OCRv5 models, the same model files the browser uses
+(`lease_pipeline/ocr.py`, sha256-pinned). The Docker image includes them (downloaded and checked at build time). For a
+smaller image without OCR, where photos abstain as before: `LEASE_EXTRAS=barcode docker compose -f
+selfhost/docker-compose.yml build`. Locally: `cd selfhost && uv sync --extra ocr && .venv/bin/python -m
+lease_pipeline.ocr --fetch` (models go to `~/.cache/lease/ocr`, or `$LEASE_OCR_MODELS`); `LEASE_OCR=off` turns OCR off.
+OCR output differs slightly between machines, so `make selfhost-smoke` compares photo values within a tolerance
+(`scripts/smoke_evidence.py`), and everything else exactly.
 
 ## Layout
 

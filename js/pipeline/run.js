@@ -7,7 +7,9 @@
    files     [{id, bytes (Uint8Array | ArrayBuffer), name?, type?, textlayer?}] in the order the landlord added them.
              type: the type the landlord gave the file (declared type for consent; wins over the classifier).
              textlayer: the text-layer JSON for a PDF (js/pipeline/pdfjs-textlayer.js in the browser, the fixtures'
-             textlayer/*.json in Node); or give opts.textlayerOf(bytes, id) -> Promise<textlayer>.
+             textlayer/*.json in Node); or give opts.textlayerOf(bytes, id) -> Promise<textlayer>. For a photo: its OCR
+             layer (js/pipeline/ocr-layer.js; the fixtures' ocr/*.json in Node), or opts.ocrOf(bytes, id) ->
+             Promise<layer | null>; none -> stage 2 abstains ("needs OCR").
    consent   the purposes the applicant consented to (ADR-005 5f); none -> every file is refused unread.
    policy    the unit policy (js/policy.js) for completeness; now: injected clock (ISO 8601; default new Date()), also
              the as-of date for ID expiry; header {ref, applicant, unit}; auditLog: the log to chain onto; observe:
@@ -75,7 +77,8 @@
     const a = await M.admit.admit(bytes, { docId, name: f.name || '', consented, declaredType: userType,  // stage 0
       pdfInfo: async (u8) => pdfInfoOf(await getLayer(u8)) });
     if (a.refusal) return { refused: { id: docId, ...a.refusal } };
-    if (a.document.source === 'image') layer = null;
+    // B6b: a photo is read from its OCR layer (file.textlayer, or opts.ocrOf(bytes, id) -> Promise<layer | null>)
+    if (a.document.source === 'image') layer = f.textlayer || (o.ocrOf ? await o.ocrOf(bytes, docId) : null);
     const doc = M.classify.classify(a.document, textOf(layer), { override: userType });  // stage 1
     const r = M.admit.recheckConsent(doc, consented);
     if (r) return { refused: { id: docId, ...r } };
@@ -108,7 +111,7 @@
       const docId = f.id || 'doc' + i;
       if (seen.has(docId)) throw new Error('duplicate document id: ' + docId);
       seen.add(docId);
-      const r = await readDocument(f, { consent: o.consent, textlayerOf: o.textlayerOf, index: i });
+      const r = await readDocument(f, { consent: o.consent, textlayerOf: o.textlayerOf, ocrOf: o.ocrOf, index: i });
       if (r.refused) refused.push(r.refused);
       else { documents.push(r.document); fields.push(...r.fields); }
     }

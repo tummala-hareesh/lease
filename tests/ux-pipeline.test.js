@@ -35,8 +35,9 @@ function screening(a, consent = ALL) {
 }
 // What readOne leaves for the legacy reader, enough for the legacy check to run.
 function legacyDoc(s, f, type) {
-  const d = { id: f.id, fileName: f.name, size: f.bytes.length, sha256: '', type, typeAuto: type, method: f.textlayer ? 'text' : 'ocr',
-    conf: null, readAt: NOW, f: {}, notes: [], guess: {}, over: {}, auth: { tier: f.textlayer ? 'clean' : 'unassessable', flags: [] }, nameHit: null };
+  const photo = !!f.type; // fixture photos carry the landlord's type (and their OCR layer, B6b)
+  const d = { id: f.id, fileName: f.name, size: f.bytes.length, sha256: '', type, typeAuto: type, method: photo ? 'ocr' : 'text',
+    conf: null, readAt: NOW, f: {}, notes: [], guess: {}, over: {}, auth: { tier: photo ? 'unassessable' : 'clean', flags: [] }, nameHit: null };
   s.docs.push(d); return d;
 }
 async function addFixture(a, s, base, only) {
@@ -77,7 +78,7 @@ test('public-records results, other files and photos with no v2 type stay on the
   }
   const csv = new TextEncoder().encode('Date,Description,Amount\n2026-03-01,PAYROLL,1859.13\n');
   assert.equal(await a.pipelineReadDoc(s, legacyDoc(s, { id: 'csv', name: 'a.csv', bytes: csv }, 'bank'), csv, {}), null);
-  const photo = filesOf(path.join(FIX, 'personas', 'p01')).find((f) => !f.textlayer);
+  const photo = filesOf(path.join(FIX, 'personas', 'p01')).find((f) => f.type);
   assert.equal(await a.pipelineReadDoc(s, legacyDoc(s, { ...photo, id: 'ph' }, 'other'), photo.bytes, {}), null);
   assert.equal((s.pipeline || { documents: [] }).documents.length, 0);
 });
@@ -90,6 +91,51 @@ test('a photo gets the landlord type (passport from the ID kind) and its MRZ che
   const ev = a.pipelineEvidence(s);
   const mrz = ev.assessment.signals.filter((x) => x.ruleId === 'D-MRZ-01');
   assert.ok(mrz.length && mrz.every((x) => x.status === 'abstained' && x.points === 0));
+});
+
+test('B6b: a photo with no OCR layer yet is read by the browser OCR engine (LEASE_PIPELINE.ocr), progress shown', async () => {
+  const a = app(); const s = screening(a);
+  const photo = filesOf(path.join(FIX, 'personas', 'p01')).find((f) => f.id === 'drivers_licence-photo-blur');
+  const seen = [], busy = [];
+  a.setBusy = (m) => busy.push(m);
+  a.LEASE_PIPELINE.ocr = { read: async (bytes, id, o) => { seen.push(id); o.status('Reading the photo...'); return photo.textlayer; } };
+  const d = legacyDoc(s, photo, 'id');
+  assert.equal(await a.pipelineReadDoc(s, d, photo.bytes, { kind: "Driver's licence" }), 'read');
+  assert.deepEqual(seen, ['drivers_licence-photo-blur']);
+  assert.ok(busy.includes('Reading the photo...'));
+  const fields = s.pipeline.fields.filter((f) => f.docId === d.id);
+  assert.ok(fields.find((f) => f.name === 'licenceNumber' && f.value === 'B7571-17839-10523'));
+  assert.ok(fields.every((f) => f.extractor.startsWith(photo.textlayer.extractor + '+')));
+});
+
+test('B6b: when no OCR engine works, the photo is still added and its values abstain', async () => {
+  const a = app(); const s = screening(a);
+  const photo = filesOf(path.join(FIX, 'personas', 'p01')).find((f) => f.id === 'passport-photo-blur');
+  a.LEASE_PIPELINE.ocr = { read: async () => null };
+  const d = legacyDoc(s, photo, 'id');
+  assert.equal(await a.pipelineReadDoc(s, d, photo.bytes, { kind: 'Passport' }), 'read');
+  const fields = s.pipeline.fields.filter((f) => f.docId === d.id);
+  assert.ok(fields.length && fields.every((f) => f.value === null && f.extractor.startsWith('abstain/')));
+});
+
+test('B6b: adding a photo runs OCR once; the legacy checks read the same text; no legacy OCR engine is needed', async () => {
+  const a = app(); const s = screening(a);
+  const photo = filesOf(path.join(FIX, 'personas', 'p01')).find((f) => f.id === 'drivers_licence-photo-tilt');
+  let calls = 0;
+  a.LEASE_PIPELINE.ocr = { read: async () => { calls++; return { ...photo.textlayer, ocrScore: 97 }; } };
+  a.ensureOcr = async () => { throw new Error('Could not load the legacy OCR'); };
+  a.setBusy = () => {};
+  const file = { name: photo.name, type: 'image/jpeg', size: photo.bytes.length, arrayBuffer: async () => photo.bytes.buffer.slice(0) };
+  a.__app.ui.docHint = null;
+  await a.readOne(s, file);
+  assert.equal(calls, 1, 'one OCR pass for both readers');
+  const d = s.docs[0];
+  assert.ok(d, 'the photo is added');
+  assert.deepEqual(plain([d.method, d.ocrLabel, d.conf]), ['ocr', 'OCR-P5', 97]);
+  // the legacy reader got the OCR text: it recognised the licence and found the applicant's name in it
+  assert.deepEqual(plain([d.type, /driver/i.test(d.f.kind), d.nameHit]), ['id', true, true]);
+  const fields = s.pipeline.fields.filter((f) => f.docId === d.id);
+  assert.ok(fields.find((f) => f.name === 'licenceNumber' && f.value === 'B7571-17839-10523'));
 });
 
 test('stored evidence is slim; rehydrated it is the evidence file evaluate gives for the same documents', async () => {

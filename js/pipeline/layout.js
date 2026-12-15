@@ -36,8 +36,12 @@
     for (const pg of (layer && layer.pages) || []) {
       const n = pg.page;
       const words = (pg.words || []).filter((w) => w.text.trim())
-        .map((w) => (w.bbox ? { text: w.text, x0: w.bbox[0], y0: w.bbox[1], x1: w.bbox[2], y1: w.bbox[3], page: n }
-          : { text: w.text, x0: w.x0, y0: w.y0, x1: w.x1, y1: w.y1, page: n }));
+        .map((w) => {
+          const o = w.bbox ? { text: w.text, x0: w.bbox[0], y0: w.bbox[1], x1: w.bbox[2], y1: w.bbox[3], page: n }
+            : { text: w.text, x0: w.x0, y0: w.y0, x1: w.x1, y1: w.y1, page: n };
+          if (w.line != null) o.ocrLine = w.line; // OCR layers (ocr-layer.js): never split one OCR line into segments
+          return o;
+        });
       words.sort((a, b) => (a.y0 - b.y0) || (a.x0 - b.x0));
       const lines = [];
       for (const w of words) {
@@ -58,7 +62,8 @@
         let seg = [ln.words[0]];
         for (let i = 1; i < ln.words.length; i++) {
           const prev = ln.words[i - 1], w = ln.words[i];
-          if (w.x0 - prev.x1 > Math.max(SEG_GAP_MIN, SEG_GAP_RATIO * (w.y1 - w.y0))) {
+          const sameOcrLine = prev.ocrLine != null && prev.ocrLine === w.ocrLine;
+          if (!sameOcrLine && w.x0 - prev.x1 > Math.max(SEG_GAP_MIN, SEG_GAP_RATIO * (w.y1 - w.y0))) {
             ln.segments.push(segment(seg));
             seg = [];
           }

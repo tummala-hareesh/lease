@@ -8,6 +8,7 @@ from __future__ import annotations
 import re
 
 from ..rules.mrz import mrz_check_ok
+from . import ocr_patterns
 from .layout import Line, Word, below, build_lines
 from .out import Out
 
@@ -85,5 +86,7 @@ def extract(doc_id: str, layer: dict) -> list:
     out = Out(doc_id, PRINTED)
     lines = build_lines(layer)
     printed_below(out, lines, LABELS)
+    if ocr_patterns.is_ocr(layer):  # B6b: a photo's labels are often unreadable
+        ocr_patterns.passport(out, lines)
     mrz_fields(out, lines)
     return out.fields

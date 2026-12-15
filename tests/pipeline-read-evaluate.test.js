@@ -52,7 +52,7 @@ test('readDocument: no consent -> a refusal, nothing read', async () => {
 });
 
 test('readDocument: a photo needs the landlord type; an unknown type is an error', async () => {
-  const photo = filesOf(P01).find((x) => !x.textlayer);
+  const photo = filesOf(P01).find((x) => x.type);
   const r = await RUN.readDocument(photo, { consent: ALL });
   assert.equal(r.document.source, 'image');
   assert.equal(r.document.typeOverriddenByUser, true);

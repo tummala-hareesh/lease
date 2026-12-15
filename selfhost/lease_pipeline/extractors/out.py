@@ -28,5 +28,9 @@ class Out:
     def add_seg(self, name: str, seg: Segment, **kw) -> None:
         self.put(name, seg.text, seg.words, **kw)
 
+    def drop(self, name: str) -> None:
+        self.fields = [f for f in self.fields if f.name != name]
+        self._names.discard(name)
+
     def has(self, name: str) -> bool:
         return name in self._names

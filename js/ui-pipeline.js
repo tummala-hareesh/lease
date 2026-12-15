@@ -2,7 +2,8 @@
 // The browser runs js/pipeline (ADR-001: on this device) as the landlord adds documents. Tested in
 // tests/ux-pipeline.test.js and tests/legacy-data.test.js.
 //   readOne (doc-reader.js) ─▶ pipelineReadDoc: stages 0-3 on the file (PDF: pdf.js text layer; photo: the landlord's
-//     type, its checks abstain until OCR lands) ─▶ s.pipeline.documents / .fields / .refused, under the id of the
+//     type and the OCR layer of js/pipeline/ocr.js, B6b; no OCR engine: its checks abstain) ─▶
+//     s.pipeline.documents / .fields / .refused, under the id of the
 //     document card. Only contract Documents and Fields are kept: never bytes, images or text (ADR-005 5h).
 //   any change (document added, removed or retyped, field corrected) ─▶ pipelineEvaluate: stages 4-8 ─▶
 //     s.pipeline.evidence, stored without the documents and fields it repeats (pipelineEvidence puts them back).
@@ -60,6 +61,12 @@ async function pipelineTextlayer(bytes,o){
   return {numPages:doc.numPages, info, pages:tl.pages};
 }
 
+// B6b: a photo's OCR layer (js/pipeline/ocr.js), or null when no OCR engine works here (stage 2 then abstains).
+async function pipelineOcr(bytes,id){
+  const ocr=pipelineLib().ocr; if(!ocr||typeof ocr.read!=='function') return null;
+  return ocr.read(bytes,id,{status:(m)=>{ if(typeof setBusy==='function') setBusy(m); }});
+}
+
 /* ---------- stages 0-3: one file ---------- */
 // d: the document card the legacy reader made for the file (same id). o: {pdfDoc, info} from the legacy read, or
 // {textlayer} (tests); {kind} the ID kind the legacy reader saw; {type} a v2 type the landlord chose. Returns 'read',
@@ -82,7 +89,7 @@ async function pipelineReadDoc(s,d,bytes,o){
   }
   try{
     if(!r) r=await pipelineRunner().readDocument(Object.assign({}, file, {textlayer:opt.textlayer||null}),
-      {consent:pipelineConsent(s), textlayerOf:(b)=>pipelineTextlayer(b,opt)});
+      {consent:pipelineConsent(s), textlayerOf:(b)=>pipelineTextlayer(b,opt), ocrOf:(b,id)=>pipelineOcr(b,id)});
   }catch(e){ console.warn('LEASE: the current rules could not read '+(d.fileName||'a file')+':', e&&e.message); return null; }
   if(hostError) toast('Your self-host server could not read '+(d.fileName||'this file')+', so it was read in this browser. '+hostError);
   const p=pipeOf(s); pipelineDrop(s,d.id); delete d.pipeSkip;
@@ -208,7 +215,7 @@ function pipelineDocHtml(s,d){
     :d.pipeHostError?'<p class="hint" style="margin:6px 0">Read in this browser: your self-host server could not read it.</p>':'';
   return `<details style="margin-top:8px"><summary style="cursor:pointer;font-size:14px">Current rules: read as ${esc(PIPE_TYPE_LABEL[doc.type]||doc.type)}${doc.typeOverriddenByUser?' (your choice)':''} · ${one.length} value${one.length===1?'':'s'}</summary>
     ${reader}
-    ${unread?`<p class="hint" style="margin:6px 0">${doc.source==='image'?'A photo or scan: its values are not read by the current rules yet. Ask for the original PDF where there is one.':'Some values could not be read.'}</p>`:''}
+    ${unread?`<p class="hint" style="margin:6px 0">${doc.source==='image'?'A photo or scan: its values could not be read. Try a sharper, straight photo, or ask for the original PDF where there is one.':'Some values could not be read.'}</p>`:''}
     ${rows?`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px 14px;margin-top:8px">${rows}</div>`:''}
     ${many?`<p class="hint" style="margin:6px 0 0">${esc(many)}</p>`:''}
     ${rows?`<p class="hint" style="margin:6px 0 0">Correct a value that was misread: the checks run again, and the audit log records which value was corrected (not the value).</p>`:''}</details>`;

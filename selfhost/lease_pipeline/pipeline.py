@@ -14,8 +14,9 @@ whenever something changes); run() is read_document on each file + evaluate:
 
 files     [{"id", "content": bytes, "name"?, "type"?, "textlayer"?}] in the order the landlord added them.
            "type" is the type the landlord gave the file: it is the declared type for the consent check and wins over
-           the classifier (ADR-002: the user can override). Photos need it until OCR lands (nothing to classify).
-           "textlayer" is optional: the text-layer dump (lease_pipeline.textlayer); read from the bytes if absent.
+           the classifier (ADR-002: the user can override).
+           "textlayer" is optional: the text-layer dump (lease_pipeline.textlayer) of a PDF, or the OCR layer of a photo
+           (lease_pipeline.ocr); read from the bytes if absent (a photo with no OCR engine here: stage 2 abstains).
 consent    the purposes the applicant consented to (ADR-005 5f). Required: with none, every file is refused unread.
 policy     the unit policy (js/policy.js shape: {version, requiredDocs, ...}) for completeness (ADR-005 5d).
 now        injected clock, ISO 8601 (default: the current UTC time). It is the evidence file's generatedAt, every
@@ -39,6 +40,7 @@ from datetime import datetime, timezone
 from .contract import Document, Field
 from .stages import (admit, assess, classify, cross_doc_signals, extract, normalize, per_doc_signals, report, resolve,
                      stage_versions)
+from . import ocr
 from .textlayer import dump
 
 
@@ -74,9 +76,10 @@ def read_document(f: dict, *, consent: Iterable[str], index: int = 1) -> dict:
         doc = admit.run(content, doc_id=doc_id, name=f.get("name") or "", consented=consented, declared_type=user_type)
     except admit.Refusal as r:
         return {"refused": {"id": doc_id, **r.to_dict()}}
-    layer = None
     if doc.source != "image":
         layer = f.get("textlayer") or dump(doc_id, content)
+    else:
+        layer = f.get("textlayer") or ocr.read(doc_id, content)
     doc = classify.run(doc, _text(layer), override=user_type)  # stage 1
     if r := admit.recheck_consent(doc, consented):
         return {"refused": {"id": doc_id, **r.to_dict()}}

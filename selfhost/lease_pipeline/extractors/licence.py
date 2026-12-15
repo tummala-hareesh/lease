@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import re
 
+from . import ocr_patterns
 from .layout import below, build_lines
 from .out import Out
 from .passport import printed_below
@@ -30,16 +31,21 @@ def _is_label(text: str) -> bool:
     return any(rx.search(text) for rx in ANY_LABEL)
 
 
+def _split_name(out: Out, lines) -> None:
+    name = next((f for f in out.fields if f.name == "name"), None)
+    if name is not None and "," in str(name.value) and not out.has("surname"):
+        sur, _, given = str(name.value).partition(",")
+        words = [w for ln in lines for s in ln.segments if s.text == name.value for w in s.words]
+        kw = {"extractor": name.extractor, "confidence": name.confidence}
+        out.put("surname", sur.strip(), words, **kw)
+        out.put("givenNames", given.strip(), words, **kw)
+
+
 def extract(doc_id: str, layer: dict) -> list:
     out = Out(doc_id, EXTRACTOR)
     lines = build_lines(layer)
     printed_below(out, lines, LABELS)
-    name = next((f for f in out.fields if f.name == "name"), None)
-    if name is not None and "," in str(name.value):
-        sur, _, given = str(name.value).partition(",")
-        words = [w for ln in lines for s in ln.segments if s.text == name.value for w in s.words]
-        out.put("surname", sur.strip(), words)
-        out.put("givenNames", given.strip(), words)
+    _split_name(out, lines)
     for ln in lines:
         seg = next((s for s in ln.segments if ADDRESS.search(s.text)), None)
         if seg is None:
@@ -60,4 +66,7 @@ def extract(doc_id: str, layer: dict) -> list:
         elif (val := below(lines, ln, ln.segments[i])) is not None:
             out.add_seg("licenceClass", val)
         break
+    if ocr_patterns.is_ocr(layer):  # B6b: a photo's labels are often unreadable
+        ocr_patterns.licence(out, lines)
+        _split_name(out, lines)
     return out.fields

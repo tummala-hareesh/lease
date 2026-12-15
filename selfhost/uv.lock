@@ -821,7 +821,7 @@ requires-dist = [
     { name = "pydantic", specifier = ">=2.11" },
     { name = "pypdf", specifier = ">=7.3.1" },
     { name = "python-multipart", specifier = ">=0.0.20" },
-    { name = "rapidocr", marker = "extra == 'ocr'", specifier = ">=2.0" },
+    { name = "rapidocr", marker = "extra == 'ocr'", specifier = "==3.10.1" },
     { name = "reportlab", specifier = ">=5.1.3" },
     { name = "uvicorn", specifier = ">=0.30" },
     { name = "zxing-cpp", marker = "extra == 'barcode'", specifier = ">=2.2" },

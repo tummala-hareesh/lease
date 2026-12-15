@@ -88,7 +88,7 @@ async function readOne(s,file){
   const isPdf=String.fromCharCode.apply(null,bytes.slice(0,5))==='%PDF-';
   const isImg=/^image\//.test(file.type)||/\.(png|jpe?g|jfif|webp|bmp|gif)$/i.test(file.name);
   if(/\.heic$/i.test(file.name)){ toast('HEIC photos are not supported. Save or export the photo as JPG or PNG and add it again.'); return; }
-  let lines=[], method='text', conf=null, auth=null, csvRows=null, pdfDoc=null, pdfInfo=null;
+  let lines=[], method='text', conf=null, auth=null, csvRows=null, pdfDoc=null, pdfInfo=null, ocrLayer=null, ocrLabel=null;
   if(isPdf){
     const lib=await ensurePdfJs(); const doc=await lib.getDocument({data:bytes.slice()}).promise; const meta={info:{}};
     try{ meta.info=(await doc.getMetadata()).info||{}; }catch(e){}
@@ -103,7 +103,16 @@ async function readOne(s,file){
     }
     auth=pdfFlags(bytes,meta,hasText);
   } else if(isImg){
-    method='ocr'; setBusy('Preparing the image...'); const prepped=await prepImage(file); await ensureOcr(); setBusy('Reading text from image ('+ocrEngineLabel()+')...'); let o=await ocrBlob(prepped); if(prepped!==file&&o.conf<60){ const o2=await ocrBlob(file); if(o2.conf>o.conf) o=o2; } lines=o.text.split(/\r?\n/).map(x=>x.trim()).filter(Boolean); conf=o.conf;
+    method='ocr';
+    // B6b: the v2 photo reader (js/pipeline/ocr.js) reads the photo once; the legacy checks read the same text, and the
+    // v2 pipeline gets the layer (no second OCR pass). The legacy engines are only the fallback when it cannot run.
+    ocrLayer=typeof pipelineOcr==='function'?await pipelineOcr(bytes,null):null;
+    if(ocrLayer&&ocrLayer.pages&&ocrLayer.pages[0]&&ocrLayer.pages[0].text){
+      lines=ocrLayer.pages[0].text.split(/\r?\n/).map(x=>x.trim()).filter(Boolean); conf=ocrLayer.ocrScore!=null?ocrLayer.ocrScore:null; ocrLabel='OCR-P5';
+    } else {
+      ocrLayer=null;
+      setBusy('Preparing the image...'); const prepped=await prepImage(file); await ensureOcr(); setBusy('Reading text from image ('+ocrEngineLabel()+')...'); let o=await ocrBlob(prepped); if(prepped!==file&&o.conf<60){ const o2=await ocrBlob(file); if(o2.conf>o.conf) o=o2; } lines=o.text.split(/\r?\n/).map(x=>x.trim()).filter(Boolean); conf=o.conf;
+    }
     auth={tier:'unassessable',flags:[{level:'info',title:'Photo or scan: edits to the image cannot be detected here'}],producer:''};
   } else {
     const txt=new TextDecoder('utf-8').decode(bytes); lines=txt.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
@@ -118,11 +127,11 @@ async function readOne(s,file){
   // ADR-005 5f: no consent for this document's purpose ─▶ drop everything read from it (nothing is stored).
   const gate=consentGate(s,type); if(!gate.ok){ toast(gate.message); return; }
   const ex=extractDoc(type,lines,fileName,csvRows);
-  const ocrLabel=method==='ocr'?ocrEngineLabel():null;
+  if(method==='ocr'&&!ocrLabel) ocrLabel=ocrEngineLabel();
   const d={id,fileName,size:file.size,sha256:sha,type,typeAuto,method,conf,ocrLabel,readAt:nowISO(),f:ex.f,notes:ex.notes,guess:ex.guess||{},over:{},auth,nameHit:null};
   (s.docs||(s.docs=[])).push(d); DOC_MEM[id]={text,lines,csvRows,file};
   logAudit({type:'document_admitted', ref:'screening:'+s.id, docType:type, sha256:sha||null});
-  if(typeof pipelineReadDoc==='function'){ setBusy('Checking '+file.name+' with the current rules...'); await pipelineReadDoc(s,d,bytes,{pdfDoc,info:pdfInfo,kind:ex.f&&ex.f.kind}); } // B11: stages 0-3
+  if(typeof pipelineReadDoc==='function'){ setBusy('Checking '+file.name+' with the current rules...'); await pipelineReadDoc(s,d,bytes,{pdfDoc,info:pdfInfo,kind:ex.f&&ex.f.kind,textlayer:ocrLayer?Object.assign({},ocrLayer,{docId:id}):null}); } // B11: stages 0-3
   if(type==='id'&&!s.applicant.name&&ex.f.name) s.applicant.name=ex.f.name;
   if(type==='credit'&&ex.f.score!=null&&(s.credit.score===''||s.credit.score==null)){
     s.credit.score=String(ex.f.score);

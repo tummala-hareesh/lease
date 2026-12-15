@@ -58,6 +58,10 @@ jobs:
       - run: make bench
       - name: Schema files match the Pydantic contract
         run: cd selfhost && .venv/bin/python scripts/export_schema.py --check
+      - name: OCR engine (RapidOCR, pinned models) reads a fixture photo like its committed layer (B6b)
+        run: >-
+          cd selfhost && uv sync -q --inexact --extra ocr && .venv/bin/python -m lease_pipeline.ocr --fetch &&
+          .venv/bin/pytest -q tests/test_ocr.py
 
   selfhost-smoke:
     name: Self-host Docker smoke test

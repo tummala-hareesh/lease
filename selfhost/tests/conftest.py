@@ -1,5 +1,8 @@
 """Shared fixtures. All data is synthetic."""
+import hashlib
+import json
 import uuid
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
@@ -90,3 +93,35 @@ class Flow:
 @pytest.fixture
 def flow(client):
     return Flow(client)
+
+
+class FixtureOcr:
+    """B6b: the OCR engine in tests. Replays the committed OCR lines of a fixture photo (fixtures/**/ocr/, found by the
+    photo's sha256), so every test that sends a photo's bytes (endpoints, read_document) gets what the goldens got,
+    whatever OCR engine this machine has. A photo that is not a fixture reads as blank (stage 2 abstains).
+    tests/test_ocr.py runs the real engine on its own."""
+
+    def __init__(self):
+        root = Path(__file__).resolve().parents[2] / "fixtures"
+        self.by_sha = {}
+        for p in root.glob("**/ocr/*.json"):
+            d = json.loads(p.read_text(encoding="utf-8"))
+            self.by_sha[d["sha256"]] = d
+        self.name = next(iter(self.by_sha.values()))["extractor"] if self.by_sha else "ocr/fixture@0"
+
+    def lines(self, content: bytes):
+        d = self.by_sha.get(hashlib.sha256(content).hexdigest())
+        if d is None:
+            return 1, 1, []
+        pg = d["pages"][0]
+        return pg["width"], pg["height"], d["lines"]
+
+
+_FIXTURE_OCR = FixtureOcr()
+
+
+@pytest.fixture(autouse=True)
+def fixture_ocr(monkeypatch):
+    from lease_pipeline import ocr
+    monkeypatch.setattr(ocr, "_engine", _FIXTURE_OCR)
+    return _FIXTURE_OCR

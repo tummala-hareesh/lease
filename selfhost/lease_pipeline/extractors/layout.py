@@ -23,6 +23,7 @@ class Word:
     x1: float
     y1: float
     page: int
+    ocr_line: int | None = None  # OCR layers only (lease_pipeline.ocr): the engine's text line the word came from
 
 
 @dataclass
@@ -82,7 +83,7 @@ def build_lines(layer: dict) -> list[Line]:
     out: list[Line] = []
     for pg in layer.get("pages", []):
         n = pg["page"]
-        words = [Word(w["text"], *_box(w), n) for w in pg.get("words", []) if w["text"].strip()]
+        words = [Word(w["text"], *_box(w), n, w.get("line")) for w in pg.get("words", []) if w["text"].strip()]
         words.sort(key=lambda w: (w.y0, w.x0))
         lines: list[Line] = []
         for w in words:
@@ -101,7 +102,8 @@ def build_lines(layer: dict) -> list[Line]:
             ln.words.sort(key=lambda w: w.x0)
             seg = [ln.words[0]]
             for prev, w in zip(ln.words, ln.words[1:]):
-                if w.x0 - prev.x1 > max(SEG_GAP_MIN, SEG_GAP_RATIO * (w.y1 - w.y0)):
+                same_ocr_line = prev.ocr_line is not None and prev.ocr_line == w.ocr_line
+                if not same_ocr_line and w.x0 - prev.x1 > max(SEG_GAP_MIN, SEG_GAP_RATIO * (w.y1 - w.y0)):
                     ln.segments.append(Segment(seg))
                     seg = []
                 seg.append(w)
