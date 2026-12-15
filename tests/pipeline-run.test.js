@@ -96,7 +96,7 @@ test('stage 6 plugs in through run(docs, fields, comparisons, observe)', async (
   assert.equal(ev.assessment.band, 'medium');
 });
 
-test('B8b: the runner loads the real stage 6; its rules are versioned and stored in observe mode', async () => {
+test('B8b: the runner loads the real stage 6; its rules are versioned; B13: scoring rules count, observed ones do not', async () => {
   const X = require('../js/pipeline/cross-doc-signals.js');
   const ev = await RUN.run(filesOf(P01), { consent: ALL, now: NOW });
   assert.equal(ev.versions.stages.cross_doc_signals, X.STAGE_VERSION);
@@ -104,9 +104,13 @@ test('B8b: the runner loads the real stage 6; its rules are versioned and stored
   for (const r of X.RULES) assert.equal(ev.versions.rules[r.ruleId], r.ruleVersion, r.ruleId);
   const r = INDEX.runs.find((x) => x.base === 'variants/p02--ytd_break');
   const t = await RUN.run(filesOf(path.join(FIX, r.base)), { consent: ALL, policy: INDEX.policy, now: r.now, header: r.header });
-  assert.deepEqual(t.bandBasis.observed, ['X-YTD-01']);
-  assert.equal(t.assessment.band, 'low');
-  const live = await RUN.run(filesOf(path.join(FIX, r.base)), { consent: ALL, policy: INDEX.policy, now: r.now, header: r.header,
+  assert.deepEqual(t.bandBasis.observed, []);
+  assert.equal(t.assessment.band, 'medium'); // X-YTD-01 scores (B13)
+  const o = INDEX.runs.find((x) => x.base === 'variants/p01--second_id_name_change');
+  const id = await RUN.run(filesOf(path.join(FIX, o.base)), { consent: ALL, policy: INDEX.policy, now: o.now, header: o.header });
+  assert.deepEqual(id.bandBasis.observed, ['X-ID-01']); // still observed: fired, counted 0
+  assert.equal(id.assessment.band, 'low');
+  const live = await RUN.run(filesOf(path.join(FIX, o.base)), { consent: ALL, policy: INDEX.policy, now: o.now, header: o.header,
     observe: [] });
   assert.equal(live.assessment.band, 'medium');
 });

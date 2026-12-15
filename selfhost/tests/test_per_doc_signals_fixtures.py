@@ -10,6 +10,7 @@ import pytest
 
 from lease_pipeline import bench_signals as bs
 from lease_pipeline.contract import Signal
+from lease_pipeline.stages import per_doc_signals
 
 BASES = bs.all_bases()
 IDS = [b.parent.name[0] + "/" + b.name for b in BASES]
@@ -65,7 +66,7 @@ def test_signals_are_contract_valid_observed_and_complete(base, results):
     sigs = results[base.name]
     for s in sigs:
         Signal.model_validate(s.model_dump(mode="json", by_alias=True))
-        assert s.points == 0, "observe mode"
+        assert (s.points > 0) == (s.status == "fired" and s.rule_id in per_doc_signals.SCORING), "B13: only scoring rules count"
         if s.status == "abstained":
             assert s.evidence and s.evidence[0].text, "abstained with a reason"
     # every document gets every rule that applies to its type (passed and abstained stored, not only fired)

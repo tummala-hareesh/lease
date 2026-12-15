@@ -484,7 +484,7 @@
   "versions": {
     "contract": "1.1.0",
     "ruleset": "ON-2026.12",
-    "stages": {"admit": "1.1.0", "classify": "1.0.0", "extract": "0.3.0", "normalize": "0.3.0", "resolve": "0.1.0", "per_doc_signals": "0.2.0", "cross_doc_signals": "0.1.0", "assess": "1.0.0", "report": "1.0.0"},
+    "stages": {"admit": "1.1.0", "classify": "1.0.0", "extract": "0.3.0", "normalize": "0.3.0", "resolve": "0.1.0", "per_doc_signals": "0.3.0", "cross_doc_signals": "0.2.0", "assess": "1.0.0", "report": "1.0.0"},
     "rules": {"D-MRZ-01": "3", "D-MRZ-02": "2", "D-DL-01": "1", "D-PAY-01": "1", "D-BANK-01": "1", "D-PDF-02": "1", "D-PAY-02": "1", "D-BANK-02": "1", "D-PDF-01": "1", "D-DL-02": "1", "X-ID-02": "1", "X-YTD-01": "1", "X-DATE-03": "1", "X-YTD-04": "1", "X-META-02": "1", "X-ID-01": "1", "X-ID-04": "1", "X-PAY-01": "1", "X-PAY-02": "1", "X-INC-01": "1", "X-EMP-01": "1", "X-META-01": "1", "X-META-03": "1", "X-EMP-02": "1"}
   },
   "decision": {
@@ -513,15 +513,15 @@
       {"seq": 14, "at": "2026-04-15T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p03--dl_reissued_back", "stage": "extract", "version": "0.3.0", "prev": "7706d3e25e227d9368719fdff4011307f7b73bbb2d8bc896bc6a3ecc0c1251de", "hash": "284987bdb43c45333a62ba82621f8012399ef2b6d4584afb4f732e9558c5f9ae"},
       {"seq": 15, "at": "2026-04-15T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p03--dl_reissued_back", "stage": "normalize", "version": "0.3.0", "prev": "284987bdb43c45333a62ba82621f8012399ef2b6d4584afb4f732e9558c5f9ae", "hash": "a11db5cc90c895a4da1828e04f4533c104692f32abc49021381c872ef57ee1d3"},
       {"seq": 16, "at": "2026-04-15T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p03--dl_reissued_back", "stage": "resolve", "version": "0.1.0", "prev": "a11db5cc90c895a4da1828e04f4533c104692f32abc49021381c872ef57ee1d3", "hash": "7a8612906fb7b6d89fafd4dd1c6e2a1c1d7ac24cc240d9862331bc4da5fb95c6"},
-      {"seq": 17, "at": "2026-04-15T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p03--dl_reissued_back", "stage": "per_doc_signals", "version": "0.2.0", "prev": "7a8612906fb7b6d89fafd4dd1c6e2a1c1d7ac24cc240d9862331bc4da5fb95c6", "hash": "188b9e5b1f6afc14c0aa3c0010ce5e1f3be32e0bd5669cad79c379f0b607e38c"},
-      {"seq": 18, "at": "2026-04-15T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p03--dl_reissued_back", "stage": "cross_doc_signals", "version": "0.1.0", "prev": "188b9e5b1f6afc14c0aa3c0010ce5e1f3be32e0bd5669cad79c379f0b607e38c", "hash": "c5cce24164cfbdc9e862450d418b1f518fb3c9414a482c5ce248e83e9764751e"},
-      {"seq": 19, "at": "2026-04-15T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p03--dl_reissued_back", "stage": "assess", "version": "1.0.0", "prev": "c5cce24164cfbdc9e862450d418b1f518fb3c9414a482c5ce248e83e9764751e", "hash": "1e8f5d81e3e5a0d2c2a7a55b516274c6d755f0b06326af03688bfb5357ee10e6"},
-      {"seq": 20, "at": "2026-04-15T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p03--dl_reissued_back", "stage": "report", "version": "1.0.0", "prev": "1e8f5d81e3e5a0d2c2a7a55b516274c6d755f0b06326af03688bfb5357ee10e6", "hash": "b682d5dfcd78f41e69e6e3d3fd910f25858904efd7ab3c8449a2abb0d3c4ca73"},
-      {"seq": 21, "at": "2026-04-15T12:00:00.000Z", "type": "signals_run", "ref": "fixture:p03--dl_reissued_back", "ruleset": "ON-2026.12", "fired": [], "passed": ["D-MRZ-01", "D-MRZ-02", "D-DL-01", "D-BANK-01", "D-PDF-02", "D-BANK-02", "D-PDF-01", "D-DL-02", "X-ID-02", "X-DATE-03", "X-ID-01", "X-ID-04", "X-META-03"], "abstained": ["X-META-02", "X-META-01"], "prev": "b682d5dfcd78f41e69e6e3d3fd910f25858904efd7ab3c8449a2abb0d3c4ca73", "hash": "977a259e041c8ec01eb9aba0c14ebe50c56f76fee5d79f8ba0d46dc6c098e12c"}
+      {"seq": 17, "at": "2026-04-15T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p03--dl_reissued_back", "stage": "per_doc_signals", "version": "0.3.0", "prev": "7a8612906fb7b6d89fafd4dd1c6e2a1c1d7ac24cc240d9862331bc4da5fb95c6", "hash": "28c374e12699da175b1ce05641d02d49510d8af6ec82d8f9a42b7c1e3e01a5c2"},
+      {"seq": 18, "at": "2026-04-15T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p03--dl_reissued_back", "stage": "cross_doc_signals", "version": "0.2.0", "prev": "28c374e12699da175b1ce05641d02d49510d8af6ec82d8f9a42b7c1e3e01a5c2", "hash": "58137f32d52c31da1a6ba53b39eea2e59eb13328c2abf25d35faf5a810904f67"},
+      {"seq": 19, "at": "2026-04-15T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p03--dl_reissued_back", "stage": "assess", "version": "1.0.0", "prev": "58137f32d52c31da1a6ba53b39eea2e59eb13328c2abf25d35faf5a810904f67", "hash": "53ee95e8d90d598393138cb4efbbd2ed7fc97b98db49769c5cde09619d7a517d"},
+      {"seq": 20, "at": "2026-04-15T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p03--dl_reissued_back", "stage": "report", "version": "1.0.0", "prev": "53ee95e8d90d598393138cb4efbbd2ed7fc97b98db49769c5cde09619d7a517d", "hash": "7b6c2893b4dbe114187a3fd1d96462ac34598fc10af8f423387ac5b4946fcb39"},
+      {"seq": 21, "at": "2026-04-15T12:00:00.000Z", "type": "signals_run", "ref": "fixture:p03--dl_reissued_back", "ruleset": "ON-2026.12", "fired": [], "passed": ["D-MRZ-01", "D-MRZ-02", "D-DL-01", "D-BANK-01", "D-PDF-02", "D-BANK-02", "D-PDF-01", "D-DL-02", "X-ID-02", "X-DATE-03", "X-ID-01", "X-ID-04", "X-META-03"], "abstained": ["X-META-02", "X-META-01"], "prev": "7b6c2893b4dbe114187a3fd1d96462ac34598fc10af8f423387ac5b4946fcb39", "hash": "f80ac6ca7fb892b2734182d0246ef5d9f702ab628ecb7e9659d919ed720f3c67"}
     ]
   },
   "footer": {
-    "auditHead": "977a259e041c8ec01eb9aba0c14ebe50c56f76fee5d79f8ba0d46dc6c098e12c",
+    "auditHead": "f80ac6ca7fb892b2734182d0246ef5d9f702ab628ecb7e9659d919ed720f3c67",
     "auditEvents": 21,
     "note": "Audit log head (SHA-256). The log is tamper-evident, not tamper-proof."
   }

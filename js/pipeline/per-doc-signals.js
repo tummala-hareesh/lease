@@ -12,7 +12,7 @@
   else (root.LEASE_PIPELINE = root.LEASE_PIPELINE || {}).perDocSignals = mod;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
-  const STAGE_VERSION = '0.2.0'; // 0.2.0 (B6d): D-DL-02
+  const STAGE_VERSION = '0.3.0'; // 0.2.0 (B6d): D-DL-02; 0.3.0 (B13): SCORING
 
   /* ---------------- shared helpers (rules/common.py) ---------------- */
   const field = (fields, docId, name) => fields.find((f) => f.docId === docId && f.name === name) || null;
@@ -640,7 +640,10 @@
   // ADR-004 order of precision; D-DL-02 (licence barcode, B6d) last: new, and it runs on the back of a licence.
   const RULES = [mrzCheckDigits, mrzPrintedPage, ontarioLicenceNumber, payslipArithmetic, runningBalance,
     contentAfterCreation, payslipRates, institutionTransit, editedAfterCreation, licenceBarcode];
-  const OBSERVE = new Set(RULES.map((r) => r.ruleId));
+  // B13 (2026-12-15, tests/parity/rule-decisions.json): high-precision rules on text-layer PDFs score; ID rules
+  // (photos, OCR) and medium-precision rules stay in observe mode until real documents are measured.
+  const SCORING = new Set(['D-PAY-01', 'D-BANK-01', 'D-PDF-02']);
+  const OBSERVE = new Set(RULES.map((r) => r.ruleId).filter((id) => !SCORING.has(id)));
 
   function run(docs, fields, rules, observe) {
     const obs = observe || OBSERVE;
@@ -654,6 +657,6 @@
     return out;
   }
 
-  return { STAGE_VERSION, RULES, OBSERVE, RATES, INSTITUTIONS, CRA_CPP, run, money, rnd, cents, mrzCheckOk, td3FailedDigits,
+  return { STAGE_VERSION, RULES, SCORING, OBSERVE, RATES, INSTITUTIONS, CRA_CPP, run, money, rnd, cents, mrzCheckOk, td3FailedDigits,
     mrzForm, nameMatches, epoch, transactions };
 });

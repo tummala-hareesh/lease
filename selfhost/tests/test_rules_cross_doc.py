@@ -483,11 +483,12 @@ def test_stage_runs_catalogue_in_precision_order_and_observes():
     ids = [r.rule_id for r in stage.DEFAULT_RULES]
     assert ids == ["X-ID-02", "X-YTD-01", "X-DATE-03", "X-YTD-04", "X-META-02", "X-ID-01", "X-ID-04", "X-PAY-01",
                    "X-PAY-02", "X-INC-01", "X-EMP-01", "X-META-01", "X-META-03", "X-EMP-02"]
-    assert stage.OBSERVE == set(ids), "ADR-004: every new rule starts in observe mode"
+    assert stage.SCORING == {"X-YTD-01", "X-YTD-04", "X-META-02", "X-DATE-03"}  # B13, 2026-12-15
+    assert stage.OBSERVE == set(ids) - stage.SCORING, "ADR-004: rules start in observe mode; B13 decides who leaves"
     assert stage.INFO == {"X-META-03", "X-EMP-02"}
     assert {r.rule_id for r in stage.DEFAULT_RULES if r.precision == "H"} == {
         "X-ID-02", "X-YTD-01", "X-DATE-03", "X-YTD-04", "X-META-02"}
-    assert stage.STAGE_VERSION != "0.0.1"
+    assert stage.STAGE_VERSION == "0.2.0"
     docs, fields, comps = case(passport(), licence(dateOfBirth="1991-06-24"))
     out = stage.run(docs, fields, comps)
     s = next(s for s in out if s.rule_id == "X-ID-02")

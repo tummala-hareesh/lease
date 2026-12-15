@@ -327,12 +327,13 @@ def test_stage_runs_catalogue_in_precision_order_and_observes():
     assert ids == ["D-MRZ-01", "D-MRZ-02", "D-DL-01", "D-PAY-01", "D-BANK-01", "D-PDF-02", "D-PAY-02", "D-BANK-02",
                    "D-PDF-01", "D-DL-02"]
     assert len({(r.rule_id, r.rule_version) for r in per_doc_signals.DEFAULT_RULES}) == len(ids)
-    assert per_doc_signals.OBSERVE == set(ids), "ADR-004: every new rule starts in observe mode"
-    assert per_doc_signals.STAGE_VERSION == "0.2.0"  # B6d: D-DL-02 joined
-    out = per_doc_signals.run([doc("payslip")], fs(**dict(PAY, net=2009.13)))
+    assert per_doc_signals.SCORING == {"D-PAY-01", "D-BANK-01", "D-PDF-02"}  # B13, 2026-12-15
+    assert per_doc_signals.OBSERVE == set(ids) - per_doc_signals.SCORING, "ADR-004: start observed; B13 decides"
+    assert per_doc_signals.STAGE_VERSION == "0.3.0"  # B6d: D-DL-02 joined; B13: SCORING
+    out = per_doc_signals.run([doc("payslip")], fs(**dict(PAY, net=2009.13)), observe=frozenset({"D-PAY-01"}))
     pay = next(s for s in out if s.rule_id == "D-PAY-01")
     assert pay.status == "fired" and pay.points == 0  # observe mode: stored, counts nothing
-    live = per_doc_signals.run([doc("payslip")], fs(**dict(PAY, net=2009.13)), observe=frozenset())
+    live = per_doc_signals.run([doc("payslip")], fs(**dict(PAY, net=2009.13)))
     assert next(s for s in live if s.rule_id == "D-PAY-01").points == 3
     # passed and abstained are stored too
     assert {s.status for s in out} >= {"fired", "passed"}

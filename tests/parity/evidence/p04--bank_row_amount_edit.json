@@ -452,7 +452,7 @@
     {"field": "address", "docA": "drivers_licence-back", "docB": "drivers_licence-back-photo-tilt", "level": "unknown"}
   ],
   "signals": [
-    {"ruleId": "D-BANK-01", "ruleVersion": "1", "status": "fired", "points": 0, "title": "Bank statement running balance adds up", "evidence": [{"docId": "bank_statement-2026-03", "page": 1, "bbox": [508.0, 212.0, 548.0, 221.0], "text": "2026-03-04: previous balance plus -$115.41 = $10,012.05, the statement shows $10,112.05"}], "question": "Can you download the statement again directly from your bank's website?", "sourceLink": null, "assessability": "assessable"}
+    {"ruleId": "D-BANK-01", "ruleVersion": "1", "status": "fired", "points": 4, "title": "Bank statement running balance adds up", "evidence": [{"docId": "bank_statement-2026-03", "page": 1, "bbox": [508.0, 212.0, 548.0, 221.0], "text": "2026-03-04: previous balance plus -$115.41 = $10,012.05, the statement shows $10,112.05"}], "question": "Can you download the statement again directly from your bank's website?", "sourceLink": null, "assessability": "assessable"}
   ],
   "rules": {
     "ruleset": "ON-2026.12",
@@ -464,7 +464,7 @@
   },
   "assessment": {
     "rulesetVersion": "ON-2026.12",
-    "band": "low",
+    "band": "medium",
     "missing": ["Document: Credit report", "Document: Paystub", "Document: Previous lease"],
     "signals": [
       {"ruleId": "D-MRZ-01", "ruleVersion": "3", "status": "passed", "points": 0, "title": "Passport: machine-readable zone check digits", "evidence": [{"docId": "passport", "page": 1, "bbox": [68.5, 370.3, 473.0, 413.8], "text": "P<CANMACPHERSON<<ROBERT<JAMES<<<<<<<<<<<<<<<\nNG482136<5CAN7201301M2707130<<<<<<<<<<<<<<06"}], "question": "Can you show us the original passport, or a clearer photo of the photo page?", "sourceLink": "https://www.icao.int/publications/pages/publication.aspx?docnum=9303", "assessability": "assessable"},
@@ -478,7 +478,7 @@
       {"ruleId": "D-DL-01", "ruleVersion": "1", "status": "passed", "points": 0, "title": "Ontario licence number matches surname initial and birth date (year, day)", "evidence": [{"docId": "drivers_licence-photo-blur", "page": null, "bbox": null, "text": "Licence number M2919-14127-20730 matches surname initial, birth year (YY), day of birth (DD)."}], "question": "Can you show us the original driver's licence?", "sourceLink": null, "assessability": "assessable"},
       {"ruleId": "D-BANK-01", "ruleVersion": "1", "status": "passed", "points": 0, "title": "Bank statement running balance adds up", "evidence": [{"docId": "bank_statement-2026-01", "page": null, "bbox": null, "text": "14 transactions add up from the opening to the closing balance (15 balances checked)."}], "question": "Can you download the statement again directly from your bank's website?", "sourceLink": null, "assessability": "assessable"},
       {"ruleId": "D-BANK-01", "ruleVersion": "1", "status": "passed", "points": 0, "title": "Bank statement running balance adds up", "evidence": [{"docId": "bank_statement-2026-02", "page": null, "bbox": null, "text": "15 transactions add up from the opening to the closing balance (16 balances checked)."}], "question": "Can you download the statement again directly from your bank's website?", "sourceLink": null, "assessability": "assessable"},
-      {"ruleId": "D-BANK-01", "ruleVersion": "1", "status": "fired", "points": 0, "title": "Bank statement running balance adds up", "evidence": [{"docId": "bank_statement-2026-03", "page": 1, "bbox": [508.0, 212.0, 548.0, 221.0], "text": "2026-03-04: previous balance plus -$115.41 = $10,012.05, the statement shows $10,112.05"}], "question": "Can you download the statement again directly from your bank's website?", "sourceLink": null, "assessability": "assessable"},
+      {"ruleId": "D-BANK-01", "ruleVersion": "1", "status": "fired", "points": 4, "title": "Bank statement running balance adds up", "evidence": [{"docId": "bank_statement-2026-03", "page": 1, "bbox": [508.0, 212.0, 548.0, 221.0], "text": "2026-03-04: previous balance plus -$115.41 = $10,012.05, the statement shows $10,112.05"}], "question": "Can you download the statement again directly from your bank's website?", "sourceLink": null, "assessability": "assessable"},
       {"ruleId": "D-PDF-02", "ruleVersion": "1", "status": "passed", "points": 0, "title": "Document content is dated after the PDF was created", "evidence": [{"docId": "passport", "page": null, "bbox": null, "text": "Issue date 2017-07-14; PDF created 2026-04-12."}], "question": "Can you send the file exactly as you downloaded it from the issuer?", "sourceLink": null, "assessability": "assessable"},
       {"ruleId": "D-PDF-02", "ruleVersion": "1", "status": "abstained", "points": 0, "title": "Document content is dated after the PDF was created", "evidence": [{"docId": "passport-photo-tilt", "page": null, "bbox": null, "text": "Photo or image: there is no PDF file to check. Ask for the original PDF."}], "question": "Can you send the file exactly as you downloaded it from the issuer?", "sourceLink": null, "assessability": "unassessable"},
       {"ruleId": "D-PDF-02", "ruleVersion": "1", "status": "abstained", "points": 0, "title": "Document content is dated after the PDF was created", "evidence": [{"docId": "passport-photo-blur", "page": null, "bbox": null, "text": "Photo or image: there is no PDF file to check. Ask for the original PDF."}], "question": "Can you send the file exactly as you downloaded it from the issuer?", "sourceLink": null, "assessability": "unassessable"},
@@ -516,16 +516,16 @@
     ]
   },
   "bandBasis": {
-    "points": 0,
-    "families": {},
-    "strongEvidence": false,
-    "observed": ["D-BANK-01"],
+    "points": 4,
+    "families": {"BANK": {"points": 4, "counted": 4}},
+    "strongEvidence": true,
+    "observed": [],
     "note": "Review attention, not a decision about the applicant. Points of fired signals: under 3 low, 3 to 7 medium, 8 or more high; at most 10 points count per family of checks; high also needs one high-precision signal, or medium-precision signals from two families. Rules in observe mode count 0 points."
   },
   "versions": {
     "contract": "1.1.0",
     "ruleset": "ON-2026.12",
-    "stages": {"admit": "1.1.0", "classify": "1.0.0", "extract": "0.3.0", "normalize": "0.3.0", "resolve": "0.1.0", "per_doc_signals": "0.2.0", "cross_doc_signals": "0.1.0", "assess": "1.0.0", "report": "1.0.0"},
+    "stages": {"admit": "1.1.0", "classify": "1.0.0", "extract": "0.3.0", "normalize": "0.3.0", "resolve": "0.1.0", "per_doc_signals": "0.3.0", "cross_doc_signals": "0.2.0", "assess": "1.0.0", "report": "1.0.0"},
     "rules": {"D-MRZ-01": "3", "D-MRZ-02": "2", "D-DL-01": "1", "D-PAY-01": "1", "D-BANK-01": "1", "D-PDF-02": "1", "D-PAY-02": "1", "D-BANK-02": "1", "D-PDF-01": "1", "D-DL-02": "1", "X-ID-02": "1", "X-YTD-01": "1", "X-DATE-03": "1", "X-YTD-04": "1", "X-META-02": "1", "X-ID-01": "1", "X-ID-04": "1", "X-PAY-01": "1", "X-PAY-02": "1", "X-INC-01": "1", "X-EMP-01": "1", "X-META-01": "1", "X-META-03": "1", "X-EMP-02": "1"}
   },
   "decision": {
@@ -554,15 +554,15 @@
       {"seq": 14, "at": "2026-04-15T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p04--bank_row_amount_edit", "stage": "extract", "version": "0.3.0", "prev": "1aaf1eadbfd3985c64fe9ed2a73b455d36b2637999a4557eadac49a12ce1d38e", "hash": "2e8af4d1061962f84ea0c8b66fa91a35eafb872824a077eae51a18802f526e8b"},
       {"seq": 15, "at": "2026-04-15T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p04--bank_row_amount_edit", "stage": "normalize", "version": "0.3.0", "prev": "2e8af4d1061962f84ea0c8b66fa91a35eafb872824a077eae51a18802f526e8b", "hash": "151bee9bd3161dd951ebd788685695c97a8ee89c64b1b11c7bfd4b368ada688d"},
       {"seq": 16, "at": "2026-04-15T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p04--bank_row_amount_edit", "stage": "resolve", "version": "0.1.0", "prev": "151bee9bd3161dd951ebd788685695c97a8ee89c64b1b11c7bfd4b368ada688d", "hash": "124f056fdf2c4e4cc2735f593187322d0b95a6e04a495909e66272facf228f38"},
-      {"seq": 17, "at": "2026-04-15T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p04--bank_row_amount_edit", "stage": "per_doc_signals", "version": "0.2.0", "prev": "124f056fdf2c4e4cc2735f593187322d0b95a6e04a495909e66272facf228f38", "hash": "613c7e826cb063a900f80e9374c8881e1117807d3e8b5eab9f9e69ad937dc218"},
-      {"seq": 18, "at": "2026-04-15T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p04--bank_row_amount_edit", "stage": "cross_doc_signals", "version": "0.1.0", "prev": "613c7e826cb063a900f80e9374c8881e1117807d3e8b5eab9f9e69ad937dc218", "hash": "d1a8b2adc35c2c539b2281a81cace8cff2772a5be8348ebe7e186952b3bcadb0"},
-      {"seq": 19, "at": "2026-04-15T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p04--bank_row_amount_edit", "stage": "assess", "version": "1.0.0", "prev": "d1a8b2adc35c2c539b2281a81cace8cff2772a5be8348ebe7e186952b3bcadb0", "hash": "3235578dbe7cf163fba38c95c0cf9067a7371dffd95f324b27176b75d86e0703"},
-      {"seq": 20, "at": "2026-04-15T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p04--bank_row_amount_edit", "stage": "report", "version": "1.0.0", "prev": "3235578dbe7cf163fba38c95c0cf9067a7371dffd95f324b27176b75d86e0703", "hash": "d69d8bac60ffb0d79e3d0206376750be7fe985e20ca0dbc8630ed6f2b1d50fa5"},
-      {"seq": 21, "at": "2026-04-15T12:00:00.000Z", "type": "signals_run", "ref": "fixture:p04--bank_row_amount_edit", "ruleset": "ON-2026.12", "fired": ["D-BANK-01"], "passed": ["D-MRZ-01", "D-MRZ-02", "D-DL-01", "D-PDF-02", "D-BANK-02", "D-PDF-01", "D-DL-02", "X-ID-02", "X-DATE-03", "X-ID-01", "X-ID-04", "X-META-03"], "abstained": ["X-META-02", "X-META-01"], "prev": "d69d8bac60ffb0d79e3d0206376750be7fe985e20ca0dbc8630ed6f2b1d50fa5", "hash": "50836665a60457622f6fd38b3c512a601cbf270034d06c792971a29f6e225fb1"}
+      {"seq": 17, "at": "2026-04-15T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p04--bank_row_amount_edit", "stage": "per_doc_signals", "version": "0.3.0", "prev": "124f056fdf2c4e4cc2735f593187322d0b95a6e04a495909e66272facf228f38", "hash": "332489421bc48b11da41d9a5b9ef9ded0926ac3a67e7c6439bb60a16a98d1710"},
+      {"seq": 18, "at": "2026-04-15T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p04--bank_row_amount_edit", "stage": "cross_doc_signals", "version": "0.2.0", "prev": "332489421bc48b11da41d9a5b9ef9ded0926ac3a67e7c6439bb60a16a98d1710", "hash": "81a8622b255c7b2c3533b8700206c6421b94a3951fba4e4acffc9de92611550b"},
+      {"seq": 19, "at": "2026-04-15T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p04--bank_row_amount_edit", "stage": "assess", "version": "1.0.0", "prev": "81a8622b255c7b2c3533b8700206c6421b94a3951fba4e4acffc9de92611550b", "hash": "63dab5b7986c8bf57a5ec74fd0cb01df2a4f1cbbd11f7ab29fa6edb4628b14c3"},
+      {"seq": 20, "at": "2026-04-15T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p04--bank_row_amount_edit", "stage": "report", "version": "1.0.0", "prev": "63dab5b7986c8bf57a5ec74fd0cb01df2a4f1cbbd11f7ab29fa6edb4628b14c3", "hash": "dd2996ce1c9ce61314ee6eaee69143e4955c6620c3e3569fe172c1eef0a300ec"},
+      {"seq": 21, "at": "2026-04-15T12:00:00.000Z", "type": "signals_run", "ref": "fixture:p04--bank_row_amount_edit", "ruleset": "ON-2026.12", "fired": ["D-BANK-01"], "passed": ["D-MRZ-01", "D-MRZ-02", "D-DL-01", "D-PDF-02", "D-BANK-02", "D-PDF-01", "D-DL-02", "X-ID-02", "X-DATE-03", "X-ID-01", "X-ID-04", "X-META-03"], "abstained": ["X-META-02", "X-META-01"], "prev": "dd2996ce1c9ce61314ee6eaee69143e4955c6620c3e3569fe172c1eef0a300ec", "hash": "2a67086cce2ab6179757d022d4da35ed29b366bb4e65962ac0372bceef3eb4a2"}
     ]
   },
   "footer": {
-    "auditHead": "50836665a60457622f6fd38b3c512a601cbf270034d06c792971a29f6e225fb1",
+    "auditHead": "2a67086cce2ab6179757d022d4da35ed29b366bb4e65962ac0372bceef3eb4a2",
     "auditEvents": 21,
     "note": "Audit log head (SHA-256). The log is tamper-evident, not tamper-proof."
   }

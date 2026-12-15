@@ -92,10 +92,11 @@ function passed(s) {
 const CLEAN = () => [passport(), licence(), payslip('ps1'), payslip('ps2', SLIP_B), bsMarch(), letter()];
 
 /* ---------- catalogue ---------- */
-test('catalogue in ADR-004 order of precision; every rule in observe mode; info rules', () => {
+test('catalogue in ADR-004 order of precision; observe mode except B13 SCORING; info rules', () => {
   assert.deepEqual(S.RULES.map((r) => r.ruleId), ['X-ID-02', 'X-YTD-01', 'X-DATE-03', 'X-YTD-04', 'X-META-02', 'X-ID-01',
     'X-ID-04', 'X-PAY-01', 'X-PAY-02', 'X-INC-01', 'X-EMP-01', 'X-META-01', 'X-META-03', 'X-EMP-02']);
-  assert.deepEqual([...S.OBSERVE].sort(), S.RULES.map((r) => r.ruleId).sort());
+  assert.deepEqual([...S.SCORING].sort(), ['X-DATE-03', 'X-META-02', 'X-YTD-01', 'X-YTD-04']); // B13, 2026-12-15
+  assert.deepEqual([...S.OBSERVE].sort(), S.RULES.map((r) => r.ruleId).filter((id) => !S.SCORING.has(id)).sort());
   assert.deepEqual([...S.INFO].sort(), ['X-EMP-02', 'X-META-03']);
   assert.deepEqual(S.RULES.filter((r) => r.precision === 'H').map((r) => r.ruleId).sort(),
     ['X-DATE-03', 'X-ID-02', 'X-META-02', 'X-YTD-01', 'X-YTD-04']);
@@ -361,7 +362,7 @@ test('golden fixtures: each rule fires on its tamper variant only; silent on cle
     assert.deepEqual(got, want, name);
     for (const s of sigs) {
       assert.deepEqual(validate(s, SIGNAL_SCHEMA), [], `${name} ${s.ruleId}`);
-      assert.equal(s.points, 0);
+      assert.equal(s.points > 0, s.status === 'fired' && S.SCORING.has(s.ruleId), `${name} ${s.ruleId} points`); // B13
     }
   }
 });

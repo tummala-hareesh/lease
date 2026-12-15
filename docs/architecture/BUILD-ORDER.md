@@ -24,7 +24,7 @@ when its acceptance check passes. New checks are prototyped in the Python bench,
 B0–B12 are done on `arch/v2`. Every scored rule fires on its own tamper variant only, and nothing fires on clean
 personas or tricky variants. JS and Python give the same evidence file for all 35 fixture folders, and the browser app
 runs the v2 pipeline (Playwright smoke test). B0: PRs #24, #26, #27 and #29 merged to `main`, #30 to `arch/v2`, #28
-closed (superseded by #30). Every rule is still in **observe mode** (0 points).
+closed (superseded by #30). Since B13 (2026-12-15) seven rules score; the rest stay in **observe mode** (0 points).
 
 B6b done (2026-12-15): photos are read with OCR in the browser (PP-OCRv5 on onnxruntime-web, models served by the
 site, tesseract.js fallback) and on the self-host (RapidOCR, same models; in the Docker image). OCR lines become the
@@ -57,7 +57,17 @@ committed under `fixtures/**/barcode/`, `make barcode-fixtures`); `make bench-re
 with the sweep, 80/80 fields exact. `dl_number_day_edit` now also fires D-DL-02 (its back keeps the real number); the
 new tricky variant `dl_reissued_back` (the back of the previous card) fires nothing. Decoding takes under 1 s per
 photo on the self-host, even on a front, where the whole sweep finds nothing. Whether real Ontario licences carry a full
-AAMVA payload is still UNVERIFIED (research 02): D-DL-02 stays in observe mode like every rule.
+AAMVA payload is still UNVERIFIED (research 02): D-DL-02 starts in observe mode.
+
+B13 done (2026-12-15): a dated decision for each of the 22 rules (`tests/parity/rule-decisions.json`, checked against
+both runtimes). Every rule passes the golden fixtures (it fires on its own tamper variant only), so two more conditions
+decided: ADR-004 precision high, and the usual real-world input a text-layer PDF. **Scoring now:** D-PAY-01, D-BANK-01,
+D-PDF-02, X-YTD-01, X-YTD-04, X-META-02, X-DATE-03. **Still observed:** the ID rules (D-MRZ-01/02, D-DL-01/02, X-ID-02:
+high precision, but they judge phone photos read by OCR, whose real-phone accuracy is not measured yet), the
+medium-precision rules (D-PAY-02, D-BANK-02, D-PDF-01, X-ID-01, X-ID-04, X-PAY-01, X-PAY-02, X-INC-01, X-EMP-01,
+X-META-01: legitimate causes the synthetic fixtures cannot measure), and the info-only X-META-03 and X-EMP-02. Effect on
+the fixtures: clean personas and tricky variants stay low (0 points); six tamper variants move to medium (3–5
+points), `ytd_cpp_stall` gets 2 points and stays low; nothing reaches high. Review with real-document results (B15 and after).
 
 Backlog (2026-12-15): issues #19 (applicant comparison per unit), #21 (ES modules + data-action delegation) and #22
 (enforce the CSP) are researched and labelled `megastar:backlog`; none is picked for a build yet.
@@ -69,7 +79,7 @@ Backlog (2026-12-15): issues #19 (applicant comparison per unit), #21 (ES module
 | ~~**B6b** OCR engine~~ | Done 2026-12-15 (see Status). | `make bench-report` "Photos (B6b)"; `tests/e2e/ocr.spec.js` |
 | ~~**B6c** MRZ repair~~ | Done 2026-12-15 (see Status). | `tests/parity/mrz-ocr-cases.json`, `mrz-repair-cases.json` |
 | ~~**B6d** D-DL-02~~ | Done 2026-12-15 (see Status). | `tests/parity/dl-barcode-cases.json`; `tests/e2e/barcode.spec.js` |
-| **B13** Rules leave observe mode | Per ADR-004/7d: review `make bench-report` precision and false positives, rule by rule; decide which rules start scoring. | A dated decision per rule; goldens regenerated |
+| ~~**B13** Rules leave observe mode~~ | Done 2026-12-15 (see Status). | `tests/parity/rule-decisions.json` |
 | **B14** Port credit report, NOA, T4 | Move the legacy readers into the v2 pipeline (ADR-003). Then retire `js/doc-reader.js`'s extract paths. | Same fields as today on their fixtures; legacy reader unused for them |
 | **B15** Ship v2 | Merge `arch/v2` into `main` (production on Vercel). Real-phone OCR timing first (research 08 limitation). | CI green; old saved data loads (tests/legacy-data.test.js) |
 

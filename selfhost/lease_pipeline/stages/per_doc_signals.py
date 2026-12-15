@@ -17,7 +17,7 @@ from ..rules.mrz import MrzCheckDigitRule, MrzPrintedPageRule
 from ..rules.payslip import PayslipArithmeticRule, PayslipRatesRule
 from ..rules.pdf import ContentAfterCreationRule, EditedAfterCreationRule
 
-STAGE_VERSION = "0.2.0"  # 0.1.0 (B8a): ADR-004 per-document catalogue, all in observe mode; 0.2.0 (B6d): D-DL-02
+STAGE_VERSION = "0.3.0"  # 0.1.0 (B8a): ADR-004 catalogue, all observed; 0.2.0 (B6d): D-DL-02; 0.3.0 (B13): SCORING
 
 
 class PerDocRule(Protocol):
@@ -34,7 +34,10 @@ DEFAULT_RULES: list[PerDocRule] = [
 ]
 
 # Rules whose fired signals count 0 points for now (ADR-004: new rules start in observe mode).
-OBSERVE: frozenset[str] = frozenset(r.rule_id for r in DEFAULT_RULES)
+# B13 (2026-12-15, tests/parity/rule-decisions.json): high-precision rules on text-layer PDFs score; ID rules (photos,
+# OCR) and medium-precision rules stay in observe mode until real documents are measured.
+SCORING: frozenset[str] = frozenset({"D-PAY-01", "D-BANK-01", "D-PDF-02"})
+OBSERVE: frozenset[str] = frozenset(r.rule_id for r in DEFAULT_RULES) - SCORING
 
 
 def observed(s: Signal, observe: frozenset[str] | set[str]) -> Signal:

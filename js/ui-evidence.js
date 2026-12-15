@@ -182,6 +182,6 @@ function evidenceSignalsHtml(ef){
   const col=ef.completeness.toCollect.map(x=>`<div class="r" style="align-items:flex-start"><div><div class="t">${esc(x.title)}</div>${x.evidence?`<div class="m">${esc(x.evidence)}</div>`:''}<div class="m"><b>Question:</b> ${esc(x.question)}</div></div><span class="badge">to collect</span></div>`).join('');
   return `<h3 style="margin-top:18px">Signals to review</h3>
     ${sig?`<div class="rowlist">${sig}</div>`:'<p>No signal fired.</p>'}${col?`<p class="hint" style="margin:8px 0 4px">Still to collect:</p><div class="rowlist">${col}</div>`:''}
-    ${nObs?`<p class="hint" style="margin:8px 0 0">Signals marked "observe mode" come from new checks: they are listed for review but count 0 points until the check has passed LEASE's test documents.</p>`:''}
+    ${nObs?`<p class="hint" style="margin:8px 0 0">Signals marked "observe mode" come from new checks: they are listed for review but count 0 points until the check has been shown to be reliable on real documents.</p>`:''}
     <p class="hint" style="margin:8px 0 0">${esc(ef.rules.line)} Rules ${esc(ef.rules.ruleset)}.</p>`;
 }

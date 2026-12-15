@@ -525,7 +525,7 @@
   "versions": {
     "contract": "1.1.0",
     "ruleset": "ON-2026.12",
-    "stages": {"admit": "1.1.0", "classify": "1.0.0", "extract": "0.3.0", "normalize": "0.3.0", "resolve": "0.1.0", "per_doc_signals": "0.2.0", "cross_doc_signals": "0.1.0", "assess": "1.0.0", "report": "1.0.0"},
+    "stages": {"admit": "1.1.0", "classify": "1.0.0", "extract": "0.3.0", "normalize": "0.3.0", "resolve": "0.1.0", "per_doc_signals": "0.3.0", "cross_doc_signals": "0.2.0", "assess": "1.0.0", "report": "1.0.0"},
     "rules": {"D-MRZ-01": "3", "D-MRZ-02": "2", "D-DL-01": "1", "D-PAY-01": "1", "D-BANK-01": "1", "D-PDF-02": "1", "D-PAY-02": "1", "D-BANK-02": "1", "D-PDF-01": "1", "D-DL-02": "1", "X-ID-02": "1", "X-YTD-01": "1", "X-DATE-03": "1", "X-YTD-04": "1", "X-META-02": "1", "X-ID-01": "1", "X-ID-04": "1", "X-PAY-01": "1", "X-PAY-02": "1", "X-INC-01": "1", "X-EMP-01": "1", "X-META-01": "1", "X-META-03": "1", "X-EMP-02": "1"}
   },
   "decision": {
@@ -554,15 +554,15 @@
       {"seq": 14, "at": "2026-04-15T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p04--financial_name_change", "stage": "extract", "version": "0.3.0", "prev": "cfcbda0e5ad7d30b758f04851e3db189fcfceda29fa2b510b274615472725b92", "hash": "5329d37af9358466c79f50b3550cdd9d61a9184d22def4024645c0be7753c1d0"},
       {"seq": 15, "at": "2026-04-15T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p04--financial_name_change", "stage": "normalize", "version": "0.3.0", "prev": "5329d37af9358466c79f50b3550cdd9d61a9184d22def4024645c0be7753c1d0", "hash": "f434e9127dbffc59a579bb746500153f7c7acc3da28ec33408ae1c3e94e6f2ab"},
       {"seq": 16, "at": "2026-04-15T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p04--financial_name_change", "stage": "resolve", "version": "0.1.0", "prev": "f434e9127dbffc59a579bb746500153f7c7acc3da28ec33408ae1c3e94e6f2ab", "hash": "bfec13978104070881d69078925d0e8e39dc7f63f4416abacf01284ad9f96180"},
-      {"seq": 17, "at": "2026-04-15T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p04--financial_name_change", "stage": "per_doc_signals", "version": "0.2.0", "prev": "bfec13978104070881d69078925d0e8e39dc7f63f4416abacf01284ad9f96180", "hash": "684c205ec970a2a992d3adfe9e0e720a42b68e9ab8a8c4df5cdb04b22885975b"},
-      {"seq": 18, "at": "2026-04-15T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p04--financial_name_change", "stage": "cross_doc_signals", "version": "0.1.0", "prev": "684c205ec970a2a992d3adfe9e0e720a42b68e9ab8a8c4df5cdb04b22885975b", "hash": "be7e325ae73d0d4e80f5db502d44ba053e1797782f32bf32c55295dfd7708867"},
-      {"seq": 19, "at": "2026-04-15T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p04--financial_name_change", "stage": "assess", "version": "1.0.0", "prev": "be7e325ae73d0d4e80f5db502d44ba053e1797782f32bf32c55295dfd7708867", "hash": "6b6f4c4c65391b263e1038692e66fcd0d6b4dc0341261d429a7ed39050f86f33"},
-      {"seq": 20, "at": "2026-04-15T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p04--financial_name_change", "stage": "report", "version": "1.0.0", "prev": "6b6f4c4c65391b263e1038692e66fcd0d6b4dc0341261d429a7ed39050f86f33", "hash": "ea558993b333fe999f8b79a188c0fd5b1c696e61d77bce6843265fbabe0c8434"},
-      {"seq": 21, "at": "2026-04-15T12:00:00.000Z", "type": "signals_run", "ref": "fixture:p04--financial_name_change", "ruleset": "ON-2026.12", "fired": ["X-ID-04"], "passed": ["D-MRZ-01", "D-MRZ-02", "D-DL-01", "D-BANK-01", "D-PDF-02", "D-BANK-02", "D-PDF-01", "D-DL-02", "X-ID-02", "X-DATE-03", "X-ID-01", "X-META-03"], "abstained": ["X-META-02", "X-META-01"], "prev": "ea558993b333fe999f8b79a188c0fd5b1c696e61d77bce6843265fbabe0c8434", "hash": "d142993577932b7938e3f8ddbe6a13d20ca1f98ce29b2f26559b91ee8f0b677d"}
+      {"seq": 17, "at": "2026-04-15T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p04--financial_name_change", "stage": "per_doc_signals", "version": "0.3.0", "prev": "bfec13978104070881d69078925d0e8e39dc7f63f4416abacf01284ad9f96180", "hash": "128a1b011e45d5e6f124b07994e9bdec4b0e2bdf49c36af6441228d8fb6b05f6"},
+      {"seq": 18, "at": "2026-04-15T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p04--financial_name_change", "stage": "cross_doc_signals", "version": "0.2.0", "prev": "128a1b011e45d5e6f124b07994e9bdec4b0e2bdf49c36af6441228d8fb6b05f6", "hash": "c3d27c672ec3ddd89f1ca01565c894a1a56d8c94a7373d5083d76c713e9b8371"},
+      {"seq": 19, "at": "2026-04-15T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p04--financial_name_change", "stage": "assess", "version": "1.0.0", "prev": "c3d27c672ec3ddd89f1ca01565c894a1a56d8c94a7373d5083d76c713e9b8371", "hash": "336d620d8994536c2f6f4a1a68cfc5de6ca2ecd7d2263afac50382ddeec436e6"},
+      {"seq": 20, "at": "2026-04-15T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p04--financial_name_change", "stage": "report", "version": "1.0.0", "prev": "336d620d8994536c2f6f4a1a68cfc5de6ca2ecd7d2263afac50382ddeec436e6", "hash": "788d7c136e9d1becc358838de35aec1375c99c3ef2cb2697a943f1fbd81611e5"},
+      {"seq": 21, "at": "2026-04-15T12:00:00.000Z", "type": "signals_run", "ref": "fixture:p04--financial_name_change", "ruleset": "ON-2026.12", "fired": ["X-ID-04"], "passed": ["D-MRZ-01", "D-MRZ-02", "D-DL-01", "D-BANK-01", "D-PDF-02", "D-BANK-02", "D-PDF-01", "D-DL-02", "X-ID-02", "X-DATE-03", "X-ID-01", "X-META-03"], "abstained": ["X-META-02", "X-META-01"], "prev": "788d7c136e9d1becc358838de35aec1375c99c3ef2cb2697a943f1fbd81611e5", "hash": "df102709ea0513abb6985900dc9ecc07c4f3b15e1f34ad54bdc337f543b86ca4"}
     ]
   },
   "footer": {
-    "auditHead": "d142993577932b7938e3f8ddbe6a13d20ca1f98ce29b2f26559b91ee8f0b677d",
+    "auditHead": "df102709ea0513abb6985900dc9ecc07c4f3b15e1f34ad54bdc337f543b86ca4",
     "auditEvents": 21,
     "note": "Audit log head (SHA-256). The log is tamper-evident, not tamper-proof."
   }
