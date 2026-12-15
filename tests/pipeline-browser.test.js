@@ -33,6 +33,7 @@ test('index.html loads every js/pipeline file, in dependency order, after pdf.js
   before('js/pipeline/resolve.js', 'js/pipeline/cross-doc-signals.js'); // B8b: stage 6 leans on both
   before('js/pipeline/per-doc-signals.js', 'js/pipeline/cross-doc-signals.js');
   before('js/pipeline/ocr-layer.js', 'js/pipeline/ocr.js'); // B6b
+  before('js/pipeline/barcode.js', 'js/pipeline/run.js'); // B6d
   for (const f of files.filter((x) => !/\/(run|pdfjs-textlayer)\.js$/.test(x))) before(f, 'js/pipeline/run.js');
 });
 

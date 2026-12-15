@@ -35,8 +35,9 @@ def test_stdlib_only():
 
 @pytest.mark.parametrize("base", ["personas/p01", "variants/p02--mrz_digit_break"])
 def test_sends_the_goldens_files(smoke, base):
-    """Same files, minus the photos' committed OCR layers: the server reads the photos itself."""
-    want = [{k: v for k, v in f.items() if k != "textlayer"} for f in goldens.fixture_files(goldens.FIXTURES / base)]
+    """Same files, minus the photos' committed OCR layers and barcodes: the server reads the photos itself."""
+    want = [{k: v for k, v in f.items() if k not in ("textlayer", "barcode")}
+            for f in goldens.fixture_files(goldens.FIXTURES / base)]
     got = smoke.fixture_files(goldens.FIXTURES / base)
     assert got == want
 

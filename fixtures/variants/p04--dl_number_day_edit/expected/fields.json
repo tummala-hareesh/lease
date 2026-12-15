@@ -288,6 +288,94 @@
     "originalValue": null
   },
   {
+    "docId": "drivers_licence-back",
+    "name": "barcodeLicenceNumber",
+    "value": "M2919-14127-20730",
+    "page": 1,
+    "bbox": null,
+    "extractor": "aamva/drivers_licence@0.1.0",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "drivers_licence-back",
+    "name": "barcodeSurname",
+    "value": "MACPHERSON",
+    "page": 1,
+    "bbox": null,
+    "extractor": "aamva/drivers_licence@0.1.0",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "drivers_licence-back",
+    "name": "barcodeGivenNames",
+    "value": "ROBERT JAMES",
+    "page": 1,
+    "bbox": null,
+    "extractor": "aamva/drivers_licence@0.1.0",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "drivers_licence-back",
+    "name": "barcodeDateOfBirth",
+    "value": "1972-01-30",
+    "page": 1,
+    "bbox": null,
+    "extractor": "aamva/drivers_licence@0.1.0",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "drivers_licence-back",
+    "name": "barcodeIssueDate",
+    "value": "2022-01-30",
+    "page": 1,
+    "bbox": null,
+    "extractor": "aamva/drivers_licence@0.1.0",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "drivers_licence-back",
+    "name": "barcodeExpiryDate",
+    "value": "2027-01-30",
+    "page": 1,
+    "bbox": null,
+    "extractor": "aamva/drivers_licence@0.1.0",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "drivers_licence-back",
+    "name": "barcodeSex",
+    "value": "M",
+    "page": 1,
+    "bbox": null,
+    "extractor": "aamva/drivers_licence@0.1.0",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "drivers_licence-back",
+    "name": "barcodeIssuer",
+    "value": "636012",
+    "page": 1,
+    "bbox": null,
+    "extractor": "aamva/drivers_licence@0.1.0",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
     "docId": "bank_statement-2026-01",
     "name": "institution",
     "value": "Testland Savings Bank",

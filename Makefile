@@ -22,10 +22,13 @@ URL      ?= http://localhost:8000
 # After `uv sync`, call the venv directly (works even where a sandboxed uv cannot write to stdout).
 VENV_BIN := .venv/bin
 
-.PHONY: ocr-fixtures bench bench-report selfhost selfhost-down selfhost-smoke test schema fixtures fixtures-check goldens goldens-check e2e
+.PHONY: barcode-fixtures ocr-fixtures bench bench-report selfhost selfhost-down selfhost-smoke test schema fixtures fixtures-check goldens goldens-check e2e
 
 bench:
 	cd selfhost && $(UV) sync --inexact && $(VENV_BIN)/pytest -q
+
+barcode-fixtures:
+	cd selfhost && $(UV) sync -q --inexact --extra barcode && $(VENV_BIN)/python -m lease_pipeline.fixtures_gen.barcodes
 
 ocr-fixtures:
 	cd selfhost && $(UV) sync -q --inexact --extra ocr && $(VENV_BIN)/python -m lease_pipeline.ocr --fetch && \

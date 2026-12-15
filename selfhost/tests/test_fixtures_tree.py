@@ -85,7 +85,7 @@ def test_six_personas_and_all_operators_present():
         "second_id_name_change", "financial_name_change", "ytd_cpp_stall", "letter_salary_inflated",
         "letter_employer_change", "deposit_payer_conflict", "shared_font_subsets",
         "signed_pdf", "word_print_letter", "adp_payer", "split_deposit", "bonus_stub", "odsp_income",
-        "nickname_transliteration", "two_employers_cpp"}
+        "nickname_transliteration", "two_employers_cpp", "dl_reissued_back"}
 
 
 def test_rendering_is_byte_identical_across_runs():
@@ -122,7 +122,7 @@ def test_every_pdf_has_a_text_layer_and_ids_carry_specimen(pid):
             if d["type"] in ("passport", "drivers_licence"):
                 assert SPECIMEN in text, d["id"]
         else:
-            assert data[:3] == b"\xff\xd8\xff" and d["role"] == "photo_variant" and d["type"] in (
+            assert data[:3] == b"\xff\xd8\xff" and d["role"] in ("photo_variant", "back") and d["type"] in (
                 "passport", "drivers_licence")
 
 
@@ -539,9 +539,9 @@ def test_second_id_name_change_keeps_dl_number_and_dob_consistent():
     assert dl.decode_ontario_dl(number)["initial"] == "T"
     assert dl.decode_ontario_dl(number)["yy"] == p.identity.date_of_birth.strftime("%y")
     assert one(fs, "dateOfBirth") == p.identity.date_of_birth.isoformat()
-    assert load(base / "variant.json")["changed"] == ["drivers_licence"] or \
-        set(load(base / "variant.json")["changed"]) == {"drivers_licence", "drivers_licence-photo-tilt",
-                                                        "drivers_licence-photo-blur"}
+    assert set(load(base / "variant.json")["changed"]) == {  # the back's barcode follows the (fake) card
+        "drivers_licence", "drivers_licence-photo-tilt", "drivers_licence-photo-blur", "drivers_licence-back",
+        "drivers_licence-back-photo-tilt"}
 
 
 def test_financial_name_change_only_touches_financial_documents():
@@ -670,3 +670,62 @@ def test_makefile_has_fixture_targets():
     text = (build.REPO / "Makefile").read_text()
     assert re.search(r"^fixtures:", text, re.M) and re.search(r"^fixtures-check:", text, re.M)
     assert "lease_pipeline.fixtures_gen --check" in text
+
+
+def test_regenerating_keeps_engine_output(tmp_path):
+    """`make fixtures` rewrites personas/ and variants/ but keeps what engines wrote there (fixtures/**/ocr/, written
+    by fixtures_gen.ocr_layers; fixtures/**/barcode/, by fixtures_gen.barcodes): the generator does not run them."""
+    from lease_pipeline.fixtures_gen.build import write
+
+    kept = [tmp_path / "personas" / "p01" / "ocr" / "x.json", tmp_path / "variants" / "v" / "barcode" / "y.json"]
+    for k in kept:
+        k.parent.mkdir(parents=True)
+        k.write_text("{}")
+    (tmp_path / "personas" / "p01" / "stale.json").write_text("{}")
+    write(tmp_path, {"personas/p01/manifest.json": b"{}"})
+    assert all(k.read_text() == "{}" for k in kept)
+    assert not (tmp_path / "personas" / "p01" / "stale.json").exists()
+    assert (tmp_path / "personas" / "p01" / "manifest.json").exists()
+
+
+
+# ---------- B6d: licence backs (PDF417, AAMVA) ----------
+
+def _barcode(base, doc_id):
+    from lease_pipeline.extractors import aamva
+    d = next(x for x in manifest(base) if x["id"] == doc_id)
+    return {f.name: f.value for f in aamva.fields(doc_id, json.loads(
+        (base / d["path"]).resolve().parent.parent.joinpath("barcode", doc_id + ".json").read_text())["text"])}
+
+
+@pytest.mark.parametrize("pid", PERSONAS)
+def test_each_licence_has_a_back_and_its_barcode_matches_the_front(pid):
+    base = ROOT / "personas" / pid
+    docs = {d["id"]: d for d in manifest(base)}
+    if "drivers_licence" not in docs:
+        assert "drivers_licence-back" not in docs
+        return
+    back, tilt = docs["drivers_licence-back"], docs["drivers_licence-back-photo-tilt"]
+    assert (back["role"], back["of"], tilt["role"], tilt["of"]) == ("back", "drivers_licence", "photo_variant",
+                                                                     "drivers_licence-back")
+    exp = {f["name"]: f["value"] for f in load(base / "expected" / "fields.json") if f["docId"] == "drivers_licence"}
+    for doc_id in ("drivers_licence-back", "drivers_licence-back-photo-tilt"):
+        code = _barcode(base, doc_id)
+        assert code["barcodeLicenceNumber"] == exp["licenceNumber"]
+        assert code["barcodeDateOfBirth"] == exp["dateOfBirth"]
+        assert (code["barcodeIssueDate"], code["barcodeExpiryDate"]) == (exp["issueDate"], exp["expiryDate"])
+
+
+def test_dl_number_day_edit_back_keeps_the_real_number():
+    base = variant("dl_number_day_edit")
+    meta = load(base / "variant.json")
+    assert _barcode(base, "drivers_licence-back")["barcodeLicenceNumber"] == meta["from"] != meta["to"]
+
+
+def test_dl_reissued_back_differs_only_in_what_a_new_card_changes():
+    base = variant("dl_reissued_back")
+    exp = {f["name"]: f["value"] for f in load(base / "expected" / "fields.json") if f["docId"] == "drivers_licence"}
+    code = _barcode(base, "drivers_licence-back")
+    assert code["barcodeLicenceNumber"] == exp["licenceNumber"] and code["barcodeDateOfBirth"] == exp["dateOfBirth"]
+    assert code["barcodeIssueDate"] < exp["issueDate"] and code["barcodeExpiryDate"] < exp["expiryDate"]
+    assert load(base / "variant.json")["kind"] == "tricky"

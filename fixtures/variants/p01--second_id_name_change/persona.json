@@ -42,7 +42,8 @@
     "template": "dl-a",
     "dateOfBirth": null,
     "surname": "Tremblay",
-    "givenNames": "Chantal Marie"
+    "givenNames": "Chantal Marie",
+    "barcode": {}
   },
   "employers": [
     {

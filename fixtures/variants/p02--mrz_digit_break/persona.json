@@ -42,7 +42,8 @@
     "template": "dl-b",
     "dateOfBirth": null,
     "surname": null,
-    "givenNames": null
+    "givenNames": null,
+    "barcode": {}
   },
   "employers": [
     {

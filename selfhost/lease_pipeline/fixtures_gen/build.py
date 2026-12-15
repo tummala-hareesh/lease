@@ -17,15 +17,15 @@ import copy
 import filecmp
 import hashlib
 import json
-import shutil
 import tempfile
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
 from ..contract import Document, Evidence, Field
+from ..extractors import aamva
 from ..stages.admit import font_subsets
-from . import catalogue, financial, ids, resolve_truth, textlayer
+from . import catalogue, dl_back, financial, ids, resolve_truth, textlayer
 from .pdfkit import Meta
 from .persona import Persona, seed_personas
 
@@ -121,6 +121,7 @@ def render_docs(p: Persona, opts: Options | None = None) -> list[Doc]:
         id_card("drivers_licence", "drivers_licence", lambda: ids.licence_card(p), p.drivers_licence.template,
                 "Ontario licensing authority (synthetic)", "Driver's licence front, scanned by applicant",
                 who + p.drivers_licence.model_dump_json())
+        docs.extend(licence_back(p))
     for n, e in enumerate(p.employers, 1):
         for s in p.pay_stubs:
             if s.employer == e.legal_name and s.rendered:
@@ -139,6 +140,25 @@ def render_docs(p: Persona, opts: Options | None = None) -> list[Doc]:
     return [opts.post[d.id](d) if d.id in opts.post else d for d in docs]
 
 
+def licence_back(p: Persona) -> list[Doc]:
+    """B6d: a phone photo of the licence back (PDF417, AAMVA) and a tilted one (read only with the rotation sweep)."""
+    lic = p.drivers_licence
+    assert lic is not None
+    key = (p.id, "drivers_licence-back", repr(dl_back.elements(p, lic.barcode)), lic.template)
+    if key not in _ID_CACHE:
+        img = dl_back.card(p, lic.barcode)
+        back = "drivers_licence-back"
+        fields = aamva.fields(back, dl_back.payload(p, lic.barcode))
+        _ID_CACHE[key] = [
+            Doc(back, "drivers_licence", lic.template, f"docs/{back}.jpg", ids.jpeg(img, 85), fields, None, None,
+                role="back", of="drivers_licence"),
+            Doc(f"{back}-photo-tilt", "drivers_licence", lic.template, f"docs/{back}-photo-tilt.jpg",
+                ids.photo_tilt(img, f"{p.id}:{back}"), [], None, None, role="photo_variant", of=back,
+                degradation="tilt"),
+        ]
+    return copy.deepcopy(_ID_CACHE[key])
+
+
 def clean_statuses(p: Persona, docs: list[Doc]) -> dict[str, str]:
     prim = [d for d in docs if d.role == "primary"]
     types = [d.type for d in prim]
@@ -150,7 +170,8 @@ def clean_statuses(p: Persona, docs: list[Doc]) -> dict[str, str]:
             per_emp[emp] = per_emp.get(emp, 0) + 1
     st = catalogue.applicable(types, issuers=len(issuers), statements=types.count("bank_statement"),
                               payslip_employers=list(per_emp.values()),
-                              id_count=sum(t in ("passport", "drivers_licence") for t in types))
+                              id_count=sum(t in ("passport", "drivers_licence") for t in types),
+                              dl_back=any(d.role == "back" for d in docs))
     if "X-PAY-02" in st and any(e.payroll_provider for e in p.employers):
         st["X-PAY-02"] = "abstained"  # ADR-004: payroll providers abstain
     return st
@@ -245,11 +266,24 @@ def render_all() -> dict[str, bytes]:
     return files
 
 
+# Engine output (OCR layers, decoded barcodes) lives beside the rendered files but is written by its own commands
+# (`make ocr-fixtures`, `make barcode-fixtures`): a regeneration keeps it.
+ENGINE_DIRS = ("ocr", "barcode")
+
+
+def _engine(rel: str) -> bool:
+    return any(f"/{d}/" in f"/{rel}" for d in ENGINE_DIRS)
+
+
 def write(root: Path, files: dict[str, bytes]) -> None:
     for sub in ("personas", "variants", "index.json"):
         target = root / sub
         if target.is_dir():
-            shutil.rmtree(target)
+            for f in sorted(target.rglob("*"), reverse=True):
+                if f.is_file() and not _engine(str(f.relative_to(root))):
+                    f.unlink()
+                elif f.is_dir() and not any(f.iterdir()):
+                    f.rmdir()
         elif target.exists():
             target.unlink()
     for rel, data in files.items():
@@ -274,8 +308,7 @@ def check(root: Path = FIXTURES) -> list[str]:
 
         def walk(base: Path) -> set[str]:
             return {str(p.relative_to(base)) for p in base.rglob("*") if p.is_file()} if base.exists() else set()
-        # OCR layers (fixtures/**/ocr/) are engine output, written by fixtures_gen.ocr_layers, not by this generator
-        a = {x for x in walk(root) - {"README.md"} if "/ocr/" not in f"/{x}"}
+        a = {x for x in walk(root) - {"README.md"} if not _engine(x)}  # engine output: ENGINE_DIRS
         b = walk(fresh)
         diffs += [f"missing: {x}" for x in sorted(b - a)]
         diffs += [f"stale extra file: {x}" for x in sorted(a - b)]

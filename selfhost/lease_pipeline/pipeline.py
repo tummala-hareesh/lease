@@ -17,6 +17,8 @@ files     [{"id", "content": bytes, "name"?, "type"?, "textlayer"?}] in the orde
            the classifier (ADR-002: the user can override).
            "textlayer" is optional: the text-layer dump (lease_pipeline.textlayer) of a PDF, or the OCR layer of a photo
            (lease_pipeline.ocr); read from the bytes if absent (a photo with no OCR engine here: stage 2 abstains).
+           "barcode" is optional: the decoded PDF417 of a licence photo (lease_pipeline.barcode: {"engine", "text", ...});
+           decoded from the bytes if absent (no barcode engine here: only the OCR'd text is read).
 consent    the purposes the applicant consented to (ADR-005 5f). Required: with none, every file is refused unread.
 policy     the unit policy (js/policy.js shape: {version, requiredDocs, ...}) for completeness (ADR-005 5d).
 now        injected clock, ISO 8601 (default: the current UTC time). It is the evidence file's generatedAt, every
@@ -40,7 +42,7 @@ from datetime import datetime, timezone
 from .contract import Document, Field
 from .stages import (admit, assess, classify, cross_doc_signals, extract, normalize, per_doc_signals, report, resolve,
                      stage_versions)
-from . import ocr
+from . import barcode, ocr
 from .textlayer import dump
 
 
@@ -83,7 +85,10 @@ def read_document(f: dict, *, consent: Iterable[str], index: int = 1) -> dict:
     doc = classify.run(doc, _text(layer), override=user_type)  # stage 1
     if r := admit.recheck_consent(doc, consented):
         return {"refused": {"id": doc_id, **r.to_dict()}}
-    return {"document": doc, "fields": normalize.run(extract.run(doc, textlayer=layer), [doc])}  # stages 2-3
+    code = None
+    if doc.source == "image" and doc.type == "drivers_licence":  # B6d: the back's PDF417
+        code = f.get("barcode") or barcode.read(content)
+    return {"document": doc, "fields": normalize.run(extract.run(doc, textlayer=layer, barcode=code), [doc])}
 
 
 def evaluate(documents: Iterable[Document], fields: Iterable[Field], *, refused: Iterable[dict] = (),

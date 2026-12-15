@@ -47,6 +47,18 @@ the photos of `mrz_digit_break` fire D-MRZ-01 and those of `passport_printed_num
 their PDFs do; no clean photo fires. A misread check digit itself (3 read as 8) on otherwise clean data still fires:
 nothing tells it from a changed one, so a fire on a photo asks for the original.
 
+B6d done (2026-12-15): the back of an Ontario licence is read from its PDF417 barcode. Browser: zxing-wasm 3.1.9
+from jsDelivr, loaded on the first licence photo (`js/pipeline/barcode.js`); self-host: zxing-cpp 3.2.2 (the barcode
+extra, in the Docker image). Both retry a miss rotated by ±2…±20° (the detector tolerates about 2° of skew). The AAMVA
+payload becomes `barcode*` Fields (`extractors/aamva.py` = `extract.js` AAMVA). D-DL-02 runs on the back and compares
+it with every licence front in the file on what a re-issued card keeps (number, date of birth, names), up to OCR slips
+when the front is a photo. Fixtures: every licence now has a back photo and a tilted one (pdf417gen; decoded payloads
+committed under `fixtures/**/barcode/`, `make barcode-fixtures`); `make bench-report`: 10/10 backs decoded, 5 only
+with the sweep, 80/80 fields exact. `dl_number_day_edit` now also fires D-DL-02 (its back keeps the real number); the
+new tricky variant `dl_reissued_back` (the back of the previous card) fires nothing. Decoding takes under 1 s per
+photo on the self-host, even on a front, where the whole sweep finds nothing. Whether real Ontario licences carry a full
+AAMVA payload is still UNVERIFIED (research 02): D-DL-02 stays in observe mode like every rule.
+
 Backlog (2026-12-15): issues #19 (applicant comparison per unit), #21 (ES modules + data-action delegation) and #22
 (enforce the CSP) are researched and labelled `megastar:backlog`; none is picked for a build yet.
 
@@ -56,14 +68,14 @@ Backlog (2026-12-15): issues #19 (applicant comparison per unit), #21 (ES module
 |---|---|---|
 | ~~**B6b** OCR engine~~ | Done 2026-12-15 (see Status). | `make bench-report` "Photos (B6b)"; `tests/e2e/ocr.spec.js` |
 | ~~**B6c** MRZ repair~~ | Done 2026-12-15 (see Status). | `tests/parity/mrz-ocr-cases.json`, `mrz-repair-cases.json` |
-| **B6d** D-DL-02 | zxing-wasm + rotation sweep + AAMVA parse in JS; zxing-cpp + the same sweep in Python; DL-back photos in the fixtures. | Fires on a barcode ↔ front mismatch; silent on a re-issued card; JS = Python |
+| ~~**B6d** D-DL-02~~ | Done 2026-12-15 (see Status). | `tests/parity/dl-barcode-cases.json`; `tests/e2e/barcode.spec.js` |
 | **B13** Rules leave observe mode | Per ADR-004/7d: review `make bench-report` precision and false positives, rule by rule; decide which rules start scoring. | A dated decision per rule; goldens regenerated |
 | **B14** Port credit report, NOA, T4 | Move the legacy readers into the v2 pipeline (ADR-003). Then retire `js/doc-reader.js`'s extract paths. | Same fields as today on their fixtures; legacy reader unused for them |
 | **B15** Ship v2 | Merge `arch/v2` into `main` (production on Vercel). Real-phone OCR timing first (research 08 limitation). | CI green; old saved data loads (tests/legacy-data.test.js) |
 
 Open notes: when the CSP is enforced, a self-host server at a non-localhost https address needs `connect-src`; the
 `/v1/evidence-file` request field is capped at 4 MB, including the audit log.
-B6b notes: scanned PDFs (no text layer) are not OCR'd by the v2 pipeline yet, only photos (render the page with pdf.js
+B6b–B6d notes: scanned PDFs (no text layer) are not OCR'd, nor their barcodes read, by the v2 pipeline yet, only photos (render the page with pdf.js
 / pypdfium2, then the same path). The legacy ID reader's name guess on OCR text is poor (it read "On Kiv Ottawa" as
 the name on a licence photo and flags a name mismatch the v2 fields do not show): retire it in B14. A CSP that is
 enforced needs `'wasm-unsafe-eval'` in `script-src` for onnxruntime-web.

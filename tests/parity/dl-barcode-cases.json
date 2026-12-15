@@ -1,0 +1,42 @@
+{
+  "about": "B6d D-DL-02 (Ontario licence barcode matches the front). The rule judges the back (a drivers_licence Document with barcode* Fields, read from its PDF417) against every licence front in the file set (a drivers_licence Document with a printed licenceNumber), on what a re-issued card keeps: licence number, date of birth, surname, given names (the barcode may carry the first given name only). Issue and expiry dates, address and sex are not compared. A front read by OCR (extractor starting with 'ocr') is compared up to OCR slips: a licence number up to look-alikes (0/O, 1/I, ...), a name up to one character in eight. A front with no back anywhere abstains; a front when a back is there gets no signal (the back carries it). Read by tests/pipeline-per-doc-signals.test.js and selfhost/tests/test_rules_licence_barcode.py.",
+  "front": {"licenceNumber": "B7571-17839-10523", "surname": "Bélanger", "givenNames": "Émilie Josée", "dateOfBirth": "1991-06-23",
+            "issueDate": "2022-06-01", "expiryDate": "2027-06-23", "address": "57 Juniper Hollow Crescent, Ottawa, ON K1V 0Z9"},
+  "back": {"barcodeLicenceNumber": "B7571-17839-10523", "barcodeSurname": "BELANGER", "barcodeGivenNames": "EMILIE JOSEE",
+           "barcodeDateOfBirth": "1991-06-23", "barcodeIssueDate": "2022-06-01", "barcodeExpiryDate": "2027-06-23", "barcodeSex": "F"},
+  "reasons": {
+    "noBack": "The back of the licence (its barcode) was not provided or could not be read.",
+    "noFront": "The front of the licence was not read, so the barcode cannot be compared with it."
+  },
+  "cases": [
+    {"name": "front PDF and back agree", "docs": [{"id": "f", "source": "pdf_text"}, {"id": "b"}],
+     "expect": {"f": null, "b": "passed"}},
+    {"name": "front licence number edited (dl_number_day_edit)", "docs": [{"id": "f", "source": "pdf_text", "front": {"licenceNumber": "B7571-17839-10524"}}, {"id": "b"}],
+     "expect": {"f": null, "b": "fired"}, "evidence": ["Front (f) licence number: B7571-17839-10524", "Barcode licence number: B7571-17839-10523"]},
+    {"name": "front date of birth differs", "docs": [{"id": "f", "source": "pdf_text", "front": {"dateOfBirth": "1991-06-24"}}, {"id": "b"}],
+     "expect": {"f": null, "b": "fired"}},
+    {"name": "front surname differs", "docs": [{"id": "f", "source": "pdf_text", "front": {"surname": "Tremblay"}}, {"id": "b"}],
+     "expect": {"f": null, "b": "fired"}},
+    {"name": "back of the previous card (dl_reissued_back): other dates, same person", "docs": [{"id": "f", "source": "pdf_text"},
+      {"id": "b", "back": {"barcodeIssueDate": "2017-06-01", "barcodeExpiryDate": "2022-06-23"}}],
+     "expect": {"f": null, "b": "passed"}},
+    {"name": "barcode carries the first given name only", "docs": [{"id": "f", "source": "pdf_text"}, {"id": "b", "back": {"barcodeGivenNames": "EMILIE"}}],
+     "expect": {"f": null, "b": "passed"}},
+    {"name": "barcode given names differ", "docs": [{"id": "f", "source": "pdf_text"}, {"id": "b", "back": {"barcodeGivenNames": "CHANTAL MARIE"}}],
+     "expect": {"f": null, "b": "fired"}},
+    {"name": "OCR'd front: licence number with a look-alike (1 read as I)", "docs": [{"id": "f", "source": "image", "front": {"licenceNumber": "B7571-I7839-10523"}}, {"id": "b"}],
+     "expect": {"f": null, "b": "passed"}},
+    {"name": "OCR'd front: surname one letter off in eight", "docs": [{"id": "f", "source": "image", "front": {"surname": "Belamger"}}, {"id": "b"}],
+     "expect": {"f": null, "b": "passed"}},
+    {"name": "text front: the same one-letter difference counts", "docs": [{"id": "f", "source": "pdf_text", "front": {"surname": "Belamger"}}, {"id": "b"}],
+     "expect": {"f": null, "b": "fired"}},
+    {"name": "OCR'd front: licence number with a real digit change", "docs": [{"id": "f", "source": "image", "front": {"licenceNumber": "B7571-17839-10524"}}, {"id": "b"}],
+     "expect": {"f": null, "b": "fired"}},
+    {"name": "two fronts, one of them edited", "docs": [{"id": "f1", "source": "pdf_text"}, {"id": "f2", "source": "image", "front": {"dateOfBirth": "1991-07-23"}}, {"id": "b"}],
+     "expect": {"f1": null, "f2": null, "b": "fired"}, "evidence": ["Front (f2) date of birth: 1991-07-23", "Barcode date of birth: 1991-06-23"]},
+    {"name": "front only: abstain on the front", "docs": [{"id": "f", "source": "pdf_text"}],
+     "expect": {"f": "abstained"}, "reason": "noBack"},
+    {"name": "back only: abstain on the back", "docs": [{"id": "b"}],
+     "expect": {"b": "abstained"}, "reason": "noFront"}
+  ]
+}

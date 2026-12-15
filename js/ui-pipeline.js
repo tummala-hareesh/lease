@@ -67,6 +67,12 @@ async function pipelineOcr(bytes,id){
   return ocr.read(bytes,id,{status:(m)=>{ if(typeof setBusy==='function') setBusy(m); }});
 }
 
+// B6d: a licence photo's PDF417 (js/pipeline/barcode.js), or null (no barcode, or the reader could not load).
+async function pipelineBarcode(bytes,id){
+  const bc=pipelineLib().barcode; if(!bc||typeof bc.read!=='function') return null;
+  return bc.read(bytes,id,{status:(m)=>{ if(typeof setBusy==='function') setBusy(m); }});
+}
+
 /* ---------- stages 0-3: one file ---------- */
 // d: the document card the legacy reader made for the file (same id). o: {pdfDoc, info} from the legacy read, or
 // {textlayer} (tests); {kind} the ID kind the legacy reader saw; {type} a v2 type the landlord chose. Returns 'read',
@@ -89,7 +95,8 @@ async function pipelineReadDoc(s,d,bytes,o){
   }
   try{
     if(!r) r=await pipelineRunner().readDocument(Object.assign({}, file, {textlayer:opt.textlayer||null}),
-      {consent:pipelineConsent(s), textlayerOf:(b)=>pipelineTextlayer(b,opt), ocrOf:(b,id)=>pipelineOcr(b,id)});
+      {consent:pipelineConsent(s), textlayerOf:(b)=>pipelineTextlayer(b,opt), ocrOf:(b,id)=>pipelineOcr(b,id),
+       barcodeOf:(b,id)=>pipelineBarcode(b,id)});
   }catch(e){ console.warn('LEASE: the current rules could not read '+(d.fileName||'a file')+':', e&&e.message); return null; }
   if(hostError) toast('Your self-host server could not read '+(d.fileName||'this file')+', so it was read in this browser. '+hostError);
   const p=pipeOf(s); pipelineDrop(s,d.id); delete d.pipeSkip;

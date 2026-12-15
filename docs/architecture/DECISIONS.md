@@ -82,7 +82,8 @@ no Docker). Both also exposed as VS Code tasks so they are a button in the edito
 ## ADR-004 — Signals catalogue v1
 **Per document:** D-MRZ-01 MRZ check digits incl. composite (5, H) · D-MRZ-02 MRZ ↔ printed page (4, H) ·
 D-DL-01 Ontario DL number ↔ surname initial + YY/DD, month excluded (4, H) · D-DL-02 DL barcode ↔ front (zxing-wasm
-spike works: 30/35 photos with a rotation sweep, 0 misreads; research 08) (5, H) · D-PAY-01 payslip arithmetic (3/line, cap 6, H) · D-PAY-02 CPP/EI rate by year incl.
+spike works: 30/35 photos with a rotation sweep, 0 misreads; research 08; built in B6d: number, DOB and names only, so a
+re-issued card passes) (5, H) · D-PAY-01 payslip arithmetic (3/line, cap 6, H) · D-PAY-02 CPP/EI rate by year incl.
 2027 (1 each, M) · D-BANK-01 running balance (4, H) · D-BANK-02 institution/transit validity (2, M) ·
 D-PDF-01 edited after creation, signed PDFs exempt (5/2, M) · D-PDF-02 content date after PDF creation (3, H).
 

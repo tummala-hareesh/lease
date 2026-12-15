@@ -36,11 +36,11 @@ function abstained(s) {
 
 test('catalogue order, versions, observe mode', () => {
   assert.deepEqual(S.RULES.map((r) => r.ruleId), ['D-MRZ-01', 'D-MRZ-02', 'D-DL-01', 'D-PAY-01', 'D-BANK-01',
-    'D-PDF-02', 'D-PAY-02', 'D-BANK-02', 'D-PDF-01']);
+    'D-PDF-02', 'D-PAY-02', 'D-BANK-02', 'D-PDF-01', 'D-DL-02']);
   assert.deepEqual([...S.OBSERVE].sort(), S.RULES.map((r) => r.ruleId).sort());
   assert.equal(rule('D-MRZ-01').ruleVersion, '3');
   assert.equal(rule('D-MRZ-02').ruleVersion, '2'); // B6c: both judge an OCR'd MRZ
-  assert.notEqual(S.STAGE_VERSION, '0.0.1');
+  assert.equal(S.STAGE_VERSION, '0.2.0'); // B6d: D-DL-02 joined
 });
 
 const ICAO = ['P<UTOERIKSSON<<ANNA<MARIA<<<<<<<<<<<<<<<<<<<', 'L898902C36UTO7408122F1204159ZE184226B<<<<<10'];
@@ -232,6 +232,36 @@ test('golden fixtures: each rule fires on its tamper variant only; silent on cle
     for (const s of sigs) {
       assert.deepEqual(validate(s, SIGNAL_SCHEMA), [], `${name} ${s.ruleId}`);
       assert.equal(s.points, 0);
+    }
+  }
+});
+
+// B6d: D-DL-02, shared cases with selfhost/tests/test_rules_licence_barcode.py (JS = Python).
+test('D-DL-02: the licence barcode against every front (tests/parity/dl-barcode-cases.json)', () => {
+  const C = readJson(path.join(REPO, 'tests', 'parity', 'dl-barcode-cases.json'));
+  assert.deepEqual([rule('D-DL-02').ruleVersion, rule('D-DL-02').points], ['1', 5]);
+  for (const c of C.cases) {
+    const docs = [];
+    const fs_ = [];
+    for (const d of c.docs) {
+      const back = !('front' in d) && d.id.startsWith('b');
+      const source = d.source || 'image';
+      docs.push(doc('drivers_licence', { id: d.id, source }));
+      const values = back ? { ...C.back, ...(d.back || {}) } : { ...C.front, ...(d.front || {}) };
+      const ext = back ? 'barcode/zxing@test+aamva/drivers_licence@0.1.0'
+        : (source === 'image' ? 'ocr/rapidocr@test+pdf_text/drivers_licence@0.1.0' : 'pdf_text/drivers_licence@0.1.0');
+      fs_.push(...fields(values, d.id).map((f) => ({ ...f, extractor: ext })));
+    }
+    for (const d of docs) {
+      const s = evalRule('D-DL-02', d, fs_);
+      const want = c.expect[d.id];
+      assert.equal(s ? s.status : null, want, `${c.name}: ${d.id}`);
+      if (want === 'abstained') assert.equal(s.evidence[0].text, C.reasons[c.reason]);
+      if (want === 'fired' && c.evidence) assert.deepEqual(s.evidence.map((e) => e.text), c.evidence, c.name);
+    }
+    if (c.name === 'front PDF and back agree') {
+      assert.equal(evalRule('D-DL-01', docs[1], fs_), null); // the back: D-DL-01 leaves it alone
+      assert.equal(evalRule('D-DL-01', docs[0], fs_).status, 'passed');
     }
   }
 });

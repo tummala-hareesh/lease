@@ -288,6 +288,94 @@
     "originalValue": null
   },
   {
+    "docId": "drivers_licence-back",
+    "name": "barcodeLicenceNumber",
+    "value": "V9807-84349-46102",
+    "page": 1,
+    "bbox": null,
+    "extractor": "aamva/drivers_licence@0.1.0",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "drivers_licence-back",
+    "name": "barcodeSurname",
+    "value": "VENKATARAMAN",
+    "page": 1,
+    "bbox": null,
+    "extractor": "aamva/drivers_licence@0.1.0",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "drivers_licence-back",
+    "name": "barcodeGivenNames",
+    "value": "ANJALI RAO",
+    "page": 1,
+    "bbox": null,
+    "extractor": "aamva/drivers_licence@0.1.0",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "drivers_licence-back",
+    "name": "barcodeDateOfBirth",
+    "value": "1994-09-02",
+    "page": 1,
+    "bbox": null,
+    "extractor": "aamva/drivers_licence@0.1.0",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "drivers_licence-back",
+    "name": "barcodeIssueDate",
+    "value": "2021-09-02",
+    "page": 1,
+    "bbox": null,
+    "extractor": "aamva/drivers_licence@0.1.0",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "drivers_licence-back",
+    "name": "barcodeExpiryDate",
+    "value": "2026-09-02",
+    "page": 1,
+    "bbox": null,
+    "extractor": "aamva/drivers_licence@0.1.0",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "drivers_licence-back",
+    "name": "barcodeSex",
+    "value": "F",
+    "page": 1,
+    "bbox": null,
+    "extractor": "aamva/drivers_licence@0.1.0",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "drivers_licence-back",
+    "name": "barcodeIssuer",
+    "value": "636012",
+    "page": 1,
+    "bbox": null,
+    "extractor": "aamva/drivers_licence@0.1.0",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
     "docId": "payslip-1-2026-10-15",
     "name": "employer",
     "value": "Orchard Lane Dental Studio Professional Corporation",

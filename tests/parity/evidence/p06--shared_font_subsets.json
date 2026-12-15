@@ -321,8 +321,8 @@
     "fired": ["X-META-02"],
     "passed": ["D-MRZ-01", "D-MRZ-02", "D-PAY-01", "D-BANK-01", "D-PDF-02", "D-PAY-02", "D-BANK-02", "D-PDF-01", "X-ID-02", "X-YTD-01", "X-DATE-03", "X-YTD-04", "X-ID-01", "X-ID-04", "X-PAY-01", "X-PAY-02", "X-INC-01", "X-EMP-01", "X-META-01", "X-META-03", "X-EMP-02"],
     "abstained": [],
-    "notApplicable": ["D-DL-01"],
-    "line": "23 rules ran, the same for every applicant: 1 fired, 21 passed, 0 abstained, 1 did not apply (no document of that kind)."
+    "notApplicable": ["D-DL-01", "D-DL-02"],
+    "line": "24 rules ran, the same for every applicant: 1 fired, 21 passed, 0 abstained, 2 did not apply (no document of that kind)."
   },
   "assessment": {
     "rulesetVersion": "ON-2026.12",
@@ -385,8 +385,8 @@
   "versions": {
     "contract": "1.1.0",
     "ruleset": "ON-2026.12",
-    "stages": {"admit": "1.1.0", "classify": "1.0.0", "extract": "0.2.0", "normalize": "0.3.0", "resolve": "0.1.0", "per_doc_signals": "0.1.0", "cross_doc_signals": "0.1.0", "assess": "1.0.0", "report": "1.0.0"},
-    "rules": {"D-MRZ-01": "3", "D-MRZ-02": "2", "D-DL-01": "1", "D-PAY-01": "1", "D-BANK-01": "1", "D-PDF-02": "1", "D-PAY-02": "1", "D-BANK-02": "1", "D-PDF-01": "1", "X-ID-02": "1", "X-YTD-01": "1", "X-DATE-03": "1", "X-YTD-04": "1", "X-META-02": "1", "X-ID-01": "1", "X-ID-04": "1", "X-PAY-01": "1", "X-PAY-02": "1", "X-INC-01": "1", "X-EMP-01": "1", "X-META-01": "1", "X-META-03": "1", "X-EMP-02": "1"}
+    "stages": {"admit": "1.1.0", "classify": "1.0.0", "extract": "0.3.0", "normalize": "0.3.0", "resolve": "0.1.0", "per_doc_signals": "0.2.0", "cross_doc_signals": "0.1.0", "assess": "1.0.0", "report": "1.0.0"},
+    "rules": {"D-MRZ-01": "3", "D-MRZ-02": "2", "D-DL-01": "1", "D-PAY-01": "1", "D-BANK-01": "1", "D-PDF-02": "1", "D-PAY-02": "1", "D-BANK-02": "1", "D-PDF-01": "1", "D-DL-02": "1", "X-ID-02": "1", "X-YTD-01": "1", "X-DATE-03": "1", "X-YTD-04": "1", "X-META-02": "1", "X-ID-01": "1", "X-ID-04": "1", "X-PAY-01": "1", "X-PAY-02": "1", "X-INC-01": "1", "X-EMP-01": "1", "X-META-01": "1", "X-META-03": "1", "X-EMP-02": "1"}
   },
   "decision": {
     "label": "Landlord's decision and reason",
@@ -408,18 +408,18 @@
       {"seq": 8, "at": "2026-11-20T12:00:00.000Z", "type": "document_admitted", "ref": "fixture:p06--shared_font_subsets", "docType": "employment_letter", "sha256": "eea61400a80499fb86d57c4480908c9374aa71752687bdac4fdc6b33478d6305", "prev": "bf7d216b1245f26d51be32b45fca6e491ea6475c49bac84d7f9a9ff85d9da4d8", "hash": "c221e2312acd12cf9e541f8f7b33e931eb64ba97e4b448bdf7f7bae87cc3c9e6"},
       {"seq": 9, "at": "2026-11-20T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p06--shared_font_subsets", "stage": "admit", "version": "1.1.0", "prev": "c221e2312acd12cf9e541f8f7b33e931eb64ba97e4b448bdf7f7bae87cc3c9e6", "hash": "d7ee2cc7ef800e7cc70440f46c7c14c37a621a879445eaa16f9b6b2696bf2671"},
       {"seq": 10, "at": "2026-11-20T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p06--shared_font_subsets", "stage": "classify", "version": "1.0.0", "prev": "d7ee2cc7ef800e7cc70440f46c7c14c37a621a879445eaa16f9b6b2696bf2671", "hash": "9b85b43998b05ae1da2603827705cb8647c124cd5ece24142108a17019e794b0"},
-      {"seq": 11, "at": "2026-11-20T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p06--shared_font_subsets", "stage": "extract", "version": "0.2.0", "prev": "9b85b43998b05ae1da2603827705cb8647c124cd5ece24142108a17019e794b0", "hash": "bede152aa6729f657fbdfe9230f06bb5d83752a0cba17e76b45d1455bd8a5cbf"},
-      {"seq": 12, "at": "2026-11-20T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p06--shared_font_subsets", "stage": "normalize", "version": "0.3.0", "prev": "bede152aa6729f657fbdfe9230f06bb5d83752a0cba17e76b45d1455bd8a5cbf", "hash": "dd317867d93756f871c0c0189933187f08f5af765a0c58111ef30c23b9626d52"},
-      {"seq": 13, "at": "2026-11-20T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p06--shared_font_subsets", "stage": "resolve", "version": "0.1.0", "prev": "dd317867d93756f871c0c0189933187f08f5af765a0c58111ef30c23b9626d52", "hash": "11d4fe20449c3f79df50742eec80cb1cf63fb8935eabc387f5dfb67c7e873b3e"},
-      {"seq": 14, "at": "2026-11-20T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p06--shared_font_subsets", "stage": "per_doc_signals", "version": "0.1.0", "prev": "11d4fe20449c3f79df50742eec80cb1cf63fb8935eabc387f5dfb67c7e873b3e", "hash": "05e7a54257e3d1f7709f7ab5e860125971079058b3339fdcdd19ba240a3a725b"},
-      {"seq": 15, "at": "2026-11-20T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p06--shared_font_subsets", "stage": "cross_doc_signals", "version": "0.1.0", "prev": "05e7a54257e3d1f7709f7ab5e860125971079058b3339fdcdd19ba240a3a725b", "hash": "39ea2f45ed8f9cbae0fe157ca374456ecd8058161a025b9ec7c99454a85d2e0b"},
-      {"seq": 16, "at": "2026-11-20T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p06--shared_font_subsets", "stage": "assess", "version": "1.0.0", "prev": "39ea2f45ed8f9cbae0fe157ca374456ecd8058161a025b9ec7c99454a85d2e0b", "hash": "89a6d8481b16ddf4b0d416ae05c78b67ebfd10cb4eac31263e28b1926a5c109e"},
-      {"seq": 17, "at": "2026-11-20T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p06--shared_font_subsets", "stage": "report", "version": "1.0.0", "prev": "89a6d8481b16ddf4b0d416ae05c78b67ebfd10cb4eac31263e28b1926a5c109e", "hash": "3b8fc5388d8b11c6cc0a1184fb7caa123d61534cb28fb6b884e01e61f19178db"},
-      {"seq": 18, "at": "2026-11-20T12:00:00.000Z", "type": "signals_run", "ref": "fixture:p06--shared_font_subsets", "ruleset": "ON-2026.12", "fired": ["X-META-02"], "passed": ["D-MRZ-01", "D-MRZ-02", "D-PAY-01", "D-BANK-01", "D-PDF-02", "D-PAY-02", "D-BANK-02", "D-PDF-01", "X-ID-02", "X-YTD-01", "X-DATE-03", "X-YTD-04", "X-ID-01", "X-ID-04", "X-PAY-01", "X-PAY-02", "X-INC-01", "X-EMP-01", "X-META-01", "X-META-03", "X-EMP-02"], "abstained": [], "prev": "3b8fc5388d8b11c6cc0a1184fb7caa123d61534cb28fb6b884e01e61f19178db", "hash": "b50d6532f96df7035ed4bfe187705fdb04df4f2bc862ba1140db3bba702c8f47"}
+      {"seq": 11, "at": "2026-11-20T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p06--shared_font_subsets", "stage": "extract", "version": "0.3.0", "prev": "9b85b43998b05ae1da2603827705cb8647c124cd5ece24142108a17019e794b0", "hash": "5ce86dff7c9e76678a77e57d7a2da6068dee8f6679d1d18dc38e5c7ef24e2592"},
+      {"seq": 12, "at": "2026-11-20T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p06--shared_font_subsets", "stage": "normalize", "version": "0.3.0", "prev": "5ce86dff7c9e76678a77e57d7a2da6068dee8f6679d1d18dc38e5c7ef24e2592", "hash": "421c91a16f5a2e39cd265735102e76c5c0e52a27069e7fff08536f465175c7ee"},
+      {"seq": 13, "at": "2026-11-20T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p06--shared_font_subsets", "stage": "resolve", "version": "0.1.0", "prev": "421c91a16f5a2e39cd265735102e76c5c0e52a27069e7fff08536f465175c7ee", "hash": "25b92221346867eab90d7795fac00a582aa5cfe39de8d7c7ebf500cfbc745859"},
+      {"seq": 14, "at": "2026-11-20T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p06--shared_font_subsets", "stage": "per_doc_signals", "version": "0.2.0", "prev": "25b92221346867eab90d7795fac00a582aa5cfe39de8d7c7ebf500cfbc745859", "hash": "175d6c25272f37fe68f2edaa6a6b4e8c95562c8b83e86d3121c91f64f766fb60"},
+      {"seq": 15, "at": "2026-11-20T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p06--shared_font_subsets", "stage": "cross_doc_signals", "version": "0.1.0", "prev": "175d6c25272f37fe68f2edaa6a6b4e8c95562c8b83e86d3121c91f64f766fb60", "hash": "0d61b076cb5ede2e3a765e08d11cdfd5193c45184f0fc6b9b09da0c6eedc7246"},
+      {"seq": 16, "at": "2026-11-20T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p06--shared_font_subsets", "stage": "assess", "version": "1.0.0", "prev": "0d61b076cb5ede2e3a765e08d11cdfd5193c45184f0fc6b9b09da0c6eedc7246", "hash": "1775b504623bc3a049e57d85b13501c9bc1b71b53f445c7508764ea2195ea095"},
+      {"seq": 17, "at": "2026-11-20T12:00:00.000Z", "type": "stage_run", "ref": "fixture:p06--shared_font_subsets", "stage": "report", "version": "1.0.0", "prev": "1775b504623bc3a049e57d85b13501c9bc1b71b53f445c7508764ea2195ea095", "hash": "b38424202c3de5d93ce610846b7db980213a78d99b522c4f148d8b587540e0cb"},
+      {"seq": 18, "at": "2026-11-20T12:00:00.000Z", "type": "signals_run", "ref": "fixture:p06--shared_font_subsets", "ruleset": "ON-2026.12", "fired": ["X-META-02"], "passed": ["D-MRZ-01", "D-MRZ-02", "D-PAY-01", "D-BANK-01", "D-PDF-02", "D-PAY-02", "D-BANK-02", "D-PDF-01", "X-ID-02", "X-YTD-01", "X-DATE-03", "X-YTD-04", "X-ID-01", "X-ID-04", "X-PAY-01", "X-PAY-02", "X-INC-01", "X-EMP-01", "X-META-01", "X-META-03", "X-EMP-02"], "abstained": [], "prev": "b38424202c3de5d93ce610846b7db980213a78d99b522c4f148d8b587540e0cb", "hash": "8b5a2be3181c3563b753ec53cafb39df90faf5ce45cb52f9f4746c11cfb3f8fa"}
     ]
   },
   "footer": {
-    "auditHead": "b50d6532f96df7035ed4bfe187705fdb04df4f2bc862ba1140db3bba702c8f47",
+    "auditHead": "8b5a2be3181c3563b753ec53cafb39df90faf5ce45cb52f9f4746c11cfb3f8fa",
     "auditEvents": 18,
     "note": "Audit log head (SHA-256). The log is tamper-evident, not tamper-proof."
   }

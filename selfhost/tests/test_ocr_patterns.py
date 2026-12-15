@@ -20,7 +20,7 @@ from lease_pipeline.extractors import EXTRACTORS, ocr_patterns
 
 PERSONAS = sorted((goldens.FIXTURES / "personas").iterdir())
 PHOTOS = [(b, d) for b in PERSONAS for d in json.loads((b / "manifest.json").read_text())["documents"]
-          if d.get("role") == "photo_variant"]
+          if d.get("role") == "photo_variant" and (b / "textlayer" / f"{d['of']}.json").exists()]  # fronts (B6d: not backs)
 
 
 def load(p: Path):

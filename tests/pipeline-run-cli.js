@@ -12,9 +12,11 @@ const GOLDENS = path.join(__dirname, 'parity', 'evidence');
 const INDEX = JSON.parse(fs.readFileSync(path.join(GOLDENS, 'index.json'), 'utf8'));
 const textlayerPath = (p) => p.replace(/docs\/([^/]+)\.pdf$/, 'textlayer/$1.json');
 const ocrPath = (p) => p.replace(/docs\/([^/]+)\.[a-z]+$/, 'ocr/$1.json');
+const barcodePath = (p) => p.replace(/docs\/([^/]+)\.[a-z]+$/, 'barcode/$1.json');
 
 // The files a landlord adds for one fixture folder, in manifest order (= lease_pipeline.goldens.fixture_files): a
-// photo carries the type the landlord gives it and its committed OCR layer (fixtures/**/ocr/, B6b); a PDF brings the
+// photo carries the type the landlord gives it and its committed OCR layer (fixtures/**/ocr/, B6b) and, for a licence
+// back, its decoded barcode (fixtures/**/barcode/, B6d); a PDF brings the
 // text layer pdf.js gives.
 function filesOf(base) {
   const m = JSON.parse(fs.readFileSync(path.join(base, 'manifest.json'), 'utf8'));
@@ -25,6 +27,8 @@ function filesOf(base) {
     else {
       f.type = d.type;
       f.textlayer = JSON.parse(fs.readFileSync(path.resolve(base, ocrPath(d.path)), 'utf8'));
+      const code = path.resolve(base, barcodePath(d.path));
+      if (fs.existsSync(code)) f.barcode = JSON.parse(fs.readFileSync(code, 'utf8')); // B6d: a licence back
     }
     return f;
   });

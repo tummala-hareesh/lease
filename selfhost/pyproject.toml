@@ -15,7 +15,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-barcode = ["zxing-cpp>=2.2"]                    # Apache-2.0 (Ontario DL PDF417)
+barcode = ["zxing-cpp==3.2.2"]                  # Apache-2.0 (Ontario DL PDF417; pinned: fixtures/**/barcode)
 ocr = ["rapidocr==3.10.1", "onnxruntime>=1.18"]  # Apache-2.0 / MIT (PP-OCRv5 ONNX models; pinned: fixtures/**/ocr)
 
 [dependency-groups]
@@ -25,6 +25,7 @@ dev = [
     # Fixture generator only (lease_pipeline/fixtures_gen, ADR-007); permissive licences:
     "pillow>=13.0.0",     # MIT-CMU
     "pyhanko>=0.38.2",    # MIT (signed-PDF tricky variant; deps asn1crypto/oscrypto MIT, cryptography Apache/BSD)
+    "pdf417gen==0.8.1",   # MIT (licence backs: AAMVA payload as PDF417, B6d)
 ]
 
 [build-system]

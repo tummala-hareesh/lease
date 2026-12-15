@@ -86,7 +86,8 @@ def bases() -> list[Path]:
 
 def fixture_files(base: Path) -> list[dict]:
     """The files a landlord adds for one fixture folder, in manifest order. A photo carries the type the landlord gives
-    it and its committed OCR layer (fixtures/**/ocr/, so the goldens do not depend on the OCR engine of the machine);
+    it and its committed OCR layer (fixtures/**/ocr/, so the goldens do not depend on the OCR engine of the machine)
+    and, for a licence back, its decoded barcode (fixtures/**/barcode/);
     a PDF is classified from its text layer (read from the bytes)."""
     out = []
     for d in _load(base / "manifest.json")["documents"]:
@@ -95,6 +96,9 @@ def fixture_files(base: Path) -> list[dict]:
         if not d["path"].endswith(".pdf"):
             f["type"] = d["type"]
             f["textlayer"] = _load((base / ocr_path(d["path"])).resolve())
+            code = (base / ocr_path(d["path"], "barcode")).resolve()
+            if code.exists():  # B6d: a licence back's decoded PDF417 (fixtures/**/barcode/, make barcode-fixtures)
+                f["barcode"] = _load(code)
         out.append(f)
     return out
 

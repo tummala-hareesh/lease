@@ -12,7 +12,7 @@
   else (root.LEASE_PIPELINE = root.LEASE_PIPELINE || {}).perDocSignals = mod;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function () {
   'use strict';
-  const STAGE_VERSION = '0.1.0';
+  const STAGE_VERSION = '0.2.0'; // 0.2.0 (B6d): D-DL-02
 
   /* ---------------- shared helpers (rules/common.py) ---------------- */
   const field = (fields, docId, name) => fields.find((f) => f.docId === docId && f.name === name) || null;
@@ -204,6 +204,7 @@
   });
 
   /* ---------------- Ontario licence (rules/licence.py) ---------------- */
+  const BARCODE_NUMBER = 'barcodeLicenceNumber';
   const ontarioLicenceNumber = makeRule({
     ruleId: 'D-DL-01', points: 4, docTypes: ['drivers_licence'],
     title: 'Ontario licence number matches surname initial and birth date (year, day)',
@@ -211,6 +212,7 @@
     evaluate(doc, fields) {
       if (!this.applies(doc)) return null;
       const nf = field(fields, doc.id, 'licenceNumber');
+      if (text(nf) == null && field(fields, doc.id, BARCODE_NUMBER)) return null; // the back: D-DL-02 judges it
       const raw = text(nf);
       if (raw == null) return this.abstain(doc, unread(fields, doc, 'The licence number'));
       const number = raw.replace(/[\s-]/g, '').toUpperCase();
@@ -570,10 +572,74 @@
     },
   });
 
+  /* ---------------- D-DL-02 (B6d): licence barcode <-> front (= selfhost rules/licence.py) ---------------- */
+  const NO_BACK = 'The back of the licence (its barcode) was not provided or could not be read.';
+  const NO_FRONT = 'The front of the licence was not read, so the barcode cannot be compared with it.';
+  const DL_FOLD = { O: '0', Q: '0', D: '0', I: '1', L: '1', S: '5', B: '8', Z: '2', G: '6' };
+  function edits(a, b) {
+    const row = Array.from({ length: b.length + 1 }, (_, j) => j);
+    for (let i = 1; i <= a.length; i++) {
+      let prev = row[0];
+      row[0] = i;
+      for (let j = 1; j <= b.length; j++) {
+        const cur = row[j];
+        row[j] = Math.min(row[j] + 1, row[j - 1] + 1, prev + (a[i - 1] !== b[j - 1] ? 1 : 0));
+        prev = cur;
+      }
+    }
+    return row[b.length];
+  }
+  const close = (a, b, ocr) => edits(a, b) <= (ocr ? Math.floor(Math.max(a.length, b.length) / 8) : 0);
+  function barcodeSame(kind, front, code, ocr) {
+    if (kind === 'licenceNumber') {
+      const a = front.replace(/[\s-]/g, '').toUpperCase(), b = code.replace(/[\s-]/g, '').toUpperCase();
+      const fold = (x) => x.replace(/[OQDILSBZG]/g, (c) => DL_FOLD[c]);
+      return ocr ? fold(a) === fold(b) : a === b;
+    }
+    if (kind === 'dateOfBirth') return front === code;
+    let a = mrzForm(front);
+    const b = mrzForm(code);
+    if (a == null || b == null || !b) return null;
+    if (kind === 'givenNames') a = a.split(' ').slice(0, b.split(' ').length).join(' ');
+    return close(a, b, ocr);
+  }
+  const DL_PAIRS = [['licenceNumber', BARCODE_NUMBER, 'licence number'], ['dateOfBirth', 'barcodeDateOfBirth', 'date of birth'],
+    ['surname', 'barcodeSurname', 'surname'], ['givenNames', 'barcodeGivenNames', 'given names']];
+  const licenceBarcode = makeRule({
+    ruleId: 'D-DL-02', points: 5, docTypes: ['drivers_licence'],
+    title: 'Ontario licence barcode matches the front',
+    question: "Can you show us the back of the driver's licence?",
+    evaluate(doc, fields) {
+      if (!this.applies(doc)) return null;
+      const backs = new Set(fields.filter((f) => f.name === BARCODE_NUMBER).map((f) => f.docId));
+      if (!backs.has(doc.id)) return backs.size ? null : this.abstain(doc, NO_BACK);
+      const fronts = [...new Set(fields.filter((f) => f.name === 'licenceNumber' && text(f) != null).map((f) => f.docId))];
+      let compared = 0;
+      const differ = [];
+      for (const fid of fronts) {
+        for (const [kind, codeName, label] of DL_PAIRS) {
+          const pf = field(fields, fid, kind), bf = field(fields, doc.id, codeName);
+          if (text(pf) == null || text(bf) == null) continue;
+          const same = barcodeSame(kind, text(pf), text(bf), String(pf.extractor || '').startsWith('ocr'));
+          if (same == null) continue;
+          compared += 1;
+          if (!same) {
+            differ.push(evidence(fid, pf, `Front (${fid}) ${label}: ${pf.value}`));
+            differ.push(evidence(doc.id, bf, `Barcode ${label}: ${bf.value}`));
+          }
+        }
+      }
+      if (!compared) return this.abstain(doc, NO_FRONT);
+      if (differ.length) return this.fired(differ);
+      const n = fronts.length;
+      return this.passed([note(doc.id, `The barcode matches the front (${compared} fields on ${n} licence front${n > 1 ? 's' : ''}).`)]);
+    },
+  });
+
   /* ---------------- stage ---------------- */
-  // ADR-004 order of precision; D-DL-02 (licence barcode) waits for the zxing-wasm spike.
+  // ADR-004 order of precision; D-DL-02 (licence barcode, B6d) last: new, and it runs on the back of a licence.
   const RULES = [mrzCheckDigits, mrzPrintedPage, ontarioLicenceNumber, payslipArithmetic, runningBalance,
-    contentAfterCreation, payslipRates, institutionTransit, editedAfterCreation];
+    contentAfterCreation, payslipRates, institutionTransit, editedAfterCreation, licenceBarcode];
   const OBSERVE = new Set(RULES.map((r) => r.ruleId));
 
   function run(docs, fields, rules, observe) {
