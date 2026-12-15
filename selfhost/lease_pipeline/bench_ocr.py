@@ -56,5 +56,6 @@ def photo_report(root: Path = FIXTURES) -> str:
     for r in photo_accuracy(root):
         rows.append(f"| {r['type']} | {r['degradation']} | {r['part']} | {r['total']} | {r['read']} | "
                     f"{r['exact']} ({100 * r['exact'] // max(1, r['total'])} %) | {r['wrong']} |")
-    rows += ["", "MRZ: B6c repairs OCR'd MRZ lines; until then D-MRZ-01/02 abstain on photos."]
+    rows += ["", "MRZ (B6c): OCR'd lines are repaired by position; the MRZ names are read only when line 1 needed no "
+                 "repair (no check digit covers them), so a missing MRZ name is on purpose."]
     return "\n".join(rows)

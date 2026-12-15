@@ -83,14 +83,14 @@ test('public-records results, other files and photos with no v2 type stay on the
   assert.equal((s.pipeline || { documents: [] }).documents.length, 0);
 });
 
-test('a photo gets the landlord type (passport from the ID kind) and its MRZ checks abstain', async () => {
+test('a photo gets the landlord type (passport from the ID kind) and its repaired MRZ is checked (B6c)', async () => {
   const a = app(); const s = screening(a);
   await addFixture(a, s, 'personas/p01', (f) => f.id === 'passport-photo-tilt');
   const d = s.pipeline.documents[0];
   assert.deepEqual(plain([d.type, d.source, d.typeOverriddenByUser]), ['passport', 'image', true]);
   const ev = a.pipelineEvidence(s);
   const mrz = ev.assessment.signals.filter((x) => x.ruleId === 'D-MRZ-01');
-  assert.ok(mrz.length && mrz.every((x) => x.status === 'abstained' && x.points === 0));
+  assert.ok(mrz.length && mrz.every((x) => x.status === 'passed' && x.points === 0));
 });
 
 test('B6b: a photo with no OCR layer yet is read by the browser OCR engine (LEASE_PIPELINE.ocr), progress shown', async () => {

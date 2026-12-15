@@ -38,7 +38,8 @@ test('catalogue order, versions, observe mode', () => {
   assert.deepEqual(S.RULES.map((r) => r.ruleId), ['D-MRZ-01', 'D-MRZ-02', 'D-DL-01', 'D-PAY-01', 'D-BANK-01',
     'D-PDF-02', 'D-PAY-02', 'D-BANK-02', 'D-PDF-01']);
   assert.deepEqual([...S.OBSERVE].sort(), S.RULES.map((r) => r.ruleId).sort());
-  assert.equal(rule('D-MRZ-01').ruleVersion, '2');
+  assert.equal(rule('D-MRZ-01').ruleVersion, '3');
+  assert.equal(rule('D-MRZ-02').ruleVersion, '2'); // B6c: both judge an OCR'd MRZ
   assert.notEqual(S.STAGE_VERSION, '0.0.1');
 });
 
@@ -75,13 +76,16 @@ test('D-MRZ-02: printed page vs MRZ', () => {
   abstained(evalRule('D-MRZ-02', doc('passport'), fields(PRINTED)));
 });
 
-// B11 + spike 08: an MRZ from a photo or scan (OCR) is never checked until MRZ repair exists: D-MRZ-01 and D-MRZ-02
-// abstain with one reason, 0 points. Shared cases with selfhost/tests/test_rules_mrz.py (JS = Python).
-test('D-MRZ-01/02 abstain on an OCR-read MRZ (photo or scan), still check a text-PDF MRZ', () => {
+// B6c: an OCR'd MRZ (repaired by the extractor) fires D-MRZ-01 only when the failing digit's characters needed no repair
+// and match the printed page; D-MRZ-02 compares only MRZ fields whose check digit adds up. Shared cases with
+// selfhost/tests/test_rules_mrz.py (JS = Python).
+test('D-MRZ-01/02 trust an OCR-read MRZ only as far as it can be checked; a text-PDF MRZ as before', () => {
   const C = readJson(path.join(REPO, 'tests', 'parity', 'mrz-ocr-cases.json'));
   for (const c of C.cases) {
     const d = doc('passport', { source: c.source });
-    const fs_ = fields({ ...C.printed, ...C.mrzFields, mrz: C.mrzMisread })
+    const values = { ...C.printed, ...(c.printed || {}), ...C.mrzFields, ...(c.mrzFields || {}),
+      mrz: C.line1 + '\n' + (c.line2 || C.line2) };
+    const fs_ = fields(Object.fromEntries(Object.entries(values).filter(([, v]) => v != null)))
       .map((f) => (f.name.startsWith('mrz') ? { ...f, extractor: c.extractor } : f));
     for (const [ruleId, status] of Object.entries(c.expect)) {
       const s = evalRule(ruleId, d, fs_);
@@ -89,7 +93,7 @@ test('D-MRZ-01/02 abstain on an OCR-read MRZ (photo or scan), still check a text
       if (status === 'abstained') {
         abstained(s);
         assert.equal(s.evidence[0].text, C.reason);
-      } else assert.ok(s.points > 0, `${c.name}: ${ruleId} points`);
+      } else if (status === 'fired') assert.ok(s.points > 0, `${c.name}: ${ruleId} points`);
     }
   }
 });

@@ -321,6 +321,104 @@
     return out.fields;
   }
 
+  /* ---------------- B6c: MRZ repair for OCR'd passports (= selfhost/lease_pipeline/extractors/mrz_repair.py) -------
+   * Look-alikes repaired by position class (letters in line 1 and the nationality, digits in dates and check digits),
+   * filler runs one '<' short or long fixed. repaired: line-2 positions changed or inserted (the check digits cover
+   * line 2 only); namesOk: line 1's names needed no repair (no check digit covers them). */
+  const MRZ_REPAIR = (() => {
+    const TO_LETTER = { 0: 'O', 1: 'I', 2: 'Z', 5: 'S', 6: 'G', 8: 'B', '|': 'I', '!': 'I', '}': 'J', ']': 'J' };
+    const TO_DIGIT = { O: '0', Q: '0', D: '0', I: '1', L: '1', '|': '1', '!': '1', Z: '2', S: '5', G: '6', B: '8' };
+    const isLetter = (c) => /^[A-Z]$/.test(c);
+    const isDigit = (c) => /^[0-9]$/.test(c);
+    const inAlphabet = (c) => /^[A-Z0-9<]$/.test(c);
+    const LETTER2 = new Set([10, 11, 12]);
+    const DIGIT2 = new Set([9, 13, 14, 15, 16, 17, 18, 19, 21, 22, 23, 24, 25, 26, 27, 43]);
+    const range = (a, b) => Array.from({ length: b - a }, (_, i) => a + i);
+    const SPANS = {
+      'document number': range(0, 10), 'date of birth': range(13, 20), 'expiry date': range(21, 28),
+      'personal number': range(28, 43), composite: [...range(0, 10), ...range(13, 20), ...range(21, 44)],
+    };
+    const clean = (s) => s.replace(/\s/g, '').replace(/«/g, '<');
+    const chars = (s) => Array.from(s);
+
+    function line1(raw) {
+      const s = chars(clean(raw));
+      if (!s.length || !'Pp'.includes(s[0]) || s.length < 40 || s.length > 48) return null;
+      let namesOk = true;
+      const out = ['P'];
+      for (let k = 1; k < s.length; k++) {
+        const read = s[k];
+        let c = read.toUpperCase();
+        if (k >= 2 && c in TO_LETTER) c = TO_LETTER[c];
+        if (!inAlphabet(c) || (k >= 2 && isDigit(c))) {
+          if (k < 5) return null;
+          c = '<';
+        }
+        if (k >= 5 && c !== read) namesOk = false;
+        out.push(c);
+      }
+      let l = out.join('');
+      if (l.length < 44) l += '<'.repeat(44 - l.length);
+      else if (l.length > 44) {
+        if (!/^<+$/.test(l.slice(44))) return null;
+        l = l.slice(0, 44);
+      }
+      return [l, namesOk];
+    }
+
+    function fit(s) {
+      const delta = 44 - s.length;
+      if (delta === 0) return [s, []];
+      let best = null;
+      let i = 26;
+      while (i < s.length - 2) {
+        if (s[i] === '<') {
+          let j = i;
+          while (j < s.length - 2 && s[j] === '<') j++;
+          if (j - i >= 3 && (!best || j - i > best[1] - best[0])) best = [i, j];
+          i = j;
+        } else i++;
+      }
+      if (!best || best[1] - best[0] + delta < 1) return null;
+      const [a, b] = best;
+      const run = b - a + delta;
+      return [s.slice(0, a) + '<'.repeat(run) + s.slice(b), delta > 0 ? range(b, a + run) : []];
+    }
+
+    function line2(raw) {
+      const u = chars(clean(raw).toUpperCase()).join('');
+      if (u.length < 40 || u.length > 48) return null;
+      const f = fit(u);
+      if (!f) return null;
+      const [s, inserted] = f;
+      const out = [];
+      const repaired = new Set(inserted);
+      for (let k = 0; k < s.length; k++) {
+        const c = s[k];
+        let want = c;
+        if (DIGIT2.has(k) || (k === 42 && c !== '<')) {
+          want = TO_DIGIT[c] || c;
+          if (!isDigit(want) && !(k === 42 && want === '<')) return null;
+        } else if (LETTER2.has(k)) {
+          want = TO_LETTER[c] || c;
+          if (!isLetter(want) && want !== '<') return null;
+        } else if (k === 20) {
+          if (!'MFX<'.includes(c)) return null;
+        } else if (!inAlphabet(c)) return null;
+        if (want !== c) repaired.add(k);
+        out.push(want);
+      }
+      return [out.join(''), [...repaired].sort((x, y) => x - y)];
+    }
+
+    function repairTd3(l1, l2) {
+      const a = line1(l1), b = line2(l2);
+      if (!a || !b) return null;
+      return { lines: [a[0], b[0]], repaired: b[1], namesOk: a[1] };
+    }
+    return { repairTd3, SPANS };
+  })();
+
   /* ---------------- passport: MRZ (ICAO 9303 TD3, every check digit incl. composite) + printed page ---------------- */
   const PASSPORT = 'pdf_text/passport@0.1.0';
   const MRZ = 'mrz/passport@0.1.0';
@@ -358,18 +456,41 @@
   }
   const namePart = (s) => s.replace(/</g, ' ').split(/\s+/).filter(Boolean).join(' ');
 
-  function mrzFields(out, lines) {
-    const td3 = findTd3(lines);
-    if (!td3) return;
-    const [l1, l2, w1, w2] = td3;
+  function findTd3Ocr(lines) {
+    const text = (ln) => ln.words.map((w) => w.text).join('');
+    for (let i = 0; i + 1 < lines.length; i++) {
+      const a = lines[i], b = lines[i + 1];
+      if (a.page !== b.page) continue;
+      const r = MRZ_REPAIR.repairTd3(text(a), text(b));
+      if (r) return [r, a.words, b.words];
+    }
+    return null;
+  }
+
+  // B6c: on an OCR layer the MRZ lines are repaired first; mrzRepaired lists the line-2 positions the repair changed
+  // (1-based, as ICAO numbers them); the MRZ names are only read when line 1 needed no repair.
+  function mrzFields(out, lines, ocr) {
+    let l1, l2, w1, w2, namesOk = true, repaired = [];
+    if (ocr) {
+      const found = findTd3Ocr(lines);
+      if (!found) return;
+      [{ lines: [l1, l2], namesOk, repaired }, w1, w2] = [found[0], found[1], found[2]];
+    } else {
+      const td3 = findTd3(lines);
+      if (!td3) return;
+      [l1, l2, w1, w2] = td3;
+    }
     const put = (name, value, words) => out.put(name, value, words, { extractor: MRZ });
     const ok = X.mrzOk;
     put('mrz', l1 + '\n' + l2, w1.concat(w2));
+    if (repaired.length) put('mrzRepaired', repaired.map((k) => String(k + 1)).join(','), w2);
     const rest = l1.slice(5), cut = rest.indexOf('<<');
     const sur = cut >= 0 ? rest.slice(0, cut) : rest, given = cut >= 0 ? rest.slice(cut + 2) : '';
     put('mrzIssuingState', l1.slice(2, 5).replace(/</g, ''), w1);
-    put('mrzSurname', namePart(sur), w1);
-    put('mrzGivenNames', namePart(given), w1);
+    if (namesOk) {
+      put('mrzSurname', namePart(sur), w1);
+      put('mrzGivenNames', namePart(given), w1);
+    }
     put('mrzDocumentNumber', l2.slice(0, 9).replace(/</g, ''), w2);
     put('mrzNationality', l2.slice(10, 13).replace(/</g, ''), w2);
     put('mrzDateOfBirth', l2.slice(13, 19), w2);
@@ -387,8 +508,9 @@
     const out = makeOut(docId, PASSPORT);
     const lines = buildLines(layer);
     printedBelow(out, lines, PP_LABELS);
-    if (OCR.isOcr(layer)) OCR.passport(out, lines); // B6b: a photo's labels are often unreadable
-    mrzFields(out, lines);
+    const ocr = OCR.isOcr(layer);
+    if (ocr) OCR.passport(out, lines); // B6b: a photo's labels are often unreadable
+    mrzFields(out, lines, ocr);
     return out.fields;
   }
 
@@ -513,5 +635,5 @@
     return fn(doc.id, layer);
   }
 
-  return { STAGE_VERSION, NEEDS_OCR, run, EXTRACTORS, OCR, makeOut, columns, nearestColumn, maskAccount };
+  return { STAGE_VERSION, NEEDS_OCR, run, EXTRACTORS, OCR, MRZ_REPAIR, makeOut, columns, nearestColumn, maskAccount };
 });

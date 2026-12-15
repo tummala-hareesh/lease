@@ -82,11 +82,18 @@ def _mrz_unread_reason(mrz: Field | None) -> str:
     return "The machine-readable zone is not in the passport (TD3) format."
 
 
-# B11 + spike 08 (docs/research/08-b6-spikes): OCR reads only about half of MRZ lines exactly, with any engine. Until
-# MRZ repair exists (alphabet A-Z0-9<, O/0 and I/1 by field position, check digits re-run), an MRZ from a photo or scan
-# is not checked: D-MRZ-01 and D-MRZ-02 abstain rather than fire on a misread (= js/pipeline/per-doc-signals.js).
+# B11 + spike 08 (docs/research/08-b6-spikes): OCR reads only about half of MRZ lines exactly, with any engine. B6c
+# repairs the lines first (extractors/mrz_repair.py) and these rules then trust an OCR'd MRZ only as far as it can be
+# checked (= js/pipeline/per-doc-signals.js):
+# - D-MRZ-01 fires on a check digit only when the characters it covers needed no repair (mrzRepaired) and the data it
+#   checks matches the printed page, read on its own: then the digit itself is what does not add up. Any other failing
+#   digit may be a misread (3 read as 8), so the rule abstains.
+# - D-MRZ-02 compares only MRZ fields whose check digit adds up (names: only when read with nothing to repair), and a
+#   document number up to look-alikes (0/O, 1/I, 5/S, 8/B, 2/Z): the printed page is OCR'd too.
 MRZ_OCR_REASON = ("Could not read the machine-readable zone reliably: it was read from a photo or scan (OCR). "
                   "Ask to see the original ID.")
+OCR_NOTE = ("Read from a photo or scan (OCR): the characters these check digits cover were read as printed (no "
+            "repair) and match the printed page.")
 
 
 def ocr_mrz(doc: Document, mrz: Field | None) -> bool:
@@ -94,10 +101,29 @@ def ocr_mrz(doc: Document, mrz: Field | None) -> bool:
         doc.source in ("image", "pdf_scan") or str(mrz.extractor or "").startswith("ocr"))
 
 
+def repaired_positions(fields: list[Field], doc_id: str) -> set[int]:
+    f = field(fields, doc_id, "mrzRepaired")
+    v = f.value if f is not None and isinstance(f.value, str) else ""
+    return {int(k) - 1 for k in v.split(",") if k.strip().isdigit()}
+
+
+_SPANS = {
+    "document number": set(range(0, 10)),
+    "date of birth": set(range(13, 20)),
+    "expiry date": set(range(21, 28)),
+    "personal number": set(range(28, 43)),
+    "composite": {*range(0, 10), *range(13, 20), *range(21, 44)},
+}
+_BACKED = {"document number": ("documentNumber",), "date of birth": ("dateOfBirth",),
+           "expiry date": ("expiryDate",), "personal number": None,
+           "composite": ("documentNumber", "dateOfBirth", "expiryDate")}
+_FOLD = str.maketrans({"O": "0", "Q": "0", "D": "0", "I": "1", "L": "1", "S": "5", "B": "8", "Z": "2", "G": "6"})
+
+
 class MrzCheckDigitRule(Rule):
     """D-MRZ-01. Reads the Field named "mrz" (two lines joined by a newline) of a passport Document."""
 
-    rule_id, rule_version, points = "D-MRZ-01", "2", 5
+    rule_id, rule_version, points = "D-MRZ-01", "3", 5  # 3 (B6c): judges a repaired OCR MRZ
     title = "Passport: machine-readable zone check digits"
     question = "Can you show us the original passport, or a clearer photo of the photo page?"
     source_link = ICAO_9303
@@ -107,15 +133,31 @@ class MrzCheckDigitRule(Rule):
         if not self.applies(doc):
             return None
         mrz = field(fields, doc.id, "mrz")
-        if ocr_mrz(doc, mrz):
-            return self.abstain(doc, MRZ_OCR_REASON)
         failed = td3_failed_digits(mrz.value.splitlines()) if mrz is not None and isinstance(mrz.value, str) \
             else None
         if failed is None:
             return self.abstain(doc, _mrz_unread_reason(mrz))
         if not failed:
             return self.passed([ev(doc.id, mrz, mrz.value)])
-        return self.fired([ev(doc.id, mrz, mrz.value + "\nCheck digits that do not add up: " + ", ".join(failed))])
+        text_ = mrz.value + "\nCheck digits that do not add up: " + ", ".join(failed)
+        if ocr_mrz(doc, mrz):
+            if not all(self._trusted(label, doc, fields) for label in failed):
+                return self.abstain(doc, MRZ_OCR_REASON)
+            text_ += "\n" + OCR_NOTE
+        return self.fired([ev(doc.id, mrz, text_)])
+
+    @staticmethod
+    def _trusted(label: str, doc: Document, fields: list[Field]) -> bool:
+        """A failing digit on an OCR'd MRZ: nothing it covers was repaired and its data matches the printed page."""
+        backed = _BACKED[label]
+        if backed is None or _SPANS[label] & repaired_positions(fields, doc.id):
+            return False
+        pairs = {kind: mrz_name for kind, mrz_name, _ in MrzPrintedPageRule.PAIRS}
+        for kind in backed:
+            pf, mf = field(fields, doc.id, kind), field(fields, doc.id, pairs[kind])
+            if pf is None or mf is None or MrzPrintedPageRule.same(kind, pf, mf, False, ocr=True) is not True:
+                return False
+        return True
 
 
 _DIGRAPHS = str.maketrans({"Ä": "AE", "ä": "AE", "Ö": "OE", "ö": "OE", "Ü": "UE", "ü": "UE", "ß": "SS", "ẞ": "SS",
@@ -148,7 +190,7 @@ def _compact(s: str) -> str:
 class MrzPrintedPageRule(Rule):
     """D-MRZ-02. Printed data-page fields vs the mrz* fields the passport extractor reads from the same page."""
 
-    rule_id, rule_version, points = "D-MRZ-02", "1", 4
+    rule_id, rule_version, points = "D-MRZ-02", "2", 4  # 2 (B6c): judges a repaired OCR MRZ
     title = "Passport: machine-readable zone matches the printed page"
     question = "Can you show us the original passport so we can compare the printed details?"
     source_link = ICAO_9303
@@ -159,7 +201,11 @@ class MrzPrintedPageRule(Rule):
              ("expiryDate", "mrzExpiryDate", "expiry date"), ("sex", "mrzSex", "sex"),
              ("nationality", "mrzNationality", "nationality"))
 
-    def _same(self, kind: str, printed: Field, mrz: Field, truncated: bool) -> bool | None:
+    # an OCR'd MRZ field is compared only when the check digit named here adds up
+    VERIFIED_BY = {"documentNumber": "document number", "dateOfBirth": "date of birth", "expiryDate": "expiry date"}
+
+    @staticmethod
+    def same(kind: str, printed: Field, mrz: Field, truncated: bool, ocr: bool = False) -> bool | None:
         p, m = text(printed), mrz.value if isinstance(mrz.value, str) else None
         if p is None or m is None:
             return None
@@ -172,21 +218,25 @@ class MrzPrintedPageRule(Rule):
             return p.upper() == m.upper() or (p.upper() == "X" and m in ("X", "<", ""))
         if kind == "nationality":
             return p == m if re.fullmatch(r"[A-Z]{3}", p) else None
+        if ocr:
+            return _compact(p).translate(_FOLD) == _compact(m).translate(_FOLD)
         return _compact(p) == _compact(m)
 
     def evaluate(self, doc: Document, fields: list[Field]) -> Signal | None:
         if not self.applies(doc):
             return None
         mrz = field(fields, doc.id, "mrz")
-        if ocr_mrz(doc, mrz):
-            return self.abstain(doc, MRZ_OCR_REASON)
         if mrz is None or not isinstance(mrz.value, str) or field(fields, doc.id, "mrzDocumentNumber") is None:
             return self.abstain(doc, _mrz_unread_reason(mrz))
+        ocr = ocr_mrz(doc, mrz)
+        failed = (td3_failed_digits(mrz.value.splitlines()) or []) if ocr else []
         truncated = not mrz.value.split("\n")[0].endswith("<")
         compared, differ = 0, []
         for kind, mrz_name, label in self.PAIRS:
+            if self.VERIFIED_BY.get(kind) in failed:
+                continue
             pf, mf = field(fields, doc.id, kind), field(fields, doc.id, mrz_name)
-            same = None if pf is None or mf is None else self._same(kind, pf, mf, truncated)
+            same = None if pf is None or mf is None else self.same(kind, pf, mf, truncated, ocr)
             if same is None:
                 continue
             compared += 1

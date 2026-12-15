@@ -67,7 +67,8 @@ interface, with their own key and their own residency responsibility).
   Spike first (≈15 MB download, phone speed); tesseract.js stays as fallback. Replaces `@paddlejs-models/ocr`.
   *Spike result (2026-12-14, research 08):* adopt. On photos CER 19 % vs tesseract 44 %, key fields 86 % vs 48 %;
   browser = Python RapidOCR (text similarity 0.96). Cost 27.7 MB and ~20 s per photo on a phone-speed CPU, so
-  lazy-load it. OCR'd MRZ lines are exact only ~50 %: MRZ repair first, and D-MRZ-01/02 abstain on unrepaired OCR.
+  lazy-load it. OCR'd MRZ lines are exact only ~50 %: MRZ repair first (B6c), and D-MRZ-01/02 judge an OCR'd MRZ only
+  as far as the check digits and the printed page back it (abstain otherwise).
 - (b) **First release:** passport, Ontario DL, payslip, bank statement, employment letter.
 - (c) Photos/screenshots of bank statements, credit reports, NOAs → "unassessable for file checks: ask for the
   original PDF", never "suspicious".

@@ -78,25 +78,47 @@
     if (mrz.value == null) return 'The machine-readable zone could not be read yet (photo or scan: needs OCR).';
     return 'The machine-readable zone is not in the passport (TD3) format.';
   }
-  // B11 + spike 08 (docs/research/08-b6-spikes): OCR reads only about half of MRZ lines exactly, with any engine. Until
-  // MRZ repair exists, an MRZ from a photo or scan is not checked: D-MRZ-01/02 abstain rather than fire on a misread.
+  // B11 + spike 08: OCR reads only about half of MRZ lines exactly. B6c repairs the lines first (extract.js MRZ_REPAIR)
+  // and the rules then trust an OCR'd MRZ only as far as it can be checked (= selfhost rules/mrz.py): D-MRZ-01 fires on
+  // a check digit only when the characters it covers needed no repair and its data matches the printed page; D-MRZ-02
+  // compares only MRZ fields whose check digit adds up, and a document number up to look-alikes.
   const MRZ_OCR_REASON = 'Could not read the machine-readable zone reliably: it was read from a photo or scan (OCR). ' +
     'Ask to see the original ID.';
+  const OCR_NOTE = 'Read from a photo or scan (OCR): the characters these check digits cover were read as printed (no ' +
+    'repair) and match the printed page.';
   const ocrMrz = (doc, mrz) => !!mrz && typeof mrz.value === 'string' &&
     (doc.source === 'image' || doc.source === 'pdf_scan' || String(mrz.extractor || '').startsWith('ocr'));
+  function repairedPositions(fields, docId) {
+    const f = field(fields, docId, 'mrzRepaired');
+    const v = f && typeof f.value === 'string' ? f.value : '';
+    return new Set(v.split(',').filter((k) => /^\s*[0-9]+\s*$/.test(k)).map((k) => +k - 1));
+  }
+  const span = (a, b) => Array.from({ length: b - a }, (_, i) => a + i);
+  const MRZ_SPANS = { 'document number': span(0, 10), 'date of birth': span(13, 20), 'expiry date': span(21, 28),
+    'personal number': span(28, 43), composite: [...span(0, 10), ...span(13, 20), ...span(21, 44)] };
+  const MRZ_BACKED = { 'document number': ['documentNumber'], 'date of birth': ['dateOfBirth'],
+    'expiry date': ['expiryDate'], 'personal number': null, composite: ['documentNumber', 'dateOfBirth', 'expiryDate'] };
+  const FOLD = { O: '0', Q: '0', D: '0', I: '1', L: '1', S: '5', B: '8', Z: '2', G: '6' };
+  const fold = (s) => s.replace(/[OQDILSBZG]/g, (c) => FOLD[c]);
+  const MRZ_VERIFIED_BY = { documentNumber: 'document number', dateOfBirth: 'date of birth', expiryDate: 'expiry date' };
 
   const mrzCheckDigits = makeRule({
-    ruleId: 'D-MRZ-01', ruleVersion: '2', points: 5, sourceLink: ICAO_9303, docTypes: ['passport'],
+    ruleId: 'D-MRZ-01', ruleVersion: '3', points: 5, // 3 (B6c): judges a repaired OCR MRZ
+    sourceLink: ICAO_9303, docTypes: ['passport'],
     title: 'Passport: machine-readable zone check digits',
     question: 'Can you show us the original passport, or a clearer photo of the photo page?',
     evaluate(doc, fields) {
       if (!this.applies(doc)) return null;
       const mrz = field(fields, doc.id, 'mrz');
-      if (ocrMrz(doc, mrz)) return this.abstain(doc, MRZ_OCR_REASON);
       const failed = mrz && typeof mrz.value === 'string' ? td3FailedDigits(mrz.value.split(/\r?\n/)) : null;
       if (failed == null) return this.abstain(doc, mrzUnreadReason(mrz));
       if (!failed.length) return this.passed([evidence(doc.id, mrz, mrz.value)]);
-      return this.fired([evidence(doc.id, mrz, mrz.value + '\nCheck digits that do not add up: ' + failed.join(', '))]);
+      let text_ = mrz.value + '\nCheck digits that do not add up: ' + failed.join(', ');
+      if (ocrMrz(doc, mrz)) {
+        if (!failed.every((label) => mrzTrusted(label, doc, fields))) return this.abstain(doc, MRZ_OCR_REASON);
+        text_ += '\n' + OCR_NOTE;
+      }
+      return this.fired([evidence(doc.id, mrz, text_)]);
     },
   });
 
@@ -120,7 +142,7 @@
     ['givenNames', 'mrzGivenNames', 'given names'], ['dateOfBirth', 'mrzDateOfBirth', 'date of birth'],
     ['expiryDate', 'mrzExpiryDate', 'expiry date'], ['sex', 'mrzSex', 'sex'],
     ['nationality', 'mrzNationality', 'nationality']];
-  function mrzSame(kind, pf, mf, truncated) {
+  function mrzSame(kind, pf, mf, truncated, ocr = false) {
     const p = text(pf);
     const m = typeof mf.value === 'string' ? mf.value : null;
     if (p == null || m == null) return null;
@@ -128,27 +150,43 @@
     if (kind === 'surname' || kind === 'givenNames') return nameOk(p, m, truncated);
     if (kind === 'sex') return p.toUpperCase() === m.toUpperCase() || (p.toUpperCase() === 'X' && ['X', '<', ''].includes(m));
     if (kind === 'nationality') return /^[A-Z]{3}$/.test(p) ? p === m : null;
+    if (ocr) return fold(compact(p)) === fold(compact(m));
     return compact(p) === compact(m);
+  }
+  // A failing digit on an OCR'd MRZ: nothing it covers was repaired and its data matches the printed page.
+  function mrzTrusted(label, doc, fields) {
+    const backed = MRZ_BACKED[label];
+    if (!backed) return false;
+    const rep = repairedPositions(fields, doc.id);
+    if (MRZ_SPANS[label].some((k) => rep.has(k))) return false;
+    const pairs = Object.fromEntries(MRZ_PAIRS.map(([kind, mrzName]) => [kind, mrzName]));
+    return backed.every((kind) => {
+      const pf = field(fields, doc.id, kind), mf = field(fields, doc.id, pairs[kind]);
+      return !!pf && !!mf && mrzSame(kind, pf, mf, false, true) === true;
+    });
   }
 
   const mrzPrintedPage = makeRule({
-    ruleId: 'D-MRZ-02', points: 4, sourceLink: ICAO_9303, docTypes: ['passport'],
+    ruleId: 'D-MRZ-02', ruleVersion: '2', points: 4, // 2 (B6c): judges a repaired OCR MRZ
+    sourceLink: ICAO_9303, docTypes: ['passport'],
     title: 'Passport: machine-readable zone matches the printed page',
     question: 'Can you show us the original passport so we can compare the printed details?',
     evaluate(doc, fields) {
       if (!this.applies(doc)) return null;
       const mrz = field(fields, doc.id, 'mrz');
-      if (ocrMrz(doc, mrz)) return this.abstain(doc, MRZ_OCR_REASON);
       if (!mrz || typeof mrz.value !== 'string' || !field(fields, doc.id, 'mrzDocumentNumber')) {
         return this.abstain(doc, mrzUnreadReason(mrz));
       }
+      const ocr = ocrMrz(doc, mrz);
+      const failed = ocr ? (td3FailedDigits(mrz.value.split(/\r?\n/)) || []) : [];
       const truncated = !mrz.value.split('\n')[0].endsWith('<');
       let compared = 0;
       const differ = [];
       for (const [kind, mrzName, label] of MRZ_PAIRS) {
+        if (failed.includes(MRZ_VERIFIED_BY[kind])) continue;
         const pf = field(fields, doc.id, kind);
         const mf = field(fields, doc.id, mrzName);
-        const same = !pf || !mf ? null : mrzSame(kind, pf, mf, truncated);
+        const same = !pf || !mf ? null : mrzSame(kind, pf, mf, truncated, ocr);
         if (same == null) continue;
         compared += 1;
         if (!same) {

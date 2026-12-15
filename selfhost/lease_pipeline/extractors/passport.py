@@ -2,13 +2,17 @@
 
 Printed fields read the value under each bilingual label; MRZ fields are named mrz* so D-MRZ-02 can compare the two.
 Check results are booleans (mrzCheck*). Mirrors js/pipeline/extract.js (passport).
+
+B6c: on an OCR layer the MRZ lines are repaired first (mrz_repair.py). mrzRepaired lists the line-2 positions the
+repair changed (1-based, as ICAO numbers them), so D-MRZ-01 can tell a check digit that fails on characters read as
+printed from one that fails on a guess. The MRZ names are only read when line 1 needed no repair.
 """
 from __future__ import annotations
 
 import re
 
 from ..rules.mrz import mrz_check_ok
-from . import ocr_patterns
+from . import mrz_repair, ocr_patterns
 from .layout import Line, Word, below, build_lines
 from .out import Out
 
@@ -58,17 +62,37 @@ def _name_part(s: str) -> str:
     return " ".join(s.replace("<", " ").split())
 
 
-def mrz_fields(out: Out, lines: list[Line]) -> None:
-    td3 = find_td3(lines)
-    if td3 is None:
-        return
-    l1, l2, w1, w2 = td3
+def find_td3_ocr(lines: list[Line]) -> tuple[mrz_repair.Td3, list[Word], list[Word]] | None:
+    for a, b in zip(lines, lines[1:]):
+        if a.page == b.page:
+            r = mrz_repair.repair_td3("".join(w.text for w in a.words), "".join(w.text for w in b.words))
+            if r is not None:
+                return r, a.words, b.words
+    return None
+
+
+def mrz_fields(out: Out, lines: list[Line], ocr: bool = False) -> None:
+    names_ok, repaired = True, ()
+    if ocr:
+        found = find_td3_ocr(lines)
+        if found is None:
+            return
+        r, w1, w2 = found
+        (l1, l2), names_ok, repaired = r.lines, r.names_ok, r.repaired
+    else:
+        td3 = find_td3(lines)
+        if td3 is None:
+            return
+        l1, l2, w1, w2 = td3
     put = lambda name, value, words: out.put(name, value, words, extractor=MRZ)  # noqa: E731
     put("mrz", f"{l1}\n{l2}", w1 + w2)
+    if repaired:
+        put("mrzRepaired", ",".join(str(k + 1) for k in repaired), w2)
     sur, _, given = l1[5:].partition("<<")
     put("mrzIssuingState", l1[2:5].replace("<", ""), w1)
-    put("mrzSurname", _name_part(sur), w1)
-    put("mrzGivenNames", _name_part(given), w1)
+    if names_ok:
+        put("mrzSurname", _name_part(sur), w1)
+        put("mrzGivenNames", _name_part(given), w1)
     put("mrzDocumentNumber", l2[0:9].replace("<", ""), w2)
     put("mrzNationality", l2[10:13].replace("<", ""), w2)
     put("mrzDateOfBirth", l2[13:19], w2)
@@ -86,7 +110,8 @@ def extract(doc_id: str, layer: dict) -> list:
     out = Out(doc_id, PRINTED)
     lines = build_lines(layer)
     printed_below(out, lines, LABELS)
-    if ocr_patterns.is_ocr(layer):  # B6b: a photo's labels are often unreadable
+    ocr = ocr_patterns.is_ocr(layer)
+    if ocr:  # B6b: a photo's labels are often unreadable
         ocr_patterns.passport(out, lines)
-    mrz_fields(out, lines)
+    mrz_fields(out, lines, ocr)
     return out.fields
