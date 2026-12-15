@@ -26,6 +26,9 @@ personas or tricky variants. JS and Python give the same evidence file for all 3
 runs the v2 pipeline (Playwright smoke test). B0: PRs #24, #26, #27 and #29 merged to `main`, #30 to `arch/v2`, #28
 closed (superseded by #30). Every rule is still in **observe mode** (0 points).
 
+Backlog (2026-12-15): issues #19 (applicant comparison per unit), #21 (ES modules + data-action delegation) and #22
+(enforce the CSP) are researched and labelled `megastar:backlog`; none is picked for a build yet.
+
 ## Next (unblocked by B6–B12)
 
 | Step | What | Acceptance |
