@@ -46,12 +46,24 @@ def test_runs_every_stage_and_returns_the_evidence_file(p01, p01_files):
     assert p01["refused"] == []
 
 
-def test_photos_are_typed_by_the_user_and_abstain(p01):
+def test_photos_are_typed_by_the_user_and_read_by_ocr(p01):
+    """B6b: a photo is read from its OCR layer; every field names the OCR engine first."""
     photos = [d for d in p01["documents"] if d["source"] == "image"]
     assert len(photos) == 4 and all(d["typeOverriddenByUser"] for d in photos)
     for d in photos:
         mine = [f for f in p01["fields"] if f["docId"] == d["id"]]
-        assert mine and all(f["value"] is None and f["extractor"].startswith("abstain/") for f in mine)
+        assert mine and all(f["extractor"].startswith("ocr/rapidocr@") for f in mine)
+        assert any(f["name"] in ("dateOfBirth", "documentNumber", "licenceNumber") and f["value"] for f in mine)
+
+
+def test_a_photo_with_no_ocr_here_abstains(p01_files, monkeypatch):
+    from lease_pipeline import ocr
+    monkeypatch.setattr(ocr, "_engine", None)
+    files = [{k: v for k, v in f.items() if k != "textlayer"} for f in p01_files]
+    ev = pipeline.run(files, consent=ALL, now=NOW)
+    photos = {d["id"] for d in ev["documents"] if d["source"] == "image"}
+    mine = [f for f in ev["fields"] if f["docId"] in photos]
+    assert mine and all(f["value"] is None and f["extractor"].startswith("abstain/") for f in mine)
 
 
 def test_pdfs_are_classified_by_the_rules(p01):
@@ -118,7 +130,10 @@ def test_text_layer_given_or_read_from_the_bytes_is_the_same(p01, p01_files):
 def test_the_clock_sets_the_as_of_date_for_id_expiry(p01_files):
     ev = pipeline.run(p01_files, consent=ALL, now="2029-06-01T12:00:00.000Z")  # passport 2029-05-01, DL 2027-06-23
     assert ev["assessment"]["missing"] == ["Identity verification: ask for a current ID (the one supplied has expired)"]
-    assert {x["docId"] for x in ev["completeness"]["toCollect"]} == {"passport", "drivers_licence"}
+    expired = {f["docId"] for f in ev["fields"] if f["name"] == "expiryDate" and f["value"]
+               and f["value"] < "2029-06-01"}
+    assert {"passport", "drivers_licence"} <= expired  # and every photo whose expiry date OCR read
+    assert {x["docId"] for x in ev["completeness"]["toCollect"]} == expired
     assert ev["assessment"]["band"] == "low", "an expired ID never adds points"
 
 

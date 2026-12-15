@@ -26,6 +26,16 @@ personas or tricky variants. JS and Python give the same evidence file for all 3
 runs the v2 pipeline (Playwright smoke test). B0: PRs #24, #26, #27 and #29 merged to `main`, #30 to `arch/v2`, #28
 closed (superseded by #30). Every rule is still in **observe mode** (0 points).
 
+B6b done (2026-12-15): photos are read with OCR in the browser (PP-OCRv5 on onnxruntime-web, models served by the
+site, tesseract.js fallback) and on the self-host (RapidOCR, same models; in the Docker image). OCR lines become the
+shared text layer (detector padding removed, page deskewed, watermarks dropped), then the usual extractors plus a
+pattern pass for ID photos whose labels are unreadable. Printed fields on the fixture photos: 75–98 % exact, no field
+ever gets another field's value; MRZ 16 % until B6c (the MRZ rules abstain on photos). No band, point or fired rule
+changed on any fixture folder; the only new conflicts from photos are in the name/DOB-change tamper variants. Goldens
+read the committed OCR layers (`fixtures/**/ocr/`, `make ocr-fixtures`), so JS = Python stays exact; the live
+engines are held to them within a tolerance (`tests/e2e/ocr.spec.js`, `selfhost-smoke`). One OCR pass per photo:
+the legacy reader reads the same text.
+
 Backlog (2026-12-15): issues #19 (applicant comparison per unit), #21 (ES modules + data-action delegation) and #22
 (enforce the CSP) are researched and labelled `megastar:backlog`; none is picked for a build yet.
 
@@ -33,7 +43,7 @@ Backlog (2026-12-15): issues #19 (applicant comparison per unit), #21 (ES module
 
 | Step | What | Acceptance |
 |---|---|---|
-| **B6b** OCR engine | Productionise the PP-OCRv5 runner (`spikes/ocr/ppocr.js` → `js/pipeline`): OCR words in the shared text-layer shape, lazy-loaded on the first photo, tesseract.js fallback; RapidOCR (same ONNX, sha256-pinned) in Python. Photos stop abstaining. Research 08. | Field accuracy per type for photos in `make bench-report`; JS ≈ Python within a field tolerance |
+| ~~**B6b** OCR engine~~ | Done 2026-12-15 (see Status). | `make bench-report` "Photos (B6b)"; `tests/e2e/ocr.spec.js` |
 | **B6c** MRZ repair | Alphabet `A-Z0-9<`, O/0 and I/1 by position, re-check digits; D-MRZ-01/02 then run on OCR'd MRZ (they abstain today). | MRZ fixtures from photos: no fires on clean personas; fires on `mrz_digit_break` |
 | **B6d** D-DL-02 | zxing-wasm + rotation sweep + AAMVA parse in JS; zxing-cpp + the same sweep in Python; DL-back photos in the fixtures. | Fires on a barcode ↔ front mismatch; silent on a re-issued card; JS = Python |
 | **B13** Rules leave observe mode | Per ADR-004/7d: review `make bench-report` precision and false positives, rule by rule; decide which rules start scoring. | A dated decision per rule; goldens regenerated |
@@ -42,3 +52,7 @@ Backlog (2026-12-15): issues #19 (applicant comparison per unit), #21 (ES module
 
 Open notes: when the CSP is enforced, a self-host server at a non-localhost https address needs `connect-src`; the
 `/v1/evidence-file` request field is capped at 4 MB, including the audit log.
+B6b notes: scanned PDFs (no text layer) are not OCR'd by the v2 pipeline yet, only photos (render the page with pdf.js
+/ pypdfium2, then the same path). The legacy ID reader's name guess on OCR text is poor (it read "On Kiv Ottawa" as
+the name on a licence photo and flags a name mismatch the v2 fields do not show): retire it in B14. A CSP that is
+enforced needs `'wasm-unsafe-eval'` in `script-src` for onnxruntime-web.

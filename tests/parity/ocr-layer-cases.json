@@ -1,0 +1,390 @@
+{
+ "about": "B6b: OCR lines -> shared text layer (lease_pipeline.ocr.layer_from_lines = js/pipeline/ocr-layer.js layerFromLines). Coordinates compared to 0.1 px. Written once from Python, checked by hand; both sides must give `expect`.",
+ "cases": [
+  {
+   "name": "level line, two words",
+   "input": {
+    "docId": "a",
+    "sha256": "s",
+    "width": 200,
+    "height": 100,
+    "engine": "ocr/x@1",
+    "lines": [
+     {
+      "text": "AB CD",
+      "score": 0.99,
+      "box": [
+       [
+        10,
+        20
+       ],
+       [
+        110,
+        20
+       ],
+       [
+        110,
+        40
+       ],
+       [
+        10,
+        40
+       ]
+      ]
+     }
+    ],
+    "unclip": 0
+   },
+   "expect": {
+    "docId": "a",
+    "sha256": "s",
+    "extractor": "ocr/x@1",
+    "numPages": 1,
+    "info": null,
+    "pages": [
+     {
+      "page": 1,
+      "width": 200,
+      "height": 100,
+      "deskew": 0.0,
+      "text": "AB CD",
+      "words": [
+       {
+        "text": "AB",
+        "bbox": [
+         10.0,
+         20.0,
+         54.4,
+         40.0
+        ],
+        "line": 0
+       },
+       {
+        "text": "CD",
+        "bbox": [
+         65.6,
+         20.0,
+         110.0,
+         40.0
+        ],
+        "line": 0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "tilted line, accents, double spaces collapse",
+   "input": {
+    "docId": "b",
+    "sha256": "s",
+    "width": 400,
+    "height": 300,
+    "engine": "ocr/x@1",
+    "lines": [
+     {
+      "text": "BÉLANGER,  ÉMILIE JOSÉE",
+      "score": 0.97,
+      "box": [
+       [
+        12,
+        40
+       ],
+       [
+        312,
+        28
+       ],
+       [
+        313,
+        52
+       ],
+       [
+        13,
+        64
+       ]
+      ]
+     }
+    ],
+    "unclip": 1.6
+   },
+   "expect": {
+    "docId": "b",
+    "sha256": "s",
+    "extractor": "ocr/x@1",
+    "numPages": 1,
+    "info": null,
+    "pages": [
+     {
+      "page": 1,
+      "width": 400,
+      "height": 300,
+      "deskew": -2.3,
+      "text": "BÉLANGER, ÉMILIE JOSÉE",
+      "words": [
+       {
+        "text": "BÉLANGER,",
+        "bbox": [
+         23.9,
+         39.9,
+         146.3,
+         49.3
+        ],
+        "line": 0
+       },
+       {
+        "text": "ÉMILIE",
+        "bbox": [
+         153.1,
+         39.9,
+         234.7,
+         49.3
+        ],
+        "line": 0
+       },
+       {
+        "text": "JOSÉE",
+        "bbox": [
+         241.5,
+         39.9,
+         309.5,
+         49.3
+        ],
+        "line": 0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "name": "several lines; blank dropped; reading order kept",
+   "input": {
+    "docId": "c",
+    "sha256": "s",
+    "width": 640,
+    "height": 480,
+    "engine": "ocr/x@1",
+    "lines": [
+     {
+      "text": "Date of birth / Date de naissance",
+      "score": 0.97,
+      "box": [
+       [
+        407,
+        396
+       ],
+       [
+        600,
+        396
+       ],
+       [
+        600,
+        412
+       ],
+       [
+        407,
+        412
+       ]
+      ]
+     },
+     {
+      "text": "   ",
+      "score": 0.6,
+      "box": [
+       [
+        0,
+        0
+       ],
+       [
+        5,
+        0
+       ],
+       [
+        5,
+        5
+       ],
+       [
+        0,
+        5
+       ]
+      ]
+     },
+     {
+      "text": "23 JUN 1991",
+      "score": 1.0,
+      "box": [
+       [
+        406,
+        415
+       ],
+       [
+        490,
+        415
+       ],
+       [
+        490,
+        431
+       ],
+       [
+        406,
+        431
+       ]
+      ]
+     },
+     {
+      "text": "P<CANBELANGER<<EMILIE<JOSEE<<<<<<<<<<<<<<<<<<",
+      "score": 0.94,
+      "box": [
+       [
+        152,
+        700
+       ],
+       [
+        930,
+        705
+       ],
+       [
+        930,
+        735
+       ],
+       [
+        152,
+        730
+       ]
+      ]
+     }
+    ],
+    "unclip": 1.6
+   },
+   "expect": {
+    "docId": "c",
+    "sha256": "s",
+    "extractor": "ocr/x@1",
+    "numPages": 1,
+    "info": null,
+    "pages": [
+     {
+      "page": 1,
+      "width": 640,
+      "height": 480,
+      "deskew": 0.0,
+      "text": "Date of birth / Date de naissance\n23 JUN 1991\nP<CANBELANGER<<EMILIE<JOSEE<<<<<<<<<<<<<<<<<<",
+      "words": [
+       {
+        "text": "Date",
+        "bbox": [
+         411.9,
+         400.9,
+         436.3,
+         407.1
+        ],
+        "line": 0
+       },
+       {
+        "text": "of",
+        "bbox": [
+         439.4,
+         400.9,
+         451.6,
+         407.1
+        ],
+        "line": 0
+       },
+       {
+        "text": "birth",
+        "bbox": [
+         454.6,
+         400.9,
+         485.2,
+         407.1
+        ],
+        "line": 0
+       },
+       {
+        "text": "/",
+        "bbox": [
+         488.2,
+         400.9,
+         494.3,
+         407.1
+        ],
+        "line": 0
+       },
+       {
+        "text": "Date",
+        "bbox": [
+         497.4,
+         400.9,
+         521.8,
+         407.1
+        ],
+        "line": 0
+       },
+       {
+        "text": "de",
+        "bbox": [
+         524.9,
+         400.9,
+         537.1,
+         407.1
+        ],
+        "line": 0
+       },
+       {
+        "text": "naissance",
+        "bbox": [
+         540.2,
+         400.9,
+         595.1,
+         407.1
+        ],
+        "line": 0
+       },
+       {
+        "text": "23",
+        "bbox": [
+         410.8,
+         419.8,
+         425.7,
+         426.2
+        ],
+        "line": 1
+       },
+       {
+        "text": "JUN",
+        "bbox": [
+         429.4,
+         419.8,
+         451.7,
+         426.2
+        ],
+        "line": 1
+       },
+       {
+        "text": "1991",
+        "bbox": [
+         455.4,
+         419.8,
+         485.2,
+         426.2
+        ],
+        "line": 1
+       },
+       {
+        "text": "P<CANBELANGER<<EMILIE<JOSEE<<<<<<<<<<<<<<<<<<",
+        "bbox": [
+         161.2,
+         709.2,
+         920.8,
+         725.8
+        ],
+        "line": 2
+       }
+      ]
+     }
+    ]
+   }
+  }
+ ]
+}

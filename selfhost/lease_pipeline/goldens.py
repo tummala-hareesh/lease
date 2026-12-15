@@ -20,6 +20,7 @@ import sys
 from pathlib import Path
 
 from .contract import Comparison, Document, Field, Signal
+from .ocr import ocr_path
 from .stages import assess, report
 
 REPO = Path(__file__).resolve().parents[2]
@@ -85,13 +86,15 @@ def bases() -> list[Path]:
 
 def fixture_files(base: Path) -> list[dict]:
     """The files a landlord adds for one fixture folder, in manifest order. A photo carries the type the landlord gives
-    it (nothing can be read from it before OCR); a PDF is classified from its text layer (read from the bytes)."""
+    it and its committed OCR layer (fixtures/**/ocr/, so the goldens do not depend on the OCR engine of the machine);
+    a PDF is classified from its text layer (read from the bytes)."""
     out = []
     for d in _load(base / "manifest.json")["documents"]:
         path = (base / d["path"]).resolve()
         f = {"id": d["id"], "name": path.name, "content": path.read_bytes()}
         if not d["path"].endswith(".pdf"):
             f["type"] = d["type"]
+            f["textlayer"] = _load((base / ocr_path(d["path"])).resolve())
         out.append(f)
     return out
 

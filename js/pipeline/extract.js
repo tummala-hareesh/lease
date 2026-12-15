@@ -1,6 +1,8 @@
 /* LEASE pipeline stage 2 Extract (ADR-002/003): route by source; PDF text layer -> per-type extractor.
    Mirror of selfhost/lease_pipeline/stages/extract.py + extractors/*.py. Output: contract Fields with the printed
-   strings; stage 3 (normalize.js) types them. Images and PDFs without a text layer abstain ("needs OCR").
+   strings; stage 3 (normalize.js) types them. A photo is read from its OCR layer (js/pipeline/ocr-layer.js, B6b) and
+   every Field names the engine first ("ocr/<engine>+<extractor>"); a photo with no OCR layer and a PDF without a text
+   layer abstain ("needs OCR").
    Browser: classic script after js/extract.js (for mrzOk) and layout.js; exposes LEASE_PIPELINE.extract.
    Node: module.exports. */
 (function (root, factory) {
@@ -12,7 +14,7 @@
   else (root.LEASE_PIPELINE = root.LEASE_PIPELINE || {}).extract = mod;
 })(typeof globalThis !== 'undefined' ? globalThis : this, function (L, X) {
   'use strict';
-  const STAGE_VERSION = '0.1.0';
+  const STAGE_VERSION = '0.2.0'; // 0.2.0 (B6b): photos are read from their OCR layer
   const NEEDS_OCR = 'abstain/needs_ocr@' + STAGE_VERSION;
   const { buildLines, segHit, DATE, MONEY_RX } = L;
 
@@ -29,10 +31,145 @@
     };
     return {
       fields, put, has: (n) => names.has(n),
+      drop(n) { for (let i = fields.length - 1; i >= 0; i--) if (fields[i].name === n) fields.splice(i, 1); names.delete(n); },
       add(name, h, opts) { if (h) put(name, h.value, h.words, opts); },
       addSeg(name, seg, opts) { put(name, seg.text, seg.words, opts); },
     };
   }
+
+  /* ---------------- B6b: pattern pass for OCR'd ID photos (= selfhost/lease_pipeline/extractors/ocr_patterns.py) ----
+     A phone photo loses the tiny printed labels, so after the label pass the values are found by their shape and their
+     order on the card. Only for OCR layers (extractor "ocr/..."), only for fields the label pass missed; extractor
+     pattern/<type>@<v>, confidence 0.8. See the Python module for the rules. */
+  const OCR = (function () {
+    const STAGE = '0.1.0';
+    const DL = 'pattern/drivers_licence@' + STAGE, PASSPORT_X = 'pattern/passport@' + STAGE;
+    const PATTERN_CONFIDENCE = 0.8;
+    const UP = 'A-ZÀ-ÖØ-Þ';
+    const DL_NUMBER = /^([A-Z0-9])([0-9]{4}-[0-9]{5}-[0-9]{5})$/;
+    const LOOKALIKE = { 0: 'O', 1: 'I', 2: 'Z', 5: 'S', 6: 'G', 8: 'B' };
+    const DIGIT = { O: '0', I: '1', Z: '2', S: '5', G: '6', B: '8', L: '1', D: '0', Q: '0' };
+    const POSTAL = /^(.*, ON) ([A-Z0-9]{3}) ([A-Z0-9]{3})$/;
+    const NAME_LINE = new RegExp(`^[${UP}][${UP}'\\- ]*, [${UP}][${UP}'\\- ]*$`);
+    const YMD = /^[0-9]{4}\/[0-9]{2}\/[0-9]{2}$/;
+    const CLASS = /^[A-Z]{1,2}[0-9]?$/;
+    const SEX = /^[MFX]$/;
+    const LETTERS = new RegExp(`^[${UP}][${UP}'\\- ]*$`);
+    const PASSPORT_NO = /^[A-Z]{1,2}[0-9]{6,7}$/;
+    const STATE = /^[A-Z]{3}$/;
+    const NATIONALITY = new RegExp(`^[${UP}]{4,} / [${UP}]{4,}$`);
+    const DMY = /^([0-9]{2}) ([A-Z]{3}) ([0-9]{4})$/;
+    const MONTHS = Object.fromEntries('JAN FEB MAR APR MAY JUN JUL AUG SEP OCT NOV DEC'.split(' ').map((m, i) => [m, i + 1]));
+
+    const isOcr = (layer) => String((layer && layer.extractor) || '').startsWith('ocr/');
+    function licenceNumber(s) {
+      const m = DL_NUMBER.exec(s);
+      if (!m) return null;
+      const first = LOOKALIKE[m[1]] || m[1];
+      return /^[A-Z]$/.test(first) ? first + m[2] : null;
+    }
+    function postal(s) {
+      const m = POSTAL.exec(s);
+      if (!m) return null;
+      const fixed = [...(m[2] + m[3])].map((c, k) => (k % 2 === 0 ? (LOOKALIKE[c] || c) : (DIGIT[c] || c))).join('');
+      if (!/^[A-Z][0-9][A-Z][0-9][A-Z][0-9]$/.test(fixed)) return null;
+      return `${m[1]} ${fixed.slice(0, 3)} ${fixed.slice(3)}`;
+    }
+    const ordered = (lines) => lines.slice().sort((a, b) => (a.page - b.page) || (a.y0 - b.y0));
+    const segsOf = (lines) => lines.flatMap((ln, i) => ln.segments.map((s) => [i, s]));
+    function put(out, name, value, seg, extractor) {
+      if (!out.has(name)) out.put(name, value, Array.isArray(seg) ? seg : seg.words, { extractor, confidence: PATTERN_CONFIDENCE });
+    }
+    function nameOf(lines, after) {
+      for (let i = after + 1; i < lines.length; i++) {
+        const segs = lines[i].segments;
+        for (let k = 0; k < segs.length; k++) {
+          const s = segs[k];
+          if (NAME_LINE.test(s.text)) return [i, [s]];
+          if (s.text.endsWith(',') && k + 1 < segs.length) {
+            const both = [s, segs[k + 1]];
+            if (NAME_LINE.test(both.map((x) => x.text).join(' '))) return [i, both];
+          }
+        }
+      }
+      return null;
+    }
+    function repairAddress(out) { // an address the label pass read: its postal code repaired too (K1V read as KIV)
+      for (const f of out.fields) {
+        if (f.name === 'address' && typeof f.value === 'string') { const fixed = postal(f.value); if (fixed && fixed !== f.value) f.value = fixed; }
+      }
+    }
+    function licence(out, linesIn) {
+      repairAddress(out);
+      const lines = ordered(linesIn), segs = segsOf(lines);
+      let num = null;
+      for (const [i, s] of segs) { const v = licenceNumber(s.text); if (v) { num = [i, s, v]; break; } }
+      if (!num) return;
+      put(out, 'licenceNumber', num[2], num[1], DL);
+      if (out.fields.some((f) => f.name === 'name' && String(f.value).endsWith(','))) {
+        for (const n of ['name', 'surname', 'givenNames']) out.drop(n);
+      }
+      const name = nameOf(lines, num[0]);
+      const dates = segs.filter(([i, s]) => i > num[0] && YMD.test(s.text));
+      if (name) {
+        put(out, 'name', name[1].map((s) => s.text).join(' '), name[1].flatMap((s) => s.words), DL);
+        const stop = dates.length ? dates[0][0] : lines.length;
+        const addr = lines.slice(name[0] + 1, stop).flatMap((ln) => ln.segments.slice(0, 1)).filter((s) => !s.text.includes('/')).slice(0, 2);
+        const last = addr.length ? postal(addr[addr.length - 1].text) : null;
+        if (last && /^[0-9]/.test(addr[0].text)) {
+          const text = addr.slice(0, -1).map((s) => s.text).concat([last]).join(', ');
+          put(out, 'address', text, addr.flatMap((s) => s.words), DL);
+        }
+      }
+      if (dates.length >= 3) {
+        const [[, b], [, iss], [ei, exp]] = dates;
+        if (b.text < iss.text && iss.text < exp.text) {
+          put(out, 'dateOfBirth', b.text, b, DL);
+          put(out, 'issueDate', iss.text, iss, DL);
+          put(out, 'expiryDate', exp.text, exp, DL);
+          const sex = segs.find(([i, s]) => i === ei && SEX.test(s.text));
+          if (sex) put(out, 'sex', sex[1].text, sex[1], DL);
+          const cls = segs.find(([i, s]) => i > ei && CLASS.test(s.text));
+          if (cls) put(out, 'licenceClass', cls[1].text, cls[1], DL);
+        }
+      }
+    }
+    function dmyKey(s) {
+      const m = DMY.exec(s);
+      if (!m || !MONTHS[m[2]]) return null;
+      return m[3] + String(MONTHS[m[2]]).padStart(2, '0') + m[1];
+    }
+    function passport(out, linesIn) {
+      const lines = ordered(linesIn), segs = segsOf(lines);
+      const num = segs.find(([, s]) => PASSPORT_NO.test(s.text));
+      if (!num) return;
+      put(out, 'documentNumber', num[1].text, num[1], PASSPORT_X);
+      const state = segs.find(([i, s]) => i === num[0] && STATE.test(s.text));
+      if (state) put(out, 'issuingState', state[1].text, state[1], PASSPORT_X);
+      const dates = segs.filter(([i]) => i > num[0]).map(([i, s]) => [i, s, dmyKey(s.text)]).filter((d) => d[2]);
+      const stop = dates.length ? dates[0][0] : lines.length;
+      const names = lines.slice(num[0] + 1, stop)
+        .filter((ln) => ln.segments.length === 1 && LETTERS.test(ln.segments[0].text) && ln.segments[0].text.length > 1)
+        .map((ln) => ln.segments[0]);
+      if (names.length >= 2) {
+        put(out, 'surname', names[0].text, names[0], PASSPORT_X);
+        put(out, 'givenNames', names[1].text, names[1], PASSPORT_X);
+      }
+      const nat = segs.find(([i, s]) => i > num[0] && NATIONALITY.test(s.text) && !s.text.startsWith('PASSPORT'));
+      if (nat) {
+        put(out, 'nationality', nat[1].text, nat[1], PASSPORT_X);
+        const sex = segs.find(([i, s]) => i === nat[0] && SEX.test(s.text));
+        if (sex) put(out, 'sex', sex[1].text, sex[1], PASSPORT_X);
+      }
+      if (dates.length === 3) {
+        const [b, iss, exp] = dates.slice().sort((x, y) => (x[2] < y[2] ? -1 : x[2] > y[2] ? 1 : 0));
+        put(out, 'dateOfBirth', b[1].text, b[1], PASSPORT_X);
+        put(out, 'issueDate', iss[1].text, iss[1], PASSPORT_X);
+        put(out, 'expiryDate', exp[1].text, exp[1], PASSPORT_X);
+      }
+    }
+    return { STAGE, DL, PASSPORT: PASSPORT_X, PATTERN_CONFIDENCE, isOcr, licenceNumber, postal, licence, passport };
+  })();
 
   /* ---------------- payslip ---------------- */
   const PAYSLIP = 'pdf_text/payslip@0.1.0';
@@ -250,6 +387,7 @@
     const out = makeOut(docId, PASSPORT);
     const lines = buildLines(layer);
     printedBelow(out, lines, PP_LABELS);
+    if (OCR.isOcr(layer)) OCR.passport(out, lines); // B6b: a photo's labels are often unreadable
     mrzFields(out, lines);
     return out.fields;
   }
@@ -311,18 +449,23 @@
   const DL_ANY = DL_LABELS.map((x) => x[1]).concat([DL_ADDRESS, DL_CLASS, /^16 HGT/i]);
   const isLabel = (text) => DL_ANY.some((rx) => rx.test(text));
 
+  function splitName(out, lines) {
+    const name = out.fields.find((f) => f.name === 'name');
+    if (name && String(name.value).includes(',') && !out.has('surname')) {
+      const v = String(name.value), i = v.indexOf(',');
+      const words = [];
+      for (const ln of lines) for (const s of ln.segments) if (s.text === name.value) words.push(...s.words);
+      const opts = { extractor: name.extractor, confidence: name.confidence };
+      out.put('surname', v.slice(0, i).trim(), words, opts);
+      out.put('givenNames', v.slice(i + 1).trim(), words, opts);
+    }
+  }
+
   function driversLicence(docId, layer) {
     const out = makeOut(docId, LICENCE);
     const lines = buildLines(layer);
     printedBelow(out, lines, DL_LABELS);
-    const name = out.fields.find((f) => f.name === 'name');
-    if (name && String(name.value).includes(',')) {
-      const v = String(name.value), i = v.indexOf(',');
-      const words = [];
-      for (const ln of lines) for (const s of ln.segments) if (s.text === name.value) words.push(...s.words);
-      out.put('surname', v.slice(0, i).trim(), words);
-      out.put('givenNames', v.slice(i + 1).trim(), words);
-    }
+    splitName(out, lines);
     for (const ln of lines) {
       const seg = ln.segments.find((s) => DL_ADDRESS.test(s.text));
       if (!seg) continue;
@@ -345,6 +488,7 @@
       }
       break;
     }
+    if (OCR.isOcr(layer)) { OCR.licence(out, lines); splitName(out, lines); } // B6b: a photo's labels are often unreadable
     return out.fields;
   }
 
@@ -361,9 +505,13 @@
   function run(doc, layer) {
     const fn = EXTRACTORS[doc.type];
     if (!fn) return [];
-    if (doc.source === 'image' || !hasWords(layer)) return abstain(doc, doc.type === 'passport' ? 'mrz' : 'text');
+    if (!hasWords(layer)) return abstain(doc, doc.type === 'passport' ? 'mrz' : 'text');
+    if (doc.source === 'image') { // B6b: read from the OCR layer; every Field names the engine first
+      const engine = layer.extractor;
+      return fn(doc.id, layer).map((f) => ({ ...f, extractor: engine + '+' + f.extractor }));
+    }
     return fn(doc.id, layer);
   }
 
-  return { STAGE_VERSION, NEEDS_OCR, run, EXTRACTORS, makeOut, columns, nearestColumn, maskAccount };
+  return { STAGE_VERSION, NEEDS_OCR, run, EXTRACTORS, OCR, makeOut, columns, nearestColumn, maskAccount };
 });

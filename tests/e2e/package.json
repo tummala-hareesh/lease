@@ -8,6 +8,7 @@
   "devDependencies": {
     "@playwright/test": "1.66.0",
     "jspdf": "2.5.1",
+    "onnxruntime-web": "1.31.1",
     "pdfjs-dist": "3.11.174"
   }
 }

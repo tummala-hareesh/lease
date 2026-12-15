@@ -4,7 +4,7 @@ services:
     build:
       context: .
       args:
-        EXTRAS: barcode
+        EXTRAS: ${LEASE_EXTRAS:-barcode,ocr}  # B6b: OCR reads photos; LEASE_EXTRAS=barcode for a smaller image without it
     image: lease-selfhost:local
     ports:
       - "127.0.0.1:8000:8000"

@@ -4,7 +4,12 @@ Standard library only, so the CI host runs it with plain python3 (`make selfhost
 
     python3 selfhost/scripts/smoke_evidence.py [--url http://localhost:8000] [--fixture personas/p01] [--token T]
 
-Exit 0 when the evidence file equals the golden, 1 otherwise (the first differences are printed).
+Exit 0 when the evidence file matches the golden, 1 otherwise (the first differences are printed).
+
+Photos (B6b): the server OCRs them itself, and OCR output differs slightly between machines (research 08), so the
+golden is matched with compare_ocr: everything that does not mention a photo is compared exactly, the outcome
+(signals, band, band basis, fired rules) too; at least PHOTO_SHARE of the golden's photo items (fields, comparisons,
+rule lines, assessment lines) must come back identical; the audit hash chain, which covers the photo fields, is skipped.
 """
 from __future__ import annotations
 
@@ -75,6 +80,55 @@ def compare(got, want, at: str = "$") -> list[str]:
     return [] if got == want and isinstance(got, bool) == isinstance(want, bool) else [at]
 
 
+PHOTO_SHARE = 0.9
+STRICT = ("format", "version", "header", "disclaimer", "completeness", "documents", "refused", "signals",
+          "bandBasis", "versions", "decision")
+
+
+def _mentions(item, ids: set[str]) -> bool:
+    if isinstance(item, dict):
+        return any(_mentions(v, ids) for v in item.values())
+    if isinstance(item, list):
+        return any(_mentions(v, ids) for v in item)
+    return isinstance(item, str) and item in ids
+
+
+def compare_ocr(got, want) -> list[str]:
+    """compare() for a server that OCRs the photos itself (see the module docstring)."""
+    if not isinstance(got, dict) or not isinstance(want, dict):
+        return ["$"]
+    photos = {d["id"] for d in want.get("documents", []) if d.get("source") == "image"}
+    diffs = [d for k in STRICT if k in want for d in compare(got.get(k), want[k], f"$.{k}")]
+    diffs += compare(got.get("rules", {}).get("fired"), want.get("rules", {}).get("fired"), "$.rules.fired")
+    ga, wa = got.get("assessment", {}), want.get("assessment", {})
+    diffs += [d for k in wa if k != "signals" for d in compare(ga.get(k), wa[k], f"$.assessment.{k}")]
+    want_photo, got_photo = [], []
+    for at, g_items, w_items in (("$.fields", got.get("fields", []), want.get("fields", [])),
+                                 ("$.comparisons", got.get("comparisons", []), want.get("comparisons", [])),
+                                 ("$.rules.line", got.get("rules", {}).get("line", []),
+                                  want.get("rules", {}).get("line", [])),
+                                 ("$.assessment.signals", ga.get("signals", []), wa.get("signals", []))):
+        g_rest = [x for x in g_items if not _mentions(x, photos)]
+        w_rest = [x for x in w_items if not _mentions(x, photos)]
+        diffs += compare(g_rest, w_rest, at + " (not photos)")
+        want_photo += [json.dumps(x, sort_keys=True) for x in w_items if _mentions(x, photos)]
+        got_photo += [json.dumps(x, sort_keys=True) for x in g_items if _mentions(x, photos)]
+    if want_photo:
+        pool = {}
+        for x in got_photo:
+            pool[x] = pool.get(x, 0) + 1
+        same = 0
+        for x in want_photo:
+            if pool.get(x):
+                pool[x] -= 1
+                same += 1
+        share = same / len(want_photo)
+        if share < PHOTO_SHARE:
+            diffs.insert(0, f"photo items: {same}/{len(want_photo)} identical ({share:.0%} < {PHOTO_SHARE:.0%}); "
+                            "is OCR installed on the server (EXTRAS=...,ocr)?")
+    return diffs
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(prog="smoke_evidence.py", description=__doc__.splitlines()[0])
     ap.add_argument("--url", default=os.environ.get("URL", "http://localhost:8000"))
@@ -96,14 +150,14 @@ def main(argv: list[str] | None = None) -> int:
     except (urllib.error.URLError, OSError) as e:
         print(f"FAIL {url}: {e}")
         return 1
-    diffs = compare(got, golden)
+    diffs = compare_ocr(got, golden)
     if diffs:
         print(f"FAIL {a.fixture}: the evidence file differs from its golden at {len(diffs)} place(s):")
         for d in diffs[:20]:
             print("  ", d)
         return 1
     print(f"OK {a.fixture}: {len(got['documents'])} documents, band {got['assessment']['band']}, "
-          f"audit head {got['footer']['auditHead'][:12]}..., same as the golden")
+          f"same as the golden (photos read by the server's OCR within tolerance)")
     return 0
 
 

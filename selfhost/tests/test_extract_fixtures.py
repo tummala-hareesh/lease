@@ -93,7 +93,7 @@ def test_photo_without_ocr_abstains_with_reason():
     from lease_pipeline.stages import extract
     photo = Document(id="passport-photo-tilt", type="passport", type_confidence=1.0, source="image", sha256="0" * 64)
     (f,) = extract.run(photo, b"\xff\xd8\xff")
-    assert (f.name, f.value, f.confidence, f.extractor) == ("mrz", None, 0.0, "abstain/needs_ocr@0.1.0")
+    assert (f.name, f.value, f.confidence, f.extractor) == ("mrz", None, 0.0, "abstain/needs_ocr@0.2.0")
     scan = photo.model_copy(update={"source": "pdf_scan"})
     assert extract.run(scan, textlayer={"pages": [{"page": 1, "width": 612, "height": 792, "words": []}]})[0].value \
         is None

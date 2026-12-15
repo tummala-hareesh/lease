@@ -16,7 +16,7 @@ dependencies = [
 
 [project.optional-dependencies]
 barcode = ["zxing-cpp>=2.2"]                    # Apache-2.0 (Ontario DL PDF417)
-ocr = ["rapidocr>=2.0", "onnxruntime>=1.18"]    # Apache-2.0 / MIT (PP-OCRv5 ONNX models)
+ocr = ["rapidocr==3.10.1", "onnxruntime>=1.18"]  # Apache-2.0 / MIT (PP-OCRv5 ONNX models; pinned: fixtures/**/ocr)
 
 [dependency-groups]
 dev = [
