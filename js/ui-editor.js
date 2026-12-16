@@ -50,7 +50,7 @@ function renderEditor(el){
     <div class="sec-no">1 · Setup</div><h2 class="panel-h">Applicant, property &amp; criteria</h2>
 
     ${/* ── A: Applicant ─────────────────────────────── */``}
-    <div style="border-left:3px solid var(--gold);padding-left:12px;margin:14px 0 10px">
+    <div style="border-left:3px solid var(--accent);padding-left:12px;margin:14px 0 10px">
       <div style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:8px">A · Applicant</div>
       <div class="row">${inp('applicant.name','Full name','text',s.applicant.name)}${inp('applicant.email','Email','email',s.applicant.email)}${inp('applicant.phone','Phone','tel',s.applicant.phone)}</div>
       <p class="hint" style="margin:4px 0 0">Do not record age, family status, disability, source of income, or other protected grounds.</p>
@@ -83,7 +83,7 @@ function renderEditor(el){
     </div>
 
     ${/* ── D: Applicant consent (ADR-005 5f) ─────────── */``}
-    <div style="border-left:3px solid var(--gold);padding-left:12px;margin:14px 0 0">
+    <div style="border-left:3px solid var(--accent);padding-left:12px;margin:14px 0 0">
       <div style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:8px">D · Applicant consent</div>
       ${consentPanelHtml(s)}
     </div>
@@ -107,7 +107,7 @@ function refsBodyHtml(s){
   const consentOk=!!(s.consents&&s.consents.reference&&s.consents.reference.given);
 
   // stat pill (same pattern as income)
-  const stat=(label,val)=>val?`<div style="background:#F8F5EF;border:1px solid var(--line);border-radius:4px;padding:6px 10px;min-width:110px">
+  const stat=(label,val)=>val?`<div style="background:var(--raised);border:1px solid var(--line);border-radius:4px;padding:6px 10px;min-width:110px">
     <div class="hint" style="margin:0 0 2px;font-size:12px">${esc(label)}</div>
     <b style="font-size:14px">${esc(String(val))}</b>
   </div>`:'';
@@ -170,7 +170,7 @@ function employmentBodyHtml(s){
   const ps=D.filter(d=>d.type==='paystub');
   const consentOk=!!(s.consents&&s.consents.employment&&s.consents.employment.given);
 
-  const stat=(label,val,sub)=>val?`<div style="background:#F8F5EF;border:1px solid var(--line);border-radius:4px;padding:6px 10px;min-width:110px">
+  const stat=(label,val,sub)=>val?`<div style="background:var(--raised);border:1px solid var(--line);border-radius:4px;padding:6px 10px;min-width:110px">
     <div class="hint" style="margin:0 0 2px;font-size:12px">${esc(label)}</div>
     <b style="font-size:14px">${esc(String(val))}</b>${sub?`<span class="hint" style="margin:0 0 0 5px;font-size:12px">${esc(sub)}</span>`:''}
   </div>`:'';
@@ -256,7 +256,7 @@ function incomeBodyHtml(s){
   if(!incomeAllowed(s)) return `<div class="note">Income cannot be recorded for this applicant: the criteria were locked without references and rental history. Ontario lets you ask about income only together with a credit check, references and rental history (O. Reg. 290/98). Start a new screening to include income.</div>`;
 
   // helper: read-only stat pill
-  const stat=(label,val,sub)=>val!=null?`<div style="background:#F8F5EF;border:1px solid var(--line);border-radius:4px;padding:6px 10px;min-width:120px">
+  const stat=(label,val,sub)=>val!=null?`<div style="background:var(--raised);border:1px solid var(--line);border-radius:4px;padding:6px 10px;min-width:120px">
     <div class="hint" style="margin:0 0 2px;font-size:12px">${esc(label)}</div>
     <b style="font-size:14px">${esc(String(val))}</b>${sub?`<span class="hint" style="margin:0 0 0 5px;font-size:12px">${esc(sub)}</span>`:''}
   </div>`:'';
@@ -508,7 +508,7 @@ function evidenceStatusHtml(s){
   const e=evaluate(s); const dec=s.decision||{};
   const tiles=DIMS.map(d=>{ const st=dimStatus(s,d.key); return `<div class="tile c-${st}">${d.short}<small>${STATUS_LABEL[st]}</small></div>`; }).join('');
   let h=`<div class="tiles">${tiles}</div><div class="outcome o-evidence"><div style="font-size:12px;color:var(--muted)">Evidence status. LEASE does not decide; you do.</div>
-    <div style="font-family:'Source Serif 4',serif;font-size:22px;font-weight:600">${esc(evidenceText(e))}</div>`;
+    <div style="font-family:var(--sans);font-size:22px;font-weight:600">${esc(evidenceText(e))}</div>`;
   if(e.missing.length) h+=`<p style="margin:6px 0 0">Still needed: ${e.missing.map(esc).join(', ')}</p>`;
   if(e.flags.length) h+=`<p style="margin:6px 0 0">To review: ${e.flags.map(esc).join(', ')}</p>`;
   if(e.docSignals) h+=`<p style="margin:6px 0 0">${e.docSignals} point${e.docSignals===1?'':'s'} to verify in the documents (listed above).</p>`;
@@ -521,7 +521,7 @@ function evidenceStatusHtml(s){
   if(!e.missing.length){
     const ag=s.agreement; const hasLease=!!(ag&&ag.generatedAt);
     h+=`<div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line)"><div class="sec-no">Next step</div>
-      <h4 style="margin:4px 0 6px;font-family:'Source Serif 4',serif">If you offer the unit: prepare the lease</h4>
+      <h4 style="margin:4px 0 6px;font-family:var(--sans)">If you offer the unit: prepare the lease</h4>
       <p class="hint">Generate the Ontario Standard Lease (Form 2229E) pre-filled with applicant and property details.</p>
       ${hasLease?`<span class="hint">Lease generated ${esc(fmtDT(ag.generatedAt))}. </span>`:''}
       <div class="actions"><button class="${e.signalsToReview?'':'primary'}" onclick="ui.view='agreement';render();window.scrollTo(0,0)">${hasLease?'Edit lease agreement':'Generate lease agreement →'}</button></div></div>`;

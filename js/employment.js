@@ -95,7 +95,7 @@ function prelimPanelHtml(s){
   const inp=prelimInputs(s), pr=s.prelim, D=s.docs||[]; const hasDocs=D.some(d=>d.type==='paystub'||d.type==='letter');
   const chipCls={pass:'c-clear',inconclusive:'c-review',fail:'c-concern'}; const lab={pass:'Preliminary pass',inconclusive:'Inconclusive: email the employer',fail:'Fail: documents disagree'};
   const p='prelimIn.';
-  return `<div style="margin:12px 0;padding:12px;border:1px solid var(--line);background:#F8F5EF;border-radius:4px">
+  return `<div style="margin:12px 0;padding:12px;border:1px solid var(--line);background:var(--raised);border-radius:4px">
     <b>Step 1: preliminary check (payslip data + public web search)</b>
     <p class="hint">Checks the payslip (arithmetic, CPP, EI and tax deductions, year to date, name, employer) and searches the public web for the <i>employer only</i>. The applicant's name is never searched. If it does not pass, use the email below (step 2).</p>
     <div class="row">${inp2(p+'name','Employer name',inp.name)}${inp2(p+'city','Employer city',inp.city)}${inp2(p+'phone','Employer phone (from the letter)',inp.phone)}${inp2(p+'site','Employer website (optional)',inp.site)}</div>
@@ -153,7 +153,7 @@ function mailPanelHtml(s,kind){
   const m=mailData(s,kind); const L=kind==='landlord'; const cons=!!(s.consents&&s.consents.reference&&s.consents.reference.given)&&(!L?!!(s.consents.employment&&s.consents.employment.given):true);
   const p='mail.'+kind+'.';
   const mk=buildMail(s,kind);
-  return `<div class="ltb-panel" style="margin:12px 0;padding:12px;border:1px solid var(--line);background:#F8F5EF">
+  return `<div class="ltb-panel" style="margin:12px 0;padding:12px;border:1px solid var(--line);background:var(--raised)">
     <b>${L?'Email the previous landlord':'Email the employer'}</b>
     <p class="hint">Writes a short, factual request using the applicant's name. Find the ${L?'landlord':'employer'}'s contact details yourself (public listing or company website), not only from the application, then compare. The app does not send anything: it opens your own email program or copies the text.</p>
     ${cons?'':`<div class="note">Record the applicant's ${L?'reference':'reference and employer'} consent above first.</div>`}

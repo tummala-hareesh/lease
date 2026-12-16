@@ -61,7 +61,7 @@ function resolveNoticeForm(q1,q2){
 function noticeWizardHtml(){
   const q1=ui.noticeQ1||'', q2=ui.noticeQ2||'';
   const btn=(key,icon,label,sub,codes,active)=>`<button class="notice-opt${active?' on':''}" aria-pressed="${active}" onclick="ui.noticeQ1='${key}';ui.noticeQ2='';render()">${lineIcon(icon,28)}<span class="notice-opt-t"><span class="notice-opt-l">${label}</span><span class="notice-opt-s">${sub}</span></span><span class="code">${codes}</span></button>`;
-  const sbtn=(key,label,active)=>`<button onclick="ui.noticeQ2='${key}';render()" style="border:2px solid ${active?'var(--ink)':'var(--line)'};background:${active?'var(--ink)':'var(--raised)'};color:${active?'#F8F5EF':'var(--ink)'};padding:9px 14px;border-radius:3px;cursor:pointer;font-size:14px">${label}</button>`;
+  const sbtn=(key,label,active)=>`<button onclick="ui.noticeQ2='${key}';render()" style="border:2px solid ${active?'var(--ink)':'var(--line)'};background:${active?'var(--ink)':'var(--raised)'};color:${active?'var(--raised)':'var(--ink)'};padding:9px 14px;border-radius:3px;cursor:pointer;font-size:14px">${label}</button>`;
 
   let html=`<div class="panel"><div class="sec-no">LTB notices · Step 1</div>
     <h1 class="page-h" style="margin-bottom:4px">What's happening?</h1>
@@ -100,7 +100,7 @@ function noticeWizardHtml(){
     const m=NOTICE_META[formKey];
     html+=`<div class="outcome o-ok" style="margin-top:4px">
       <div style="font-size:12px;color:var(--muted)">Recommended form</div>
-      <div style="font-family:'Source Serif 4',serif;font-size:20px;font-weight:600">${esc(m.short)}</div>
+      <div style="font-family:var(--sans);font-size:20px;font-weight:600">${esc(m.short)}</div>
       <div style="font-size:14px;margin:2px 0 4px">${esc(m.title)}</div>
       <div style="font-size:14px;color:var(--muted)">${esc(m.cure)}</div>
       <div class="actions" style="margin-top:10px">
@@ -145,8 +145,8 @@ function noticeFormBodyHtml(formKey){
     html+=`<div class="row">${nf('rentAmount','Monthly rent ($)','number','min="0" step="0.01"')}${nf('noticeDate','Date of notice','date')}</div>
       <div class="row">${nf('periodFrom','Rent owed — from (date)','date')}${nf('periodTo','Rent owed — to (date)','date')}</div>
       ${nf('amountOwed','Total amount owed ($)','number','min="0" step="0.01"')}
-      <div class="dim" style="background:#F8F5EF;margin-top:10px">
-        <b style="font-family:'Source Serif 4',serif">Key dates</b>
+      <div class="dim" style="background:var(--raised);margin-top:10px">
+        <b style="font-family:var(--sans)">Key dates</b>
         ${kd('Termination date',termDate?fmtDate(termDate):null,n4Days(nd.noticeDate)+' days from notice date')}
         <p style="font-size:12px;color:var(--muted);margin:6px 0 0">${SERVICE_HINT}</p>
         <p style="font-size:14px;margin:8px 0 4px">The tenant must <b>pay in full</b> or vacate by the termination date. If they pay, this notice is void. If they don't, you may file an <b>L1 application</b> the following day.</p>
@@ -157,8 +157,8 @@ function noticeFormBodyHtml(formKey){
     const termDate=nd.noticeDate?addDays(nd.noticeDate,20):'';
     html+=`<div class="row">${nf('noticeDate','Date of notice','date')}${nf('incidentDate','Date(s) of incident','date')}</div>
       ${nta('incidentDescription','Describe what happened (damage, noise, interference — be specific)',3)}
-      <div class="dim" style="background:#F8F5EF;margin-top:10px">
-        <b style="font-family:'Source Serif 4',serif">Key dates</b>
+      <div class="dim" style="background:var(--raised);margin-top:10px">
+        <b style="font-family:var(--sans)">Key dates</b>
         ${kd('Earliest termination date',termDate?fmtDate(termDate):null,'20 days from notice, last day of rental period')}
         <p style="font-size:14px;margin:8px 0 4px">The tenant has <b>7 days</b> to remedy the problem. If they do, this notice is void. If they don't, you can file an <b>L2 application</b>.</p>
         <p style="font-size:14px;margin:4px 0">A second N5 within 6 months requires no remedy period.</p>
@@ -168,8 +168,8 @@ function noticeFormBodyHtml(formKey){
     const termDate=nd.noticeDate?addDays(nd.noticeDate,10):'';
     html+=`<div class="row">${nf('noticeDate','Date of notice','date')}${nf('incidentDate','Date(s) of incident','date')}</div>
       ${nta('incidentDescription','Describe the serious safety issue (be specific: what, when, who)',3)}
-      <div class="dim" style="background:#F8F5EF;margin-top:10px">
-        <b style="font-family:'Source Serif 4',serif">Key dates</b>
+      <div class="dim" style="background:var(--raised);margin-top:10px">
+        <b style="font-family:var(--sans)">Key dates</b>
         ${kd('Termination date',termDate?fmtDate(termDate):null,'10 days from notice')}
         <p style="font-size:14px;margin:8px 0 4px">N7 is for <b>serious safety issues only</b> — violence, illegal weapons, illegal drugs affecting safety. No remedy period. You can file an <b>L2 application immediately</b> after serving the notice.</p>
         <a class="tap-link" href="https://tribunalsontario.ca/ltb/e-file/" target="_blank" rel="noopener noreferrer" style="font-size:14px">File L2 online at tribunalsontario.ca/ltb/e-file/ ↗</a>
@@ -178,8 +178,8 @@ function noticeFormBodyHtml(formKey){
     const termDate=nd.noticeDate?addDays(nd.noticeDate,60):'';
     html+=`${nf('noticeDate','Date of notice','date')}
       ${nta('latePaymentHistory',formKey==='n8-late'?'List the dates rent was paid late (one per line or separated by commas)':'Describe the overcrowding situation (current vs. permitted occupants)',3)}
-      <div class="dim" style="background:#F8F5EF;margin-top:10px">
-        <b style="font-family:'Source Serif 4',serif">Key dates</b>
+      <div class="dim" style="background:var(--raised);margin-top:10px">
+        <b style="font-family:var(--sans)">Key dates</b>
         ${kd('Minimum termination date',termDate?fmtDate(termDate):null,'60 days from notice, must be last day of a rental period')}
         ${formKey==='n8-late'?n8LateHtml():''}
         <a class="tap-link" href="https://tribunalsontario.ca/ltb/e-file/" target="_blank" rel="noopener noreferrer" style="font-size:14px">File L2 online at tribunalsontario.ca/ltb/e-file/ ↗</a>
@@ -196,8 +196,8 @@ function noticeFormBodyHtml(formKey){
           <option value="family" ${nd.whoMovesIn==='family'?'selected':''}>A family member of the landlord</option>
         </select></div>
       ${nd.whoMovesIn==='family'?nf('moveInRelationship','Their relationship to you (e.g. son, mother)'):''}
-      <div class="dim" style="background:#F8F5EF;margin-top:10px">
-        <b style="font-family:'Source Serif 4',serif">Key dates &amp; requirements</b>
+      <div class="dim" style="background:var(--raised);margin-top:10px">
+        <b style="font-family:var(--sans)">Key dates &amp; requirements</b>
         ${kd('Minimum termination date',termDate?fmtDate(termDate):null,'60 days, must be last day of rental period')}
         ${c.tooEarly?`<div class="note" style="margin:8px 0 4px;background:#FDE8E4;color:#7a1f12">${lineIcon('alert',16)} <b>Too early:</b> the termination date must be at least 60 days after the notice (earliest ${esc(fmtDate(termDate))}).</div>`:''}
         ${c.required?`<div class="note" style="margin:8px 0 4px;background:#FDE8E4;color:#7a1f12">${lineIcon('alert',16)} <b>Compensation required:</b> pay the tenant <b>${comp}</b> by the termination date, or offer a unit they find acceptable. ${esc(c.reason)}</div>`
@@ -215,8 +215,8 @@ function noticeFormBodyHtml(formKey){
           <option value="repair" ${nd.workReason==='repair'?'selected':''}>Extensive repairs requiring the unit to be vacant</option>
           <option value="conversion" ${nd.workReason==='conversion'?'selected':''}>Conversion to non-residential use</option>
         </select></div>
-      <div class="dim" style="background:#F8F5EF;margin-top:10px">
-        <b style="font-family:'Source Serif 4',serif">Key dates &amp; requirements</b>
+      <div class="dim" style="background:var(--raised);margin-top:10px">
+        <b style="font-family:var(--sans)">Key dates &amp; requirements</b>
         ${kd('Minimum termination date',termDate?fmtDate(termDate):null,'120 days, must be last day of rental period')}
         <div class="note" style="margin:8px 0 4px;background:#FDE8E4;color:#7a1f12">${lineIcon('alert',16)} <b>Compensation required:</b> You must pay the tenant <b>${comp3}</b>, or offer a comparable replacement unit.</div>
         ${nd.workReason==='repair'?`<p style="font-size:14px;margin:4px 0">For repairs: you must have the necessary permits, and the work must genuinely require the unit to be vacant. The tenant has a <b>right of first refusal</b> to return when repairs are complete.</p>`:''}

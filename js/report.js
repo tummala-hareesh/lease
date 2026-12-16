@@ -36,7 +36,7 @@ function renderReport(el){
     ${m.evidence.missing.length?'<span class="stamp">DRAFT · EVIDENCE INCOMPLETE</span>':''}
     <div class="tiles">${m.dims.map(d=>`<div class="tile c-${d.status}">${d.short}<small>${STATUS_LABEL[d.status]}</small></div>`).join('')}</div>
     <div class="outcome o-evidence"><div style="font-size:12px;color:var(--muted)">Evidence status. LEASE does not decide; the landlord does.</div>
-      <div style="font-family:'Source Serif 4',serif;font-size:22px;font-weight:600">${esc(m.evidence.text)}</div>
+      <div style="font-family:var(--sans);font-size:22px;font-weight:600">${esc(m.evidence.text)}</div>
       ${m.evidence.missing.length?`<p style="margin:6px 0 0">Still needed: ${m.evidence.missing.map(esc).join(', ')}</p>`:''}
       ${m.evidence.flags.length?`<p style="margin:6px 0 0">To review: ${m.evidence.flags.map(esc).join(', ')}</p>`:''}
       ${m.evidence.docSignals?`<p style="margin:6px 0 0">${m.evidence.docSignals} point${m.evidence.docSignals===1?'':'s'} to verify in the documents (see Signals to review below).</p>`:''}</div>
