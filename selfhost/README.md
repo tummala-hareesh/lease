@@ -70,7 +70,7 @@ store, no log line with content.
 | Environment | Default | Meaning |
 |---|---|---|
 | `LEASE_SELFHOST_TOKEN` | unset (open) | Require `Authorization: Bearer <token>` on `/v1/evidence-file` and `/v1/documents/read`. Set it before exposing the server beyond `127.0.0.1`, and enter the same token in the app's Settings. `/health` stays open. |
-| `LEASE_ALLOWED_ORIGINS` | the public app (`https://tenant-screening-rose.vercel.app`) and `http://localhost` / `http://127.0.0.1` on any port | Comma-separated browser origins allowed by CORS. Set it to the address you open LEASE from if you host the app yourself. Replaces the default; a wildcard is refused. |
+| `LEASE_ALLOWED_ORIGINS` | the public app (`https://lease-ontario.vercel.app`, and its old address `https://tenant-screening-rose.vercel.app` during the switch) and `http://localhost` / `http://127.0.0.1` on any port | Comma-separated browser origins allowed by CORS. Set it to the address you open LEASE from if you host the app yourself. Replaces the default; a wildcard is refused. |
 
 Browsers block plain `http://` servers from an `https://` page unless the server is on this computer (`localhost`), so
 a server on another machine needs `https://`. A public page calling `localhost` may trigger the browser's local-network
@@ -98,7 +98,7 @@ lease_pipeline/
   audit.py    hash-chained audit log, same entries and hashes as js/audit.js (ADR-006 6a)
   goldens.py  `make goldens`: tests/parity/report-case.json and tests/parity/evidence/*.json
   rules/      RULESET_VERSION (ON-2026.12) and rules, starting with D-MRZ-01 (MRZ check digits)
-api/          FastAPI app (grown from docs/research/07-fastapi-integration-api/reference-service);
+api/          FastAPI app (grown from the research 07 reference service);
               routers/evidence.py = POST /v1/evidence-file and /v1/documents/read, cors.py = allowed browser origins
 scripts/      export_schema.py -> ../schema/ (JSON Schema draft 2020-12, one file per model + index.json);
               smoke_evidence.py: `make selfhost-smoke` (stdlib only)

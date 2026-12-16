@@ -12,7 +12,7 @@ const FIX = path.join(__dirname, '..', 'fixtures');
 const readJson = (p) => JSON.parse(fs.readFileSync(p, 'utf8'));
 const X = loadExtractors();
 
-// ADR-004 "Signals catalogue v1" (docs/architecture/DECISIONS.md), hardcoded on purpose: a renamed or new rule
+// ADR-004 "Signals catalogue v1" (docs/pipeline.md, Signals and scoring), hardcoded on purpose: a renamed or new rule
 // must be added here deliberately.
 const ADR_004 = [
   'D-MRZ-01', 'D-MRZ-02', 'D-DL-01', 'D-DL-02', 'D-PAY-01', 'D-PAY-02', 'D-BANK-01', 'D-BANK-02', 'D-PDF-01',
@@ -38,10 +38,11 @@ const TRICKY = ['signed_pdf', 'word_print_letter', 'adp_payer', 'split_deposit',
 const variants = () => fs.readdirSync(path.join(FIX, 'variants')).sort()
   .map((d) => ({ dir: path.join(FIX, 'variants', d), meta: readJson(path.join(FIX, 'variants', d, 'variant.json')) }));
 
-test('ADR-004 list in this test matches DECISIONS.md', () => {
-  const adr = fs.readFileSync(path.join(__dirname, '..', 'docs', 'architecture', 'DECISIONS.md'), 'utf8');
-  // Only the per-document and cross-document paragraphs: the "Deferred (v2)" line names rules not in v1.
-  const sec = adr.slice(adr.indexOf('## ADR-004'), adr.indexOf('**Info only'));
+test('ADR-004 list in this test matches the rule table in docs/pipeline.md', () => {
+  const doc = fs.readFileSync(path.join(__dirname, '..', 'docs', 'pipeline.md'), 'utf8');
+  // Only the rule table: from the section heading to the bands paragraph.
+  const sec = doc.slice(doc.indexOf('Signals and scoring (ADR-004)'), doc.indexOf('**Bands:**'));
+  assert.ok(sec.length > 100, 'rule table found');
   const ids = [...new Set(sec.match(/\b[DX]-[A-Z]+-\d\d\b/g))];
   assert.deepEqual([...ids].sort(), [...ADR_004].sort());
 });

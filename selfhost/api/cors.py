@@ -2,7 +2,7 @@
 CORS headers; a wildcard is refused, so no other web page can send documents here from a visitor's browser.
 
     LEASE_ALLOWED_ORIGINS   comma-separated exact origins, e.g. "https://lease.example.ca,http://intranet:8080".
-                            Unset: the public app (APP_ORIGIN) and http://localhost / http://127.0.0.1 on any port
+                            Unset: the public app (APP_ORIGINS) and http://localhost / http://127.0.0.1 on any port
                             (a local copy of the app). When set, the list replaces that default.
 
 A public https page calling a server on this machine or the local network may be asked to pass a Private Network
@@ -17,7 +17,8 @@ from starlette.datastructures import Headers
 from starlette.middleware.cors import CORSMiddleware
 from starlette.responses import Response
 
-APP_ORIGIN = "https://tenant-screening-rose.vercel.app"
+# The public app; the second is its Vercel address before the project was renamed (2026-12-16), kept during the switch.
+APP_ORIGINS = ["https://lease-ontario.vercel.app", "https://tenant-screening-rose.vercel.app"]
 LOCALHOST = r"^http://(localhost|127\.0\.0\.1)(:\d{1,5})?$"
 METHODS = ["GET", "POST"]
 HEADERS = ["Authorization", "Content-Type"]
@@ -27,7 +28,7 @@ def allowed_origins(env: str | None = None) -> tuple[list[str], str | None]:
     """(exact origins, origin regex or None) from LEASE_ALLOWED_ORIGINS (default: the app + localhost)."""
     raw = os.environ.get("LEASE_ALLOWED_ORIGINS") if env is None else env
     if raw is None or not raw.strip():
-        return [APP_ORIGIN], LOCALHOST
+        return list(APP_ORIGINS), LOCALHOST
     origins = [o.strip().rstrip("/") for o in raw.split(",") if o.strip()]
     for o in origins:
         if "*" in o:

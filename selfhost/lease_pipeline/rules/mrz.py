@@ -82,7 +82,7 @@ def _mrz_unread_reason(mrz: Field | None) -> str:
     return "The machine-readable zone is not in the passport (TD3) format."
 
 
-# B11 + spike 08 (docs/research/08-b6-spikes): OCR reads only about half of MRZ lines exactly, with any engine. B6c
+# B11 + spike 08 (research 08, kept outside the repo): OCR reads only about half of MRZ lines exactly, with any engine. B6c
 # repairs the lines first (extractors/mrz_repair.py) and these rules then trust an OCR'd MRZ only as far as it can be
 # checked (= js/pipeline/per-doc-signals.js):
 # - D-MRZ-01 fires on a check digit only when the characters it covers needed no repair (mrzRepaired) and the data it

@@ -10,4 +10,4 @@ Served by this site to the browser photo reader (`js/pipeline/ocr.js`); the self
 | `latin_PP-OCRv5_rec_mobile.dict.txt` | the rec model's character list (its ONNX metadata key `character`) | `3c0a8a79b612653c25f765271714f71281e4e955962c153e272b7b8c1d2b13ff` |
 
 Source: RapidOCR v3.10.0 model release (ModelScope `RapidAI/RapidOCR`), ONNX conversions of PaddleOCR PP-OCRv5.
-Licence: Apache-2.0 (PaddleOCR weights; RapidOCR conversion). Research: `docs/research/08-b6-spikes/`.
+Licence: Apache-2.0 (PaddleOCR weights; RapidOCR conversion). Research: spike 08 (measured OCR results; notes kept outside the repo, code in `spikes/`).
