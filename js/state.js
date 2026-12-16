@@ -42,7 +42,7 @@ function dimNavHtml(s){
 function dimCardsHtml(s){
   if(ui.dim!=='all') return DIMS.filter(d=>d.key===ui.dim).map(d=>dimCard(s,d)).join('');
   const must=DIMS.filter(d=>isMust(s,d)), nice=DIMS.filter(d=>!isMust(s,d));
-  return `<h4 style="margin:6px 0 8px;font-family:'Source Serif 4',serif">Must haves</h4>${must.map(d=>dimCard(s,d)).join('')}<h4 style="margin:14px 0 8px;font-family:'Source Serif 4',serif">Nice to haves</h4>${nice.map(d=>dimCard(s,d)).join('')}`;
+  return `<h4 style="margin:6px 0 8px;font-family:var(--sans)">Must haves</h4>${must.map(d=>dimCard(s,d)).join('')}<h4 style="margin:14px 0 8px;font-family:var(--sans)">Nice to haves</h4>${nice.map(d=>dimCard(s,d)).join('')}`;
 }
 function dimNextHtml(s){
   const cur=ui.dim||'identity'; if(cur==='all') return ''; const O=dimOrder(s); const i=O.findIndex(d=>d.key===cur);
