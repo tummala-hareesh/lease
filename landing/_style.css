@@ -100,7 +100,15 @@ h2 em{font-style:normal;color:var(--brick)}
 .points h3{font-size:20px;font-weight:600}
 .points p{font-size:16px;margin-top:4px}
 
+/* webinar band */
+.band-dark h2 em{color:var(--sand)}
+.webinar-lede{color:#e4d6c2;font-size:19px;margin-top:16px;max-width:620px}
+.webinar-cta{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
+.band-dark .btn-brick:hover{background:var(--sand);color:var(--ink)}
+.fine{font-size:14px;color:#e4d6c2}
+
 /* closing and footer */
+.closing-cta{display:flex;flex-direction:column;align-items:flex-start;gap:12px}
 .closing{padding-top:72px;padding-bottom:72px}
 .closing h2{font-size:clamp(44px,7vw,84px);letter-spacing:-.05em;line-height:.95}
 .foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;padding-top:24px;padding-bottom:40px;border-top:2px solid var(--ink);font-size:14px;color:var(--muted)}
