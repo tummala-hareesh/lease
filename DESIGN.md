@@ -4,7 +4,7 @@
 - **What this is:** Free, private, browser-only Ontario landlord toolkit — screen applicants, generate the Standard Lease (Form 2229E), file LTB notices (N4/N5/N7/N8/N12/N13).
 - **Who it's for:** Ontario small landlords (1–5 units). Solo. Often checking their phone after a stressful call from a tenant.
 - **Space/industry:** Ontario residential tenancy — legal/compliance tooling for non-professionals.
-- **Project type:** Static web app: `index.html` plus plain scripts in `js/` (split 2026-11-29). No build step, no accounts. All data in localStorage; `api/` holds two optional serverless helpers (employer search, anonymous usage counts).
+- **Project type:** Static web app: landing page `index.html` at `/`, app `app.html` at `/app`, plus plain scripts in `js/` (split 2026-11-29). No build step, no accounts. All data in localStorage; `api/` holds two optional serverless helpers (employer search, anonymous usage counts).
 
 ## North Star
 > "A fellow landlord built this for me — it just gets it."
@@ -12,7 +12,7 @@
 Warmth alongside authority. Not a government compliance portal. Not a startup SaaS. A trusted colleague's working notebook. Every design decision should serve peer credibility and legal trustworthiness simultaneously.
 
 ## Aesthetic Direction
-- **Direction:** Swiss grid with warm brick. One system for the app (`index.html`), the guides (`guides/_style.css`) and the landing page (`landing/_style.css`); `tests/design-tokens.test.js` keeps them in step.
+- **Direction:** Swiss grid with warm brick. One system for the app (`app.html`), the guides (`guides/_style.css`) and the landing page (`landing/_style.css`); `tests/design-tokens.test.js` keeps them in step.
 - **Decoration level:** Intentional. Heavy tight headlines, IBM Plex Mono labels, 2px ink rules and square corners do the decorative work. The only picture is the brick row houses on the landing page. No blobs, no gradients, no icons-in-circles.
 - **Mood:** A clear, modern working tool with the warmth of an Ontario brick street: paper, dark brown ink, one brick accent.
 - **Anti-patterns to avoid:** Purple gradients, 3-column feature grids with icons in coloured circles, centered-everything layouts, generic SaaS card patterns, rounded "app" corners, system-ui as body font.

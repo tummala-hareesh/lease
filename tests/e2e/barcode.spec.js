@@ -43,7 +43,7 @@ const bytesOf = (base, id) => {
 const committed = (id) => JSON.parse(fs.readFileSync(path.join(docsOf('personas/p01'), 'barcode', id + '.json'), 'utf8'));
 
 test('the browser reads each p01 licence back like the self-host (zxing-cpp); a front has none', async ({ page }) => {
-  await page.goto('/index.html');
+  await page.goto('/app');
   for (const id of ['drivers_licence-back', 'drivers_licence-back-photo-tilt', 'drivers_licence-photo-blur']) {
     const code = await page.evaluate(async ({ id, bytes }) => globalThis.LEASE_PIPELINE.barcode.read(new Uint8Array(bytes), id),
       { id, bytes: bytesOf('personas/p01', id) });
@@ -57,7 +57,7 @@ test('the browser reads each p01 licence back like the self-host (zxing-cpp); a 
 });
 
 test('D-DL-02 on the browser read: fires on dl_number_day_edit, passes on p04', async ({ page }) => {
-  await page.goto('/index.html');
+  await page.goto('/app');
   for (const [base, want] of [['personas/p04', 'passed'], ['variants/p04--dl_number_day_edit', 'fired']]) {
     const status = await page.evaluate(async ({ front, back, consent }) => {
       const P = globalThis.LEASE_PIPELINE;

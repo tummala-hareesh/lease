@@ -7,7 +7,7 @@ const path = require('node:path');
 
 const ROOT = path.join(__dirname, '..');
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
-const app = read('index.html');
+const app = read('app.html');
 const css = { app, guides: read('guides/_style.css'), landing: read('landing/_style.css') };
 const js = fs.readdirSync(path.join(ROOT, 'js')).filter(f => f.endsWith('.js')).map(f => [f, read('js/' + f)]);
 const guidePages = fs.readdirSync(path.join(ROOT, 'guides')).filter(f => f.endsWith('.html')).map(f => [f, read('guides/' + f)]);
@@ -27,7 +27,7 @@ test('landing: uses the shared palette (its own names for paper and accent)', ()
 });
 
 test('app and guides load Inter Tight and IBM Plex Mono, and nothing from the old system', () => {
-  for (const [where, src] of [['index.html', app], ...guidePages]) {
+  for (const [where, src] of [['app.html', app], ...guidePages]) {
     assert.match(src, /family=Inter\+Tight/, where);
     assert.match(src, /family=IBM\+Plex\+Mono/, where);
     assert.doesNotMatch(src, /Source\+Serif|Instrument\+Sans/, where);
@@ -35,7 +35,7 @@ test('app and guides load Inter Tight and IBM Plex Mono, and nothing from the ol
 });
 
 test('no old fonts or the old gold accent anywhere in the app, guides or scripts', () => {
-  for (const [where, src] of [['index.html', app], ['guides/_style.css', css.guides], ...js]) {
+  for (const [where, src] of [['app.html', app], ['guides/_style.css', css.guides], ...js]) {
     assert.doesNotMatch(src, /Source Serif|Instrument Sans/, where);
     assert.doesNotMatch(src, /--gold|#D9B77A|#B8953A/i, where);
     assert.doesNotMatch(src, /#1C2B39|#EFEBE3|#F8F5EF/i, where); // old ink, paper and raised

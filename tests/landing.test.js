@@ -1,4 +1,5 @@
-// Static landing page (/landing): honest copy, real links, and ready for an enforced CSP (no inline style or script).
+// Landing page, the entry to LEASE at / (index.html): honest copy, real links, and ready for an enforced CSP
+// (no inline style or script; one external script forwards old app links to /app).
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -8,7 +9,7 @@ const { loadModule } = require('./load-extractors');
 const R = loadModule('router');
 const ROOT = path.join(__dirname, '..');
 const dir = path.join(ROOT, 'landing');
-const html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
+const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
 const text = html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
 
 test('landing: title, description, viewport, language and a not-legal-advice line', () => {
@@ -23,20 +24,23 @@ test('landing: headline highlights LEASE', () => {
   assert.match(html, /<h1[^>]*>Collect the documents\.(<br>)?\s*<mark>LEASE<\/mark> handles the rest\.<\/h1>/);
 });
 
-test('landing: no inline style attributes or scripts (works under an enforced CSP)', () => {
+test('landing: no inline style or script (works under an enforced CSP); only the forwarding script', () => {
   assert.doesNotMatch(html, /\sstyle="/);
-  assert.doesNotMatch(html, /<script/i);
   assert.doesNotMatch(html, /\son[a-z]+="/);
+  const scripts = [...html.matchAll(/<script\b[^>]*>/gi)].map(m => m[0]);
+  assert.deepEqual(scripts, ['<script src="/landing/forward.js"></script>'.replace('</script>', '')]);
+  assert.doesNotMatch(html, /<script src="\/landing\/forward\.js"><\/script>[\s\S]*<script/);
 });
 
-test('landing: its stylesheet exists', () => {
+test('landing: its stylesheet and script use absolute paths, so they load at any URL depth, and exist', () => {
   const css = [...html.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map(m => m[1]).filter(h => !h.startsWith('http'));
-  assert.deepEqual(css, ['_style.css']);
-  assert.ok(fs.existsSync(path.join(dir, '_style.css')));
+  assert.deepEqual(css, ['/landing/_style.css']);
+  for (const f of ['_style.css', 'forward.js']) assert.ok(fs.existsSync(path.join(dir, f)), f);
 });
 
-test('landing: every link into the app is a real route', () => {
-  const links = [...html.matchAll(/href="\/(#\/[^"]*)"/g)].map(m => m[1]);
+test('landing: every link into the app goes to /app and is a real route', () => {
+  assert.doesNotMatch(html, /href="\/#/, 'the app lives at /app now');
+  const links = [...html.matchAll(/href="\/app(#\/[^"]*)"/g)].map(m => m[1]);
   assert.ok(links.length >= 3);
   for (const h of links) assert.ok(!R.parseRoute(h).unknown, h);
 });

@@ -1,5 +1,5 @@
 // Run: node --test tests/*.test.js
-// B11: the v2 pipeline (js/pipeline/*.js) is loaded by index.html as classic scripts, after pdf.js and the files it
+// B11: the v2 pipeline (js/pipeline/*.js) is loaded by app.html as classic scripts, after pdf.js and the files it
 // leans on (js/extract.js for mrzOk, js/audit.js for the chain), every stage before run.js. In the app's own global
 // scope (tests/load-app.js, as in the browser) the modules resolve through window.LEASE_PIPELINE and give the same
 // evidence file as Node.
@@ -13,14 +13,14 @@ const { loadApp } = require('./load-app.js');
 const { filesOf, INDEX, GOLDENS, FIX } = require('./pipeline-run-cli.js');
 
 const ROOT = path.join(__dirname, '..');
-const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+const html = fs.readFileSync(path.join(ROOT, 'app.html'), 'utf8');
 const scripts = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)].map((m) => m[1]);
 const at = (src) => scripts.indexOf(src);
 const plain = (x) => JSON.parse(JSON.stringify(x)); // objects from the app's realm -> this realm
 
-test('index.html loads every js/pipeline file, in dependency order, after pdf.js', () => {
+test('app.html loads every js/pipeline file, in dependency order, after pdf.js', () => {
   const files = fs.readdirSync(path.join(ROOT, 'js', 'pipeline')).filter((f) => f.endsWith('.js')).map((f) => 'js/pipeline/' + f);
-  for (const f of files) assert.ok(at(f) >= 0, f + ' is not loaded by index.html');
+  for (const f of files) assert.ok(at(f) >= 0, f + ' is not loaded by app.html');
   const pdfjs = scripts.findIndex((s) => /pdf\.js\/.*pdf\.min\.js$/.test(s));
   assert.ok(pdfjs >= 0);
   for (const f of files) assert.ok(at(f) > pdfjs, f + ' before pdf.js');

@@ -15,6 +15,7 @@ http.createServer((req, res) => {
   let rel;
   try { rel = decodeURIComponent(new URL(req.url, 'http://x').pathname); } catch (e) { res.writeHead(400).end(); return; }
   if (rel.endsWith('/')) rel += 'index.html';
+  else if (!path.extname(rel) && fs.existsSync(path.join(ROOT, rel + '.html'))) rel += '.html'; // clean URLs, as vercel.json sets
   const file = path.join(ROOT, rel);
   if (!file.startsWith(ROOT + path.sep) || /[\\/]\.|node_modules/.test(path.relative(ROOT, file))) { res.writeHead(404).end(); return; }
   fs.readFile(file, (err, body) => {

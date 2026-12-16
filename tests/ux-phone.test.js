@@ -5,7 +5,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 
-const css = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+const css = fs.readFileSync(path.join(__dirname, '..', 'app.html'), 'utf8');
 const tabsAt = css.indexOf('.tabs{display:flex;position:fixed');            // the phone block that adds the tab bar
 const phone = css.slice(css.lastIndexOf('@media(max-width:820px){', tabsAt));
 const block = phone.slice(0, phone.indexOf('\n}'));

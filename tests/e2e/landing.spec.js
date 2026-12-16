@@ -1,5 +1,5 @@
-// Landing page (/landing) in Chromium: loads under an enforced CSP with no violations, fits a phone and a desktop
-// without sideways scrolling, and its in-page and app links lead somewhere. Run from the repo root: make e2e.
+// Landing page, the entry to LEASE at /, in Chromium: loads under an enforced CSP with no violations, fits a phone
+// and a desktop without sideways scrolling, its links lead somewhere, and old app links are forwarded to /app. Run from the repo root: make e2e.
 'use strict';
 const { test, expect } = require('@playwright/test');
 const fs = require('node:fs');
@@ -7,7 +7,7 @@ const path = require('node:path');
 
 const ROOT = path.resolve(__dirname, '..', '..');
 const CSP = "default-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; " +
-  "img-src 'self' data:; script-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
+  "img-src 'self' data:; script-src 'self'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'";
 
 test.skip(!!process.env.LEASE_E2E_NO_BROWSER, 'Chromium could not start: ' + process.env.LEASE_E2E_NO_BROWSER);
 
@@ -15,8 +15,8 @@ async function open(page, baseURL, width) {
   await page.setViewportSize({ width, height: 900 });
   await page.route('**/*', (route) => {
     const url = route.request().url();
-    if (url === baseURL + '/landing/' || url === baseURL + '/landing/index.html')
-      return route.fulfill({ body: fs.readFileSync(path.join(ROOT, 'landing', 'index.html')),
+    if (new URL(url).pathname === '/')
+      return route.fulfill({ body: fs.readFileSync(path.join(ROOT, 'index.html')),
         headers: { 'content-type': 'text/html; charset=utf-8', 'content-security-policy': CSP } });
     if (url.startsWith(baseURL)) return route.continue();
     return route.abort('blockedbyclient'); // web fonts: the page falls back to system fonts
@@ -25,7 +25,7 @@ async function open(page, baseURL, width) {
     window.__cspViolations = [];
     document.addEventListener('securitypolicyviolation', (e) => window.__cspViolations.push(e.violatedDirective + ' ' + e.blockedURI));
   });
-  await page.goto('/landing/');
+  await page.goto('/');
   await expect(page.locator('h1')).toContainText('handles the rest.');
 }
 
@@ -49,5 +49,20 @@ test('landing: buttons are at least 44px tall and section links scroll to their 
 test('landing: "Start a screening" opens the app', async ({ page, baseURL }) => {
   await open(page, baseURL, 1440);
   await page.click('text=Start a screening, free');
-  await expect(page).toHaveURL(/\/#\/applicants$/);
+  await expect(page).toHaveURL(/\/app#\/applicants$/);
+  await expect(page.locator('#main')).toBeVisible();
+});
+
+test('an old app link (/#/applicants) opens the app at /app on the same screen', async ({ page }) => {
+  await page.goto('/#/applicants');
+  await expect(page).toHaveURL(/\/app#\/applicants$/);
+  await expect(page.locator('#main')).toBeVisible();
+});
+
+test('the app links back to the landing page', async ({ page }) => {
+  await page.goto('/app#/home');
+  await page.click('footer >> text=About LEASE');
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.locator('h1')).toContainText('handles the rest.');
+  expect(await page.evaluate(() => getComputedStyle(document.querySelector('mark')).backgroundColor)).toBe('rgb(180, 71, 44)');
 });

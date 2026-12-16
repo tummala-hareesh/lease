@@ -97,7 +97,7 @@ test('names are escaped and link to the screening', () => {
 test('phone layout: one card per applicant with the same rows', () => {
   const { a, u } = setup(); const h = a.unitApplicantsHtml(u);
   assert.equal((h.match(/class="cmp-card"/g) || []).length, 2);
-  const css = fs.readFileSync(path.join(__dirname, '..', 'index.html'), 'utf8');
+  const css = fs.readFileSync(path.join(__dirname, '..', 'app.html'), 'utf8');
   assert.match(css, /@media\(max-width:820px\)\{\.cmp-table\{display:none\}\.cmp-cards\{display:block\}\}/);
 });
 
