@@ -21,7 +21,8 @@ from lease_pipeline import goldens
 from lease_pipeline.pipeline_constants import MAX_BYTES
 
 URL = "/v1/evidence-file"
-PROD = "https://tenant-screening-rose.vercel.app"
+PROD = "https://lease-ontario.vercel.app"
+OLD_PROD = "https://tenant-screening-rose.vercel.app"  # the Vercel address before the rename, kept during the switch
 ONE = [{"id": "a", "name": "a.txt", "content": b"x"}]  # a request always carries a file part (multipart)
 INDEX = json.loads((goldens.EVIDENCE / "index.json").read_text(encoding="utf-8"))
 
@@ -185,14 +186,14 @@ def _preflight(c, origin, **extra):
 
 
 def test_cors_allows_the_app_and_localhost_by_default(client):
-    for origin in (PROD, "http://localhost:3000", "http://127.0.0.1:5500", "http://localhost"):
+    for origin in (PROD, OLD_PROD, "http://localhost:3000", "http://127.0.0.1:5500", "http://localhost"):
         r = _preflight(client, origin)
         assert r.status_code == 200 and r.headers["access-control-allow-origin"] == origin, origin
     assert client.get("/health", headers={"Origin": PROD}).headers["access-control-allow-origin"] == PROD
 
 
 def test_cors_refuses_other_origins_and_never_sends_a_wildcard(client):
-    for origin in ("https://evil.example", "http://localhost.evil.example", "null", "https://tenant-screening-rose.vercel.app.evil.example"):
+    for origin in ("https://evil.example", "http://localhost.evil.example", "null", PROD + ".evil.example", OLD_PROD + ".evil.example"):
         r = _preflight(client, origin)
         assert "access-control-allow-origin" not in r.headers, origin
     r = client.get("/health", headers={"Origin": "https://evil.example"})

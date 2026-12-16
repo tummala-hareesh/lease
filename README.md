@@ -31,6 +31,8 @@ Every screen has an address (`#/home`, `#/rentals`, `#/applicants/<id>/step/2`, 
 `js/router.js` maps addresses to screen state; buttons still set `ui` and call `render()`, which updates the address. No database. Applicant data stays in the visitor's browser.
 
 ## Deploy (Vercel Hobby, free)
+Live at https://lease-ontario.vercel.app (Vercel project `lease-ontario`, production branch `main`; formerly
+`tenant-screening`, whose old address the self-host server still allows during the switch).
 1. Push this folder (index.html, app.html, landing/, guides/, js/, vercel.json, api/, README.md) to a GitHub repo.
 2. Vercel > Add New > Project > import it. Framework: Other. No build command. Deploy.
    CLI alternative: `npx vercel --prod` inside this folder.

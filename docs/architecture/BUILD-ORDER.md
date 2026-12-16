@@ -84,7 +84,7 @@ Landing page and entry point (2026-12-16, on `arch/v2`): the landing page is the
 to `/app`, with old `/#/...` links forwarded (#32, #34). The app and guides share the landing page's design system
 (#33, via #34; see DESIGN.md). E-signing for the Standard Lease is shown as planned (issue #31, `megastar:backlog`).
 A free 30-minute webinar sign-up (Tally form → Calendly event; LEASE stores nothing) sits beside "Explore LEASE
-yourself" at the end of the page (#36, #37). Reaches production with B15.
+yourself" at the end of the page (#36–#38). Shipped to production with B15 (#39).
 
 Backlog (2026-12-15): issues #19 (applicant comparison per unit), #21 (ES modules + data-action delegation) and #22
 (enforce the CSP) are researched and labelled `megastar:backlog`; none is picked for a build yet.
@@ -98,7 +98,7 @@ Backlog (2026-12-15): issues #19 (applicant comparison per unit), #21 (ES module
 | ~~**B6d** D-DL-02~~ | Done 2026-12-15 (see Status). | `tests/parity/dl-barcode-cases.json`; `tests/e2e/barcode.spec.js` |
 | ~~**B13** Rules leave observe mode~~ | Done 2026-12-15 (see Status). | `tests/parity/rule-decisions.json` |
 | ~~**B14** Port credit report, NOA, T4~~ | Done 2026-12-15 (see Status). | `test_extract_fixtures.py` (B14 cases); `tests/e2e/smoke.spec.js` |
-| **B15** Ship v2 | Merge `arch/v2` into `main` (production on Vercel). Real-phone OCR timing first (research 08 limitation). | CI green; old saved data loads (tests/legacy-data.test.js) |
+| ~~**B15** Ship v2~~ | Done 2026-12-16: `arch/v2` merged into `main` (#39), production on the Vercel project `lease-ontario`. Real-phone OCR timing (research 08 limitation) is still to be measured on the live site. | CI green; old saved data loads (tests/legacy-data.test.js) |
 
 Open notes: when the CSP is enforced, a self-host server at a non-localhost https address needs `connect-src`; the
 `/v1/evidence-file` request field is capped at 4 MB, including the audit log.
