@@ -1,0 +1,1505 @@
+[
+  {
+    "docId": "passport",
+    "name": "issuingState",
+    "value": "CAN",
+    "page": 1,
+    "bbox": [
+      271.7,
+      129.2,
+      293.9,
+      136.9
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "passport",
+    "name": "documentNumber",
+    "value": "VM449840",
+    "page": 1,
+    "bbox": [
+      416.9,
+      129.2,
+      474.1,
+      136.9
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "passport",
+    "name": "surname",
+    "value": "Zhang",
+    "page": 1,
+    "bbox": [
+      207.2,
+      157.4,
+      245.5,
+      165.1
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "passport",
+    "name": "givenNames",
+    "value": "Weilin",
+    "page": 1,
+    "bbox": [
+      207.2,
+      185.6,
+      243.9,
+      193.3
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "passport",
+    "name": "nationality",
+    "value": "CAN",
+    "page": 1,
+    "bbox": [
+      207.2,
+      213.9,
+      341.9,
+      222.3
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "passport",
+    "name": "dateOfBirth",
+    "value": "1979-03-17",
+    "page": 1,
+    "bbox": [
+      207.2,
+      242.1,
+      278.2,
+      249.7
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "passport",
+    "name": "sex",
+    "value": "X",
+    "page": 1,
+    "bbox": [
+      352.4,
+      242.1,
+      359.6,
+      249.7
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "passport",
+    "name": "issueDate",
+    "value": "2021-02-11",
+    "page": 1,
+    "bbox": [
+      207.2,
+      270.3,
+      274.6,
+      278.0
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "passport",
+    "name": "expiryDate",
+    "value": "2031-02-10",
+    "page": 1,
+    "bbox": [
+      352.4,
+      270.3,
+      419.7,
+      278.0
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "passport",
+    "name": "mrz",
+    "value": "P<CANZHANG<<WEILIN<<<<<<<<<<<<<<<<<<<<<<<<<<\nVM449840<8CAN7903177<3102101<<<<<<<<<<<<<<04",
+    "page": 1,
+    "bbox": [
+      68.5,
+      370.3,
+      529.8,
+      385.6
+    ],
+    "extractor": "mrz@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "drivers_licence",
+    "name": "licenceNumber",
+    "value": "Z7315-37247-96117",
+    "page": 1,
+    "bbox": [
+      66.0,
+      146.7,
+      202.4,
+      156.2
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "drivers_licence",
+    "name": "name",
+    "value": "Weilin Zhang",
+    "page": 1,
+    "bbox": [
+      66.0,
+      174.6,
+      166.6,
+      185.6
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "drivers_licence",
+    "name": "address",
+    "value": "402 Larkspur Avenue, Apt 1104, Toronto, ON M2N 0Z5",
+    "page": 1,
+    "bbox": [
+      66.0,
+      202.5,
+      291.1,
+      213.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "drivers_licence",
+    "name": "dateOfBirth",
+    "value": "1979-03-17",
+    "page": 1,
+    "bbox": [
+      66.0,
+      249.3,
+      142.6,
+      259.8
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "drivers_licence",
+    "name": "issueDate",
+    "value": "2024-03-17",
+    "page": 1,
+    "bbox": [
+      66.0,
+      278.7,
+      133.7,
+      288.7
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "drivers_licence",
+    "name": "expiryDate",
+    "value": "2029-03-17",
+    "page": 1,
+    "bbox": [
+      165.6,
+      278.7,
+      233.3,
+      288.7
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "drivers_licence",
+    "name": "sex",
+    "value": "X",
+    "page": 1,
+    "bbox": [
+      265.2,
+      278.7,
+      273.1,
+      287.7
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "drivers_licence",
+    "name": "licenceClass",
+    "value": "G",
+    "page": 1,
+    "bbox": [
+      185.5,
+      297.1,
+      195.4,
+      306.6
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "drivers_licence-back",
+    "name": "barcodeLicenceNumber",
+    "value": "Z7315-37247-96117",
+    "page": 1,
+    "bbox": null,
+    "extractor": "aamva/drivers_licence@0.1.0",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "drivers_licence-back",
+    "name": "barcodeSurname",
+    "value": "ZHANG",
+    "page": 1,
+    "bbox": null,
+    "extractor": "aamva/drivers_licence@0.1.0",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "drivers_licence-back",
+    "name": "barcodeGivenNames",
+    "value": "WEILIN",
+    "page": 1,
+    "bbox": null,
+    "extractor": "aamva/drivers_licence@0.1.0",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "drivers_licence-back",
+    "name": "barcodeDateOfBirth",
+    "value": "1979-03-17",
+    "page": 1,
+    "bbox": null,
+    "extractor": "aamva/drivers_licence@0.1.0",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "drivers_licence-back",
+    "name": "barcodeIssueDate",
+    "value": "2024-03-17",
+    "page": 1,
+    "bbox": null,
+    "extractor": "aamva/drivers_licence@0.1.0",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "drivers_licence-back",
+    "name": "barcodeExpiryDate",
+    "value": "2029-03-17",
+    "page": 1,
+    "bbox": null,
+    "extractor": "aamva/drivers_licence@0.1.0",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "drivers_licence-back",
+    "name": "barcodeSex",
+    "value": "X",
+    "page": 1,
+    "bbox": null,
+    "extractor": "aamva/drivers_licence@0.1.0",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "drivers_licence-back",
+    "name": "barcodeIssuer",
+    "value": "636012",
+    "page": 1,
+    "bbox": null,
+    "extractor": "aamva/drivers_licence@0.1.0",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-03-13",
+    "name": "employer",
+    "value": "Pemberton Community Market Co-operative Inc.",
+    "page": 1,
+    "bbox": [
+      103.1,
+      92.0,
+      306.9,
+      101.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-03-13",
+    "name": "employee",
+    "value": "Weilin Zhang",
+    "page": 1,
+    "bbox": [
+      133.2,
+      107.0,
+      188.6,
+      116.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-03-13",
+    "name": "payDate",
+    "value": "2026-03-13",
+    "page": 1,
+    "bbox": [
+      99.9,
+      152.0,
+      148.5,
+      161.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-03-13",
+    "name": "payPeriodStart",
+    "value": "2026-02-22",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-03-13",
+    "name": "payPeriodEnd",
+    "value": "2026-03-07",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-03-13",
+    "name": "frequency",
+    "value": "biweekly",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-03-13",
+    "name": "rate",
+    "value": 17.6,
+    "page": 1,
+    "bbox": [
+      54.0,
+      182.0,
+      134.8,
+      191.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-03-13",
+    "name": "hours",
+    "value": 30.0,
+    "page": 1,
+    "bbox": [
+      276.2,
+      227.0,
+      300.0,
+      236.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-03-13",
+    "name": "regular",
+    "value": 528.0,
+    "page": 1,
+    "bbox": [
+      420.9,
+      227.0,
+      450.0,
+      236.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-03-13",
+    "name": "gross",
+    "value": 528.0,
+    "page": 1,
+    "bbox": [
+      420.9,
+      242.0,
+      450.0,
+      251.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-03-13",
+    "name": "ytdGross",
+    "value": 2692.8,
+    "page": 1,
+    "bbox": [
+      511.0,
+      242.0,
+      548.0,
+      251.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-03-13",
+    "name": "cpp",
+    "value": 23.41,
+    "page": 1,
+    "bbox": [
+      426.2,
+      287.0,
+      450.0,
+      296.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-03-13",
+    "name": "ytdCpp",
+    "value": 112.16,
+    "page": 1,
+    "bbox": [
+      518.9,
+      287.0,
+      548.0,
+      296.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-03-13",
+    "name": "ei",
+    "value": 8.61,
+    "page": 1,
+    "bbox": [
+      431.5,
+      302.0,
+      450.0,
+      311.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-03-13",
+    "name": "ytdEi",
+    "value": 43.89,
+    "page": 1,
+    "bbox": [
+      524.2,
+      302.0,
+      548.0,
+      311.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-03-13",
+    "name": "tax",
+    "value": 1.91,
+    "page": 1,
+    "bbox": [
+      431.5,
+      317.0,
+      450.0,
+      326.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-03-13",
+    "name": "ytdTax",
+    "value": 3.37,
+    "page": 1,
+    "bbox": [
+      529.5,
+      317.0,
+      548.0,
+      326.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-03-13",
+    "name": "totalDeductions",
+    "value": 33.93,
+    "page": 1,
+    "bbox": [
+      426.2,
+      332.0,
+      450.0,
+      341.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-03-13",
+    "name": "net",
+    "value": 494.07,
+    "page": 1,
+    "bbox": [
+      420.9,
+      359.0,
+      450.0,
+      368.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-03-13",
+    "name": "ytdNet",
+    "value": 2533.38,
+    "page": 1,
+    "bbox": [
+      511.0,
+      359.0,
+      548.0,
+      368.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-03-27",
+    "name": "employer",
+    "value": "Pemberton Community Market Co-operative Inc.",
+    "page": 1,
+    "bbox": [
+      103.1,
+      92.0,
+      306.9,
+      101.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-03-27",
+    "name": "employee",
+    "value": "Weilin Zhang",
+    "page": 1,
+    "bbox": [
+      133.2,
+      107.0,
+      188.6,
+      116.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-03-27",
+    "name": "payDate",
+    "value": "2026-03-27",
+    "page": 1,
+    "bbox": [
+      99.9,
+      152.0,
+      148.5,
+      161.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-03-27",
+    "name": "payPeriodStart",
+    "value": "2026-03-08",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-03-27",
+    "name": "payPeriodEnd",
+    "value": "2026-03-21",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-03-27",
+    "name": "frequency",
+    "value": "biweekly",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-03-27",
+    "name": "rate",
+    "value": 17.6,
+    "page": 1,
+    "bbox": [
+      54.0,
+      182.0,
+      134.8,
+      191.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-03-27",
+    "name": "hours",
+    "value": 30.0,
+    "page": 1,
+    "bbox": [
+      276.2,
+      227.0,
+      300.0,
+      236.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-03-27",
+    "name": "regular",
+    "value": 528.0,
+    "page": 1,
+    "bbox": [
+      420.9,
+      227.0,
+      450.0,
+      236.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-03-27",
+    "name": "gross",
+    "value": 528.0,
+    "page": 1,
+    "bbox": [
+      420.9,
+      242.0,
+      450.0,
+      251.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-03-27",
+    "name": "ytdGross",
+    "value": 3220.8,
+    "page": 1,
+    "bbox": [
+      511.0,
+      242.0,
+      548.0,
+      251.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-03-27",
+    "name": "cpp",
+    "value": 23.41,
+    "page": 1,
+    "bbox": [
+      426.2,
+      287.0,
+      450.0,
+      296.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-03-27",
+    "name": "ytdCpp",
+    "value": 135.57,
+    "page": 1,
+    "bbox": [
+      518.9,
+      287.0,
+      548.0,
+      296.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-03-27",
+    "name": "ei",
+    "value": 8.61,
+    "page": 1,
+    "bbox": [
+      431.5,
+      302.0,
+      450.0,
+      311.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-03-27",
+    "name": "ytdEi",
+    "value": 52.5,
+    "page": 1,
+    "bbox": [
+      524.2,
+      302.0,
+      548.0,
+      311.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-03-27",
+    "name": "tax",
+    "value": 1.91,
+    "page": 1,
+    "bbox": [
+      431.5,
+      317.0,
+      450.0,
+      326.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-03-27",
+    "name": "ytdTax",
+    "value": 5.28,
+    "page": 1,
+    "bbox": [
+      529.5,
+      317.0,
+      548.0,
+      326.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-03-27",
+    "name": "totalDeductions",
+    "value": 33.93,
+    "page": 1,
+    "bbox": [
+      426.2,
+      332.0,
+      450.0,
+      341.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-03-27",
+    "name": "net",
+    "value": 494.07,
+    "page": 1,
+    "bbox": [
+      420.9,
+      359.0,
+      450.0,
+      368.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-03-27",
+    "name": "ytdNet",
+    "value": 3027.45,
+    "page": 1,
+    "bbox": [
+      511.0,
+      359.0,
+      548.0,
+      368.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-01",
+    "name": "institution",
+    "value": "Fernhollow Credit Union",
+    "page": 1,
+    "bbox": [
+      54.0,
+      38.0,
+      251.4,
+      55.0
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-01",
+    "name": "accountHolder",
+    "value": "Weilin Zhang",
+    "page": 1,
+    "bbox": [
+      129.5,
+      88.0,
+      184.9,
+      97.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-01",
+    "name": "institutionNumber",
+    "value": "952",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-01",
+    "name": "transit",
+    "value": "20915",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-01",
+    "name": "accountMasked",
+    "value": "XXXXXXX1094",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-01",
+    "name": "periodStart",
+    "value": "2026-01-01",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-01",
+    "name": "periodEnd",
+    "value": "2026-01-31",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-01",
+    "name": "openingBalance",
+    "value": 1793.76,
+    "page": 1,
+    "bbox": [
+      511.0,
+      158.0,
+      548.0,
+      167.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-01",
+    "name": "deposit",
+    "value": 486.4,
+    "page": 1,
+    "bbox": [
+      300.0,
+      212.0,
+      548.0,
+      221.0
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-01",
+    "name": "deposit",
+    "value": 333.33,
+    "page": 1,
+    "bbox": [
+      300.0,
+      282.0,
+      548.0,
+      291.0
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-01",
+    "name": "deposit",
+    "value": 1408.0,
+    "page": 1,
+    "bbox": [
+      300.0,
+      366.0,
+      548.0,
+      375.0
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-01",
+    "name": "deposit",
+    "value": 390.26,
+    "page": 1,
+    "bbox": [
+      300.0,
+      380.0,
+      548.0,
+      389.0
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-01",
+    "name": "closingBalance",
+    "value": 2720.84,
+    "page": 1,
+    "bbox": [
+      511.0,
+      414.0,
+      548.0,
+      423.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-02",
+    "name": "institution",
+    "value": "Fernhollow Credit Union",
+    "page": 1,
+    "bbox": [
+      54.0,
+      38.0,
+      251.4,
+      55.0
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-02",
+    "name": "accountHolder",
+    "value": "Weilin Zhang",
+    "page": 1,
+    "bbox": [
+      129.5,
+      88.0,
+      184.9,
+      97.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-02",
+    "name": "institutionNumber",
+    "value": "952",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-02",
+    "name": "transit",
+    "value": "20915",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-02",
+    "name": "accountMasked",
+    "value": "XXXXXXX1094",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-02",
+    "name": "periodStart",
+    "value": "2026-02-01",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-02",
+    "name": "periodEnd",
+    "value": "2026-02-28",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-02",
+    "name": "openingBalance",
+    "value": 2720.84,
+    "page": 1,
+    "bbox": [
+      511.0,
+      158.0,
+      548.0,
+      167.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-02",
+    "name": "deposit",
+    "value": 390.26,
+    "page": 1,
+    "bbox": [
+      300.0,
+      282.0,
+      548.0,
+      291.0
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-02",
+    "name": "deposit",
+    "value": 1408.0,
+    "page": 1,
+    "bbox": [
+      300.0,
+      338.0,
+      548.0,
+      347.0
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-02",
+    "name": "deposit",
+    "value": 439.06,
+    "page": 1,
+    "bbox": [
+      300.0,
+      352.0,
+      548.0,
+      361.0
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-02",
+    "name": "closingBalance",
+    "value": 2977.01,
+    "page": 1,
+    "bbox": [
+      511.0,
+      400.0,
+      548.0,
+      409.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-03",
+    "name": "institution",
+    "value": "Fernhollow Credit Union",
+    "page": 1,
+    "bbox": [
+      54.0,
+      38.0,
+      251.4,
+      55.0
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-03",
+    "name": "accountHolder",
+    "value": "Weilin Zhang",
+    "page": 1,
+    "bbox": [
+      129.5,
+      88.0,
+      184.9,
+      97.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-03",
+    "name": "institutionNumber",
+    "value": "952",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-03",
+    "name": "transit",
+    "value": "20915",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-03",
+    "name": "accountMasked",
+    "value": "XXXXXXX1094",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-03",
+    "name": "periodStart",
+    "value": "2026-03-01",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-03",
+    "name": "periodEnd",
+    "value": "2026-03-31",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-03",
+    "name": "openingBalance",
+    "value": 2977.01,
+    "page": 1,
+    "bbox": [
+      511.0,
+      158.0,
+      548.0,
+      167.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-03",
+    "name": "deposit",
+    "value": 494.07,
+    "page": 1,
+    "bbox": [
+      300.0,
+      296.0,
+      548.0,
+      305.0
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-03",
+    "name": "deposit",
+    "value": 494.07,
+    "page": 1,
+    "bbox": [
+      300.0,
+      338.0,
+      548.0,
+      347.0
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-03",
+    "name": "deposit",
+    "value": 1408.0,
+    "page": 1,
+    "bbox": [
+      300.0,
+      352.0,
+      548.0,
+      361.0
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-03",
+    "name": "closingBalance",
+    "value": 3736.47,
+    "page": 1,
+    "bbox": [
+      511.0,
+      386.0,
+      548.0,
+      395.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  }
+]

@@ -1,0 +1,5 @@
+# Generated fixtures are compared byte for byte by `make fixtures-check`: never convert line endings.
+fixtures/** -text
+# Golden evidence files are compared byte for byte by `make goldens-check`.
+tests/parity/evidence/** -text
+tests/parity/report-case.json -text

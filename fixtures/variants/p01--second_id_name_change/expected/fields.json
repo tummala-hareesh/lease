@@ -1,0 +1,1736 @@
+[
+  {
+    "docId": "passport",
+    "name": "issuingState",
+    "value": "CAN",
+    "page": 1,
+    "bbox": [
+      271.7,
+      129.2,
+      293.9,
+      136.9
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "passport",
+    "name": "documentNumber",
+    "value": "VX593731",
+    "page": 1,
+    "bbox": [
+      416.9,
+      129.2,
+      472.5,
+      136.9
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "passport",
+    "name": "surname",
+    "value": "Bélanger",
+    "page": 1,
+    "bbox": [
+      207.2,
+      155.4,
+      263.3,
+      165.1
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "passport",
+    "name": "givenNames",
+    "value": "Émilie Josée",
+    "page": 1,
+    "bbox": [
+      207.2,
+      183.6,
+      275.4,
+      195.3
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "passport",
+    "name": "nationality",
+    "value": "CAN",
+    "page": 1,
+    "bbox": [
+      207.2,
+      213.9,
+      341.9,
+      222.3
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "passport",
+    "name": "dateOfBirth",
+    "value": "1991-06-23",
+    "page": 1,
+    "bbox": [
+      207.2,
+      242.1,
+      273.3,
+      251.8
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "passport",
+    "name": "sex",
+    "value": "F",
+    "page": 1,
+    "bbox": [
+      352.4,
+      242.1,
+      358.4,
+      249.7
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "passport",
+    "name": "issueDate",
+    "value": "2019-05-02",
+    "page": 1,
+    "bbox": [
+      207.2,
+      270.3,
+      277.4,
+      278.0
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "passport",
+    "name": "expiryDate",
+    "value": "2029-05-01",
+    "page": 1,
+    "bbox": [
+      352.4,
+      270.3,
+      422.5,
+      278.0
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "passport",
+    "name": "mrz",
+    "value": "P<CANBELANGER<<EMILIE<JOSEE<<<<<<<<<<<<<<<<<\nVX593731<4CAN9106237F2905017<<<<<<<<<<<<<<02",
+    "page": 1,
+    "bbox": [
+      68.5,
+      370.3,
+      529.8,
+      385.6
+    ],
+    "extractor": "mrz@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "drivers_licence",
+    "name": "licenceNumber",
+    "value": "T7571-17839-10523",
+    "page": 1,
+    "bbox": [
+      202.9,
+      146.7,
+      338.9,
+      156.2
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "drivers_licence",
+    "name": "name",
+    "value": "Chantal Marie Tremblay",
+    "page": 1,
+    "bbox": [
+      202.9,
+      174.6,
+      386.2,
+      185.6
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "drivers_licence",
+    "name": "address",
+    "value": "57 Juniper Hollow Crescent, Ottawa, ON K1V 0Z9",
+    "page": 1,
+    "bbox": [
+      203.4,
+      202.5,
+      409.6,
+      214.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "drivers_licence",
+    "name": "dateOfBirth",
+    "value": "1991-06-23",
+    "page": 1,
+    "bbox": [
+      203.4,
+      249.3,
+      280.1,
+      259.8
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "drivers_licence",
+    "name": "issueDate",
+    "value": "2022-06-01",
+    "page": 1,
+    "bbox": [
+      203.4,
+      278.7,
+      271.1,
+      288.7
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "drivers_licence",
+    "name": "expiryDate",
+    "value": "2027-06-23",
+    "page": 1,
+    "bbox": [
+      303.0,
+      278.7,
+      370.7,
+      288.7
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "drivers_licence",
+    "name": "sex",
+    "value": "F",
+    "page": 1,
+    "bbox": [
+      402.6,
+      278.7,
+      409.6,
+      287.7
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "drivers_licence",
+    "name": "licenceClass",
+    "value": "G",
+    "page": 1,
+    "bbox": [
+      322.9,
+      297.1,
+      332.9,
+      306.6
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "drivers_licence-back",
+    "name": "barcodeLicenceNumber",
+    "value": "T7571-17839-10523",
+    "page": 1,
+    "bbox": null,
+    "extractor": "aamva/drivers_licence@0.1.0",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "drivers_licence-back",
+    "name": "barcodeSurname",
+    "value": "TREMBLAY",
+    "page": 1,
+    "bbox": null,
+    "extractor": "aamva/drivers_licence@0.1.0",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "drivers_licence-back",
+    "name": "barcodeGivenNames",
+    "value": "CHANTAL MARIE",
+    "page": 1,
+    "bbox": null,
+    "extractor": "aamva/drivers_licence@0.1.0",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "drivers_licence-back",
+    "name": "barcodeDateOfBirth",
+    "value": "1991-06-23",
+    "page": 1,
+    "bbox": null,
+    "extractor": "aamva/drivers_licence@0.1.0",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "drivers_licence-back",
+    "name": "barcodeIssueDate",
+    "value": "2022-06-01",
+    "page": 1,
+    "bbox": null,
+    "extractor": "aamva/drivers_licence@0.1.0",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "drivers_licence-back",
+    "name": "barcodeExpiryDate",
+    "value": "2027-06-23",
+    "page": 1,
+    "bbox": null,
+    "extractor": "aamva/drivers_licence@0.1.0",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "drivers_licence-back",
+    "name": "barcodeSex",
+    "value": "F",
+    "page": 1,
+    "bbox": null,
+    "extractor": "aamva/drivers_licence@0.1.0",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "drivers_licence-back",
+    "name": "barcodeIssuer",
+    "value": "636012",
+    "page": 1,
+    "bbox": null,
+    "extractor": "aamva/drivers_licence@0.1.0",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-03-13",
+    "name": "employer",
+    "value": "Bellwood Analytics Inc.",
+    "page": 1,
+    "bbox": [
+      103.1,
+      92.0,
+      200.2,
+      101.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-03-13",
+    "name": "employee",
+    "value": "Émilie Josée Bélanger",
+    "page": 1,
+    "bbox": [
+      133.2,
+      107.0,
+      227.7,
+      116.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-03-13",
+    "name": "payDate",
+    "value": "2026-03-13",
+    "page": 1,
+    "bbox": [
+      99.9,
+      152.0,
+      148.5,
+      161.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-03-13",
+    "name": "payPeriodStart",
+    "value": "2026-02-22",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-03-13",
+    "name": "payPeriodEnd",
+    "value": "2026-03-07",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-03-13",
+    "name": "frequency",
+    "value": "biweekly",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-03-13",
+    "name": "regular",
+    "value": 2400.0,
+    "page": 1,
+    "bbox": [
+      413.0,
+      212.0,
+      450.0,
+      221.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-03-13",
+    "name": "gross",
+    "value": 2400.0,
+    "page": 1,
+    "bbox": [
+      413.0,
+      227.0,
+      450.0,
+      236.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-03-13",
+    "name": "ytdGross",
+    "value": 14400.0,
+    "page": 1,
+    "bbox": [
+      505.7,
+      227.0,
+      548.0,
+      236.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-03-13",
+    "name": "cpp",
+    "value": 134.79,
+    "page": 1,
+    "bbox": [
+      420.9,
+      272.0,
+      450.0,
+      281.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-03-13",
+    "name": "ytdCpp",
+    "value": 808.74,
+    "page": 1,
+    "bbox": [
+      518.9,
+      272.0,
+      548.0,
+      281.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-03-13",
+    "name": "ei",
+    "value": 39.12,
+    "page": 1,
+    "bbox": [
+      426.2,
+      287.0,
+      450.0,
+      296.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-03-13",
+    "name": "ytdEi",
+    "value": 234.72,
+    "page": 1,
+    "bbox": [
+      518.9,
+      287.0,
+      548.0,
+      296.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-03-13",
+    "name": "tax",
+    "value": 366.96,
+    "page": 1,
+    "bbox": [
+      420.9,
+      302.0,
+      450.0,
+      311.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-03-13",
+    "name": "ytdTax",
+    "value": 2201.76,
+    "page": 1,
+    "bbox": [
+      511.0,
+      302.0,
+      548.0,
+      311.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-03-13",
+    "name": "totalDeductions",
+    "value": 540.87,
+    "page": 1,
+    "bbox": [
+      420.9,
+      317.0,
+      450.0,
+      326.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-03-13",
+    "name": "net",
+    "value": 1859.13,
+    "page": 1,
+    "bbox": [
+      413.0,
+      344.0,
+      450.0,
+      353.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-03-13",
+    "name": "ytdNet",
+    "value": 11154.78,
+    "page": 1,
+    "bbox": [
+      505.7,
+      344.0,
+      548.0,
+      353.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-03-27",
+    "name": "employer",
+    "value": "Bellwood Analytics Inc.",
+    "page": 1,
+    "bbox": [
+      103.1,
+      92.0,
+      200.2,
+      101.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-03-27",
+    "name": "employee",
+    "value": "Émilie Josée Bélanger",
+    "page": 1,
+    "bbox": [
+      133.2,
+      107.0,
+      227.7,
+      116.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-03-27",
+    "name": "payDate",
+    "value": "2026-03-27",
+    "page": 1,
+    "bbox": [
+      99.9,
+      152.0,
+      148.5,
+      161.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-03-27",
+    "name": "payPeriodStart",
+    "value": "2026-03-08",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-03-27",
+    "name": "payPeriodEnd",
+    "value": "2026-03-21",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-03-27",
+    "name": "frequency",
+    "value": "biweekly",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-03-27",
+    "name": "regular",
+    "value": 2400.0,
+    "page": 1,
+    "bbox": [
+      413.0,
+      212.0,
+      450.0,
+      221.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-03-27",
+    "name": "gross",
+    "value": 2400.0,
+    "page": 1,
+    "bbox": [
+      413.0,
+      227.0,
+      450.0,
+      236.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-03-27",
+    "name": "ytdGross",
+    "value": 16800.0,
+    "page": 1,
+    "bbox": [
+      505.7,
+      227.0,
+      548.0,
+      236.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-03-27",
+    "name": "cpp",
+    "value": 134.79,
+    "page": 1,
+    "bbox": [
+      420.9,
+      272.0,
+      450.0,
+      281.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-03-27",
+    "name": "ytdCpp",
+    "value": 943.53,
+    "page": 1,
+    "bbox": [
+      518.9,
+      272.0,
+      548.0,
+      281.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-03-27",
+    "name": "ei",
+    "value": 39.12,
+    "page": 1,
+    "bbox": [
+      426.2,
+      287.0,
+      450.0,
+      296.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-03-27",
+    "name": "ytdEi",
+    "value": 273.84,
+    "page": 1,
+    "bbox": [
+      518.9,
+      287.0,
+      548.0,
+      296.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-03-27",
+    "name": "tax",
+    "value": 366.96,
+    "page": 1,
+    "bbox": [
+      420.9,
+      302.0,
+      450.0,
+      311.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-03-27",
+    "name": "ytdTax",
+    "value": 2568.72,
+    "page": 1,
+    "bbox": [
+      511.0,
+      302.0,
+      548.0,
+      311.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-03-27",
+    "name": "totalDeductions",
+    "value": 540.87,
+    "page": 1,
+    "bbox": [
+      420.9,
+      317.0,
+      450.0,
+      326.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-03-27",
+    "name": "net",
+    "value": 1859.13,
+    "page": 1,
+    "bbox": [
+      413.0,
+      344.0,
+      450.0,
+      353.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-03-27",
+    "name": "ytdNet",
+    "value": 13013.91,
+    "page": 1,
+    "bbox": [
+      505.7,
+      344.0,
+      548.0,
+      353.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-01",
+    "name": "institution",
+    "value": "Testland Savings Bank",
+    "page": 1,
+    "bbox": [
+      54.0,
+      26.0,
+      251.1,
+      44.0
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-01",
+    "name": "accountHolder",
+    "value": "Émilie Josée Bélanger",
+    "page": 1,
+    "bbox": [
+      129.5,
+      88.0,
+      224.0,
+      97.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-01",
+    "name": "institutionNumber",
+    "value": "951",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-01",
+    "name": "transit",
+    "value": "10482",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-01",
+    "name": "accountMasked",
+    "value": "XXXXXX4821",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-01",
+    "name": "periodStart",
+    "value": "2026-01-01",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-01",
+    "name": "periodEnd",
+    "value": "2026-01-31",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-01",
+    "name": "openingBalance",
+    "value": 3287.66,
+    "page": 1,
+    "bbox": [
+      511.0,
+      158.0,
+      548.0,
+      167.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-01",
+    "name": "deposit",
+    "value": 1859.13,
+    "page": 1,
+    "bbox": [
+      300.0,
+      212.0,
+      548.0,
+      221.0
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-01",
+    "name": "deposit",
+    "value": 1859.13,
+    "page": 1,
+    "bbox": [
+      300.0,
+      310.0,
+      548.0,
+      319.0
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-01",
+    "name": "deposit",
+    "value": 1859.13,
+    "page": 1,
+    "bbox": [
+      300.0,
+      394.0,
+      548.0,
+      403.0
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-01",
+    "name": "closingBalance",
+    "value": 6169.35,
+    "page": 1,
+    "bbox": [
+      511.0,
+      428.0,
+      548.0,
+      437.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-02",
+    "name": "institution",
+    "value": "Testland Savings Bank",
+    "page": 1,
+    "bbox": [
+      54.0,
+      26.0,
+      251.1,
+      44.0
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-02",
+    "name": "accountHolder",
+    "value": "Émilie Josée Bélanger",
+    "page": 1,
+    "bbox": [
+      129.5,
+      88.0,
+      224.0,
+      97.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-02",
+    "name": "institutionNumber",
+    "value": "951",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-02",
+    "name": "transit",
+    "value": "10482",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-02",
+    "name": "accountMasked",
+    "value": "XXXXXX4821",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-02",
+    "name": "periodStart",
+    "value": "2026-02-01",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-02",
+    "name": "periodEnd",
+    "value": "2026-02-28",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-02",
+    "name": "openingBalance",
+    "value": 6169.35,
+    "page": 1,
+    "bbox": [
+      511.0,
+      158.0,
+      548.0,
+      167.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-02",
+    "name": "deposit",
+    "value": 1859.13,
+    "page": 1,
+    "bbox": [
+      300.0,
+      254.0,
+      548.0,
+      263.0
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-02",
+    "name": "deposit",
+    "value": 1859.13,
+    "page": 1,
+    "bbox": [
+      300.0,
+      380.0,
+      548.0,
+      389.0
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-02",
+    "name": "closingBalance",
+    "value": 7301.77,
+    "page": 1,
+    "bbox": [
+      511.0,
+      414.0,
+      548.0,
+      423.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-03",
+    "name": "institution",
+    "value": "Testland Savings Bank",
+    "page": 1,
+    "bbox": [
+      54.0,
+      26.0,
+      251.1,
+      44.0
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-03",
+    "name": "accountHolder",
+    "value": "Émilie Josée Bélanger",
+    "page": 1,
+    "bbox": [
+      129.5,
+      88.0,
+      224.0,
+      97.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-03",
+    "name": "institutionNumber",
+    "value": "951",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-03",
+    "name": "transit",
+    "value": "10482",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-03",
+    "name": "accountMasked",
+    "value": "XXXXXX4821",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-03",
+    "name": "periodStart",
+    "value": "2026-03-01",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-03",
+    "name": "periodEnd",
+    "value": "2026-03-31",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-03",
+    "name": "openingBalance",
+    "value": 7301.77,
+    "page": 1,
+    "bbox": [
+      511.0,
+      158.0,
+      548.0,
+      167.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-03",
+    "name": "deposit",
+    "value": 1859.13,
+    "page": 1,
+    "bbox": [
+      300.0,
+      268.0,
+      548.0,
+      277.0
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-03",
+    "name": "deposit",
+    "value": 1859.13,
+    "page": 1,
+    "bbox": [
+      300.0,
+      338.0,
+      548.0,
+      347.0
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-03",
+    "name": "closingBalance",
+    "value": 8605.99,
+    "page": 1,
+    "bbox": [
+      511.0,
+      386.0,
+      548.0,
+      395.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "employment_letter",
+    "name": "letterDate",
+    "value": "2026-04-10",
+    "page": 1,
+    "bbox": [
+      54.0,
+      120.0,
+      118.8,
+      130.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "employment_letter",
+    "name": "employee",
+    "value": "Émilie Josée Bélanger",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "employment_letter",
+    "name": "employer",
+    "value": "Bellwood Analytics Inc.",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "employment_letter",
+    "name": "jobTitle",
+    "value": "Data Analyst",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "employment_letter",
+    "name": "employmentType",
+    "value": "full-time, permanent",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "employment_letter",
+    "name": "startDate",
+    "value": "2022-09-12",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "employment_letter",
+    "name": "annualSalary",
+    "value": 62400.0,
+    "page": 1,
+    "bbox": [
+      54.0,
+      233.2,
+      437.4,
+      243.8
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "t4-2025",
+    "name": "taxYear",
+    "value": 2025,
+    "page": 1,
+    "bbox": [
+      479.4,
+      26.0,
+      506.0,
+      38.0
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "t4-2025",
+    "name": "employer",
+    "value": "Bellwood Analytics Inc.",
+    "page": 1,
+    "bbox": [
+      142.5,
+      100.0,
+      244.8,
+      110.0
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "t4-2025",
+    "name": "employee",
+    "value": "Émilie Josée Bélanger",
+    "page": 1,
+    "bbox": [
+      144.2,
+      118.0,
+      243.7,
+      128.0
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "t4-2025",
+    "name": "employmentIncome",
+    "value": 62400.0,
+    "page": 1,
+    "bbox": [
+      513.5,
+      172.0,
+      558.0,
+      182.0
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "t4-2025",
+    "name": "incomeTaxDeducted",
+    "value": 9184.32,
+    "page": 1,
+    "bbox": [
+      519.1,
+      232.0,
+      558.0,
+      242.0
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "credit_report",
+    "name": "bureau",
+    "value": "Equifax",
+    "page": 1,
+    "bbox": [
+      474.6,
+      28.0,
+      511.3,
+      39.0
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "credit_report",
+    "name": "fullName",
+    "value": "Émilie Josée Bélanger",
+    "page": 1,
+    "bbox": [
+      109.6,
+      100.0,
+      209.0,
+      110.0
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "credit_report",
+    "name": "dateOfBirth",
+    "value": "1991-06-23",
+    "page": 1,
+    "bbox": [
+      119.0,
+      118.0,
+      170.1,
+      128.0
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "credit_report",
+    "name": "address",
+    "value": "57 Juniper Hollow Crescent, Ottawa, ON K1V 0Z9",
+    "page": 1,
+    "bbox": [
+      100.1,
+      136.0,
+      321.9,
+      146.0
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "credit_report",
+    "name": "reportDate",
+    "value": "2026-04-10",
+    "page": 1,
+    "bbox": [
+      115.7,
+      154.0,
+      166.8,
+      164.0
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "credit_report",
+    "name": "score",
+    "value": 742,
+    "page": 1,
+    "bbox": [
+      118.5,
+      172.0,
+      135.1,
+      182.0
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "credit_report",
+    "name": "collections",
+    "value": 0,
+    "page": 1,
+    "bbox": [
+      552.4,
+      256.0,
+      558.0,
+      266.0
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "credit_report",
+    "name": "latePayments",
+    "value": 1,
+    "page": 1,
+    "bbox": [
+      552.4,
+      276.0,
+      558.0,
+      286.0
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "credit_report",
+    "name": "inquiries",
+    "value": 2,
+    "page": 1,
+    "bbox": [
+      552.4,
+      296.0,
+      558.0,
+      306.0
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "credit_report",
+    "name": "publicRecords",
+    "value": 0,
+    "page": 1,
+    "bbox": [
+      552.4,
+      316.0,
+      558.0,
+      326.0
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "credit_report",
+    "name": "bankruptcies",
+    "value": 0,
+    "page": 1,
+    "bbox": [
+      552.4,
+      336.0,
+      558.0,
+      346.0
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  }
+]

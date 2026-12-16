@@ -1,0 +1,1065 @@
+[
+  {
+    "docId": "passport",
+    "name": "issuingState",
+    "value": "UTO",
+    "page": 1,
+    "bbox": [
+      271.7,
+      129.2,
+      293.9,
+      136.9
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "passport",
+    "name": "documentNumber",
+    "value": "LA081592",
+    "page": 1,
+    "bbox": [
+      416.9,
+      129.2,
+      470.9,
+      136.9
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "passport",
+    "name": "surname",
+    "value": "Gonçalves",
+    "page": 1,
+    "bbox": [
+      207.2,
+      157.4,
+      271.7,
+      167.1
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "passport",
+    "name": "givenNames",
+    "value": "Joana Beatriz",
+    "page": 1,
+    "bbox": [
+      206.4,
+      185.6,
+      289.1,
+      195.3
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "passport",
+    "name": "nationality",
+    "value": "UTO",
+    "page": 1,
+    "bbox": [
+      207.2,
+      213.5,
+      384.2,
+      222.7
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "passport",
+    "name": "dateOfBirth",
+    "value": "1998-05-11",
+    "page": 1,
+    "bbox": [
+      207.2,
+      242.1,
+      277.4,
+      249.7
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "passport",
+    "name": "sex",
+    "value": "F",
+    "page": 1,
+    "bbox": [
+      352.4,
+      242.1,
+      358.4,
+      249.7
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "passport",
+    "name": "issueDate",
+    "value": "2023-01-16",
+    "page": 1,
+    "bbox": [
+      207.2,
+      270.3,
+      272.9,
+      280.0
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "passport",
+    "name": "expiryDate",
+    "value": "2033-01-15",
+    "page": 1,
+    "bbox": [
+      352.4,
+      270.3,
+      418.1,
+      280.0
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "passport",
+    "name": "mrz",
+    "value": "P<UTOGONCALVES<<JOANA<BEATRIZ<<<<<<<<<<<<<<<\nLA081592<0UTO9805116F3301155<<<<<<<<<<<<<<08",
+    "page": 1,
+    "bbox": [
+      68.5,
+      370.3,
+      529.8,
+      385.6
+    ],
+    "extractor": "mrz@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-09-30",
+    "name": "employer",
+    "value": "Halloway Home Care Services Inc.",
+    "page": 1,
+    "bbox": [
+      103.1,
+      92.0,
+      249.9,
+      101.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-09-30",
+    "name": "employee",
+    "value": "Joana Beatriz Gonçalves",
+    "page": 1,
+    "bbox": [
+      133.2,
+      107.0,
+      238.8,
+      116.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-09-30",
+    "name": "payDate",
+    "value": "2026-09-30",
+    "page": 1,
+    "bbox": [
+      99.9,
+      152.0,
+      148.5,
+      161.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-09-30",
+    "name": "payPeriodStart",
+    "value": "2026-09-01",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-09-30",
+    "name": "payPeriodEnd",
+    "value": "2026-09-30",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-09-30",
+    "name": "frequency",
+    "value": "monthly",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-09-30",
+    "name": "regular",
+    "value": 4000.0,
+    "page": 1,
+    "bbox": [
+      413.0,
+      212.0,
+      450.0,
+      221.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-09-30",
+    "name": "gross",
+    "value": 4000.0,
+    "page": 1,
+    "bbox": [
+      413.0,
+      227.0,
+      450.0,
+      236.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-09-30",
+    "name": "ytdGross",
+    "value": 8000.0,
+    "page": 1,
+    "bbox": [
+      511.0,
+      227.0,
+      548.0,
+      236.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-09-30",
+    "name": "cpp",
+    "value": 220.65,
+    "page": 1,
+    "bbox": [
+      420.9,
+      272.0,
+      450.0,
+      281.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-09-30",
+    "name": "ytdCpp",
+    "value": 441.3,
+    "page": 1,
+    "bbox": [
+      518.9,
+      272.0,
+      548.0,
+      281.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-09-30",
+    "name": "ei",
+    "value": 65.2,
+    "page": 1,
+    "bbox": [
+      426.2,
+      287.0,
+      450.0,
+      296.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-09-30",
+    "name": "ytdEi",
+    "value": 130.4,
+    "page": 1,
+    "bbox": [
+      518.9,
+      287.0,
+      548.0,
+      296.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-09-30",
+    "name": "tax",
+    "value": 516.42,
+    "page": 1,
+    "bbox": [
+      420.9,
+      302.0,
+      450.0,
+      311.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-09-30",
+    "name": "ytdTax",
+    "value": 1032.84,
+    "page": 1,
+    "bbox": [
+      511.0,
+      302.0,
+      548.0,
+      311.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-09-30",
+    "name": "totalDeductions",
+    "value": 802.27,
+    "page": 1,
+    "bbox": [
+      420.9,
+      317.0,
+      450.0,
+      326.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-09-30",
+    "name": "net",
+    "value": 3197.73,
+    "page": 1,
+    "bbox": [
+      413.0,
+      344.0,
+      450.0,
+      353.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-09-30",
+    "name": "ytdNet",
+    "value": 6395.46,
+    "page": 1,
+    "bbox": [
+      511.0,
+      344.0,
+      548.0,
+      353.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-10-30",
+    "name": "employer",
+    "value": "Halloway Home Care Services Inc.",
+    "page": 1,
+    "bbox": [
+      103.1,
+      92.0,
+      249.9,
+      101.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-10-30",
+    "name": "employee",
+    "value": "Joana Beatriz Gonçalves",
+    "page": 1,
+    "bbox": [
+      133.2,
+      107.0,
+      238.8,
+      116.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-10-30",
+    "name": "payDate",
+    "value": "2026-10-30",
+    "page": 1,
+    "bbox": [
+      99.9,
+      152.0,
+      148.5,
+      161.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-10-30",
+    "name": "payPeriodStart",
+    "value": "2026-10-01",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-10-30",
+    "name": "payPeriodEnd",
+    "value": "2026-10-31",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-10-30",
+    "name": "frequency",
+    "value": "monthly",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-10-30",
+    "name": "regular",
+    "value": 4000.0,
+    "page": 1,
+    "bbox": [
+      413.0,
+      212.0,
+      450.0,
+      221.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-10-30",
+    "name": "gross",
+    "value": 4000.0,
+    "page": 1,
+    "bbox": [
+      413.0,
+      227.0,
+      450.0,
+      236.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-10-30",
+    "name": "ytdGross",
+    "value": 12000.0,
+    "page": 1,
+    "bbox": [
+      505.7,
+      227.0,
+      548.0,
+      236.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-10-30",
+    "name": "cpp",
+    "value": 220.65,
+    "page": 1,
+    "bbox": [
+      420.9,
+      272.0,
+      450.0,
+      281.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-10-30",
+    "name": "ytdCpp",
+    "value": 661.95,
+    "page": 1,
+    "bbox": [
+      518.9,
+      272.0,
+      548.0,
+      281.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-10-30",
+    "name": "ei",
+    "value": 65.2,
+    "page": 1,
+    "bbox": [
+      426.2,
+      287.0,
+      450.0,
+      296.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-10-30",
+    "name": "ytdEi",
+    "value": 195.6,
+    "page": 1,
+    "bbox": [
+      518.9,
+      287.0,
+      548.0,
+      296.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-10-30",
+    "name": "tax",
+    "value": 516.42,
+    "page": 1,
+    "bbox": [
+      420.9,
+      302.0,
+      450.0,
+      311.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-10-30",
+    "name": "ytdTax",
+    "value": 1549.26,
+    "page": 1,
+    "bbox": [
+      511.0,
+      302.0,
+      548.0,
+      311.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-10-30",
+    "name": "totalDeductions",
+    "value": 802.27,
+    "page": 1,
+    "bbox": [
+      420.9,
+      317.0,
+      450.0,
+      326.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-10-30",
+    "name": "net",
+    "value": 3197.73,
+    "page": 1,
+    "bbox": [
+      413.0,
+      344.0,
+      450.0,
+      353.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-10-30",
+    "name": "ytdNet",
+    "value": 9593.19,
+    "page": 1,
+    "bbox": [
+      511.0,
+      344.0,
+      548.0,
+      353.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-09",
+    "name": "institution",
+    "value": "Testland Savings Bank",
+    "page": 1,
+    "bbox": [
+      54.0,
+      26.0,
+      251.1,
+      44.0
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-09",
+    "name": "accountHolder",
+    "value": "Joana Beatriz Gonçalves",
+    "page": 1,
+    "bbox": [
+      129.5,
+      88.0,
+      235.1,
+      97.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-09",
+    "name": "institutionNumber",
+    "value": "951",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-09",
+    "name": "transit",
+    "value": "10291",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-09",
+    "name": "accountMasked",
+    "value": "XXXXXX9036",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-09",
+    "name": "periodStart",
+    "value": "2026-09-01",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-09",
+    "name": "periodEnd",
+    "value": "2026-09-30",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-09",
+    "name": "openingBalance",
+    "value": 2455.08,
+    "page": 1,
+    "bbox": [
+      511.0,
+      158.0,
+      548.0,
+      167.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-09",
+    "name": "deposit",
+    "value": 3197.73,
+    "page": 1,
+    "bbox": [
+      300.0,
+      366.0,
+      548.0,
+      375.0
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-09",
+    "name": "closingBalance",
+    "value": 3442.78,
+    "page": 1,
+    "bbox": [
+      511.0,
+      400.0,
+      548.0,
+      409.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-10",
+    "name": "institution",
+    "value": "Testland Savings Bank",
+    "page": 1,
+    "bbox": [
+      54.0,
+      26.0,
+      251.1,
+      44.0
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-10",
+    "name": "accountHolder",
+    "value": "Joana Beatriz Gonçalves",
+    "page": 1,
+    "bbox": [
+      129.5,
+      88.0,
+      235.1,
+      97.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-10",
+    "name": "institutionNumber",
+    "value": "951",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-10",
+    "name": "transit",
+    "value": "10291",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-10",
+    "name": "accountMasked",
+    "value": "XXXXXX9036",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-10",
+    "name": "periodStart",
+    "value": "2026-10-01",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-10",
+    "name": "periodEnd",
+    "value": "2026-10-31",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-10",
+    "name": "openingBalance",
+    "value": 3442.78,
+    "page": 1,
+    "bbox": [
+      511.0,
+      158.0,
+      548.0,
+      167.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-10",
+    "name": "deposit",
+    "value": 3197.73,
+    "page": 1,
+    "bbox": [
+      300.0,
+      324.0,
+      548.0,
+      333.0
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-10",
+    "name": "closingBalance",
+    "value": 4284.66,
+    "page": 1,
+    "bbox": [
+      511.0,
+      372.0,
+      548.0,
+      381.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "employment_letter",
+    "name": "letterDate",
+    "value": "2026-11-15",
+    "page": 1,
+    "bbox": [
+      54.0,
+      120.0,
+      146.2,
+      130.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "employment_letter",
+    "name": "employee",
+    "value": "Joana Beatriz Gonçalves",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "employment_letter",
+    "name": "employer",
+    "value": "Halloway Home Care Services Inc.",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "employment_letter",
+    "name": "jobTitle",
+    "value": "Personal Support Worker",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "employment_letter",
+    "name": "employmentType",
+    "value": "full-time, permanent",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "employment_letter",
+    "name": "startDate",
+    "value": "2026-08-04",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "employment_letter",
+    "name": "annualSalary",
+    "value": 62400.0,
+    "page": 1,
+    "bbox": [
+      54.0,
+      233.2,
+      437.4,
+      243.8
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  }
+]

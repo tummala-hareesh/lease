@@ -1,0 +1,39 @@
+{
+  "persona": "p06",
+  "operator": "passport_printed_number_edit",
+  "kind": "tamper",
+  "description": "Passport number on the printed data page changed in its last digit; the machine-readable zone (and all its check digits) still carries the original number.",
+  "expectedSignals": [
+    "D-MRZ-02"
+  ],
+  "mustNotFire": [
+    "D-MRZ-01",
+    "D-DL-01",
+    "D-DL-02",
+    "D-PAY-01",
+    "D-PAY-02",
+    "D-BANK-01",
+    "D-BANK-02",
+    "D-PDF-01",
+    "D-PDF-02",
+    "X-ID-01",
+    "X-ID-02",
+    "X-ID-04",
+    "X-PAY-01",
+    "X-PAY-02",
+    "X-YTD-01",
+    "X-YTD-04",
+    "X-INC-01",
+    "X-EMP-01",
+    "X-META-01",
+    "X-META-02",
+    "X-DATE-03"
+  ],
+  "changed": [
+    "passport",
+    "passport-photo-tilt",
+    "passport-photo-blur"
+  ],
+  "from": "LA081592",
+  "to": "LA081593"
+}

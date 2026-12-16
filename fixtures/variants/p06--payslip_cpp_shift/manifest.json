@@ -1,0 +1,66 @@
+{
+  "persona": "p06",
+  "variant": "p06--payslip_cpp_shift",
+  "documents": [
+    {
+      "id": "passport",
+      "type": "passport",
+      "template": "passport-a",
+      "role": "primary",
+      "path": "../../personas/p06/docs/passport.pdf"
+    },
+    {
+      "id": "passport-photo-tilt",
+      "type": "passport",
+      "template": "passport-a",
+      "role": "photo_variant",
+      "path": "../../personas/p06/docs/passport-photo-tilt.jpg",
+      "of": "passport",
+      "degradation": "tilt"
+    },
+    {
+      "id": "passport-photo-blur",
+      "type": "passport",
+      "template": "passport-a",
+      "role": "photo_variant",
+      "path": "../../personas/p06/docs/passport-photo-blur.jpg",
+      "of": "passport",
+      "degradation": "blur"
+    },
+    {
+      "id": "payslip-1-2026-09-30",
+      "type": "payslip",
+      "template": "payslip-a",
+      "role": "primary",
+      "path": "../../personas/p06/docs/payslip-1-2026-09-30.pdf"
+    },
+    {
+      "id": "payslip-1-2026-10-30",
+      "type": "payslip",
+      "template": "payslip-a",
+      "role": "primary",
+      "path": "docs/payslip-1-2026-10-30.pdf"
+    },
+    {
+      "id": "bank_statement-2026-09",
+      "type": "bank_statement",
+      "template": "bank-a",
+      "role": "primary",
+      "path": "../../personas/p06/docs/bank_statement-2026-09.pdf"
+    },
+    {
+      "id": "bank_statement-2026-10",
+      "type": "bank_statement",
+      "template": "bank-a",
+      "role": "primary",
+      "path": "../../personas/p06/docs/bank_statement-2026-10.pdf"
+    },
+    {
+      "id": "employment_letter",
+      "type": "employment_letter",
+      "template": "letter-a",
+      "role": "primary",
+      "path": "../../personas/p06/docs/employment_letter.pdf"
+    }
+  ]
+}

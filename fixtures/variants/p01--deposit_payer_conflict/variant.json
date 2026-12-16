@@ -1,0 +1,37 @@
+{
+  "persona": "p01",
+  "operator": "deposit_payer_conflict",
+  "kind": "tamper",
+  "description": "Payroll deposits on the bank statements come from Quillfeather Holdings Ltd., neither the employer on the payslips nor a payroll provider; amounts unchanged.",
+  "expectedSignals": [
+    "X-PAY-02"
+  ],
+  "mustNotFire": [
+    "D-MRZ-01",
+    "D-MRZ-02",
+    "D-DL-01",
+    "D-DL-02",
+    "D-PAY-01",
+    "D-PAY-02",
+    "D-BANK-01",
+    "D-BANK-02",
+    "D-PDF-01",
+    "D-PDF-02",
+    "X-ID-01",
+    "X-ID-02",
+    "X-ID-04",
+    "X-PAY-01",
+    "X-YTD-01",
+    "X-YTD-04",
+    "X-INC-01",
+    "X-EMP-01",
+    "X-META-01",
+    "X-META-02",
+    "X-DATE-03"
+  ],
+  "changed": [
+    "bank_statement-2026-01",
+    "bank_statement-2026-02",
+    "bank_statement-2026-03"
+  ]
+}

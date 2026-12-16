@@ -1,0 +1,108 @@
+{
+  "persona": "p04",
+  "variant": "p04--dl_number_day_edit",
+  "documents": [
+    {
+      "id": "passport",
+      "type": "passport",
+      "template": "passport-b",
+      "role": "primary",
+      "path": "../../personas/p04/docs/passport.pdf"
+    },
+    {
+      "id": "passport-photo-tilt",
+      "type": "passport",
+      "template": "passport-b",
+      "role": "photo_variant",
+      "path": "../../personas/p04/docs/passport-photo-tilt.jpg",
+      "of": "passport",
+      "degradation": "tilt"
+    },
+    {
+      "id": "passport-photo-blur",
+      "type": "passport",
+      "template": "passport-b",
+      "role": "photo_variant",
+      "path": "../../personas/p04/docs/passport-photo-blur.jpg",
+      "of": "passport",
+      "degradation": "blur"
+    },
+    {
+      "id": "drivers_licence",
+      "type": "drivers_licence",
+      "template": "dl-a",
+      "role": "primary",
+      "path": "docs/drivers_licence.pdf"
+    },
+    {
+      "id": "drivers_licence-photo-tilt",
+      "type": "drivers_licence",
+      "template": "dl-a",
+      "role": "photo_variant",
+      "path": "docs/drivers_licence-photo-tilt.jpg",
+      "of": "drivers_licence",
+      "degradation": "tilt"
+    },
+    {
+      "id": "drivers_licence-photo-blur",
+      "type": "drivers_licence",
+      "template": "dl-a",
+      "role": "photo_variant",
+      "path": "docs/drivers_licence-photo-blur.jpg",
+      "of": "drivers_licence",
+      "degradation": "blur"
+    },
+    {
+      "id": "drivers_licence-back",
+      "type": "drivers_licence",
+      "template": "dl-a",
+      "role": "back",
+      "path": "docs/drivers_licence-back.jpg",
+      "of": "drivers_licence"
+    },
+    {
+      "id": "drivers_licence-back-photo-tilt",
+      "type": "drivers_licence",
+      "template": "dl-a",
+      "role": "photo_variant",
+      "path": "docs/drivers_licence-back-photo-tilt.jpg",
+      "of": "drivers_licence-back",
+      "degradation": "tilt"
+    },
+    {
+      "id": "bank_statement-2026-01",
+      "type": "bank_statement",
+      "template": "bank-a",
+      "role": "primary",
+      "path": "../../personas/p04/docs/bank_statement-2026-01.pdf"
+    },
+    {
+      "id": "bank_statement-2026-02",
+      "type": "bank_statement",
+      "template": "bank-a",
+      "role": "primary",
+      "path": "../../personas/p04/docs/bank_statement-2026-02.pdf"
+    },
+    {
+      "id": "bank_statement-2026-03",
+      "type": "bank_statement",
+      "template": "bank-a",
+      "role": "primary",
+      "path": "../../personas/p04/docs/bank_statement-2026-03.pdf"
+    },
+    {
+      "id": "notice_of_assessment-2025",
+      "type": "notice_of_assessment",
+      "template": "noa-a",
+      "role": "primary",
+      "path": "../../personas/p04/docs/notice_of_assessment-2025.pdf"
+    },
+    {
+      "id": "credit_report",
+      "type": "credit_report",
+      "template": "credit-a",
+      "role": "primary",
+      "path": "../../personas/p04/docs/credit_report.pdf"
+    }
+  ]
+}

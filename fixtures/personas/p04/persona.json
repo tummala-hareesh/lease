@@ -1,0 +1,483 @@
+{
+  "id": "p04",
+  "label": "Nickname vs legal name, self-employed",
+  "incomeType": "self_employed",
+  "asOf": "2026-04-15",
+  "identity": {
+    "givenNames": "Robert",
+    "middleNames": "James",
+    "familyName": "MacPherson",
+    "dateOfBirth": "1972-01-30",
+    "sex": "M",
+    "nativeName": null,
+    "preferredName": "Bob",
+    "nameOnFinancialDocs": "Bob MacPherson",
+    "alternateNames": [
+      "Bob MacPherson"
+    ]
+  },
+  "address": {
+    "line1": "16 Thistledown Road",
+    "city": "Kingston",
+    "province": "ON",
+    "postalCode": "K7L 0Z2"
+  },
+  "passport": {
+    "issuingState": "CAN",
+    "nationality": "CAN",
+    "number": "NG482136",
+    "issueDate": "2017-07-14",
+    "expiryDate": "2027-07-13",
+    "mrz": [
+      "P<CANMACPHERSON<<ROBERT<JAMES<<<<<<<<<<<<<<<",
+      "NG482136<5CAN7201301M2707130<<<<<<<<<<<<<<06"
+    ],
+    "template": "passport-b",
+    "printedNumber": null
+  },
+  "driversLicence": {
+    "number": "M2919-14127-20730",
+    "licenceClass": "G",
+    "issueDate": "2022-01-30",
+    "expiryDate": "2027-01-30",
+    "heightCm": 178,
+    "template": "dl-a",
+    "dateOfBirth": null,
+    "surname": null,
+    "givenNames": null,
+    "barcode": {}
+  },
+  "employers": [],
+  "otherIncome": [
+    {
+      "kind": "self_employed",
+      "payer": "MacPherson Renovations (sole proprietor)",
+      "monthlyAmount": null,
+      "clients": [
+        "GREYSTONE PROPERTY MGMT",
+        "HARBOURVIEW CONDO CORP",
+        "A. NAKAMURA",
+        "T. OYELARAN"
+      ]
+    }
+  ],
+  "bank": {
+    "institutionName": "Testland Savings Bank",
+    "institutionNumber": "951",
+    "transit": "10733",
+    "accountMasked": "XXXXXX0457",
+    "accountType": "Chequing",
+    "template": "bank-a",
+    "months": [
+      "2026-01",
+      "2026-02",
+      "2026-03"
+    ],
+    "rent": 1720.0,
+    "splitAmount": null
+  },
+  "payslipsPerEmployer": 2,
+  "payStubs": [],
+  "statements": [
+    {
+      "id": "bank_statement-2026-01",
+      "periodStart": "2026-01-01",
+      "periodEnd": "2026-01-31",
+      "openingBalance": 2373.53,
+      "closingBalance": 6742.97,
+      "transactions": [
+        {
+          "date": "2026-01-01",
+          "description": "E-TRANSFER SENT RENT",
+          "amount": -1720.0,
+          "balance": 653.53,
+          "kind": "rent",
+          "employer": null
+        },
+        {
+          "date": "2026-01-03",
+          "description": "E-TRANSFER RECEIVED A. NAKAMURA",
+          "amount": 3250.0,
+          "balance": 3903.53,
+          "kind": "self_employed",
+          "employer": null
+        },
+        {
+          "date": "2026-01-07",
+          "description": "POS PURCHASE BLUE HERON CAFE",
+          "amount": -114.53,
+          "balance": 3789.0,
+          "kind": "purchase",
+          "employer": null
+        },
+        {
+          "date": "2026-01-09",
+          "description": "BILL PMT NORTHGRID UTILITIES",
+          "amount": -72.79,
+          "balance": 3716.21,
+          "kind": "bill",
+          "employer": null
+        },
+        {
+          "date": "2026-01-17",
+          "description": "POS PURCHASE CORNERSTONE GROCERS",
+          "amount": -67.43,
+          "balance": 3648.78,
+          "kind": "purchase",
+          "employer": null
+        },
+        {
+          "date": "2026-01-20",
+          "description": "E-TRANSFER RECEIVED GREYSTONE PROPERTY M",
+          "amount": 2375.0,
+          "balance": 6023.78,
+          "kind": "self_employed",
+          "employer": null
+        },
+        {
+          "date": "2026-01-20",
+          "description": "POS PURCHASE BLUE HERON CAFE",
+          "amount": -63.09,
+          "balance": 5960.69,
+          "kind": "purchase",
+          "employer": null
+        },
+        {
+          "date": "2026-01-21",
+          "description": "E-TRANSFER RECEIVED A. NAKAMURA",
+          "amount": 1375.0,
+          "balance": 7335.69,
+          "kind": "self_employed",
+          "employer": null
+        },
+        {
+          "date": "2026-01-21",
+          "description": "BILL PMT CITY TRANSIT PASS",
+          "amount": -128.75,
+          "balance": 7206.94,
+          "kind": "bill",
+          "employer": null
+        },
+        {
+          "date": "2026-01-21",
+          "description": "BILL PMT SKYLINE MOBILE",
+          "amount": -66.32,
+          "balance": 7140.62,
+          "kind": "bill",
+          "employer": null
+        },
+        {
+          "date": "2026-01-24",
+          "description": "POS PURCHASE CORNERSTONE GROCERS",
+          "amount": -143.28,
+          "balance": 6997.34,
+          "kind": "purchase",
+          "employer": null
+        },
+        {
+          "date": "2026-01-31",
+          "description": "POS PURCHASE BLUE HERON CAFE",
+          "amount": -91.84,
+          "balance": 6905.5,
+          "kind": "purchase",
+          "employer": null
+        },
+        {
+          "date": "2026-01-31",
+          "description": "POS PURCHASE FRESHFIELD MARKET",
+          "amount": -157.58,
+          "balance": 6747.92,
+          "kind": "purchase",
+          "employer": null
+        },
+        {
+          "date": "2026-01-31",
+          "description": "MONTHLY ACCOUNT FEE",
+          "amount": -4.95,
+          "balance": 6742.97,
+          "kind": "fee",
+          "employer": null
+        }
+      ]
+    },
+    {
+      "id": "bank_statement-2026-02",
+      "periodStart": "2026-02-01",
+      "periodEnd": "2026-02-28",
+      "openingBalance": 6742.97,
+      "closingBalance": 11847.46,
+      "transactions": [
+        {
+          "date": "2026-02-01",
+          "description": "E-TRANSFER SENT RENT",
+          "amount": -1720.0,
+          "balance": 5022.97,
+          "kind": "rent",
+          "employer": null
+        },
+        {
+          "date": "2026-02-02",
+          "description": "POS PURCHASE MAPLEWOOD DELI",
+          "amount": -130.08,
+          "balance": 4892.89,
+          "kind": "purchase",
+          "employer": null
+        },
+        {
+          "date": "2026-02-04",
+          "description": "POS PURCHASE CORNERSTONE GROCERS",
+          "amount": -17.71,
+          "balance": 4875.18,
+          "kind": "purchase",
+          "employer": null
+        },
+        {
+          "date": "2026-02-07",
+          "description": "E-TRANSFER RECEIVED GREYSTONE PROPERTY M",
+          "amount": 1725.0,
+          "balance": 6600.18,
+          "kind": "self_employed",
+          "employer": null
+        },
+        {
+          "date": "2026-02-10",
+          "description": "BILL PMT SKYLINE MOBILE",
+          "amount": -73.34,
+          "balance": 6526.84,
+          "kind": "bill",
+          "employer": null
+        },
+        {
+          "date": "2026-02-12",
+          "description": "BILL PMT CITY TRANSIT PASS",
+          "amount": -128.75,
+          "balance": 6398.09,
+          "kind": "bill",
+          "employer": null
+        },
+        {
+          "date": "2026-02-13",
+          "description": "E-TRANSFER RECEIVED GREYSTONE PROPERTY M",
+          "amount": 2475.0,
+          "balance": 8873.09,
+          "kind": "self_employed",
+          "employer": null
+        },
+        {
+          "date": "2026-02-18",
+          "description": "E-TRANSFER RECEIVED GREYSTONE PROPERTY M",
+          "amount": 3450.0,
+          "balance": 12323.09,
+          "kind": "self_employed",
+          "employer": null
+        },
+        {
+          "date": "2026-02-20",
+          "description": "POS PURCHASE FRESHFIELD MARKET",
+          "amount": -103.76,
+          "balance": 12219.33,
+          "kind": "purchase",
+          "employer": null
+        },
+        {
+          "date": "2026-02-23",
+          "description": "BILL PMT NORTHGRID UTILITIES",
+          "amount": -61.95,
+          "balance": 12157.38,
+          "kind": "bill",
+          "employer": null
+        },
+        {
+          "date": "2026-02-24",
+          "description": "POS PURCHASE CORNERSTONE GROCERS",
+          "amount": -63.79,
+          "balance": 12093.59,
+          "kind": "purchase",
+          "employer": null
+        },
+        {
+          "date": "2026-02-27",
+          "description": "POS PURCHASE MAPLEWOOD DELI",
+          "amount": -23.02,
+          "balance": 12070.57,
+          "kind": "purchase",
+          "employer": null
+        },
+        {
+          "date": "2026-02-27",
+          "description": "POS PURCHASE MAPLEWOOD DELI",
+          "amount": -128.43,
+          "balance": 11942.14,
+          "kind": "purchase",
+          "employer": null
+        },
+        {
+          "date": "2026-02-28",
+          "description": "POS PURCHASE QUICKSTOP FUEL",
+          "amount": -89.73,
+          "balance": 11852.41,
+          "kind": "purchase",
+          "employer": null
+        },
+        {
+          "date": "2026-02-28",
+          "description": "MONTHLY ACCOUNT FEE",
+          "amount": -4.95,
+          "balance": 11847.46,
+          "kind": "fee",
+          "employer": null
+        }
+      ]
+    },
+    {
+      "id": "bank_statement-2026-03",
+      "periodStart": "2026-03-01",
+      "periodEnd": "2026-03-31",
+      "openingBalance": 11847.46,
+      "closingBalance": 16874.3,
+      "transactions": [
+        {
+          "date": "2026-03-01",
+          "description": "E-TRANSFER SENT RENT",
+          "amount": -1720.0,
+          "balance": 10127.46,
+          "kind": "rent",
+          "employer": null
+        },
+        {
+          "date": "2026-03-04",
+          "description": "POS PURCHASE PINEWOOD PHARMACY",
+          "amount": -15.41,
+          "balance": 10112.05,
+          "kind": "purchase",
+          "employer": null
+        },
+        {
+          "date": "2026-03-05",
+          "description": "E-TRANSFER RECEIVED GREYSTONE PROPERTY M",
+          "amount": 1350.0,
+          "balance": 11462.05,
+          "kind": "self_employed",
+          "employer": null
+        },
+        {
+          "date": "2026-03-08",
+          "description": "POS PURCHASE LANTERN BOOKS",
+          "amount": -158.02,
+          "balance": 11304.03,
+          "kind": "purchase",
+          "employer": null
+        },
+        {
+          "date": "2026-03-08",
+          "description": "POS PURCHASE PINEWOOD PHARMACY",
+          "amount": -44.58,
+          "balance": 11259.45,
+          "kind": "purchase",
+          "employer": null
+        },
+        {
+          "date": "2026-03-10",
+          "description": "BILL PMT CITY TRANSIT PASS",
+          "amount": -128.75,
+          "balance": 11130.7,
+          "kind": "bill",
+          "employer": null
+        },
+        {
+          "date": "2026-03-15",
+          "description": "POS PURCHASE MAPLEWOOD DELI",
+          "amount": -36.11,
+          "balance": 11094.59,
+          "kind": "purchase",
+          "employer": null
+        },
+        {
+          "date": "2026-03-18",
+          "description": "E-TRANSFER RECEIVED A. NAKAMURA",
+          "amount": 2425.0,
+          "balance": 13519.59,
+          "kind": "self_employed",
+          "employer": null
+        },
+        {
+          "date": "2026-03-22",
+          "description": "BILL PMT SKYLINE MOBILE",
+          "amount": -55.06,
+          "balance": 13464.53,
+          "kind": "bill",
+          "employer": null
+        },
+        {
+          "date": "2026-03-23",
+          "description": "E-TRANSFER RECEIVED HARBOURVIEW CONDO CO",
+          "amount": 600.0,
+          "balance": 14064.53,
+          "kind": "self_employed",
+          "employer": null
+        },
+        {
+          "date": "2026-03-23",
+          "description": "POS PURCHASE FRESHFIELD MARKET",
+          "amount": -57.59,
+          "balance": 14006.94,
+          "kind": "purchase",
+          "employer": null
+        },
+        {
+          "date": "2026-03-25",
+          "description": "BILL PMT NORTHGRID UTILITIES",
+          "amount": -106.63,
+          "balance": 13900.31,
+          "kind": "bill",
+          "employer": null
+        },
+        {
+          "date": "2026-03-27",
+          "description": "E-TRANSFER RECEIVED HARBOURVIEW CONDO CO",
+          "amount": 3100.0,
+          "balance": 17000.31,
+          "kind": "self_employed",
+          "employer": null
+        },
+        {
+          "date": "2026-03-31",
+          "description": "POS PURCHASE BLUE HERON CAFE",
+          "amount": -121.06,
+          "balance": 16879.25,
+          "kind": "purchase",
+          "employer": null
+        },
+        {
+          "date": "2026-03-31",
+          "description": "MONTHLY ACCOUNT FEE",
+          "amount": -4.95,
+          "balance": 16874.3,
+          "kind": "fee",
+          "employer": null
+        }
+      ]
+    }
+  ],
+  "t4": null,
+  "noticeOfAssessment": {
+    "year": 2025,
+    "assessmentDate": "2026-03-24",
+    "totalIncome": 71250.0,
+    "netIncome": 64980.5,
+    "taxableIncome": 64980.5,
+    "balance": 0.0
+  },
+  "creditReport": {
+    "bureau": "TransUnion",
+    "reportDate": "2026-04-08",
+    "score": 688,
+    "collections": 1,
+    "latePayments": 3,
+    "inquiries": 4,
+    "publicRecords": 0,
+    "bankruptcies": 0,
+    "tradeLines": 9
+  },
+  "notes": []
+}

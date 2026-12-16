@@ -81,14 +81,18 @@ function pdfFlags(bytes,meta,hasText){
 async function readOne(s,file){
   const bytes=new Uint8Array(await file.arrayBuffer());
   let sha=''; try{ const h=await crypto.subtle.digest('SHA-256',bytes); sha=[...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join(''); }catch(e){}
-  if((s.docs||[]).some(d=>d.sha256&&d.sha256===sha)){ toast('Already added: '+file.name); return; }
+  const dup=(s.docs||[]).find(d=>d.sha256&&d.sha256===sha);
+  if(dup){ // B11: a file read before the current rules, added again, is checked with them (nothing new is stored)
+    if(typeof pipelineReadDoc==='function'&&pipelineLegacyOnly(s).includes(dup)&&await pipelineReadDoc(s,dup,bytes,{})){ toast('Checked with the current rules: '+file.name); return; }
+    toast('Already added: '+file.name); return; }
   const isPdf=String.fromCharCode.apply(null,bytes.slice(0,5))==='%PDF-';
   const isImg=/^image\//.test(file.type)||/\.(png|jpe?g|jfif|webp|bmp|gif)$/i.test(file.name);
   if(/\.heic$/i.test(file.name)){ toast('HEIC photos are not supported. Save or export the photo as JPG or PNG and add it again.'); return; }
-  let lines=[], method='text', conf=null, auth=null, csvRows=null;
+  let lines=[], method='text', conf=null, auth=null, csvRows=null, pdfDoc=null, pdfInfo=null, ocrLayer=null, ocrLabel=null;
   if(isPdf){
     const lib=await ensurePdfJs(); const doc=await lib.getDocument({data:bytes.slice()}).promise; const meta={info:{}};
     try{ meta.info=(await doc.getMetadata()).info||{}; }catch(e){}
+    pdfDoc=doc; pdfInfo=meta.info;
     const per=[]; for(let p=1;p<=Math.min(doc.numPages,8);p++){ const page=await doc.getPage(p); const tc=await page.getTextContent(); per.push(itemsToLines(tc.items.map(i=>({str:i.str,x:i.transform[4],y:i.transform[5]})))); }
     lines=[].concat.apply([],per); const hasText=lines.join('').replace(/\s/g,'').length>=40;
     if(!hasText){
@@ -99,26 +103,42 @@ async function readOne(s,file){
     }
     auth=pdfFlags(bytes,meta,hasText);
   } else if(isImg){
-    method='ocr'; setBusy('Preparing the image...'); const prepped=await prepImage(file); await ensureOcr(); setBusy('Reading text from image ('+ocrEngineLabel()+')...'); let o=await ocrBlob(prepped); if(prepped!==file&&o.conf<60){ const o2=await ocrBlob(file); if(o2.conf>o.conf) o=o2; } lines=o.text.split(/\r?\n/).map(x=>x.trim()).filter(Boolean); conf=o.conf;
+    method='ocr';
+    // B6b: the v2 photo reader (js/pipeline/ocr.js) reads the photo once; the legacy checks read the same text, and the
+    // v2 pipeline gets the layer (no second OCR pass). The legacy engines are only the fallback when it cannot run.
+    ocrLayer=typeof pipelineOcr==='function'?await pipelineOcr(bytes,null):null;
+    if(ocrLayer&&ocrLayer.pages&&ocrLayer.pages[0]&&ocrLayer.pages[0].text){
+      lines=ocrLayer.pages[0].text.split(/\r?\n/).map(x=>x.trim()).filter(Boolean); conf=ocrLayer.ocrScore!=null?ocrLayer.ocrScore:null; ocrLabel='OCR-P5';
+    } else {
+      ocrLayer=null;
+      setBusy('Preparing the image...'); const prepped=await prepImage(file); await ensureOcr(); setBusy('Reading text from image ('+ocrEngineLabel()+')...'); let o=await ocrBlob(prepped); if(prepped!==file&&o.conf<60){ const o2=await ocrBlob(file); if(o2.conf>o.conf) o=o2; } lines=o.text.split(/\r?\n/).map(x=>x.trim()).filter(Boolean); conf=o.conf;
+    }
     auth={tier:'unassessable',flags:[{level:'info',title:'Photo or scan: edits to the image cannot be detected here'}],producer:''};
   } else {
     const txt=new TextDecoder('utf-8').decode(bytes); lines=txt.split(/\r?\n/).map(x=>x.trim()).filter(Boolean);
     if(/\.(csv|tsv)$/i.test(file.name)) csvRows=parseCsv2(txt);
     auth={tier:'unassessable',flags:[{level:'info',title:'Plain text or CSV: no file history to check'}],producer:''};
   }
+  lines=redactSin(lines); if(csvRows) csvRows=csvRows.map(r=>r.map(c=>redactSinText(c)));
+  const fileName=redactSinText(file.name);
   const text=lines.join('\n'); const id=uid();
-  const typeAuto=classifyDoc(text,file.name,lines);
+  const typeAuto=classifyDoc(text,fileName,lines);
   const type=(window._docHint&&typeAuto==='other')?window._docHint:typeAuto;
-  const ex=extractDoc(type,lines,file.name,csvRows);
-  const ocrLabel=method==='ocr'?ocrEngineLabel():null;
-  const d={id,fileName:file.name,size:file.size,sha256:sha,type,typeAuto,method,conf,ocrLabel,readAt:nowISO(),f:ex.f,notes:ex.notes,guess:ex.guess||{},over:{},auth,nameHit:null};
+  // ADR-005 5f: no consent for this document's purpose ─▶ drop everything read from it (nothing is stored).
+  const gate=consentGate(s,type); if(!gate.ok){ toast(gate.message); return; }
+  const ex=extractDoc(type,lines,fileName,csvRows);
+  if(method==='ocr'&&!ocrLabel) ocrLabel=ocrEngineLabel();
+  const d={id,fileName,size:file.size,sha256:sha,type,typeAuto,method,conf,ocrLabel,readAt:nowISO(),f:ex.f,notes:ex.notes,guess:ex.guess||{},over:{},auth,nameHit:null};
   (s.docs||(s.docs=[])).push(d); DOC_MEM[id]={text,lines,csvRows,file};
-  if(type==='id'&&!s.applicant.name&&ex.f.name) s.applicant.name=ex.f.name;
-  if(type==='credit'&&ex.f.score!=null&&(s.credit.score===''||s.credit.score==null)){
-    s.credit.score=String(ex.f.score);
+  logAudit({type:'document_admitted', ref:'screening:'+s.id, docType:type, sha256:sha||null});
+  if(typeof pipelineReadDoc==='function'){ setBusy('Checking '+file.name+' with the current rules...'); await pipelineReadDoc(s,d,bytes,{pdfDoc,info:pdfInfo,kind:ex.f&&ex.f.kind,textlayer:ocrLayer?Object.assign({},ocrLayer,{docId:id}):null}); // B11: stages 0-3
+    if(typeof pipelineApplyFields==='function') pipelineApplyFields(s,d); } // B14: the card's values from the v2 reader
+  if(type==='id'&&!s.applicant.name&&d.f.name&&!(d.guess&&d.guess.name)) s.applicant.name=d.f.name;
+  if(type==='credit'&&d.f.score!=null&&(s.credit.score===''||s.credit.score==null)){
+    s.credit.score=String(d.f.score);
     s.credit.autoFrom=id;
   }
-  if(['paystub','letter','noa','t4'].includes(type)&&(s.income.monthly===''||s.income.monthly==null)){
+  if(['paystub','letter','noa','t4'].includes(type)&&incomeAllowed(s)&&(s.income.monthly===''||s.income.monthly==null)){
     const est=incomeEstimate(s); // recalculate after pushing the new doc
     if(est) s.income.monthly=String(Math.round(est.monthly));
   }
@@ -131,15 +151,24 @@ async function readDocFiles(files,hintType){
   const arr=Array.from(files); const current=(s.docs||[]).length; const room=MAX_DOCS-current;
   if(room<=0){ toast('Maximum '+MAX_DOCS+' documents reached. Remove one to add more.'); return; }
   const toAdd=arr.slice(0,room); if(arr.length>room) toast('Adding '+room+' of '+arr.length+' files — '+MAX_DOCS+' document limit reached.');
+  if(hintType){ const g=consentGate(s,hintType); if(!g.ok){ toast(g.message); return; } }
   DOC_ST.busy=true; render();
   window._docHint=hintType||null;
   for(const file of toAdd){ try{ setBusy('Reading '+file.name+'...'); await readOne(s,file); }catch(e){ console.error(e); toast('Could not read '+file.name+(/Could not load/.test(e.message)?' (OCR-P and OCR-T both unavailable — check your connection)':'')); } }
-  window._docHint=null; DOC_ST.busy=false; s.updatedAt=nowISO(); save(); render();
+  if(typeof pipelineEvaluate==='function'){ setBusy('Running the checks...'); await pipelineEvaluate(s); } // B11: stages 4-8
+  window._docHint=null; DOC_ST.busy=false; auditSignalsRun(s); s.updatedAt=nowISO(); save(); render();
 }
 function onDocDrop(ev){ ev.preventDefault(); DOC_ST.docTab='all'; readDocFiles(ev.dataTransfer.files); }
-function removeDoc(id){ const s=cur(); if(!s) return; s.docs=(s.docs||[]).filter(d=>d.id!==id); delete DOC_MEM[id]; if(s.credit&&s.credit.autoFrom===id){ s.credit.score=''; s.credit.autoFrom=null; } s.updatedAt=nowISO(); save(); render(); }
-function reclassifyDoc(id,type){ const s=cur(); const d=(s.docs||[]).find(x=>x.id===id); const m=DOC_MEM[id]; if(!d) return; if(!m){ toast('Add the file again to change its type'); render(); return; }
-  d.type=type; const ex=extractDoc(type,m.lines,d.fileName,m.csvRows); d.f=ex.f; d.notes=ex.notes; d.guess=ex.guess||{}; d.over={}; refreshNameHits(s); s.updatedAt=nowISO(); save(); render(); }
+async function removeDoc(id){ const s=cur(); if(!s) return; s.docs=(s.docs||[]).filter(d=>d.id!==id); delete DOC_MEM[id]; if(s.credit&&s.credit.autoFrom===id){ s.credit.score=''; s.credit.autoFrom=null; }
+  if(s.pipeline&&typeof pipelineDrop==='function'){ pipelineDrop(s,id); await pipelineEvaluate(s); auditSignalsRun(s); } // B11: re-run without it
+  s.updatedAt=nowISO(); save(); render(); }
+async function reclassifyDoc(id,type){ const s=cur(); const d=(s.docs||[]).find(x=>x.id===id); const m=DOC_MEM[id]; if(!d) return; if(!m){ toast('Add the file again to change its type'); render(); return; }
+  d.type=type; const ex=extractDoc(type,m.lines,d.fileName,m.csvRows); d.f=ex.f; d.notes=ex.notes; d.guess=ex.guess||{}; d.over={}; refreshNameHits(s);
+  if(m.file&&typeof pipelineReadDoc==='function'){ // B11: the landlord's type wins over the classifier (ADR-002)
+    await pipelineReadDoc(s,d,new Uint8Array(await m.file.arrayBuffer()),{type:pipeV2Type(type,d.f&&d.f.kind)||undefined});
+    if(typeof pipelineApplyFields==='function') pipelineApplyFields(s,d); // B14
+    await pipelineEvaluate(s); auditSignalsRun(s); }
+  s.updatedAt=nowISO(); save(); render(); }
 
 /* ---------- field specs and confidence ---------- */
 /* Confidence is a number from 0 to 100 for each field and each document.
@@ -229,13 +258,13 @@ function sectionChecks(s,key){
   if(key==='identity'){
     const d=by('id')[0]; add(d?'ok':'todo',d?'ID document added':'ID document not added yet');
     if(d){ const nm=nameMatch(s.applicant.name,d.f.name); add(nm==='match'?'ok':nm==='partial'?'warn':nm==='mismatch'?'bad':'todo','Name on the ID '+(nm==='match'?'matches the application':nm==='partial'?'partly matches the application':nm==='mismatch'?'does not match the application':'not compared'));
-      add(!d.f.expiry?'warn':d.f.expiry<todayISO()?'bad':'ok',!d.f.expiry?'Expiry date not read':d.f.expiry<todayISO()?'ID expired '+d.f.expiry:'ID not expired (to '+d.f.expiry+')');
+      add(!d.f.expiry?'warn':d.f.expiry<todayISO()?'todo':'ok',!d.f.expiry?'Expiry date not read':d.f.expiry<todayISO()?'ID expired '+d.f.expiry+': ask for a current ID':'ID not expired (to '+d.f.expiry+')');
       if(d.f.mrzValid!=null) add(d.f.mrzValid?'ok':'bad',d.f.mrzValid?'Machine-readable zone check digits valid':'Machine-readable zone check digits failed'); confLine([d]); }
     add(conf.idPhoto?'ok':'todo','ID photo compared with the applicant (you)');
   }
   if(key==='credit'){
     const d=by('credit')[0]; add(d?'ok':'todo',d?'Credit report added':'Credit report not added yet');
-    if(s.credit.score!==''&&s.credit.score!=null&&s.criteria.minCredit!=='') add(Number(s.credit.score)>=Number(s.criteria.minCredit)?'ok':'bad','Score '+s.credit.score+(Number(s.credit.score)>=Number(s.criteria.minCredit)?' meets':' is below')+' the locked minimum of '+s.criteria.minCredit);
+    if(s.credit.score!==''&&s.credit.score!=null) add('info',creditFactLine(s));
     if(d){ if(d.f.reportDate){ const a=ageDays(d.f.reportDate); add(a<=30?'ok':'warn','Report dated '+d.f.reportDate+(a<=30?' (within 30 days)':' ('+a+' days old)')); } else add('warn','Report date not read');
       add(d.nameHit===true?'ok':d.nameHit===false?'warn':'todo',d.nameHit===true?'Applicant name found in the report':d.nameHit===false?'Applicant name not found in the report text':'Name not compared'); confLine([d]); }
     const dc=s.docCheck; add(!dc?'todo':dc.tier==='clean'?'ok':dc.tier==='high'?'bad':'warn',!dc?'Authenticity check not run':'Authenticity check: '+DOCLIST_TIER[dc.tier]);
@@ -248,7 +277,6 @@ function sectionChecks(s,key){
     const lt=by('letter')[0]; if(lt&&lt.f.annual&&ps.length){ const m=ps.filter(d=>d.f.monthly); if(m.length){ const pa=m.reduce((a,d)=>a+d.f.monthly,0)/m.length*12; const df=Math.abs(lt.f.annual-pa)/pa; add(df>0.2?'warn':'ok',df>0.2?'Letter salary differs from paystubs by '+Math.round(df*100)+'%':'Letter salary agrees with paystubs'); } }
     const bk=by('bank')[0]; if(bk&&ps.length){ const nets=ps.map(d=>d.f.net).filter(Boolean); const hit=nets.some(n=>(bk.f.payroll||[]).some(p=>Math.abs(p.amt-n)/n<0.03)); if(nets.length) add(hit?'ok':'warn',hit?'A paystub net amount matches a bank payroll deposit':'No bank deposit matches a paystub net amount'); }
     const est=incomeEstimate(s); add(s.income.monthly!==''&&s.income.monthly!=null?'ok':(est?'warn':'todo'),s.income.monthly!==''&&s.income.monthly!=null?'Monthly income recorded ('+fmtMoney(s.income.monthly)+')':est?'Estimate ready, not applied yet':'No income documents read yet');
-    add(s.income.sufficient?'ok':'todo','Affordability yes/no answered (you)');
     confLine(D.filter(d=>DIM_DOCS.income.includes(d.type)));
   }
   if(key==='employment'){
@@ -263,7 +291,7 @@ function sectionChecks(s,key){
   if(key==='references'){
     const ls=by('lease')[0]; add(ls?'ok':'todo',ls?'Previous lease on file':'No previous lease added (optional)'); if(ls) confLine([ls]);
     add(s.mail&&s.mail.landlord&&s.mail.landlord.sentAt?'ok':'todo','Reference email sent to the landlord');
-    add(status!=='unchecked'?'ok':'todo','Landlord reference outcome recorded (you)');
+    add(status!=='unchecked'?'ok':'todo','Landlord reference result recorded (you)');
   }
   if(key==='ltb'){ add(s.ltbAuto?'ok':'todo',s.ltbAuto?'Open-data search run '+fmtDate(s.ltbAuto.ranAt):'Open-data search not run'); if(s.ltbAuto) add(s.ltbAuto.flagged?'bad':'ok',s.ltbAuto.flagged?'Possible match found: review it':'No adverse match in the open data'); add(status!=='unchecked'?'ok':'todo','Result recorded'); }
   if(key==='court'||key==='bankruptcy'||key==='police'){
@@ -312,7 +340,7 @@ function docChecks(s){
   if(!idd) add('info','No ID uploaded yet.'); else {
     if(idd.f.mrzValid===false) add('bad','ID: the machine-readable zone failed its check digits, which usually means a misread or an altered document.',[idd.id]);
     else if(idd.f.mrzValid===true) add('ok','ID: machine-readable zone check digits are valid.',[idd.id]);
-    if(!idd.f.expiry) add('warn','ID: expiry date could not be read.',[idd.id]); else if(idd.f.expiry<todayISO()) add('bad','ID: expired on '+idd.f.expiry+'.',[idd.id]); else if(ageDays(idd.f.expiry)>-60) add('warn','ID: expires soon ('+idd.f.expiry+').',[idd.id]); else add('ok','ID: not expired (expires '+idd.f.expiry+').',[idd.id]);
+    if(!idd.f.expiry) add('warn','ID: expiry date could not be read.',[idd.id]); else if(idd.f.expiry<todayISO()) add('todo','ID: expired on '+idd.f.expiry+'. Ask for a current ID.',[idd.id]); else if(ageDays(idd.f.expiry)>-60) add('warn','ID: expires soon ('+idd.f.expiry+').',[idd.id]); else add('ok','ID: not expired (expires '+idd.f.expiry+').',[idd.id]);
   }
   const ps=by('paystub');
   if(ps.length===1) add('warn','Only one paystub. Two or three consecutive stubs are a better basis.',[ps[0].id]);
@@ -358,9 +386,10 @@ function setDocField(id,k,raw){
   const prior=(d.over&&d.over[k])?d.over[k].from:(d.f[k]==null?'':d.f[k]);
   if(String(prior)===String(v==null?'':v)){ if(d.over&&d.over[k]) delete d.over[k]; d.f[k]=v==null?undefined:v; rederive(d); s.updatedAt=nowISO(); save(); render(); return; }
   d.over=d.over||{}; d.over[k]={from:prior,to:v==null?'':v,at:nowISO()}; d.f[k]=v==null?undefined:v; rederive(d);
+  logAudit({type:'field_corrected', ref:'screening:'+s.id, docType:d.type, field:k}); auditSignalsRun(s); // field name only (6a)
   s.updatedAt=nowISO(); save(); render(); toast('Value edited. It is flagged as an owner edit.');
 }
-function resetDocField(id,k){ const s=cur(); const d=(s.docs||[]).find(x=>x.id===id); if(!d||!d.over||!d.over[k]) return; const f=d.over[k].from; d.f[k]=(f===''||f==null)?undefined:f; delete d.over[k]; rederive(d); s.updatedAt=nowISO(); save(); render(); }
+function resetDocField(id,k){ const s=cur(); const d=(s.docs||[]).find(x=>x.id===id); if(!d||!d.over||!d.over[k]) return; const f=d.over[k].from; d.f[k]=(f===''||f==null)?undefined:f; delete d.over[k]; rederive(d); logAudit({type:'field_corrected', ref:'screening:'+s.id, docType:d.type, field:k, reset:true}); auditSignalsRun(s); s.updatedAt=nowISO(); save(); render(); }
 
 /* ---------- apply to checks ---------- */
 async function applyDocs(){
@@ -372,9 +401,9 @@ async function applyDocs(){
   if(idd&&!blocked('identity','Identity')){
     const nm=nameMatch(s.applicant.name,idd.f.name), exp=idd.f.expiry, expired=!!exp&&exp<today, bad=idd.f.mrzValid===false;
     const ok=nm==='match'&&!!exp&&!expired&&!bad;
-    const status=(nm==='mismatch'||expired||bad)?'concern':(ok&&conf.idPhoto?'clear':'unchecked');
-    s.checks.identity={status,source:'ID copy supplied by applicant',date:today,note:'Auto-read from '+(idd.f.kind||'ID')+' copy ('+docScore(s,idd)+'% confidence'+(dimAccepted(s,'identity')&&dimLowDocs(s,'identity').length?', accepted by owner':'')+'): name '+(nm||'not read')+', '+(exp?'expires '+exp+(expired?' (EXPIRED)':''):'expiry not read')+(bad?'; machine-readable zone failed its check digits':'')+'.'+(ok&&!conf.idPhoto?' Tick "I compared the ID photo with the applicant" to mark this clear.':'')};
-    log.push('Identity: '+(status==='clear'?'clear':status==='concern'?'concern':'noted, waiting for your photo comparison'));
+    const status=(nm==='mismatch'||bad)?'concern':(ok&&conf.idPhoto?'clear':'unchecked');
+    s.checks.identity={status,source:'ID copy supplied by applicant',date:today,note:'Auto-read from '+(idd.f.kind||'ID')+' copy ('+docScore(s,idd)+'% confidence'+(dimAccepted(s,'identity')&&dimLowDocs(s,'identity').length?', accepted by owner':'')+'): name '+(nm||'not read')+', '+(exp?'expires '+exp+(expired?' (expired: ask for a current ID)':''):'expiry not read')+(bad?'; machine-readable zone failed its check digits':'')+'.'+(ok&&!conf.idPhoto?' Tick "I compared the ID photo with the applicant" to mark this clear.':'')};
+    log.push('Identity: '+(status==='clear'?'clear':status==='concern'?'concern':expired?'the ID has expired, ask for a current one':'noted, waiting for your photo comparison'));
   }
   const cr=by('credit')[0];
   if(cr){
@@ -391,13 +420,14 @@ async function applyDocs(){
     }
   }
   const est=incomeEstimate(s);
-  if(est){ if(!cons('credit')) log.push('Income: skipped, income is collected alongside the credit check (consent needed)'); else if(!blocked('income','Income')){ s.income.monthly=String(est.monthly); s.income.basis=est.basis+(dimEdited(s,'income').length?', with owner edits':''); log.push('Income: '+fmtMoney(est.monthly)+'/month ('+est.basis+'). Your yes/no on affordability is still yours to answer.'); } }
+  if(est&&!incomeAllowed(s)) log.push('Income: skipped, income can be recorded only when the locked criteria include a credit check, references and rental history');
+  else if(est){ if(!cons('credit')) log.push('Income: skipped, income is collected alongside the credit check (consent needed)'); else if(!blocked('income','Income')){ s.income.monthly=String(est.monthly); s.income.basis=est.basis+(dimEdited(s,'income').length?', with owner edits':''); log.push('Income: '+fmtMoney(est.monthly)+'/month ('+est.basis+') recorded.'); } }
   const autoNote=c=>!c||!c.note||/^Auto-read/.test(c.note);
-  if(est&&cons('credit')&&!dimBlocked(s,'income')){
+  if(est&&incomeAllowed(s)&&cons('credit')&&!dimBlocked(s,'income')){
     const used=[['paystub','Recent paystubs'],['letter','Employment letter'],['noa','CRA Notice of Assessment'],['t4','T4 slip'],['bank','Bank statements']].filter(([ty])=>by(ty).length);
     const dates=[].concat(by('paystub').map(d=>d.f.payDate),by('bank').map(d=>d.f.periodEnd)).filter(Boolean).sort();
-    const prev=s.checks.income||{}; const r=s.rental.rent?Math.round(Number(s.rental.rent)/est.monthly*100):null;
-    if(autoNote(prev)) s.checks.income=Object.assign({},prev,{source:used.map(x=>x[1]).join(' + '),date:dates.length?dates[dates.length-1]:today,note:'Auto-read from '+used.map(x=>x[1].toLowerCase()).join(', ')+': '+fmtMoney(est.monthly)+'/month ('+est.basis+')'+(r?'; rent is '+r+'% of income (information only)':'')+'. Affordability yes/no is the owner\'s call.'});
+    const prev=s.checks.income||{};
+    if(autoNote(prev)) s.checks.income=Object.assign({},prev,{source:used.map(x=>x[1]).join(' + '),date:dates.length?dates[dates.length-1]:today,note:'Auto-read from '+used.map(x=>x[1].toLowerCase()).join(', ')+': '+fmtMoney(est.monthly)+'/month ('+est.basis+'). Recorded as evidence; LEASE does not compare income with the rent.'});
   }
   const lt=by('letter')[0], ps=by('paystub')[0];
   if(lt||ps){
@@ -422,7 +452,7 @@ async function applyDocs(){
   if(idd&&idd.f.name){ if(!s.applicant.name){ s.applicant.name=idd.f.name; log.push('Applicant name filled in from the ID'); } else { const a=String(s.applicant.name).trim().toLowerCase(), b=String(idd.f.name).trim().toLowerCase(); if(a!==b&&nameMatch(s.applicant.name,idd.f.name)!=='mismatch'){ s.pack=s.pack||{}; const have=String(s.pack.prev||''); if(!have.toLowerCase().includes(b)){ s.pack.prev=(have?have+'; ':'')+idd.f.name; log.push('Name on the ID added as a name to search: '+idd.f.name); } } } }
   if(ls){ s.mail=s.mail||{}; const l0=s.mail.landlord||(s.mail.landlord={}); if(!l0.org&&ls.f.landlord) l0.org=ls.f.landlord; if(!l0.address&&ls.f.address) l0.address=ls.f.address; if(!l0.from&&ls.f.start) l0.from=ls.f.start; if(!l0.to&&ls.f.end) l0.to=ls.f.end; log.push('Rental history: landlord email panel prefilled from the lease. A lease is not a reference, so contact the landlord.'); }
   if(!log.length) log.push('Nothing to apply yet. Add documents first.');
-  DOC_ST.applied=log; s.updatedAt=nowISO(); save(); render(); toast('Applied to the checks');
+  DOC_ST.applied=log; auditSignalsRun(s); s.updatedAt=nowISO(); save(); render(); toast('Applied to the checks');
 }
 
 /* ---------- panel ---------- */
@@ -465,6 +495,7 @@ function docCardHtml(s,d){
     ${spec.length?`<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px 14px;margin-top:8px">${fields}</div><div class="hint" style="margin-top:6px">* critical field. Percentages show how sure the reader is of each value. Type over a value to correct it; it is then flagged as an owner edit.</div>`:''}
     ${marksHtml(marks)}
     ${d.auth&&d.auth.flags.length?`<div class="hint">File check: ${d.auth.flags.map(x=>esc(x.title)).join('; ')}</div>`:''}
+    ${typeof pipelineDocHtml==='function'?pipelineDocHtml(s,d):''}
     `}
   </div>`;
 }
@@ -488,7 +519,9 @@ function docListState(s){
   return DOC_LIST.map(r=>{
     const mine=D.filter(d=>d.type===r.type); const altHave=(r.alt||[]).some(a=>D.some(d=>d.type===a));
     const low=mine.some(d=>docLow(s,d));
-    const tier=r.tier==='ref'?(s.criteria&&s.criteria.refRequired?'req':'rec'):r.tier;
+    let tier=r.tier==='ref'?(s.criteria&&s.criteria.refRequired?'req':'rec'):r.tier;
+    // ADR-005 5d: a screening under a unit policy asks for exactly the policy's documents.
+    if(Array.isArray(s.requiredDocs)) tier=s.requiredDocs.includes(r.type)?'req':(tier==='req'?'rec':tier);
     return Object.assign({},r,{tier,count:mine.length,have:mine.length>0,altHave,low});
   });
 }
@@ -553,8 +586,8 @@ function docsPanelHtml(s){
     if(!D.length) return `<p class="hint" style="margin:12px 0">No documents uploaded yet — use the Upload button above or drag and drop a file here.</p>`;
     if(!tabDocs.length) return `<p class="hint" style="margin:12px 0">No ${esc((tabInfo&&tabInfo.name)||tab)} uploaded yet.${tabInfo?` <label class="file-btn">Upload one now<input type="file" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.bmp,application/pdf,image/*" style="display:none" onchange="readDocFiles(this.files,'${tab}');this.value=''"></label>`:''}</p>`;
     const cards=tabDocs.map(d=>docCardHtml(s,d)).join('');
-    const xchk=visChecks.length?`<h4 style="margin:12px 0 6px;font-family:'Source Serif 4',serif">Cross-checks</h4>${marksHtml(visChecks.map(c=>({st:c.lvl,txt:c.txt})))}` :'';
-    const inc=(tab==='all'||['paystub','letter','noa','t4'].includes(tab))&&est?`<div class="note"><b>Income estimate:</b> ${fmtMoney(est.monthly)}/month (${esc(est.basis)})${s.rental.rent?'. Rent-to-income '+Math.round(Number(s.rental.rent)/est.monthly*100)+'% (information only)':''}.</div>`:'';
+    const xchk=visChecks.length?`<h4 style="margin:12px 0 6px;font-family:var(--sans)">Cross-checks</h4>${marksHtml(visChecks.map(c=>({st:c.lvl,txt:c.txt})))}` :'';
+    const inc=(tab==='all'||['paystub','letter','noa','t4'].includes(tab))&&est?`<div class="note"><b>Income estimate:</b> ${fmtMoney(est.monthly)}/month (${esc(est.basis)}).</div>`:'';
     return cards+xchk+inc;
   })();
 

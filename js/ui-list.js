@@ -1,6 +1,6 @@
 /* ======================= UI: LIST ======================= */
-function chip(status){ return `<span class="chip c-${status}">${STATUS_LABEL[status]||OUTCOME_LABEL[status]||status}</span>`; }
-function outChip(o){ return `<span class="chip c-${o}">${OUTCOME_LABEL[o]}</span>`; }
+function chip(status){ return `<span class="chip c-${status}">${STATUS_LABEL[status]||status}</span>`; }
+function evidenceChip(e){ return `<span class="chip ${evidenceClass(e)}" title="${esc(evidenceText(e))}">${esc(evidenceText(e,true))}</span>`; }
 function ownerActiveForm(o, extraButtons){
   const ownerSet=!!(o.name||o.address);
   return `<div class="field"><label>Full legal name</label><input id="own-name" type="text" value="${esc(o.name||'')}" oninput="setOwner('name',this.value)" placeholder="e.g. Jane Smith"></div>
@@ -71,6 +71,7 @@ function settingsPageHtml(){
   ${yourDataPanelHtml()}
   <div class="panel"><h2 class="panel-h">Owner profile</h2><div style="font-weight:600;margin:2px 0 0">${ownerSet?esc(o.name||'(name not set)'):'Not set: add your details'}</div>${ownerSet&&o.address?`<div class="hint" style="margin:0">${esc(o.address)}</div>`:''}${ownerBody}</div>
   ${agentPanelHtml()}
+  ${selfHostPanelHtml()}
   <p class="hint" style="margin:8px 0 0">LEASE is free and has no ads. If it saved you a paid check, you can <a href="https://www.buymeacoffee.com/haritum1989" target="_blank" rel="noopener">chip in ↗</a>.</p>`;
 }
 function yourDataPanelHtml(){
@@ -80,6 +81,8 @@ function yourDataPanelHtml(){
   return `<section class="panel" id="your-data" aria-labelledby="your-data-h">
     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:8px"><h2 class="panel-h" id="your-data-h">Your data</h2><span class="stamp"${stale?'':' style="border-color:var(--green);color:var(--green)"'}>${esc(stamp)}</span></div>
     ${backupTabHtml()}
+    ${retentionPanelHtml()}
+    ${auditPanelHtml()}
     <div style="margin-top:12px;border-top:1px solid var(--line);padding-top:10px">
       <label class="consent" style="margin-top:4px"><input type="checkbox" ${pulseOn()?'checked':''} onchange="setPulse(this.checked)"> Send anonymous usage counts</label>
       <p class="hint" style="margin:4px 0 0">Only "a report, lease or notice was downloaded" and your answer to one optional question, counted per month. Never applicant or personal data.</p>
@@ -98,7 +101,7 @@ function renderList(){ renderNav(); if(ui.view==='settings'){ renderMain(); sync
 function applicantsPageHtml(){
   const ss=data.screenings.filter(s=>!s.leaseOnly);
   const list=ss.length?`<div class="rowlist">${ss.map(s=>{ const e=evaluate(s);
-    return `<a class="r" href="#/applicants/${esc(s.id)}" style="color:inherit;text-decoration:none"><div><div class="t">${esc(s.applicant.name||'Unnamed applicant')}</div><div class="m">${esc(s.rental.property||'No rental address yet')}</div></div><div>${outChip(e.final)}</div></a>`; }).join('')}</div>`
+    return `<a class="r" href="#/applicants/${esc(s.id)}" style="color:inherit;text-decoration:none"><div><div class="t">${esc(s.applicant.name||'Unnamed applicant')}</div><div class="m">${esc(s.rental.property||'No rental address yet')}</div></div><div>${evidenceChip(e)}</div></a>`; }).join('')}</div>`
     :`<p class="hint">No applicants yet. Start a screening when someone applies, or try the sample to see how it works.</p>`;
   return `<h1 class="page-h">Applicants</h1>
     <div class="actions" style="margin-bottom:12px"><button class="primary" onclick="newScreening()">+ New screening</button><button onclick="sampleScreening()">Try a sample</button></div>${list}`;
@@ -113,12 +116,12 @@ function homePageHtml(){
       <p class="hint" style="margin:0 0 12px">LEASE keeps your rentals, applicants, leases and notices in this browser. No account, no fees.</p>
       <div class="rowlist">
         <div class="r"><div><div class="t">1 · Add your owner details${ownerSet?' ✓':''}</div><div class="m">Your legal name and address for service fill in leases and notices.</div></div><a class="button-link" href="#/settings/edit">${ownerSet?'Edit':'Add'} →</a></div>
-        <div class="r"><div><div class="t">2 · Screen an applicant</div><div class="m">Upload their documents, lock your criteria, get a PDF decision report.</div></div><button class="primary" onclick="newScreening()">Start</button></div>
+        <div class="r"><div><div class="t">2 · Screen an applicant</div><div class="m">Upload their documents, lock your criteria, get a PDF evidence report.</div></div><button class="primary" onclick="newScreening()">Start</button></div>
         <div class="r"><div><div class="t">3 · Not sure yet?</div><div class="m">Walk through a sample applicant first. You can delete it after.</div></div><button onclick="sampleScreening()">Try a sample</button></div>
       </div>
       ${privacyLineHtml()}`;
   }
-  const opts={outcomeOf:s=>evaluate(s).final, arrearsOf:t=>arrears(t,data.ledger||[],today)};
+  const opts={toReview:needsReview, arrearsOf:t=>arrears(t,data.ledger||[],today)};
   const items=attentionItems(data,today,opts);
   const row=i=>`<div class="r"><div><div class="t">${esc(i.title)}</div><div class="m">${esc(i.detail)}</div></div>`+
     (i.action?`<a class="button-link" href="${esc(i.action.href)}"${i.action.external?' target="_blank" rel="noopener noreferrer"':''}>${esc(i.action.label)}${i.action.external?' ↗':' →'}</a>`:'')+`</div>`;
@@ -202,6 +205,42 @@ function backupTabHtml(){
         <button class="small" style="border-color:var(--line);color:var(--muted)" onclick="exportBackup()">Export without encryption (readable file with applicant details)</button>
       </div>${pending}`;
 }
+/* ---------- retention (ADR-005 5h): runs on load and from Settings > Your data ---------- */
+function retentionPanelHtml(){
+  const sch=retentionSchedule(data,todayISO()), lines=scheduleLines(sch,fmtDate), kept=(data.retainedRecords||[]).length, rem=sch.reminders.length;
+  return `<div id="retention" style="margin-top:12px;border-top:1px solid var(--line);padding-top:10px">
+      <h3 style="margin:0 0 4px">Applicant files</h3>
+      <p class="hint" style="margin:0 0 6px">For applicants you did not select, ${RETENTION.reduceAfterDays} days after the decision you recorded LEASE deletes their personal details and keeps a minimal record (decision date, document types, which signals fired, policy version, whether you recorded a reason) for 1 year, then deletes it. Your selected tenant's file stays with the tenancy. Files with no decision are never deleted automatically.</p>
+      ${lines.length?`<ul style="margin:4px 0 6px;padding-left:20px">${lines.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>`:'<p style="margin:4px 0 6px">Nothing scheduled.</p>'}
+      ${kept?`<p class="hint" style="margin:0 0 6px">${kept} minimal record${kept===1?'':'s'} kept.</p>`:''}
+      ${rem?`<div class="note" style="margin:0 0 6px">${rem} applicant file${rem===1?' has':'s have'} no decision after ${RETENTION.reminderAfterDays} days. Record your decision and its date, or delete the file if you no longer need it.</div>`:''}
+      <button class="small" onclick="runRetentionNow()">Run retention now</button></div>`;
+}
+function retentionBlocked(){ return storeReadOnly||!!(storeStartup&&['unreadable','upgrade_failed','upgrade_unsaved'].includes(storeStartup.kind)); }
+// Never runs when saved data could not be read or saved (nothing is deleted on load errors).
+function runRetention(now){
+  if(retentionBlocked()) return null;
+  const r=applyRetention(data, now||todayISO(), {signalsOf:riskSignalIds});
+  if(!r.receipts.length) return r;
+  const prev=data; data=r.data;
+  if(!save()){ if(data===r.data) data=prev; return null; }
+  if(typeof DOC_MEM!=='undefined'){ const keep=new Set(data.screenings.flatMap(s=>(s.docs||[]).map(d=>d.id))); Object.keys(DOC_MEM).forEach(k=>{ if(!keep.has(k)) delete DOC_MEM[k]; }); }
+  return r;
+}
+function retentionSummary(r){
+  const n=t=>r.receipts.filter(x=>x.type===t).length, a=n('retention_reduced'), b=n('retention_deleted');
+  return [a?a+' applicant file'+(a===1?'':'s')+' reduced to a minimal record':'', b?b+' minimal record'+(b===1?'':'s')+' deleted':''].filter(Boolean).join(', ')+'. A receipt for each is in the audit log.';
+}
+function runRetentionOnLoad(now){
+  const r=runRetention(now); if(!r||!r.receipts.length) return 0;
+  toast('Retention: '+retentionSummary(r)); return r.receipts.length;
+}
+function runRetentionNow(now){
+  const r=runRetention(now);
+  if(!r){ toast('Retention did not run: your saved data could not be read or saved. Nothing was deleted.'); return; }
+  if(!r.receipts.length){ toast('Nothing to delete today.'); renderList(); return; }
+  render(); toast(retentionSummary(r));
+}
 function backupFileName(kind){ return 'lease-backup-'+kind+'-'+new Date().toISOString().slice(0,16).replace('T','-').replace(':','-')+'.json'; }
 function downloadText(text, name){
   const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([text],{type:'application/json'}));
@@ -217,9 +256,15 @@ async function exportEncryptedBackup(){
     downloadText(text, backupFileName('encrypted')); markBackedUp(); toast('Encrypted backup saved. Keep the passphrase somewhere safe.');
   }catch(e){ toast(e.code?e.message:'Could not make the backup: '+e.message); }
 }
+// The unencrypted export never carries the self-host access token (B12); the encrypted backup keeps it.
+function plainBackupText(){
+  const copy=JSON.parse(JSON.stringify(data));
+  if(copy.settings&&copy.settings.selfhost) delete copy.settings.selfhost.token;
+  return JSON.stringify({exportedAt:new Date().toISOString(),version:1,data:copy},null,2);
+}
 function exportBackup(){
   if(!confirm('This file is not encrypted: anyone who opens it can read applicant names, incomes and documents details. Export anyway?')) return;
-  downloadText(JSON.stringify({exportedAt:new Date().toISOString(),version:1,data},null,2), backupFileName('plain'));
+  downloadText(plainBackupText(), backupFileName('plain'));
   markBackedUp(); toast('Backup exported');
 }
 function applyImportedData(imported){

@@ -1,0 +1,80 @@
+# LEASE CI (ADR-007 7e): browser-app tests, browser smoke test, Python pipeline tests, schema freshness, self-host
+# Docker smoke test.
+# Synthetic fixtures only; no secrets, no real documents.
+name: CI
+
+on:
+  push:
+    branches: [main, arch/v2]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  node:
+    name: Browser app tests (node)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --test tests/*.test.js
+
+  e2e:
+    name: Browser smoke test (Playwright, Chromium)
+    runs-on: ubuntu-latest
+    env:
+      LEASE_E2E_REQUIRE_BROWSER: '1'  # here a browser that cannot start fails the job instead of skipping
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install the pinned test packages
+        run: cd tests/e2e && npm ci --no-audit --no-fund --omit=optional
+      - name: Install Chromium and its system libraries
+        run: cd tests/e2e && npx playwright install --with-deps chromium
+      - name: make e2e
+        run: make e2e
+      - name: Keep the trace of a failed run
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-test-results
+          path: tests/e2e/test-results/
+          retention-days: 7
+
+  python:
+    name: Pipeline tests (make bench) + schema check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: make bench
+      - name: Schema files match the Pydantic contract
+        run: cd selfhost && .venv/bin/python scripts/export_schema.py --check
+      - name: Photo engines (RapidOCR B6b, zxing-cpp B6d) read the fixture photos like their committed output
+        run: >-
+          cd selfhost && uv sync -q --inexact --extra ocr --extra barcode && .venv/bin/python -m lease_pipeline.ocr --fetch &&
+          .venv/bin/pytest -q tests/test_ocr.py tests/test_barcode.py
+
+  selfhost-smoke:
+    name: Self-host Docker smoke test
+    runs-on: ubuntu-latest
+    needs: python
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start self-host (waits for /health)
+        run: make selfhost
+      - name: API docs respond
+        run: curl -fsS -o /dev/null http://localhost:8000/docs && curl -fsS http://localhost:8000/health
+      - name: One persona end to end (POST /v1/evidence-file = its golden evidence file)
+        run: make selfhost-smoke
+      - name: Stop self-host
+        if: always()
+        run: make selfhost-down

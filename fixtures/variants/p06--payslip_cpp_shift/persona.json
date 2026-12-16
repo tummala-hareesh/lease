@@ -1,0 +1,392 @@
+{
+  "id": "p06",
+  "label": "Newcomer with a thin file, salaried (monthly) since August",
+  "incomeType": "newcomer_thin_file",
+  "asOf": "2026-11-20",
+  "identity": {
+    "givenNames": "Joana",
+    "middleNames": "Beatriz",
+    "familyName": "Gonçalves",
+    "dateOfBirth": "1998-05-11",
+    "sex": "F",
+    "nativeName": null,
+    "preferredName": null,
+    "nameOnFinancialDocs": null,
+    "alternateNames": []
+  },
+  "address": {
+    "line1": "9 Sparrowfield Drive, Apt 207",
+    "city": "Hamilton",
+    "province": "ON",
+    "postalCode": "L8S 0Z1"
+  },
+  "passport": {
+    "issuingState": "UTO",
+    "nationality": "UTO",
+    "number": "LA081592",
+    "issueDate": "2023-01-16",
+    "expiryDate": "2033-01-15",
+    "mrz": [
+      "P<UTOGONCALVES<<JOANA<BEATRIZ<<<<<<<<<<<<<<<",
+      "LA081592<0UTO9805116F3301155<<<<<<<<<<<<<<08"
+    ],
+    "template": "passport-a",
+    "printedNumber": null
+  },
+  "driversLicence": null,
+  "employers": [
+    {
+      "legalName": "Halloway Home Care Services Inc.",
+      "tradeName": "Halloway Home Care",
+      "payrollProvider": null,
+      "address": {
+        "line1": "51 Wren Court",
+        "city": "Hamilton",
+        "province": "ON",
+        "postalCode": "L8P 0Z3"
+      },
+      "phone": "905-555-0130",
+      "hrContact": "Marcus Lindqvist, Human Resources",
+      "schedule": "monthly",
+      "annualSalary": 48000.0,
+      "hourlyRate": null,
+      "hours": null,
+      "hoursPerWeek": 37.5,
+      "startDate": "2026-08-04",
+      "jobTitle": "Personal Support Worker",
+      "employmentType": "full-time, permanent",
+      "bonuses": [],
+      "payslipTemplate": "payslip-a",
+      "letterTemplate": "letter-a",
+      "depositPayer": null,
+      "letterEmployer": null,
+      "letterSalary": null
+    }
+  ],
+  "otherIncome": [],
+  "bank": {
+    "institutionName": "Testland Savings Bank",
+    "institutionNumber": "951",
+    "transit": "10291",
+    "accountMasked": "XXXXXX9036",
+    "accountType": "Chequing",
+    "template": "bank-a",
+    "months": [
+      "2026-09",
+      "2026-10"
+    ],
+    "rent": 1450.0,
+    "splitAmount": null
+  },
+  "payslipsPerEmployer": 2,
+  "payStubs": [
+    {
+      "employer": "Halloway Home Care Services Inc.",
+      "schedule": "monthly",
+      "periodStart": "2026-08-01",
+      "periodEnd": "2026-08-31",
+      "payDate": "2026-08-31",
+      "hours": null,
+      "rate": null,
+      "regular": 4000.0,
+      "bonus": 0.0,
+      "gross": 4000.0,
+      "cpp": 220.65,
+      "ei": 65.2,
+      "tax": 516.42,
+      "net": 3197.73,
+      "ytdGross": 4000.0,
+      "ytdCpp": 220.65,
+      "ytdEi": 65.2,
+      "ytdTax": 516.42,
+      "ytdNet": 3197.73,
+      "rendered": false,
+      "printed": {}
+    },
+    {
+      "employer": "Halloway Home Care Services Inc.",
+      "schedule": "monthly",
+      "periodStart": "2026-09-01",
+      "periodEnd": "2026-09-30",
+      "payDate": "2026-09-30",
+      "hours": null,
+      "rate": null,
+      "regular": 4000.0,
+      "bonus": 0.0,
+      "gross": 4000.0,
+      "cpp": 220.65,
+      "ei": 65.2,
+      "tax": 516.42,
+      "net": 3197.73,
+      "ytdGross": 8000.0,
+      "ytdCpp": 441.3,
+      "ytdEi": 130.4,
+      "ytdTax": 1032.84,
+      "ytdNet": 6395.46,
+      "rendered": true,
+      "printed": {}
+    },
+    {
+      "employer": "Halloway Home Care Services Inc.",
+      "schedule": "monthly",
+      "periodStart": "2026-10-01",
+      "periodEnd": "2026-10-31",
+      "payDate": "2026-10-30",
+      "hours": null,
+      "rate": null,
+      "regular": 4000.0,
+      "bonus": 0.0,
+      "gross": 4000.0,
+      "cpp": 220.65,
+      "ei": 65.2,
+      "tax": 516.42,
+      "net": 3197.73,
+      "ytdGross": 12000.0,
+      "ytdCpp": 661.95,
+      "ytdEi": 195.6,
+      "ytdTax": 1549.26,
+      "ytdNet": 9593.19,
+      "rendered": true,
+      "printed": {
+        "cpp": 154.46,
+        "ytd_cpp": 595.76,
+        "tax": 582.61,
+        "ytd_tax": 1615.45
+      }
+    }
+  ],
+  "statements": [
+    {
+      "id": "bank_statement-2026-09",
+      "periodStart": "2026-09-01",
+      "periodEnd": "2026-09-30",
+      "openingBalance": 2455.08,
+      "closingBalance": 3442.78,
+      "transactions": [
+        {
+          "date": "2026-09-01",
+          "description": "E-TRANSFER SENT RENT",
+          "amount": -1450.0,
+          "balance": 1005.08,
+          "kind": "rent",
+          "employer": null
+        },
+        {
+          "date": "2026-09-03",
+          "description": "POS PURCHASE PINEWOOD PHARMACY",
+          "amount": -82.22,
+          "balance": 922.86,
+          "kind": "purchase",
+          "employer": null
+        },
+        {
+          "date": "2026-09-03",
+          "description": "POS PURCHASE RIVERBEND HARDWARE",
+          "amount": -76.66,
+          "balance": 846.2,
+          "kind": "purchase",
+          "employer": null
+        },
+        {
+          "date": "2026-09-05",
+          "description": "POS PURCHASE PINEWOOD PHARMACY",
+          "amount": -49.29,
+          "balance": 796.91,
+          "kind": "purchase",
+          "employer": null
+        },
+        {
+          "date": "2026-09-06",
+          "description": "POS PURCHASE PINEWOOD PHARMACY",
+          "amount": -128.01,
+          "balance": 668.9,
+          "kind": "purchase",
+          "employer": null
+        },
+        {
+          "date": "2026-09-08",
+          "description": "BILL PMT NORTHGRID UTILITIES",
+          "amount": -135.15,
+          "balance": 533.75,
+          "kind": "bill",
+          "employer": null
+        },
+        {
+          "date": "2026-09-12",
+          "description": "POS PURCHASE RIVERBEND HARDWARE",
+          "amount": -14.36,
+          "balance": 519.39,
+          "kind": "purchase",
+          "employer": null
+        },
+        {
+          "date": "2026-09-13",
+          "description": "BILL PMT SKYLINE MOBILE",
+          "amount": -60.05,
+          "balance": 459.34,
+          "kind": "bill",
+          "employer": null
+        },
+        {
+          "date": "2026-09-21",
+          "description": "BILL PMT CITY TRANSIT PASS",
+          "amount": -128.75,
+          "balance": 330.59,
+          "kind": "bill",
+          "employer": null
+        },
+        {
+          "date": "2026-09-23",
+          "description": "POS PURCHASE LANTERN BOOKS",
+          "amount": -59.48,
+          "balance": 271.11,
+          "kind": "purchase",
+          "employer": null
+        },
+        {
+          "date": "2026-09-26",
+          "description": "E-TRANSFER RECEIVED J. OKONJO",
+          "amount": 110.0,
+          "balance": 381.11,
+          "kind": "transfer_in",
+          "employer": null
+        },
+        {
+          "date": "2026-09-28",
+          "description": "POS PURCHASE LANTERN BOOKS",
+          "amount": -131.11,
+          "balance": 250.0,
+          "kind": "purchase",
+          "employer": null
+        },
+        {
+          "date": "2026-09-30",
+          "description": "PAYROLL DEP HALLOWAY HOME CARE SERVICES",
+          "amount": 3197.73,
+          "balance": 3447.73,
+          "kind": "payroll",
+          "employer": "Halloway Home Care Services Inc."
+        },
+        {
+          "date": "2026-09-30",
+          "description": "MONTHLY ACCOUNT FEE",
+          "amount": -4.95,
+          "balance": 3442.78,
+          "kind": "fee",
+          "employer": null
+        }
+      ]
+    },
+    {
+      "id": "bank_statement-2026-10",
+      "periodStart": "2026-10-01",
+      "periodEnd": "2026-10-31",
+      "openingBalance": 3442.78,
+      "closingBalance": 4284.66,
+      "transactions": [
+        {
+          "date": "2026-10-01",
+          "description": "E-TRANSFER SENT RENT",
+          "amount": -1450.0,
+          "balance": 1992.78,
+          "kind": "rent",
+          "employer": null
+        },
+        {
+          "date": "2026-10-06",
+          "description": "BILL PMT CITY TRANSIT PASS",
+          "amount": -128.75,
+          "balance": 1864.03,
+          "kind": "bill",
+          "employer": null
+        },
+        {
+          "date": "2026-10-06",
+          "description": "BILL PMT NORTHGRID UTILITIES",
+          "amount": -62.25,
+          "balance": 1801.78,
+          "kind": "bill",
+          "employer": null
+        },
+        {
+          "date": "2026-10-06",
+          "description": "POS PURCHASE QUICKSTOP FUEL",
+          "amount": -127.52,
+          "balance": 1674.26,
+          "kind": "purchase",
+          "employer": null
+        },
+        {
+          "date": "2026-10-07",
+          "description": "POS PURCHASE BLUE HERON CAFE",
+          "amount": -158.34,
+          "balance": 1515.92,
+          "kind": "purchase",
+          "employer": null
+        },
+        {
+          "date": "2026-10-09",
+          "description": "POS PURCHASE QUICKSTOP FUEL",
+          "amount": -106.94,
+          "balance": 1408.98,
+          "kind": "purchase",
+          "employer": null
+        },
+        {
+          "date": "2026-10-11",
+          "description": "BILL PMT SKYLINE MOBILE",
+          "amount": -74.8,
+          "balance": 1334.18,
+          "kind": "bill",
+          "employer": null
+        },
+        {
+          "date": "2026-10-16",
+          "description": "POS PURCHASE FRESHFIELD MARKET",
+          "amount": -130.07,
+          "balance": 1204.11,
+          "kind": "purchase",
+          "employer": null
+        },
+        {
+          "date": "2026-10-23",
+          "description": "E-TRANSFER RECEIVED M. LAVOIE",
+          "amount": 45.0,
+          "balance": 1249.11,
+          "kind": "transfer_in",
+          "employer": null
+        },
+        {
+          "date": "2026-10-30",
+          "description": "PAYROLL DEP HALLOWAY HOME CARE SERVICES",
+          "amount": 3197.73,
+          "balance": 4446.84,
+          "kind": "payroll",
+          "employer": "Halloway Home Care Services Inc."
+        },
+        {
+          "date": "2026-10-31",
+          "description": "POS PURCHASE FRESHFIELD MARKET",
+          "amount": -157.23,
+          "balance": 4289.61,
+          "kind": "purchase",
+          "employer": null
+        },
+        {
+          "date": "2026-10-31",
+          "description": "MONTHLY ACCOUNT FEE",
+          "amount": -4.95,
+          "balance": 4284.66,
+          "kind": "fee",
+          "employer": null
+        }
+      ]
+    }
+  ],
+  "t4": null,
+  "noticeOfAssessment": null,
+  "creditReport": null,
+  "notes": [
+    "Passport issued by ICAO's fictional specimen state UTO; no Ontario licence yet."
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "LEASE: bench",
+      "detail": "uv venv + Python tests for selfhost/ (no Docker)",
+      "type": "shell",
+      "command": "make",
+      "args": ["bench"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "group": "test",
+      "problemMatcher": []
+    },
+    {
+      "label": "LEASE: start self-host",
+      "detail": "Docker: build and start the API, then open http://localhost:8000/docs",
+      "type": "shell",
+      "command": "make",
+      "args": ["selfhost"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "LEASE: stop self-host",
+      "type": "shell",
+      "command": "make",
+      "args": ["selfhost-down"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": []
+    },
+    {
+      "label": "LEASE: all tests",
+      "detail": "node --test (browser app) + Python tests",
+      "type": "shell",
+      "command": "make",
+      "args": ["test"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "group": { "kind": "test", "isDefault": true },
+      "problemMatcher": []
+    }
+  ]
+}

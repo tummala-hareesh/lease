@@ -1,0 +1,40 @@
+{
+  "$id": "urn:lease:schema:Comparison",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "Cross-document comparison of one field (stage 4).",
+  "properties": {
+    "docA": {
+      "title": "Doca",
+      "type": "string"
+    },
+    "docB": {
+      "title": "Docb",
+      "type": "string"
+    },
+    "field": {
+      "title": "Field",
+      "type": "string"
+    },
+    "level": {
+      "enum": [
+        "exact",
+        "equivalent",
+        "compatible",
+        "partial",
+        "conflict",
+        "unknown"
+      ],
+      "title": "Level",
+      "type": "string"
+    }
+  },
+  "required": [
+    "field",
+    "docA",
+    "docB",
+    "level"
+  ],
+  "title": "Comparison",
+  "type": "object"
+}

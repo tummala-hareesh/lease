@@ -1,0 +1,15 @@
+{
+  "name": "lease-e2e",
+  "private": true,
+  "description": "LEASE browser smoke test (Playwright): the app served as static files, the CDN scripts it loads served from these pinned local copies. Run from the repo root with: make e2e",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.66.0",
+    "jspdf": "2.5.1",
+    "onnxruntime-web": "1.31.1",
+    "pdfjs-dist": "3.11.174",
+    "zxing-wasm": "3.1.9"
+  }
+}

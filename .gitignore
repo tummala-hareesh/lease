@@ -1,2 +1,16 @@
 PROJECT-SPECS.md
 .gstack/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+*.egg-info/
+# Local-only real documents (never commit)
+.private-corpus/
+.claude/worktrees/
+# Browser smoke test (tests/e2e): installed packages and run output
+node_modules/
+tests/e2e/test-results/
+tests/e2e/playwright-report/

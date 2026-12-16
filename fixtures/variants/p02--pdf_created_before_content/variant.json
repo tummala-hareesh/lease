@@ -1,0 +1,35 @@
+{
+  "persona": "p02",
+  "operator": "pdf_created_before_content",
+  "kind": "tamper",
+  "description": "Latest bank statement PDF created on 20 March, eleven days before the end of the statement period it covers.",
+  "expectedSignals": [
+    "D-PDF-02"
+  ],
+  "mustNotFire": [
+    "D-MRZ-01",
+    "D-MRZ-02",
+    "D-DL-01",
+    "D-DL-02",
+    "D-PAY-01",
+    "D-PAY-02",
+    "D-BANK-01",
+    "D-BANK-02",
+    "D-PDF-01",
+    "X-ID-01",
+    "X-ID-02",
+    "X-ID-04",
+    "X-PAY-01",
+    "X-PAY-02",
+    "X-YTD-01",
+    "X-YTD-04",
+    "X-INC-01",
+    "X-EMP-01",
+    "X-META-01",
+    "X-META-02",
+    "X-DATE-03"
+  ],
+  "changed": [
+    "bank_statement-2026-03"
+  ]
+}

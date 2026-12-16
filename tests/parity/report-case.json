@@ -1,0 +1,958 @@
+{
+  "about": "Stage 8 Report golden snapshot (ADR-006 6a/6b), shared by selfhost/tests/test_stage_report.py and tests/stage-report.test.js. Hand-built input: stage 7 evaluate(signals, docs, fields, policy, asOf, observe), then report run + seal. `expect` is the evidence file both sides must produce; regenerate it with `make goldens` after a deliberate change and review the diff.",
+  "input": {
+    "header": {
+      "ref": "screening:S1",
+      "applicant": "Jordan Lee",
+      "unit": "14 Elm St, Unit 2, Oakville"
+    },
+    "policy": {
+      "version": 2,
+      "lockedAt": "2026-04-01T09:00:00.000Z",
+      "criteria": {
+        "minCredit": 650,
+        "refRequired": true
+      },
+      "requiredDocs": [
+        "id",
+        "paystub",
+        "bank"
+      ]
+    },
+    "asOf": "2026-04-15",
+    "at": "2026-04-15T12:00:00.000Z",
+    "observe": [
+      "D-PDF-01"
+    ],
+    "versions": {
+      "stages": {
+        "admit": "1.0.0",
+        "classify": "1.0.0",
+        "extract": "0.1.0",
+        "normalize": "0.3.0",
+        "resolve": "0.1.0",
+        "per_doc_signals": "0.1.0",
+        "cross_doc_signals": "0.0.1",
+        "assess": "1.0.0",
+        "report": "1.0.0"
+      },
+      "rules": {
+        "D-MRZ-01": "2",
+        "D-MRZ-02": "1",
+        "D-DL-01": "1",
+        "D-PAY-01": "1",
+        "D-PDF-01": "1",
+        "D-PDF-02": "1"
+      }
+    },
+    "documents": [
+      {
+        "id": "passport",
+        "type": "passport",
+        "typeConfidence": 0.79,
+        "source": "pdf_text",
+        "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "pages": 1,
+        "pdfMeta": {
+          "producer": "Scanner PDF export",
+          "creator": "Scanner",
+          "creationDate": "2026-04-02T10:00:00-04:00",
+          "modDate": "2026-04-02T10:00:00-04:00",
+          "revisions": 1,
+          "signed": false
+        },
+        "typeCues": [
+          "passport:mrz_td3",
+          "passport:passport"
+        ],
+        "typeOverriddenByUser": false
+      },
+      {
+        "id": "passport-photo",
+        "type": "passport",
+        "typeConfidence": 1.0,
+        "source": "image",
+        "sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+        "pages": null,
+        "pdfMeta": null,
+        "typeCues": [
+          "user_override"
+        ],
+        "typeOverriddenByUser": true
+      },
+      {
+        "id": "payslip-1",
+        "type": "payslip",
+        "typeConfidence": 0.7,
+        "source": "pdf_text",
+        "sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+        "pages": 1,
+        "pdfMeta": {
+          "producer": "Payroll engine 4",
+          "creator": "Payroll portal",
+          "creationDate": "2026-03-13T06:00:00-04:00",
+          "modDate": "2026-03-20T09:30:00-04:00",
+          "revisions": 2,
+          "signed": false
+        },
+        "typeCues": [
+          "payslip:net_pay",
+          "payslip:gross_pay",
+          "payslip:ytd"
+        ],
+        "typeOverriddenByUser": false
+      }
+    ],
+    "refused": [
+      {
+        "id": "credit-report",
+        "code": "consent_missing",
+        "message": "Not read: record the applicant's consent for \"Credit check\" first (Setup > Applicant consent). Nothing from the file was kept.",
+        "purpose": "credit"
+      }
+    ],
+    "fields": [
+      {
+        "docId": "passport",
+        "name": "surname",
+        "value": "Lee",
+        "page": 1,
+        "bbox": [
+          180.0,
+          120.5,
+          210.2,
+          131.0
+        ],
+        "extractor": "pdf_text/passport@0.1.0",
+        "confidence": 1.0,
+        "editedByUser": false,
+        "originalValue": null
+      },
+      {
+        "docId": "passport",
+        "name": "expiryDate",
+        "value": "2026-01-01",
+        "page": 1,
+        "bbox": [
+          180.0,
+          240.0,
+          240.5,
+          251.0
+        ],
+        "extractor": "pdf_text/passport@0.1.0",
+        "confidence": 1.0,
+        "editedByUser": false,
+        "originalValue": null
+      },
+      {
+        "docId": "passport-photo",
+        "name": "mrz",
+        "value": null,
+        "page": null,
+        "bbox": null,
+        "extractor": "abstain/needs_ocr@0.1.0",
+        "confidence": 0.0,
+        "editedByUser": false,
+        "originalValue": null
+      },
+      {
+        "docId": "payslip-1",
+        "name": "employee",
+        "value": "Jordan Lee",
+        "page": 1,
+        "bbox": [
+          72.0,
+          140.0,
+          140.0,
+          151.0
+        ],
+        "extractor": "pdf_text/payslip@0.1.0",
+        "confidence": 1.0,
+        "editedByUser": false,
+        "originalValue": null
+      },
+      {
+        "docId": "payslip-1",
+        "name": "employer",
+        "value": "Acme Widgets Ltd",
+        "page": 1,
+        "bbox": [
+          72.0,
+          100.0,
+          170.0,
+          111.0
+        ],
+        "extractor": "pdf_text/payslip@0.1.0",
+        "confidence": 1.0,
+        "editedByUser": false,
+        "originalValue": null
+      },
+      {
+        "docId": "payslip-1",
+        "name": "net",
+        "value": 2610.0,
+        "page": 1,
+        "bbox": [
+          400.0,
+          300.0,
+          450.0,
+          311.0
+        ],
+        "extractor": "user",
+        "confidence": 1.0,
+        "editedByUser": true,
+        "originalValue": "2,61O.00"
+      }
+    ],
+    "comparisons": [
+      {
+        "field": "name",
+        "docA": "passport",
+        "docB": "passport-photo",
+        "level": "unknown"
+      },
+      {
+        "field": "name",
+        "docA": "passport",
+        "docB": "payslip-1",
+        "level": "exact"
+      }
+    ],
+    "signals": [
+      {
+        "ruleId": "D-MRZ-01",
+        "ruleVersion": "2",
+        "status": "passed",
+        "points": 0,
+        "title": "Passport: machine-readable zone check digits",
+        "evidence": [],
+        "question": "Can you show us the original passport, or a clearer photo of the photo page?",
+        "sourceLink": "https://www.icao.int/publications/pages/publication.aspx?docnum=9303",
+        "assessability": "assessable"
+      },
+      {
+        "ruleId": "D-MRZ-01",
+        "ruleVersion": "2",
+        "status": "abstained",
+        "points": 0,
+        "title": "Passport: machine-readable zone check digits",
+        "evidence": [
+          {
+            "docId": "passport-photo",
+            "page": null,
+            "bbox": null,
+            "text": "The machine-readable zone could not be read yet (photo or scan: needs OCR)."
+          }
+        ],
+        "question": "Can you show us the original passport, or a clearer photo of the photo page?",
+        "sourceLink": "https://www.icao.int/publications/pages/publication.aspx?docnum=9303",
+        "assessability": "unassessable"
+      },
+      {
+        "ruleId": "D-MRZ-02",
+        "ruleVersion": "1",
+        "status": "abstained",
+        "points": 0,
+        "title": "Passport: machine-readable zone matches the printed page",
+        "evidence": [
+          {
+            "docId": "passport-photo",
+            "page": null,
+            "bbox": null,
+            "text": "The machine-readable zone could not be read yet (photo or scan: needs OCR)."
+          }
+        ],
+        "question": "Can you show us the original passport so we can compare the printed details?",
+        "sourceLink": null,
+        "assessability": "unassessable"
+      },
+      {
+        "ruleId": "D-PAY-01",
+        "ruleVersion": "1",
+        "status": "fired",
+        "points": 6,
+        "title": "Payslip arithmetic (gross, deductions, net, year to date)",
+        "evidence": [
+          {
+            "docId": "payslip-1",
+            "page": 1,
+            "bbox": [
+              400.0,
+              300.0,
+              450.0,
+              311.0
+            ],
+            "text": "Gross $3,000.00 - deductions $390.00 = $2,610.00; the payslip says net $2,810.00"
+          },
+          {
+            "docId": "payslip-1",
+            "page": 1,
+            "bbox": [
+              400.0,
+              330.0,
+              450.0,
+              341.0
+            ],
+            "text": "Year-to-date gross $15,000.00 is less than this period's gross"
+          }
+        ],
+        "question": "Can you ask your employer or payroll office for an original copy of this payslip?",
+        "sourceLink": null,
+        "assessability": "assessable"
+      },
+      {
+        "ruleId": "D-PDF-01",
+        "ruleVersion": "1",
+        "status": "fired",
+        "points": 5,
+        "title": "PDF was edited after it was created",
+        "evidence": [
+          {
+            "docId": "payslip-1",
+            "page": null,
+            "bbox": null,
+            "text": "2 revisions: content was added after the file was first saved (producer: Payroll engine 4; modified 2026-03-20T09:30:00-04:00)"
+          }
+        ],
+        "question": "Can you send the file exactly as you downloaded it from the issuer?",
+        "sourceLink": null,
+        "assessability": "assessable"
+      },
+      {
+        "ruleId": "D-PDF-02",
+        "ruleVersion": "1",
+        "status": "passed",
+        "points": 0,
+        "title": "Document content is dated after the PDF was created",
+        "evidence": [
+          {
+            "docId": "payslip-1",
+            "page": null,
+            "bbox": null,
+            "text": "Pay date 2026-03-13; PDF created 2026-03-13."
+          }
+        ],
+        "question": "Can you send the file exactly as you downloaded it from the issuer?",
+        "sourceLink": null,
+        "assessability": "assessable"
+      }
+    ]
+  },
+  "expect": {
+    "format": "lease-evidence-file",
+    "version": 2,
+    "header": {
+      "title": "Evidence file",
+      "ref": "screening:S1",
+      "applicant": "Jordan Lee",
+      "unit": "14 Elm St, Unit 2, Oakville",
+      "policyVersion": 2,
+      "ruleset": "ON-2026.12",
+      "generatedAt": "2026-04-15T12:00:00.000Z"
+    },
+    "disclaimer": "Automated signals for review. Not a determination of authenticity.",
+    "completeness": {
+      "complete": 1,
+      "total": 3,
+      "text": "Evidence: 1 of 3 complete",
+      "missing": [
+        "Identity verification: ask for a current ID (the one supplied has expired)",
+        "Document: Bank statement"
+      ],
+      "toCollect": [
+        {
+          "docId": "passport",
+          "title": "Ask for a current ID: the passport has expired",
+          "evidence": "Expiry date read: 2026-01-01.",
+          "question": "Please show a current, unexpired government photo ID."
+        }
+      ]
+    },
+    "documents": [
+      {
+        "id": "passport",
+        "type": "passport",
+        "typeConfidence": 0.79,
+        "source": "pdf_text",
+        "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+        "pages": 1,
+        "pdfMeta": {
+          "producer": "Scanner PDF export",
+          "creator": "Scanner",
+          "creationDate": "2026-04-02T10:00:00-04:00",
+          "modDate": "2026-04-02T10:00:00-04:00",
+          "revisions": 1,
+          "signed": false
+        },
+        "typeCues": [
+          "passport:mrz_td3",
+          "passport:passport"
+        ],
+        "typeOverriddenByUser": false
+      },
+      {
+        "id": "passport-photo",
+        "type": "passport",
+        "typeConfidence": 1.0,
+        "source": "image",
+        "sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+        "pages": null,
+        "pdfMeta": null,
+        "typeCues": [
+          "user_override"
+        ],
+        "typeOverriddenByUser": true
+      },
+      {
+        "id": "payslip-1",
+        "type": "payslip",
+        "typeConfidence": 0.7,
+        "source": "pdf_text",
+        "sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+        "pages": 1,
+        "pdfMeta": {
+          "producer": "Payroll engine 4",
+          "creator": "Payroll portal",
+          "creationDate": "2026-03-13T06:00:00-04:00",
+          "modDate": "2026-03-20T09:30:00-04:00",
+          "revisions": 2,
+          "signed": false
+        },
+        "typeCues": [
+          "payslip:net_pay",
+          "payslip:gross_pay",
+          "payslip:ytd"
+        ],
+        "typeOverriddenByUser": false
+      }
+    ],
+    "refused": [
+      {
+        "id": "credit-report",
+        "code": "consent_missing",
+        "message": "Not read: record the applicant's consent for \"Credit check\" first (Setup > Applicant consent). Nothing from the file was kept.",
+        "purpose": "credit"
+      }
+    ],
+    "fields": [
+      {
+        "docId": "passport",
+        "name": "surname",
+        "value": "Lee",
+        "page": 1,
+        "bbox": [
+          180.0,
+          120.5,
+          210.2,
+          131.0
+        ],
+        "extractor": "pdf_text/passport@0.1.0",
+        "confidence": 1.0,
+        "editedByUser": false,
+        "originalValue": null
+      },
+      {
+        "docId": "passport",
+        "name": "expiryDate",
+        "value": "2026-01-01",
+        "page": 1,
+        "bbox": [
+          180.0,
+          240.0,
+          240.5,
+          251.0
+        ],
+        "extractor": "pdf_text/passport@0.1.0",
+        "confidence": 1.0,
+        "editedByUser": false,
+        "originalValue": null
+      },
+      {
+        "docId": "passport-photo",
+        "name": "mrz",
+        "value": null,
+        "page": null,
+        "bbox": null,
+        "extractor": "abstain/needs_ocr@0.1.0",
+        "confidence": 0.0,
+        "editedByUser": false,
+        "originalValue": null
+      },
+      {
+        "docId": "payslip-1",
+        "name": "employee",
+        "value": "Jordan Lee",
+        "page": 1,
+        "bbox": [
+          72.0,
+          140.0,
+          140.0,
+          151.0
+        ],
+        "extractor": "pdf_text/payslip@0.1.0",
+        "confidence": 1.0,
+        "editedByUser": false,
+        "originalValue": null
+      },
+      {
+        "docId": "payslip-1",
+        "name": "employer",
+        "value": "Acme Widgets Ltd",
+        "page": 1,
+        "bbox": [
+          72.0,
+          100.0,
+          170.0,
+          111.0
+        ],
+        "extractor": "pdf_text/payslip@0.1.0",
+        "confidence": 1.0,
+        "editedByUser": false,
+        "originalValue": null
+      },
+      {
+        "docId": "payslip-1",
+        "name": "net",
+        "value": 2610.0,
+        "page": 1,
+        "bbox": [
+          400.0,
+          300.0,
+          450.0,
+          311.0
+        ],
+        "extractor": "user",
+        "confidence": 1.0,
+        "editedByUser": true,
+        "originalValue": "2,61O.00"
+      }
+    ],
+    "comparisons": [
+      {
+        "field": "name",
+        "docA": "passport",
+        "docB": "passport-photo",
+        "level": "unknown"
+      },
+      {
+        "field": "name",
+        "docA": "passport",
+        "docB": "payslip-1",
+        "level": "exact"
+      }
+    ],
+    "signals": [
+      {
+        "ruleId": "D-PAY-01",
+        "ruleVersion": "1",
+        "status": "fired",
+        "points": 6,
+        "title": "Payslip arithmetic (gross, deductions, net, year to date)",
+        "evidence": [
+          {
+            "docId": "payslip-1",
+            "page": 1,
+            "bbox": [
+              400.0,
+              300.0,
+              450.0,
+              311.0
+            ],
+            "text": "Gross $3,000.00 - deductions $390.00 = $2,610.00; the payslip says net $2,810.00"
+          },
+          {
+            "docId": "payslip-1",
+            "page": 1,
+            "bbox": [
+              400.0,
+              330.0,
+              450.0,
+              341.0
+            ],
+            "text": "Year-to-date gross $15,000.00 is less than this period's gross"
+          }
+        ],
+        "question": "Can you ask your employer or payroll office for an original copy of this payslip?",
+        "sourceLink": null,
+        "assessability": "assessable"
+      },
+      {
+        "ruleId": "D-PDF-01",
+        "ruleVersion": "1",
+        "status": "fired",
+        "points": 0,
+        "title": "PDF was edited after it was created",
+        "evidence": [
+          {
+            "docId": "payslip-1",
+            "page": null,
+            "bbox": null,
+            "text": "2 revisions: content was added after the file was first saved (producer: Payroll engine 4; modified 2026-03-20T09:30:00-04:00)"
+          }
+        ],
+        "question": "Can you send the file exactly as you downloaded it from the issuer?",
+        "sourceLink": null,
+        "assessability": "assessable"
+      }
+    ],
+    "rules": {
+      "ruleset": "ON-2026.12",
+      "fired": [
+        "D-PAY-01",
+        "D-PDF-01"
+      ],
+      "passed": [
+        "D-MRZ-01",
+        "D-PDF-02"
+      ],
+      "abstained": [
+        "D-MRZ-02"
+      ],
+      "notApplicable": [
+        "D-DL-01"
+      ],
+      "line": "6 rules ran, the same for every applicant: 2 fired, 2 passed, 1 abstained, 1 did not apply (no document of that kind)."
+    },
+    "assessment": {
+      "rulesetVersion": "ON-2026.12",
+      "band": "medium",
+      "missing": [
+        "Identity verification: ask for a current ID (the one supplied has expired)",
+        "Document: Bank statement"
+      ],
+      "signals": [
+        {
+          "ruleId": "D-MRZ-01",
+          "ruleVersion": "2",
+          "status": "passed",
+          "points": 0,
+          "title": "Passport: machine-readable zone check digits",
+          "evidence": [],
+          "question": "Can you show us the original passport, or a clearer photo of the photo page?",
+          "sourceLink": "https://www.icao.int/publications/pages/publication.aspx?docnum=9303",
+          "assessability": "assessable"
+        },
+        {
+          "ruleId": "D-MRZ-01",
+          "ruleVersion": "2",
+          "status": "abstained",
+          "points": 0,
+          "title": "Passport: machine-readable zone check digits",
+          "evidence": [
+            {
+              "docId": "passport-photo",
+              "page": null,
+              "bbox": null,
+              "text": "The machine-readable zone could not be read yet (photo or scan: needs OCR)."
+            }
+          ],
+          "question": "Can you show us the original passport, or a clearer photo of the photo page?",
+          "sourceLink": "https://www.icao.int/publications/pages/publication.aspx?docnum=9303",
+          "assessability": "unassessable"
+        },
+        {
+          "ruleId": "D-MRZ-02",
+          "ruleVersion": "1",
+          "status": "abstained",
+          "points": 0,
+          "title": "Passport: machine-readable zone matches the printed page",
+          "evidence": [
+            {
+              "docId": "passport-photo",
+              "page": null,
+              "bbox": null,
+              "text": "The machine-readable zone could not be read yet (photo or scan: needs OCR)."
+            }
+          ],
+          "question": "Can you show us the original passport so we can compare the printed details?",
+          "sourceLink": null,
+          "assessability": "unassessable"
+        },
+        {
+          "ruleId": "D-PAY-01",
+          "ruleVersion": "1",
+          "status": "fired",
+          "points": 6,
+          "title": "Payslip arithmetic (gross, deductions, net, year to date)",
+          "evidence": [
+            {
+              "docId": "payslip-1",
+              "page": 1,
+              "bbox": [
+                400.0,
+                300.0,
+                450.0,
+                311.0
+              ],
+              "text": "Gross $3,000.00 - deductions $390.00 = $2,610.00; the payslip says net $2,810.00"
+            },
+            {
+              "docId": "payslip-1",
+              "page": 1,
+              "bbox": [
+                400.0,
+                330.0,
+                450.0,
+                341.0
+              ],
+              "text": "Year-to-date gross $15,000.00 is less than this period's gross"
+            }
+          ],
+          "question": "Can you ask your employer or payroll office for an original copy of this payslip?",
+          "sourceLink": null,
+          "assessability": "assessable"
+        },
+        {
+          "ruleId": "D-PDF-01",
+          "ruleVersion": "1",
+          "status": "fired",
+          "points": 0,
+          "title": "PDF was edited after it was created",
+          "evidence": [
+            {
+              "docId": "payslip-1",
+              "page": null,
+              "bbox": null,
+              "text": "2 revisions: content was added after the file was first saved (producer: Payroll engine 4; modified 2026-03-20T09:30:00-04:00)"
+            }
+          ],
+          "question": "Can you send the file exactly as you downloaded it from the issuer?",
+          "sourceLink": null,
+          "assessability": "assessable"
+        },
+        {
+          "ruleId": "D-PDF-02",
+          "ruleVersion": "1",
+          "status": "passed",
+          "points": 0,
+          "title": "Document content is dated after the PDF was created",
+          "evidence": [
+            {
+              "docId": "payslip-1",
+              "page": null,
+              "bbox": null,
+              "text": "Pay date 2026-03-13; PDF created 2026-03-13."
+            }
+          ],
+          "question": "Can you send the file exactly as you downloaded it from the issuer?",
+          "sourceLink": null,
+          "assessability": "assessable"
+        }
+      ]
+    },
+    "bandBasis": {
+      "points": 6,
+      "families": {
+        "PAY": {
+          "points": 6,
+          "counted": 6
+        }
+      },
+      "strongEvidence": true,
+      "observed": [
+        "D-PDF-01"
+      ],
+      "note": "Review attention, not a decision about the applicant. Points of fired signals: under 3 low, 3 to 7 medium, 8 or more high; at most 10 points count per family of checks; high also needs one high-precision signal, or medium-precision signals from two families. Rules in observe mode count 0 points."
+    },
+    "versions": {
+      "contract": "1.1.0",
+      "ruleset": "ON-2026.12",
+      "stages": {
+        "admit": "1.0.0",
+        "classify": "1.0.0",
+        "extract": "0.1.0",
+        "normalize": "0.3.0",
+        "resolve": "0.1.0",
+        "per_doc_signals": "0.1.0",
+        "cross_doc_signals": "0.0.1",
+        "assess": "1.0.0",
+        "report": "1.0.0"
+      },
+      "rules": {
+        "D-MRZ-01": "2",
+        "D-MRZ-02": "1",
+        "D-DL-01": "1",
+        "D-PAY-01": "1",
+        "D-PDF-01": "1",
+        "D-PDF-02": "1"
+      }
+    },
+    "decision": {
+      "label": "Landlord's decision and reason",
+      "note": "Recorded by the landlord, in their own words. Not produced by LEASE.",
+      "text": "",
+      "date": ""
+    },
+    "audit": {
+      "note": "Hash-chained audit log: tamper-evident, not tamper-proof. Each hash is SHA-256 of the previous hash followed by the event (keys sorted, without its hash). No personal data.",
+      "prev": "0000000000000000000000000000000000000000000000000000000000000000",
+      "events": [
+        {
+          "seq": 1,
+          "at": "2026-04-15T12:00:00.000Z",
+          "type": "document_admitted",
+          "ref": "screening:S1",
+          "docType": "passport",
+          "sha256": "1111111111111111111111111111111111111111111111111111111111111111",
+          "prev": "0000000000000000000000000000000000000000000000000000000000000000",
+          "hash": "f75290605a90da31ca10030bcd2bfbb740ce1934e46b29a49299de7a84d592ff"
+        },
+        {
+          "seq": 2,
+          "at": "2026-04-15T12:00:00.000Z",
+          "type": "document_admitted",
+          "ref": "screening:S1",
+          "docType": "passport",
+          "sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+          "prev": "f75290605a90da31ca10030bcd2bfbb740ce1934e46b29a49299de7a84d592ff",
+          "hash": "048e2a8f9daf3c5b9588f1bcc4855f890ef9e2ca53cc81795f3ee1ece4f0105f"
+        },
+        {
+          "seq": 3,
+          "at": "2026-04-15T12:00:00.000Z",
+          "type": "document_admitted",
+          "ref": "screening:S1",
+          "docType": "payslip",
+          "sha256": "3333333333333333333333333333333333333333333333333333333333333333",
+          "prev": "048e2a8f9daf3c5b9588f1bcc4855f890ef9e2ca53cc81795f3ee1ece4f0105f",
+          "hash": "cb14a3323c01e1fee972e7e6433784724b421446464e3a8a4606def6126b9060"
+        },
+        {
+          "seq": 4,
+          "at": "2026-04-15T12:00:00.000Z",
+          "type": "document_refused",
+          "ref": "screening:S1",
+          "code": "consent_missing",
+          "purpose": "credit",
+          "prev": "cb14a3323c01e1fee972e7e6433784724b421446464e3a8a4606def6126b9060",
+          "hash": "1ad77ccbe5b6eddec380863fd70569e46ba7e76a8f80303eeec9686c2e2f1bc6"
+        },
+        {
+          "seq": 5,
+          "at": "2026-04-15T12:00:00.000Z",
+          "type": "field_corrected",
+          "ref": "screening:S1",
+          "docType": "payslip",
+          "field": "net",
+          "prev": "1ad77ccbe5b6eddec380863fd70569e46ba7e76a8f80303eeec9686c2e2f1bc6",
+          "hash": "9717e442e706a0dc176b47f0aba8eca9da08dcd0fd5a19b8a18d2c85b8238588"
+        },
+        {
+          "seq": 6,
+          "at": "2026-04-15T12:00:00.000Z",
+          "type": "stage_run",
+          "ref": "screening:S1",
+          "stage": "admit",
+          "version": "1.0.0",
+          "prev": "9717e442e706a0dc176b47f0aba8eca9da08dcd0fd5a19b8a18d2c85b8238588",
+          "hash": "86e59fd24a61eee3ca673fb28b02c65e5d1f5f30ed656c37048de19bda6de4cb"
+        },
+        {
+          "seq": 7,
+          "at": "2026-04-15T12:00:00.000Z",
+          "type": "stage_run",
+          "ref": "screening:S1",
+          "stage": "classify",
+          "version": "1.0.0",
+          "prev": "86e59fd24a61eee3ca673fb28b02c65e5d1f5f30ed656c37048de19bda6de4cb",
+          "hash": "c0615556e69e200bb6d762d0b3d4454fcc79238eae4f050a3f464a33b89f2992"
+        },
+        {
+          "seq": 8,
+          "at": "2026-04-15T12:00:00.000Z",
+          "type": "stage_run",
+          "ref": "screening:S1",
+          "stage": "extract",
+          "version": "0.1.0",
+          "prev": "c0615556e69e200bb6d762d0b3d4454fcc79238eae4f050a3f464a33b89f2992",
+          "hash": "463d5f1c1e553e66c2b856d764238193586655c87a230f7ade8448175c83ec26"
+        },
+        {
+          "seq": 9,
+          "at": "2026-04-15T12:00:00.000Z",
+          "type": "stage_run",
+          "ref": "screening:S1",
+          "stage": "normalize",
+          "version": "0.3.0",
+          "prev": "463d5f1c1e553e66c2b856d764238193586655c87a230f7ade8448175c83ec26",
+          "hash": "f9a3e224e5c2fefed2b1edc11089a535771ea693d9cedf0281d8c68cfa307d62"
+        },
+        {
+          "seq": 10,
+          "at": "2026-04-15T12:00:00.000Z",
+          "type": "stage_run",
+          "ref": "screening:S1",
+          "stage": "resolve",
+          "version": "0.1.0",
+          "prev": "f9a3e224e5c2fefed2b1edc11089a535771ea693d9cedf0281d8c68cfa307d62",
+          "hash": "5426794ce85e7ea599c0666f8ff04c5756e5db9eddb4a179d37adac936453d53"
+        },
+        {
+          "seq": 11,
+          "at": "2026-04-15T12:00:00.000Z",
+          "type": "stage_run",
+          "ref": "screening:S1",
+          "stage": "per_doc_signals",
+          "version": "0.1.0",
+          "prev": "5426794ce85e7ea599c0666f8ff04c5756e5db9eddb4a179d37adac936453d53",
+          "hash": "55b34ed7cbe04f06cfd62821b77f32b4878e2894f23ae6124f1afe4c2a27db50"
+        },
+        {
+          "seq": 12,
+          "at": "2026-04-15T12:00:00.000Z",
+          "type": "stage_run",
+          "ref": "screening:S1",
+          "stage": "cross_doc_signals",
+          "version": "0.0.1",
+          "prev": "55b34ed7cbe04f06cfd62821b77f32b4878e2894f23ae6124f1afe4c2a27db50",
+          "hash": "781289c16c5144d98fbd7ab2017bf09853eb8aa5904ba48e16379cea18c42ccf"
+        },
+        {
+          "seq": 13,
+          "at": "2026-04-15T12:00:00.000Z",
+          "type": "stage_run",
+          "ref": "screening:S1",
+          "stage": "assess",
+          "version": "1.0.0",
+          "prev": "781289c16c5144d98fbd7ab2017bf09853eb8aa5904ba48e16379cea18c42ccf",
+          "hash": "fd524bab4024eac001844e2eb77cbc079c9a231e51e91a656f948300a3242a92"
+        },
+        {
+          "seq": 14,
+          "at": "2026-04-15T12:00:00.000Z",
+          "type": "stage_run",
+          "ref": "screening:S1",
+          "stage": "report",
+          "version": "1.0.0",
+          "prev": "fd524bab4024eac001844e2eb77cbc079c9a231e51e91a656f948300a3242a92",
+          "hash": "51a4cde094b2d254249f9862f962039b6ae45075540bd8f031e31f8ca89bdc4c"
+        },
+        {
+          "seq": 15,
+          "at": "2026-04-15T12:00:00.000Z",
+          "type": "signals_run",
+          "ref": "screening:S1",
+          "ruleset": "ON-2026.12",
+          "fired": [
+            "D-PAY-01",
+            "D-PDF-01"
+          ],
+          "passed": [
+            "D-MRZ-01",
+            "D-PDF-02"
+          ],
+          "abstained": [
+            "D-MRZ-02"
+          ],
+          "prev": "51a4cde094b2d254249f9862f962039b6ae45075540bd8f031e31f8ca89bdc4c",
+          "hash": "8e07f0daf9948472f168c1af61b2ef358b72281dd869838c12cff93aaca66598"
+        }
+      ]
+    },
+    "footer": {
+      "auditHead": "8e07f0daf9948472f168c1af61b2ef358b72281dd869838c12cff93aaca66598",
+      "auditEvents": 15,
+      "note": "Audit log head (SHA-256). The log is tamper-evident, not tamper-proof."
+    }
+  }
+}

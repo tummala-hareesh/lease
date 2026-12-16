@@ -1,0 +1,73 @@
+// Landing page, the entry to LEASE at / (index.html): honest copy, real links, and ready for an enforced CSP
+// (no inline style or script; one external script forwards old app links to /app).
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { loadModule } = require('./load-extractors');
+const R = loadModule('router');
+const ROOT = path.join(__dirname, '..');
+const dir = path.join(ROOT, 'landing');
+const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+const text = html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+
+test('landing: title, description, viewport, language and a not-legal-advice line', () => {
+  assert.match(html, /<html lang="en-CA">/);
+  assert.match(html, /<title>[^<]{10,}<\/title>/);
+  assert.match(html, /<meta name="description" content="[^"]{50,}"/);
+  assert.match(html, /<meta name="viewport"/);
+  assert.match(text, /not legal advice/i);
+});
+
+test('landing: headline highlights LEASE', () => {
+  assert.match(html, /<h1[^>]*>Collect the documents\.(<br>)?\s*<mark>LEASE<\/mark> handles the rest\.<\/h1>/);
+});
+
+test('landing: no inline style or script (works under an enforced CSP); only the forwarding script', () => {
+  assert.doesNotMatch(html, /\sstyle="/);
+  assert.doesNotMatch(html, /\son[a-z]+="/);
+  const scripts = [...html.matchAll(/<script\b[^>]*>/gi)].map(m => m[0]);
+  assert.deepEqual(scripts, ['<script src="/landing/forward.js"></script>'.replace('</script>', '')]);
+  assert.doesNotMatch(html, /<script src="\/landing\/forward\.js"><\/script>[\s\S]*<script/);
+});
+
+test('landing: its stylesheet and script use absolute paths, so they load at any URL depth, and exist', () => {
+  const css = [...html.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map(m => m[1]).filter(h => !h.startsWith('http'));
+  assert.deepEqual(css, ['/landing/_style.css']);
+  for (const f of ['_style.css', 'forward.js']) assert.ok(fs.existsSync(path.join(dir, f)), f);
+});
+
+test('landing: every link into the app goes to /app and is a real route', () => {
+  assert.doesNotMatch(html, /href="\/#/, 'the app lives at /app now');
+  const links = [...html.matchAll(/href="\/app(#\/[^"]*)"/g)].map(m => m[1]);
+  assert.ok(links.length >= 3);
+  for (const h of links) assert.ok(!R.parseRoute(h).unknown, h);
+});
+
+test('landing: every guide link points at a guide that exists', () => {
+  const guides = [...html.matchAll(/href="\/guides\/([^"]+)"/g)].map(m => m[1]);
+  assert.equal(guides.length, 2);
+  for (const g of guides) assert.ok(fs.existsSync(path.join(ROOT, 'guides', g + '.html')), g);
+});
+
+test('landing: every in-page link has a target', () => {
+  for (const [, id] of html.matchAll(/href="#([a-z-]+)"/g)) assert.match(html, new RegExp(`id="${id}"`), id);
+});
+
+test('landing: none of the words LEASE avoids', () => {
+  for (const w of [/fraud score/i, /risk score/i, /\bapprove/i, /\breject/i, /recommended action/i, /verified income/i,
+    /\bfake\b/i, /guarantee/i, /criteria/i, /rent-to-income/i])
+    assert.doesNotMatch(text, w, String(w));
+});
+
+test('landing: e-signing is labelled as planned, not offered as working', () => {
+  assert.match(text, /e-signature/i);
+  const card = text.match(/Signatures (.{0,40})/);
+  assert.ok(card && /planned/i.test(card[1]), 'the lease card marks signatures as planned');
+  assert.match(text, /Planned Sign and keep track\./, 'the signing step carries a Planned tag');
+});
+
+test('landing: the house picture has a text alternative', () => {
+  assert.match(html, /<svg[^>]*role="img"[^>]*aria-label="[^"]{10,}"/);
+});

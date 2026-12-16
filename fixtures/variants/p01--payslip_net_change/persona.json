@@ -1,0 +1,661 @@
+{
+  "id": "p01",
+  "label": "French accented name, salaried (bi-weekly)",
+  "incomeType": "salaried",
+  "asOf": "2026-04-15",
+  "identity": {
+    "givenNames": "Émilie",
+    "middleNames": "Josée",
+    "familyName": "Bélanger",
+    "dateOfBirth": "1991-06-23",
+    "sex": "F",
+    "nativeName": null,
+    "preferredName": null,
+    "nameOnFinancialDocs": null,
+    "alternateNames": []
+  },
+  "address": {
+    "line1": "57 Juniper Hollow Crescent",
+    "city": "Ottawa",
+    "province": "ON",
+    "postalCode": "K1V 0Z9"
+  },
+  "passport": {
+    "issuingState": "CAN",
+    "nationality": "CAN",
+    "number": "VX593731",
+    "issueDate": "2019-05-02",
+    "expiryDate": "2029-05-01",
+    "mrz": [
+      "P<CANBELANGER<<EMILIE<JOSEE<<<<<<<<<<<<<<<<<",
+      "VX593731<4CAN9106237F2905017<<<<<<<<<<<<<<02"
+    ],
+    "template": "passport-a",
+    "printedNumber": null
+  },
+  "driversLicence": {
+    "number": "B7571-17839-10523",
+    "licenceClass": "G",
+    "issueDate": "2022-06-01",
+    "expiryDate": "2027-06-23",
+    "heightCm": 165,
+    "template": "dl-a",
+    "dateOfBirth": null,
+    "surname": null,
+    "givenNames": null,
+    "barcode": {}
+  },
+  "employers": [
+    {
+      "legalName": "Bellwood Analytics Inc.",
+      "tradeName": "Bellwood Analytics",
+      "payrollProvider": null,
+      "address": {
+        "line1": "200 Quarry Lane, Suite 410",
+        "city": "Ottawa",
+        "province": "ON",
+        "postalCode": "K2P 0Z1"
+      },
+      "phone": "613-555-0142",
+      "hrContact": "Nadia Ferreira, People Operations",
+      "schedule": "biweekly",
+      "annualSalary": 62400.0,
+      "hourlyRate": null,
+      "hours": null,
+      "hoursPerWeek": 37.5,
+      "startDate": "2022-09-12",
+      "jobTitle": "Data Analyst",
+      "employmentType": "full-time, permanent",
+      "bonuses": [],
+      "payslipTemplate": "payslip-a",
+      "letterTemplate": "letter-a",
+      "depositPayer": null,
+      "letterEmployer": null,
+      "letterSalary": null
+    }
+  ],
+  "otherIncome": [],
+  "bank": {
+    "institutionName": "Testland Savings Bank",
+    "institutionNumber": "951",
+    "transit": "10482",
+    "accountMasked": "XXXXXX4821",
+    "accountType": "Chequing",
+    "template": "bank-a",
+    "months": [
+      "2026-01",
+      "2026-02",
+      "2026-03"
+    ],
+    "rent": 1650.0,
+    "splitAmount": null
+  },
+  "payslipsPerEmployer": 2,
+  "payStubs": [
+    {
+      "employer": "Bellwood Analytics Inc.",
+      "schedule": "biweekly",
+      "periodStart": "2025-12-14",
+      "periodEnd": "2025-12-27",
+      "payDate": "2026-01-02",
+      "hours": null,
+      "rate": null,
+      "regular": 2400.0,
+      "bonus": 0.0,
+      "gross": 2400.0,
+      "cpp": 134.79,
+      "ei": 39.12,
+      "tax": 366.96,
+      "net": 1859.13,
+      "ytdGross": 2400.0,
+      "ytdCpp": 134.79,
+      "ytdEi": 39.12,
+      "ytdTax": 366.96,
+      "ytdNet": 1859.13,
+      "rendered": false,
+      "printed": {}
+    },
+    {
+      "employer": "Bellwood Analytics Inc.",
+      "schedule": "biweekly",
+      "periodStart": "2025-12-28",
+      "periodEnd": "2026-01-10",
+      "payDate": "2026-01-16",
+      "hours": null,
+      "rate": null,
+      "regular": 2400.0,
+      "bonus": 0.0,
+      "gross": 2400.0,
+      "cpp": 134.79,
+      "ei": 39.12,
+      "tax": 366.96,
+      "net": 1859.13,
+      "ytdGross": 4800.0,
+      "ytdCpp": 269.58,
+      "ytdEi": 78.24,
+      "ytdTax": 733.92,
+      "ytdNet": 3718.26,
+      "rendered": false,
+      "printed": {}
+    },
+    {
+      "employer": "Bellwood Analytics Inc.",
+      "schedule": "biweekly",
+      "periodStart": "2026-01-11",
+      "periodEnd": "2026-01-24",
+      "payDate": "2026-01-30",
+      "hours": null,
+      "rate": null,
+      "regular": 2400.0,
+      "bonus": 0.0,
+      "gross": 2400.0,
+      "cpp": 134.79,
+      "ei": 39.12,
+      "tax": 366.96,
+      "net": 1859.13,
+      "ytdGross": 7200.0,
+      "ytdCpp": 404.37,
+      "ytdEi": 117.36,
+      "ytdTax": 1100.88,
+      "ytdNet": 5577.39,
+      "rendered": false,
+      "printed": {}
+    },
+    {
+      "employer": "Bellwood Analytics Inc.",
+      "schedule": "biweekly",
+      "periodStart": "2026-01-25",
+      "periodEnd": "2026-02-07",
+      "payDate": "2026-02-13",
+      "hours": null,
+      "rate": null,
+      "regular": 2400.0,
+      "bonus": 0.0,
+      "gross": 2400.0,
+      "cpp": 134.79,
+      "ei": 39.12,
+      "tax": 366.96,
+      "net": 1859.13,
+      "ytdGross": 9600.0,
+      "ytdCpp": 539.16,
+      "ytdEi": 156.48,
+      "ytdTax": 1467.84,
+      "ytdNet": 7436.52,
+      "rendered": false,
+      "printed": {}
+    },
+    {
+      "employer": "Bellwood Analytics Inc.",
+      "schedule": "biweekly",
+      "periodStart": "2026-02-08",
+      "periodEnd": "2026-02-21",
+      "payDate": "2026-02-27",
+      "hours": null,
+      "rate": null,
+      "regular": 2400.0,
+      "bonus": 0.0,
+      "gross": 2400.0,
+      "cpp": 134.79,
+      "ei": 39.12,
+      "tax": 366.96,
+      "net": 1859.13,
+      "ytdGross": 12000.0,
+      "ytdCpp": 673.95,
+      "ytdEi": 195.6,
+      "ytdTax": 1834.8,
+      "ytdNet": 9295.65,
+      "rendered": false,
+      "printed": {}
+    },
+    {
+      "employer": "Bellwood Analytics Inc.",
+      "schedule": "biweekly",
+      "periodStart": "2026-02-22",
+      "periodEnd": "2026-03-07",
+      "payDate": "2026-03-13",
+      "hours": null,
+      "rate": null,
+      "regular": 2400.0,
+      "bonus": 0.0,
+      "gross": 2400.0,
+      "cpp": 134.79,
+      "ei": 39.12,
+      "tax": 366.96,
+      "net": 1859.13,
+      "ytdGross": 14400.0,
+      "ytdCpp": 808.74,
+      "ytdEi": 234.72,
+      "ytdTax": 2201.76,
+      "ytdNet": 11154.78,
+      "rendered": true,
+      "printed": {}
+    },
+    {
+      "employer": "Bellwood Analytics Inc.",
+      "schedule": "biweekly",
+      "periodStart": "2026-03-08",
+      "periodEnd": "2026-03-21",
+      "payDate": "2026-03-27",
+      "hours": null,
+      "rate": null,
+      "regular": 2400.0,
+      "bonus": 0.0,
+      "gross": 2400.0,
+      "cpp": 134.79,
+      "ei": 39.12,
+      "tax": 366.96,
+      "net": 1859.13,
+      "ytdGross": 16800.0,
+      "ytdCpp": 943.53,
+      "ytdEi": 273.84,
+      "ytdTax": 2568.72,
+      "ytdNet": 13013.91,
+      "rendered": true,
+      "printed": {
+        "net": 2009.13
+      }
+    }
+  ],
+  "statements": [
+    {
+      "id": "bank_statement-2026-01",
+      "periodStart": "2026-01-01",
+      "periodEnd": "2026-01-31",
+      "openingBalance": 3287.66,
+      "closingBalance": 6169.35,
+      "transactions": [
+        {
+          "date": "2026-01-01",
+          "description": "E-TRANSFER SENT RENT",
+          "amount": -1650.0,
+          "balance": 1637.66,
+          "kind": "rent",
+          "employer": null
+        },
+        {
+          "date": "2026-01-02",
+          "description": "PAYROLL DEP BELLWOOD ANALYTICS INC",
+          "amount": 1859.13,
+          "balance": 3496.79,
+          "kind": "payroll",
+          "employer": "Bellwood Analytics Inc."
+        },
+        {
+          "date": "2026-01-07",
+          "description": "BILL PMT CITY TRANSIT PASS",
+          "amount": -128.75,
+          "balance": 3368.04,
+          "kind": "bill",
+          "employer": null
+        },
+        {
+          "date": "2026-01-07",
+          "description": "BILL PMT NORTHGRID UTILITIES",
+          "amount": -122.58,
+          "balance": 3245.46,
+          "kind": "bill",
+          "employer": null
+        },
+        {
+          "date": "2026-01-12",
+          "description": "BILL PMT SKYLINE MOBILE",
+          "amount": -63.1,
+          "balance": 3182.36,
+          "kind": "bill",
+          "employer": null
+        },
+        {
+          "date": "2026-01-12",
+          "description": "POS PURCHASE QUICKSTOP FUEL",
+          "amount": -152.67,
+          "balance": 3029.69,
+          "kind": "purchase",
+          "employer": null
+        },
+        {
+          "date": "2026-01-13",
+          "description": "POS PURCHASE LANTERN BOOKS",
+          "amount": -10.08,
+          "balance": 3019.61,
+          "kind": "purchase",
+          "employer": null
+        },
+        {
+          "date": "2026-01-15",
+          "description": "POS PURCHASE RIVERBEND HARDWARE",
+          "amount": -134.13,
+          "balance": 2885.48,
+          "kind": "purchase",
+          "employer": null
+        },
+        {
+          "date": "2026-01-16",
+          "description": "PAYROLL DEP BELLWOOD ANALYTICS INC",
+          "amount": 1859.13,
+          "balance": 4744.61,
+          "kind": "payroll",
+          "employer": "Bellwood Analytics Inc."
+        },
+        {
+          "date": "2026-01-18",
+          "description": "E-TRANSFER RECEIVED J. OKONJO",
+          "amount": 20.0,
+          "balance": 4764.61,
+          "kind": "transfer_in",
+          "employer": null
+        },
+        {
+          "date": "2026-01-18",
+          "description": "POS PURCHASE MAPLEWOOD DELI",
+          "amount": -140.64,
+          "balance": 4623.97,
+          "kind": "purchase",
+          "employer": null
+        },
+        {
+          "date": "2026-01-19",
+          "description": "POS PURCHASE FRESHFIELD MARKET",
+          "amount": -68.06,
+          "balance": 4555.91,
+          "kind": "purchase",
+          "employer": null
+        },
+        {
+          "date": "2026-01-22",
+          "description": "POS PURCHASE BLUE HERON CAFE",
+          "amount": -112.8,
+          "balance": 4443.11,
+          "kind": "purchase",
+          "employer": null
+        },
+        {
+          "date": "2026-01-27",
+          "description": "POS PURCHASE RIVERBEND HARDWARE",
+          "amount": -127.94,
+          "balance": 4315.17,
+          "kind": "purchase",
+          "employer": null
+        },
+        {
+          "date": "2026-01-30",
+          "description": "PAYROLL DEP BELLWOOD ANALYTICS INC",
+          "amount": 1859.13,
+          "balance": 6174.3,
+          "kind": "payroll",
+          "employer": "Bellwood Analytics Inc."
+        },
+        {
+          "date": "2026-01-31",
+          "description": "MONTHLY ACCOUNT FEE",
+          "amount": -4.95,
+          "balance": 6169.35,
+          "kind": "fee",
+          "employer": null
+        }
+      ]
+    },
+    {
+      "id": "bank_statement-2026-02",
+      "periodStart": "2026-02-01",
+      "periodEnd": "2026-02-28",
+      "openingBalance": 6169.35,
+      "closingBalance": 7301.77,
+      "transactions": [
+        {
+          "date": "2026-02-01",
+          "description": "E-TRANSFER SENT RENT",
+          "amount": -1650.0,
+          "balance": 4519.35,
+          "kind": "rent",
+          "employer": null
+        },
+        {
+          "date": "2026-02-06",
+          "description": "BILL PMT CITY TRANSIT PASS",
+          "amount": -128.75,
+          "balance": 4390.6,
+          "kind": "bill",
+          "employer": null
+        },
+        {
+          "date": "2026-02-09",
+          "description": "BILL PMT SKYLINE MOBILE",
+          "amount": -61.73,
+          "balance": 4328.87,
+          "kind": "bill",
+          "employer": null
+        },
+        {
+          "date": "2026-02-09",
+          "description": "POS PURCHASE MAPLEWOOD DELI",
+          "amount": -51.42,
+          "balance": 4277.45,
+          "kind": "purchase",
+          "employer": null
+        },
+        {
+          "date": "2026-02-13",
+          "description": "PAYROLL DEP BELLWOOD ANALYTICS INC",
+          "amount": 1859.13,
+          "balance": 6136.58,
+          "kind": "payroll",
+          "employer": "Bellwood Analytics Inc."
+        },
+        {
+          "date": "2026-02-13",
+          "description": "BILL PMT NORTHGRID UTILITIES",
+          "amount": -118.96,
+          "balance": 6017.62,
+          "kind": "bill",
+          "employer": null
+        },
+        {
+          "date": "2026-02-15",
+          "description": "POS PURCHASE QUICKSTOP FUEL",
+          "amount": -12.1,
+          "balance": 6005.52,
+          "kind": "purchase",
+          "employer": null
+        },
+        {
+          "date": "2026-02-16",
+          "description": "POS PURCHASE BLUE HERON CAFE",
+          "amount": -85.62,
+          "balance": 5919.9,
+          "kind": "purchase",
+          "employer": null
+        },
+        {
+          "date": "2026-02-16",
+          "description": "POS PURCHASE RIVERBEND HARDWARE",
+          "amount": -103.44,
+          "balance": 5816.46,
+          "kind": "purchase",
+          "employer": null
+        },
+        {
+          "date": "2026-02-18",
+          "description": "POS PURCHASE PINEWOOD PHARMACY",
+          "amount": -68.05,
+          "balance": 5748.41,
+          "kind": "purchase",
+          "employer": null
+        },
+        {
+          "date": "2026-02-19",
+          "description": "POS PURCHASE MAPLEWOOD DELI",
+          "amount": -136.1,
+          "balance": 5612.31,
+          "kind": "purchase",
+          "employer": null
+        },
+        {
+          "date": "2026-02-25",
+          "description": "POS PURCHASE FRESHFIELD MARKET",
+          "amount": -64.14,
+          "balance": 5548.17,
+          "kind": "purchase",
+          "employer": null
+        },
+        {
+          "date": "2026-02-25",
+          "description": "POS PURCHASE FRESHFIELD MARKET",
+          "amount": -100.58,
+          "balance": 5447.59,
+          "kind": "purchase",
+          "employer": null
+        },
+        {
+          "date": "2026-02-27",
+          "description": "PAYROLL DEP BELLWOOD ANALYTICS INC",
+          "amount": 1859.13,
+          "balance": 7306.72,
+          "kind": "payroll",
+          "employer": "Bellwood Analytics Inc."
+        },
+        {
+          "date": "2026-02-28",
+          "description": "MONTHLY ACCOUNT FEE",
+          "amount": -4.95,
+          "balance": 7301.77,
+          "kind": "fee",
+          "employer": null
+        }
+      ]
+    },
+    {
+      "id": "bank_statement-2026-03",
+      "periodStart": "2026-03-01",
+      "periodEnd": "2026-03-31",
+      "openingBalance": 7301.77,
+      "closingBalance": 8605.99,
+      "transactions": [
+        {
+          "date": "2026-03-01",
+          "description": "E-TRANSFER SENT RENT",
+          "amount": -1650.0,
+          "balance": 5651.77,
+          "kind": "rent",
+          "employer": null
+        },
+        {
+          "date": "2026-03-01",
+          "description": "POS PURCHASE MAPLEWOOD DELI",
+          "amount": -42.96,
+          "balance": 5608.81,
+          "kind": "purchase",
+          "employer": null
+        },
+        {
+          "date": "2026-03-08",
+          "description": "BILL PMT NORTHGRID UTILITIES",
+          "amount": -123.34,
+          "balance": 5485.47,
+          "kind": "bill",
+          "employer": null
+        },
+        {
+          "date": "2026-03-09",
+          "description": "BILL PMT CITY TRANSIT PASS",
+          "amount": -128.75,
+          "balance": 5356.72,
+          "kind": "bill",
+          "employer": null
+        },
+        {
+          "date": "2026-03-11",
+          "description": "POS PURCHASE PINEWOOD PHARMACY",
+          "amount": -60.95,
+          "balance": 5295.77,
+          "kind": "purchase",
+          "employer": null
+        },
+        {
+          "date": "2026-03-13",
+          "description": "PAYROLL DEP BELLWOOD ANALYTICS INC",
+          "amount": 1859.13,
+          "balance": 7154.9,
+          "kind": "payroll",
+          "employer": "Bellwood Analytics Inc."
+        },
+        {
+          "date": "2026-03-15",
+          "description": "POS PURCHASE FRESHFIELD MARKET",
+          "amount": -42.56,
+          "balance": 7112.34,
+          "kind": "purchase",
+          "employer": null
+        },
+        {
+          "date": "2026-03-17",
+          "description": "POS PURCHASE LANTERN BOOKS",
+          "amount": -134.87,
+          "balance": 6977.47,
+          "kind": "purchase",
+          "employer": null
+        },
+        {
+          "date": "2026-03-19",
+          "description": "POS PURCHASE FRESHFIELD MARKET",
+          "amount": -125.5,
+          "balance": 6851.97,
+          "kind": "purchase",
+          "employer": null
+        },
+        {
+          "date": "2026-03-21",
+          "description": "BILL PMT SKYLINE MOBILE",
+          "amount": -58.33,
+          "balance": 6793.64,
+          "kind": "bill",
+          "employer": null
+        },
+        {
+          "date": "2026-03-27",
+          "description": "PAYROLL DEP BELLWOOD ANALYTICS INC",
+          "amount": 1859.13,
+          "balance": 8652.77,
+          "kind": "payroll",
+          "employer": "Bellwood Analytics Inc."
+        },
+        {
+          "date": "2026-03-28",
+          "description": "POS PURCHASE MAPLEWOOD DELI",
+          "amount": -41.83,
+          "balance": 8610.94,
+          "kind": "purchase",
+          "employer": null
+        },
+        {
+          "date": "2026-03-31",
+          "description": "MONTHLY ACCOUNT FEE",
+          "amount": -4.95,
+          "balance": 8605.99,
+          "kind": "fee",
+          "employer": null
+        }
+      ]
+    }
+  ],
+  "t4": {
+    "year": 2025,
+    "employmentIncome": 62400.0,
+    "cpp": 3507.75,
+    "ei": 1022.58,
+    "incomeTax": 9184.32,
+    "employer": "Bellwood Analytics Inc."
+  },
+  "noticeOfAssessment": null,
+  "creditReport": {
+    "bureau": "Equifax",
+    "reportDate": "2026-04-10",
+    "score": 742,
+    "collections": 0,
+    "latePayments": 1,
+    "inquiries": 2,
+    "publicRecords": 0,
+    "bankruptcies": 0,
+    "tradeLines": 6
+  },
+  "notes": []
+}

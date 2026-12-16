@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "contractVersion": "1.1.0",
+  "description": "Generated from selfhost/lease_pipeline/contract by selfhost/scripts/export_schema.py. Do not edit by hand: run `make schema`.",
+  "models": {
+    "Assessment": "Assessment.json",
+    "Comparison": "Comparison.json",
+    "Document": "Document.json",
+    "Evidence": "Evidence.json",
+    "Field": "Field.json",
+    "Signal": "Signal.json"
+  },
+  "rulesetVersion": "ON-2026.12",
+  "title": "LEASE data contract (ADR-002)"
+}

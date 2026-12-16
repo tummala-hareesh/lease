@@ -1,0 +1,15 @@
+{
+  "name": "lease-b6-spikes",
+  "private": true,
+  "description": "B6 spikes: PP-OCRv5 on onnxruntime-web vs tesseract.js; PDF417 via zxing-wasm. Spike code only.",
+  "type": "module",
+  "dependencies": {
+    "onnxruntime-web": "1.31.1",
+    "ppu-paddle-ocr": "6.11.0",
+    "tesseract.js": "5.1.1",
+    "zxing-wasm": "3.1.9"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

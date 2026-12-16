@@ -1,0 +1,14 @@
+# LEASE self-host. Bound to 127.0.0.1 only: documents never leave this machine (ADR-001 item 5).
+services:
+  lease-selfhost:
+    build:
+      context: .
+      args:
+        EXTRAS: ${LEASE_EXTRAS:-barcode,ocr}  # B6b: OCR reads photos; LEASE_EXTRAS=barcode for a smaller image without it
+    image: lease-selfhost:local
+    ports:
+      - "127.0.0.1:8000:8000"
+    read_only: true
+    tmpfs:
+      - /tmp
+    restart: unless-stopped

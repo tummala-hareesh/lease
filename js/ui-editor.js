@@ -12,6 +12,33 @@ function renderMain(){
   if(ui.view==='notices'){ renderNotices(el); return; }
   renderEditor(el);
 }
+// Section C. ADR-005 5d: a screening linked to a unit uses the unit's versioned policy; one not linked keeps its own.
+function criteriaSectionHtml(s){
+  const st=policyState(data,s), locked=!!s.criteria.lockedAt;
+  const where=st.unit?esc(unitAddress(st.unit)):'';
+  const docsLine=list=>list&&list.length?`<p style="margin:4px 0 0;font-size:14px">Documents asked of every applicant: <b>${list.map(t=>esc(DOC_TYPES[t]||t)).join(', ')}</b></p>`:'';
+  const critLine=c=>`<p style="margin:8px 0 0;font-size:14px">Your stated minimum credit score: <b>${esc(c.minCredit)}</b> &nbsp;·&nbsp; References and rental history: <b>${c.refRequired!==false?'Required':'Not required'}</b></p>`;
+  if(st.kind==='unit_policy'){
+    const p=st.policy||{version:s.policyVersion,lockedAt:s.criteria.lockedAt}, n=p.version, newer=st.latest&&st.latest.version>n;
+    return `<span class="stamp">Unit policy v${esc(n)} · locked ${esc(fmtDT(p.lockedAt))}</span>${critLine(s.criteria)}${docsLine(s.requiredDocs)}
+      <p class="hint" style="margin:6px 0 0">Every applicant for ${where} is screened under the unit's policy. This applicant keeps version ${esc(n)}. Changing the policy on the <a href="#/rentals/${esc(st.unit.id)}">unit page</a> makes a new version for new applicants only.${newer?` The unit is now on version ${esc(st.latest.version)}.`:''}</p>`;
+  }
+  if(st.kind==='unit_policy_available'){
+    const p=st.latest;
+    return `<p class="hint" style="margin:0 0 8px">${where} has a screening policy (version ${esc(p.version)}, locked ${esc(fmtDT(p.lockedAt))}). Every applicant for this unit is screened under it; it applies to new applicants only and cannot be changed for this one.</p>
+      ${critLine(p.criteria)}${docsLine(p.requiredDocs)}<div style="margin-top:10px"><button class="primary" onclick="lockCriteria()">Start screening under policy v${esc(p.version)}</button></div>`;
+  }
+  const scope=st.kind==='unlinked'?`<p class="hint" style="margin:0 0 8px"><span class="badge">Not linked to a unit</span> These criteria apply to this screening only. Screen from a unit (Rentals) to use one policy for every applicant.</p>`:'';
+  if(locked) return `${scope}<span class="stamp">LOCKED ${esc(fmtDT(s.criteria.lockedAt))}</span>${critLine(s.criteria)}
+        ${st.kind==='own_criteria'?`<p class="hint" style="margin:4px 0 0">Locked with its own criteria before ${where} had a screening policy. Kept as locked.</p>`:''}
+        ${s.criteria.refRequired===false?`<p class="hint" style="margin:4px 0 0">These criteria were locked without references and rental history, so income cannot be recorded for this applicant (O. Reg. 290/98). Start a new screening to include income.</p>`:''}`;
+  return `${scope}<p class="hint" style="margin:0 0 8px">Lock criteria before any check — every applicant is measured against the same standard. Once locked they cannot be changed.</p>
+      ${st.kind==='unit_no_policy'?`<p class="hint" style="margin:0 0 8px">${where} has no screening policy yet. What you lock here becomes version 1 of the screening policy for this unit, with the usual document list; every later applicant for the unit gets the same.</p>`:''}
+      <div class="row">${inp('criteria.minCredit','Minimum credit score','number',s.criteria.minCredit,'id="criteria-min-credit" min="300" max="900"')}
+        <div class="field"><label>References and rental history</label><p style="margin:6px 0 0"><b>Always required</b></p></div></div>
+       <p class="hint" style="margin:0 0 8px">Ontario lets you ask about income only together with a credit check, references and rental history (O. Reg. 290/98), so every screening includes all three. The minimum score is your stated preference: LEASE records the score next to it and never turns it into a pass or a fail.</p>
+       <button class="primary" onclick="lockCriteria()">Lock criteria &amp; start screening</button>`;
+}
 function renderEditor(el){
   const s=cur(); const locked=!!s.criteria.lockedAt;
   if(!ui.step) ui.step=smartStep(s); if(!ui.dim) ui.dim='identity'; if(!DOC_ST.docTab) DOC_ST.docTab='all';
@@ -23,7 +50,7 @@ function renderEditor(el){
     <div class="sec-no">1 · Setup</div><h2 class="panel-h">Applicant, property &amp; criteria</h2>
 
     ${/* ── A: Applicant ─────────────────────────────── */``}
-    <div style="border-left:3px solid var(--gold);padding-left:12px;margin:14px 0 10px">
+    <div style="border-left:3px solid var(--accent);padding-left:12px;margin:14px 0 10px">
       <div style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:8px">A · Applicant</div>
       <div class="row">${inp('applicant.name','Full name','text',s.applicant.name)}${inp('applicant.email','Email','email',s.applicant.email)}${inp('applicant.phone','Phone','tel',s.applicant.phone)}</div>
       <p class="hint" style="margin:4px 0 0">Do not record age, family status, disability, source of income, or other protected grounds.</p>
@@ -52,12 +79,13 @@ function renderEditor(el){
     ${/* ── C: Screening Criteria ─────────────────────── */``}
     <div style="border-left:3px solid ${locked?'var(--green)':'var(--red)'};padding-left:12px;margin:14px 0 0">
       <div style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:8px">C · Screening criteria</div>
-      <p class="hint" style="margin:0 0 8px">Lock criteria before any check — every applicant is measured against the same standard. Once locked they cannot be changed.</p>
-      ${locked?`<span class="stamp">LOCKED ${esc(fmtDT(s.criteria.lockedAt))}</span>
-        <p style="margin:8px 0 0;font-size:14px">Min credit score: <b>${esc(s.criteria.minCredit)}</b> &nbsp;·&nbsp; References required: <b>${s.criteria.refRequired?'Yes':'No'}</b></p>`:
-      `<div class="row">${inp('criteria.minCredit','Minimum credit score','number',s.criteria.minCredit,'id="criteria-min-credit" min="300" max="900"')}
-        <div class="field"><label>References required</label><select onchange="setv('criteria.refRequired',this.value==='yes')"><option value="yes" ${s.criteria.refRequired?'selected':''}>Yes</option><option value="no" ${!s.criteria.refRequired?'selected':''}>No</option></select></div></div>
-       <button class="primary" onclick="lockCriteria()">Lock criteria &amp; start screening</button>`}
+      ${criteriaSectionHtml(s)}
+    </div>
+
+    ${/* ── D: Applicant consent (ADR-005 5f) ─────────── */``}
+    <div style="border-left:3px solid var(--accent);padding-left:12px;margin:14px 0 0">
+      <div style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:8px">D · Applicant consent</div>
+      ${consentPanelHtml(s)}
     </div>
   </div></div>
 
@@ -68,7 +96,7 @@ function renderEditor(el){
     ${dimNavHtml(s)}
     <fieldset ${locked?'':'disabled'}>${dimCardsHtml(s)}</fieldset>${dimNextHtml(s)}</div></div>
 
-  <div class="stp ${stp(4)}" data-step="4">${riskCardHtml(s)}<div class="panel"><div class="sec-no">4 · Result</div><h2 class="panel-h">Outcome</h2><div id="outcome"></div></div></div>
+  <div class="stp ${stp(4)}" data-step="4">${riskCardHtml(s)}<div class="panel"><div class="sec-no">4 · Result</div><h2 class="panel-h">Evidence and your decision</h2><div id="evidence"></div></div></div>
   ${stepFootHtml()}
   ${screeningToolsHtml(s)}`;
   refreshLive();
@@ -79,7 +107,7 @@ function refsBodyHtml(s){
   const consentOk=!!(s.consents&&s.consents.reference&&s.consents.reference.given);
 
   // stat pill (same pattern as income)
-  const stat=(label,val)=>val?`<div style="background:#F8F5EF;border:1px solid var(--line);border-radius:4px;padding:6px 10px;min-width:110px">
+  const stat=(label,val)=>val?`<div style="background:var(--raised);border:1px solid var(--line);border-radius:4px;padding:6px 10px;min-width:110px">
     <div class="hint" style="margin:0 0 2px;font-size:12px">${esc(label)}</div>
     <b style="font-size:14px">${esc(String(val))}</b>
   </div>`:'';
@@ -123,8 +151,8 @@ function refsBodyHtml(s){
   // ── owner result row ──
   const ck=s.checks.references||{};
   const resultRow=`<div style="border-top:1px solid var(--line);padding-top:10px;margin-top:8px">
-    <p class="hint" style="margin:0 0 6px"><b>Your call</b> — record the outcome after reviewing the lease and any landlord contact:</p>
-    <div class="row"><div class="field"><label>Reference outcome</label>
+    <p class="hint" style="margin:0 0 6px"><b>Your call</b> — record what the reference check found, after reviewing the lease and any landlord contact:</p>
+    <div class="row"><div class="field"><label>Reference check result</label>
       <select onchange="setvR('checks.references.status',this.value)">
         ${['unchecked','clear','concern','na'].map(v=>`<option value="${v}" ${(ck.status||'unchecked')===v?'selected':''}>${STATUS_LABEL[v]}</option>`).join('')}
       </select>
@@ -142,7 +170,7 @@ function employmentBodyHtml(s){
   const ps=D.filter(d=>d.type==='paystub');
   const consentOk=!!(s.consents&&s.consents.employment&&s.consents.employment.given);
 
-  const stat=(label,val,sub)=>val?`<div style="background:#F8F5EF;border:1px solid var(--line);border-radius:4px;padding:6px 10px;min-width:110px">
+  const stat=(label,val,sub)=>val?`<div style="background:var(--raised);border:1px solid var(--line);border-radius:4px;padding:6px 10px;min-width:110px">
     <div class="hint" style="margin:0 0 2px;font-size:12px">${esc(label)}</div>
     <b style="font-size:14px">${esc(String(val))}</b>${sub?`<span class="hint" style="margin:0 0 0 5px;font-size:12px">${esc(sub)}</span>`:''}
   </div>`:'';
@@ -225,12 +253,10 @@ function incomeBodyHtml(s){
   const noa=D.find(d=>d.type==='noa');
   const t4=D.find(d=>d.type==='t4');
   const est=incomeEstimate(s);
-  const rent=Number(s.rental.rent)||0;
-  const monthly=s.income.monthly!==''&&s.income.monthly!=null?Number(s.income.monthly):(est?est.monthly:null);
-  const r2iVal=monthly&&rent?Math.round(rent/monthly*100):null;
+  if(!incomeAllowed(s)) return `<div class="note">Income cannot be recorded for this applicant: the criteria were locked without references and rental history. Ontario lets you ask about income only together with a credit check, references and rental history (O. Reg. 290/98). Start a new screening to include income.</div>`;
 
   // helper: read-only stat pill
-  const stat=(label,val,sub)=>val!=null?`<div style="background:#F8F5EF;border:1px solid var(--line);border-radius:4px;padding:6px 10px;min-width:120px">
+  const stat=(label,val,sub)=>val!=null?`<div style="background:var(--raised);border:1px solid var(--line);border-radius:4px;padding:6px 10px;min-width:120px">
     <div class="hint" style="margin:0 0 2px;font-size:12px">${esc(label)}</div>
     <b style="font-size:14px">${esc(String(val))}</b>${sub?`<span class="hint" style="margin:0 0 0 5px;font-size:12px">${esc(sub)}</span>`:''}
   </div>`:'';
@@ -314,25 +340,16 @@ function incomeBodyHtml(s){
   if(est){
     estBanner=`<div style="background:#EEF7EE;border:1px solid var(--green);border-radius:4px;padding:8px 12px;margin-bottom:10px;display:flex;gap:12px;align-items:center;flex-wrap:wrap">
       <span style="font-size:15px;font-weight:700">${fmtMoney(est.monthly)}<span style="font-size:12px;font-weight:400;color:var(--muted)">/month estimated gross</span></span>
-      ${rent?`<span style="font-size:14px">Rent-to-income: <b id="r2i">${r2iVal!=null?r2iVal+'%  ('+money(rent)+' rent ÷ '+money(monthly)+' income / month)':'—'}</b> <span class="hint" style="margin:0">(information only)</span></span>`:'<span class="hint" style="margin:0" id="r2i"></span>'}
       <span class="hint" style="margin:0;flex-basis:100%">Source: ${esc(est.basis)}</span>
     </div>`;
   }
 
-  // ── owner decision row ──
+  // ── recorded amount (evidence, not a pass/fail) ──
   const decisionRow=`<div style="border-top:1px solid var(--line);padding-top:10px;margin-top:4px">
-    <p class="hint" style="margin:0 0 8px"><b>Your call</b> — review the figures above and answer:</p>
     <div class="row">
-      ${inp('income.monthly','Confirmed monthly income ($)','number',s.income.monthly,'min="0" oninput="liveR2I()" placeholder="'+(est?String(Math.round(est.monthly)):'enter amount')+'"')}
-      <div class="field"><label>Does income cover the rent?</label>
-        <select onchange="setvR('income.sufficient',this.value)">
-          <option value="">Select…</option>
-          <option value="yes" ${s.income.sufficient==='yes'?'selected':''}>Yes</option>
-          <option value="no" ${s.income.sufficient==='no'?'selected':''}>No</option>
-        </select>
-      </div>
+      ${inp('income.monthly','Monthly income from the documents ($)','number',s.income.monthly,'min="0" placeholder="'+(est?String(Math.round(est.monthly)):'enter amount')+'"')}
     </div>
-    <p class="hint" style="margin:2px 0 0">The confirmed amount is for the record. The yes/no is your assessment — it is the only thing that sets the check status.</p>
+    <p class="hint" style="margin:2px 0 0">Recorded as evidence. LEASE does not compare income with the rent or set any income threshold.</p>
   </div>`;
 
   return (noDocs?`<div class="note">No paystubs, employment letter, or tax documents uploaded yet. Go to Documents (step 2) and upload them — fields here will fill in automatically.</div>`:'')
@@ -362,7 +379,7 @@ function creditBodyHtml(s){
     </div>
     <p class="hint" style="margin:4px 0 8px">Ask the applicant to upload their own Equifax or TransUnion PDF from Documents (step 2). No cost. Authenticity is checked in-browser.</p>
     ${autoDoc?`<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px">
-      <span class="chip ${autoScore!=null?'c-clear':'c-warn'}">${autoScore!=null?'Score read: '+autoScore:'Score not read'}</span>
+      <span class="chip ${autoScore!=null?'c-recorded':'c-unchecked'}">${autoScore!=null?'Score read: '+autoScore:'Score not read'}</span>
       <span class="badge">${esc(autoDoc.fileName)} · ${autoDoc.f.bureau||'bureau unknown'}${autoDoc.f.reportDate?' · '+autoDoc.f.reportDate:''}</span>
       ${autoScore!=null&&s.credit.autoFrom===autoDoc.id?`<span class="hint" style="margin:0">Auto-filled below</span>`:''}
     </div>`:'<div class="hint" style="margin:0 0 6px">No credit report uploaded yet — go to Documents (step 2) and upload the applicant\'s report PDF.</div>'}
@@ -410,7 +427,7 @@ function dimCard(s,d){
   const srcRow = ok ? `<div class="row"><div class="field"><label>Source used</label><input list="src-${d.key}" value="${esc(ck.source)}" onchange="setv('checks.${d.key}.source',this.value)"><datalist id="src-${d.key}">${d.sources.map(x=>`<option value="${esc(x)}">`).join('')}</datalist></div>
     ${inp('checks.'+d.key+'.date','Date checked','date',ck.date)}</div>
     <div class="field"><label>Note (facts only)</label><textarea rows="2" onchange="setv('checks.${d.key}.note',this.value)">${esc(ck.note)}</textarea></div>` : '';
-  return `<div class="dim"><div class="dim-h"><div><b>${d.name}</b>${d.req?'<span class="badge">required</span>':(d.refDim?'<span class="badge">per criteria</span>':'<span class="badge">optional</span>')}</div><span data-chip="${d.key}"></span></div>
+  return `<div class="dim"><div class="dim-h"><div><b>${d.name}</b>${isMust(s,d)?'<span class="badge">required</span>':(d.key==='income'?'<span class="badge">locked</span>':'<span class="badge">optional</span>')}</div><span data-chip="${d.key}"></span></div>
     <p class="hint" style="margin:4px 0">${d.desc}${d.link?` <a href="${d.link[1]}" target="_blank" rel="noopener">${d.link[0]} ↗</a>`:''}</p>
     ${d.consent&&!['references','employment'].includes(d.key)?`<label class="consent"><input type="checkbox" ${ok?'checked':''} onchange="toggleConsent('${d.consent}',this.checked)"> Applicant consent: ${CONSENTS[d.consent]}${ok&&s.consents[d.consent]?` <span class="badge">${esc(fmtDT(s.consents[d.consent].at))}</span>`:''}</label>`:''}
     ${ok||['references','employment'].includes(d.key)?'':'<div class="note">Awaiting consent. This check cannot be recorded without it.</div>'}
@@ -461,14 +478,12 @@ function searchPackHtml(s,key){
     <div style="font-size:14px">${done(true)}Consent recorded ${s.consents&&s.consents[dm.consent]&&s.consents[dm.consent].at?esc(fmtDT(s.consents[dm.consent].at)):''}<br>${key==='police'?'':done(opened)+(opened?'Official search opened '+esc(fmtDT(opened)):'Official search not opened yet')+'<br>'}${done(has)}${has?'Result added':'Result not added yet'}</div>
     <p class="hint" style="margin:8px 0 0"><b>Reminder:</b> ${p.use}</p></div>`;
 }
-function liveR2I(){ const s=cur(); const el=document.getElementById('r2i'); if(!el) return; const inp=document.querySelector('input[onchange*="income.monthly"]'); const i=Number(inp.value), r=Number(s.rental.rent); el.textContent=(r>0&&i>0)?Math.round(r/i*100)+'%  ('+money(r)+' rent ÷ '+money(i)+' income / month)':'enter monthly rent (step 1) and monthly income above'; }
 function refreshLive(){
   const s=cur(); if(!s) return;
   document.querySelectorAll('[data-chip]').forEach(n=>{ n.innerHTML=chip(dimStatus(s,n.dataset.chip)); });
   document.querySelectorAll('[data-dimdot]').forEach(n=>{ n.className='dot c-'+dimStatus(s,n.dataset.dimdot); });
   const sp=document.getElementById('stepper'); if(sp) sp.innerHTML=stepperHtml(s);
-  const r=document.getElementById('r2i'); if(r){ const v=r2i(s),rent=Number(s.rental.rent),inc=Number(s.income.monthly); r.textContent=v==null?'enter monthly rent (step 1) and monthly income above':v+'%  ('+money(rent)+' rent ÷ '+money(inc)+' income / month)'; }
-  const o=document.getElementById('outcome'); if(o) o.innerHTML=outcomeHtml(s);
+  const o=document.getElementById('evidence'); if(o) o.innerHTML=evidenceStatusHtml(s);
   renderList();
 }
 function screeningHeaderHtml(s){
@@ -488,29 +503,28 @@ function screeningToolsHtml(s){
     <div class="tools-links"><button class="link-btn" onclick="${go}">LTB notices</button><button class="link-btn" onclick="downloadRealtorPdf()">Realtor summary</button><button class="link-btn" onclick="duplicateScreening()">Copy to a new screening</button></div></div>
   <div class="danger-row noprint"><button class="small danger" onclick="removeScreening('${s.id}')">${ui.confirmDelete===s.id?'Click again to delete':'Delete this screening'}</button></div>`;
 }
-function outcomeHtml(s){
-  const e=evaluate(s);
+// ADR-005 5a: evidence status, never a verdict. The decision and its reason are the landlord's own words.
+function evidenceStatusHtml(s){
+  const e=evaluate(s); const dec=s.decision||{};
   const tiles=DIMS.map(d=>{ const st=dimStatus(s,d.key); return `<div class="tile c-${st}">${d.short}<small>${STATUS_LABEL[st]}</small></div>`; }).join('');
-  let h=`<div class="tiles">${tiles}</div><div class="outcome o-${e.final}"><div style="font-size:12px;color:var(--muted)">${e.overridden?'Owner decision (override of computed result)':'Computed against locked criteria'}</div>
-    <div style="font-family:'Source Serif 4',serif;font-size:22px;font-weight:600">${OUTCOME_LABEL[e.final]}</div>`;
+  let h=`<div class="tiles">${tiles}</div><div class="outcome o-evidence"><div style="font-size:12px;color:var(--muted)">Evidence status. LEASE does not decide; you do.</div>
+    <div style="font-family:var(--sans);font-size:22px;font-weight:600">${esc(evidenceText(e))}</div>`;
   if(e.missing.length) h+=`<p style="margin:6px 0 0">Still needed: ${e.missing.map(esc).join(', ')}</p>`;
-  if(e.reasons.length) h+=`<ul style="margin:6px 0 0;padding-left:18px">${e.reasons.map(c=>`<li>${REASONS[c]}</li>`).join('')}</ul>`;
-  if(e.flags.length) h+=`<p style="margin:6px 0 0">Concerns to review: ${e.flags.map(esc).join(', ')}</p>`;
+  if(e.flags.length) h+=`<p style="margin:6px 0 0">To review: ${e.flags.map(esc).join(', ')}</p>`;
+  if(e.docSignals) h+=`<p style="margin:6px 0 0">${e.docSignals} point${e.docSignals===1?'':'s'} to verify in the documents (listed above).</p>`;
+  if(s.credit&&s.credit.score!==''&&s.credit.score!=null) h+=`<p style="margin:6px 0 0">Credit: ${esc(creditFactLine(s))}</p>`;
   h+=`</div>`;
-  if(e.computed!=='incomplete'){
-    const ov=s.override;
-    h+=`<div style="margin-top:12px"><div class="field"><label>Owner decision</label><select onchange="setvR('override.outcome',this.value)"><option value="">Accept computed result</option><option value="met" ${ov.outcome==='met'?'selected':''}>Override: meets criteria</option><option value="not_met" ${ov.outcome==='not_met'?'selected':''}>Override: does not meet criteria</option></select></div>`;
-    if(ov.outcome) h+=`<div class="field"><label>Justification (required, minimum 10 characters; facts only)</label><textarea rows="2" onchange="setv('override.justification',this.value)">${esc(ov.justification)}</textarea></div>${e.overridden?'':'<div class="note">The override only takes effect once a justification is entered.</div>'}`;
-    if(e.flags.length||e.reasons.length) h+=`<div class="field"><label>Applicant's response to concerns (offer one before deciding)</label><textarea rows="2" onchange="setv('applicantResponse',this.value)">${esc(s.applicantResponse)}</textarea></div>`;
-    h+=`</div>`;
-  }
-  if(e.final==='met'){
+  if(e.signalsToReview) h+=`<div class="field" style="margin-top:12px"><label>Applicant's response to the points above (offer them a chance to explain before deciding)</label><textarea rows="2" onchange="setv('applicantResponse',this.value)">${esc(s.applicantResponse)}</textarea></div>`;
+  h+=`<div style="margin-top:12px"><div class="field"><label>Landlord's decision and reason (yours, in your own words)</label><textarea rows="3" onchange="setDecision('decision.text',this.value)">${esc(dec.text||'')}</textarea></div>
+    <div class="row"><div class="field"><label>Date of your decision</label><input type="date" value="${esc(dec.date||'')}" onchange="setDecision('decision.date',this.value)"></div></div>
+    <p class="hint" style="margin:2px 0 0">This is your decision, not LEASE's. Apply the same criteria to every applicant and record facts only. It appears in the report labelled as yours.</p></div>`;
+  if(!e.missing.length){
     const ag=s.agreement; const hasLease=!!(ag&&ag.generatedAt);
     h+=`<div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line)"><div class="sec-no">Next step</div>
-      <h4 style="margin:4px 0 6px;font-family:'Source Serif 4',serif">Applicant meets criteria — prepare the lease</h4>
+      <h4 style="margin:4px 0 6px;font-family:var(--sans)">If you offer the unit: prepare the lease</h4>
       <p class="hint">Generate the Ontario Standard Lease (Form 2229E) pre-filled with applicant and property details.</p>
       ${hasLease?`<span class="hint">Lease generated ${esc(fmtDT(ag.generatedAt))}. </span>`:''}
-      <div class="actions"><button class="primary" onclick="ui.view='agreement';render();window.scrollTo(0,0)">${hasLease?'Edit lease agreement':'Generate lease agreement →'}</button></div></div>`;
+      <div class="actions"><button class="${e.signalsToReview?'':'primary'}" onclick="ui.view='agreement';render();window.scrollTo(0,0)">${hasLease?'Edit lease agreement':'Generate lease agreement →'}</button></div></div>`;
   }
   return h;
 }

@@ -26,13 +26,16 @@ test('editing-tool traces are a 5-point signal quoting the file metadata', () =>
   assert.equal(s.points, 5); assert.match(s.evidence, /Photoshop/); assert.match(s.title, /stub\.pdf/);
 });
 
-test('name mismatch, MRZ failure and expired ID', () => {
+test('name mismatch and MRZ failure are signals; an expired ID is a 0-point completeness item (ADR-004)', () => {
   const r = K.assessRisk(scr([
     stub({ employee: 'Chris Wong' }),
     { id: 'i', type: 'id', fileName: 'id.jpg', f: { name: 'Jordan Lee', mrzValid: false, expiry: '2026-01-01' }, notes: [] },
   ]), h);
   const ids = r.signals.map(s => s.id).sort();
-  assert.deepEqual(ids, ['id_expired', 'mrz_failed', 'name_mismatch'].sort());
+  assert.deepEqual(ids, ['mrz_failed', 'name_mismatch'].sort());
+  assert.equal(r.score, 9);
+  assert.deepEqual(r.completeness.map(c => [c.id, c.points]), [['id_expired', 0]]);
+  assert.match(r.completeness[0].title, /current ID/);
   assert.equal(r.signals.find(s => s.id === 'name_mismatch').points, 4);
   assert.match(r.signals.find(s => s.id === 'name_mismatch').evidence, /Chris Wong/);
 });

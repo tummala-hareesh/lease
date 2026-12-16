@@ -43,20 +43,21 @@ test('Documents step reads "Skipped" once checks have moved on without documents
   assert.equal(a.stepInfo(fresh)[2].t, 'Optional');
 });
 
-test('Result step: exactly one primary button between the outcome and the footer', () => {
+test('Result step: exactly one primary button between the evidence status and the footer', () => {
   const { a, s } = withSample();
   a.__app.ui.step = 4;
-  const h = a.outcomeHtml(s) + a.stepFootHtml();
+  const h = a.evidenceStatusHtml(s) + a.stepFootHtml();
   assert.equal(count(h, /class="primary"/g), 1, 'one primary action only');
   assert.match(h, /class="primary"[^>]*>Generate lease/);
   assert.match(h, /View report/);
 });
 
-test('when the applicant does not meet criteria the report is the primary action', () => {
+// ADR-005 5a: there is no "does not meet criteria" outcome or override any more; a point to review makes the report primary.
+test('when there are points to review the report is the primary action', () => {
   const { a, s } = withSample();
-  s.checks.ltb.status = 'concern'; s.override = { outcome: 'not_met', justification: 'LTB order for unpaid rent found.' };
+  s.checks.ltb.status = 'concern';
   a.__app.ui.step = 4;
-  const h = a.outcomeHtml(s) + a.stepFootHtml();
+  const h = a.evidenceStatusHtml(s) + a.stepFootHtml();
   assert.equal(count(h, /class="primary"/g), 1);
   assert.match(h, /class="primary"[^>]*>View report/);
 });

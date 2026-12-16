@@ -1,0 +1,2067 @@
+[
+  {
+    "docId": "passport",
+    "name": "issuingState",
+    "value": "CAN",
+    "page": 1,
+    "bbox": [
+      134.6,
+      129.2,
+      156.8,
+      136.9
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "passport",
+    "name": "documentNumber",
+    "value": "HX116175",
+    "page": 1,
+    "bbox": [
+      279.8,
+      129.2,
+      336.2,
+      136.9
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "passport",
+    "name": "surname",
+    "value": "Venkataraman",
+    "page": 1,
+    "bbox": [
+      70.1,
+      157.4,
+      157.6,
+      165.1
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "passport",
+    "name": "givenNames",
+    "value": "Anjali Rao",
+    "page": 1,
+    "bbox": [
+      70.1,
+      185.6,
+      130.2,
+      195.3
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "passport",
+    "name": "nationality",
+    "value": "CAN",
+    "page": 1,
+    "bbox": [
+      70.1,
+      213.9,
+      204.8,
+      222.3
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "passport",
+    "name": "dateOfBirth",
+    "value": "1994-09-02",
+    "page": 1,
+    "bbox": [
+      70.1,
+      242.1,
+      137.5,
+      249.7
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "passport",
+    "name": "sex",
+    "value": "F",
+    "page": 1,
+    "bbox": [
+      215.3,
+      242.1,
+      221.3,
+      249.7
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "passport",
+    "name": "issueDate",
+    "value": "2020-10-08",
+    "page": 1,
+    "bbox": [
+      70.1,
+      270.3,
+      139.5,
+      278.0
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "passport",
+    "name": "expiryDate",
+    "value": "2030-10-07",
+    "page": 1,
+    "bbox": [
+      215.3,
+      270.3,
+      284.6,
+      278.0
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "passport",
+    "name": "mrz",
+    "value": "P<CANVENKATARAMAN<<ANJALI<RAO<<<<<<<<<<<<<<<\nHX116175<9CAN9409020F3010079<<<<<<<<<<<<<<00",
+    "page": 1,
+    "bbox": [
+      68.5,
+      370.3,
+      529.8,
+      385.6
+    ],
+    "extractor": "mrz@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "drivers_licence",
+    "name": "licenceNumber",
+    "value": "V9807-84349-46102",
+    "page": 1,
+    "bbox": [
+      203.4,
+      146.7,
+      339.9,
+      156.2
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "drivers_licence",
+    "name": "name",
+    "value": "Anjali Rao Venkataraman",
+    "page": 1,
+    "bbox": [
+      203.4,
+      174.6,
+      393.7,
+      186.6
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "drivers_licence",
+    "name": "address",
+    "value": "77 Bramble Gate, Unit 3, Toronto, ON M4K 0Z7",
+    "page": 1,
+    "bbox": [
+      203.4,
+      202.5,
+      376.2,
+      213.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "drivers_licence",
+    "name": "dateOfBirth",
+    "value": "1994-09-02",
+    "page": 1,
+    "bbox": [
+      203.4,
+      249.3,
+      280.1,
+      259.8
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "drivers_licence",
+    "name": "issueDate",
+    "value": "2021-09-02",
+    "page": 1,
+    "bbox": [
+      203.4,
+      278.7,
+      271.1,
+      288.7
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "drivers_licence",
+    "name": "expiryDate",
+    "value": "2026-09-02",
+    "page": 1,
+    "bbox": [
+      303.0,
+      278.7,
+      370.7,
+      288.7
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "drivers_licence",
+    "name": "sex",
+    "value": "F",
+    "page": 1,
+    "bbox": [
+      402.6,
+      278.7,
+      409.6,
+      287.7
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "drivers_licence",
+    "name": "licenceClass",
+    "value": "G",
+    "page": 1,
+    "bbox": [
+      322.9,
+      297.1,
+      332.9,
+      306.6
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "drivers_licence-back",
+    "name": "barcodeLicenceNumber",
+    "value": "V9807-84349-46102",
+    "page": 1,
+    "bbox": null,
+    "extractor": "aamva/drivers_licence@0.1.0",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "drivers_licence-back",
+    "name": "barcodeSurname",
+    "value": "VENKATARAMAN",
+    "page": 1,
+    "bbox": null,
+    "extractor": "aamva/drivers_licence@0.1.0",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "drivers_licence-back",
+    "name": "barcodeGivenNames",
+    "value": "ANJALI RAO",
+    "page": 1,
+    "bbox": null,
+    "extractor": "aamva/drivers_licence@0.1.0",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "drivers_licence-back",
+    "name": "barcodeDateOfBirth",
+    "value": "1994-09-02",
+    "page": 1,
+    "bbox": null,
+    "extractor": "aamva/drivers_licence@0.1.0",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "drivers_licence-back",
+    "name": "barcodeIssueDate",
+    "value": "2021-09-02",
+    "page": 1,
+    "bbox": null,
+    "extractor": "aamva/drivers_licence@0.1.0",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "drivers_licence-back",
+    "name": "barcodeExpiryDate",
+    "value": "2026-09-02",
+    "page": 1,
+    "bbox": null,
+    "extractor": "aamva/drivers_licence@0.1.0",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "drivers_licence-back",
+    "name": "barcodeSex",
+    "value": "F",
+    "page": 1,
+    "bbox": null,
+    "extractor": "aamva/drivers_licence@0.1.0",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "drivers_licence-back",
+    "name": "barcodeIssuer",
+    "value": "636012",
+    "page": 1,
+    "bbox": null,
+    "extractor": "aamva/drivers_licence@0.1.0",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-10-15",
+    "name": "employer",
+    "value": "Orchard Lane Dental Studio Professional Corporation",
+    "page": 1,
+    "bbox": [
+      103.1,
+      92.0,
+      328.0,
+      101.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-10-15",
+    "name": "employee",
+    "value": "A. R. Venkataraman",
+    "page": 1,
+    "bbox": [
+      133.2,
+      107.0,
+      218.7,
+      116.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-10-15",
+    "name": "payDate",
+    "value": "2026-10-15",
+    "page": 1,
+    "bbox": [
+      99.9,
+      152.0,
+      148.5,
+      161.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-10-15",
+    "name": "payPeriodStart",
+    "value": "2026-10-01",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-10-15",
+    "name": "payPeriodEnd",
+    "value": "2026-10-15",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-10-15",
+    "name": "frequency",
+    "value": "semimonthly",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-10-15",
+    "name": "regular",
+    "value": 3000.0,
+    "page": 1,
+    "bbox": [
+      413.0,
+      212.0,
+      450.0,
+      221.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-10-15",
+    "name": "gross",
+    "value": 3000.0,
+    "page": 1,
+    "bbox": [
+      413.0,
+      227.0,
+      450.0,
+      236.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-10-15",
+    "name": "ytdGross",
+    "value": 57000.0,
+    "page": 1,
+    "bbox": [
+      505.7,
+      227.0,
+      548.0,
+      236.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-10-15",
+    "name": "cpp",
+    "value": 169.82,
+    "page": 1,
+    "bbox": [
+      420.9,
+      272.0,
+      450.0,
+      281.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-10-15",
+    "name": "ytdCpp",
+    "value": 3226.58,
+    "page": 1,
+    "bbox": [
+      511.0,
+      272.0,
+      548.0,
+      281.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-10-15",
+    "name": "ei",
+    "value": 48.9,
+    "page": 1,
+    "bbox": [
+      426.2,
+      287.0,
+      450.0,
+      296.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-10-15",
+    "name": "ytdEi",
+    "value": 929.1,
+    "page": 1,
+    "bbox": [
+      518.9,
+      287.0,
+      548.0,
+      296.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-10-15",
+    "name": "tax",
+    "value": 516.14,
+    "page": 1,
+    "bbox": [
+      420.9,
+      302.0,
+      450.0,
+      311.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-10-15",
+    "name": "ytdTax",
+    "value": 9806.66,
+    "page": 1,
+    "bbox": [
+      511.0,
+      302.0,
+      548.0,
+      311.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-10-15",
+    "name": "totalDeductions",
+    "value": 734.86,
+    "page": 1,
+    "bbox": [
+      420.9,
+      317.0,
+      450.0,
+      326.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-10-15",
+    "name": "net",
+    "value": 2265.14,
+    "page": 1,
+    "bbox": [
+      413.0,
+      344.0,
+      450.0,
+      353.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-10-15",
+    "name": "ytdNet",
+    "value": 43037.66,
+    "page": 1,
+    "bbox": [
+      505.7,
+      344.0,
+      548.0,
+      353.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-10-30",
+    "name": "employer",
+    "value": "Orchard Lane Dental Studio Professional Corporation",
+    "page": 1,
+    "bbox": [
+      103.1,
+      92.0,
+      328.0,
+      101.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-10-30",
+    "name": "employee",
+    "value": "A. R. Venkataraman",
+    "page": 1,
+    "bbox": [
+      133.2,
+      107.0,
+      218.7,
+      116.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-10-30",
+    "name": "payDate",
+    "value": "2026-10-30",
+    "page": 1,
+    "bbox": [
+      99.9,
+      152.0,
+      148.5,
+      161.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-10-30",
+    "name": "payPeriodStart",
+    "value": "2026-10-16",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-10-30",
+    "name": "payPeriodEnd",
+    "value": "2026-10-31",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-10-30",
+    "name": "frequency",
+    "value": "semimonthly",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-10-30",
+    "name": "regular",
+    "value": 3000.0,
+    "page": 1,
+    "bbox": [
+      413.0,
+      212.0,
+      450.0,
+      221.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-10-30",
+    "name": "gross",
+    "value": 3000.0,
+    "page": 1,
+    "bbox": [
+      413.0,
+      227.0,
+      450.0,
+      236.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-10-30",
+    "name": "ytdGross",
+    "value": 60000.0,
+    "page": 1,
+    "bbox": [
+      505.7,
+      227.0,
+      548.0,
+      236.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-10-30",
+    "name": "cpp",
+    "value": 169.82,
+    "page": 1,
+    "bbox": [
+      420.9,
+      272.0,
+      450.0,
+      281.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-10-30",
+    "name": "ytdCpp",
+    "value": 3396.4,
+    "page": 1,
+    "bbox": [
+      511.0,
+      272.0,
+      548.0,
+      281.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-10-30",
+    "name": "ei",
+    "value": 48.9,
+    "page": 1,
+    "bbox": [
+      426.2,
+      287.0,
+      450.0,
+      296.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-10-30",
+    "name": "ytdEi",
+    "value": 978.0,
+    "page": 1,
+    "bbox": [
+      518.9,
+      287.0,
+      548.0,
+      296.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-10-30",
+    "name": "tax",
+    "value": 516.14,
+    "page": 1,
+    "bbox": [
+      420.9,
+      302.0,
+      450.0,
+      311.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-10-30",
+    "name": "ytdTax",
+    "value": 10322.8,
+    "page": 1,
+    "bbox": [
+      505.7,
+      302.0,
+      548.0,
+      311.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-10-30",
+    "name": "totalDeductions",
+    "value": 734.86,
+    "page": 1,
+    "bbox": [
+      420.9,
+      317.0,
+      450.0,
+      326.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-10-30",
+    "name": "net",
+    "value": 2265.14,
+    "page": 1,
+    "bbox": [
+      413.0,
+      344.0,
+      450.0,
+      353.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-1-2026-10-30",
+    "name": "ytdNet",
+    "value": 45302.8,
+    "page": 1,
+    "bbox": [
+      505.7,
+      344.0,
+      548.0,
+      353.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-2-2026-10-23",
+    "name": "employer",
+    "value": "Copperkettle Bakery Co-operative Inc.",
+    "page": 1,
+    "bbox": [
+      103.1,
+      100.0,
+      264.1,
+      109.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-2-2026-10-23",
+    "name": "employee",
+    "value": "A. R. Venkataraman",
+    "page": 1,
+    "bbox": [
+      104.7,
+      115.0,
+      190.2,
+      124.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-2-2026-10-23",
+    "name": "payDate",
+    "value": "2026-10-23",
+    "page": 1,
+    "bbox": [
+      99.9,
+      160.0,
+      148.5,
+      169.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-2-2026-10-23",
+    "name": "payPeriodStart",
+    "value": "2026-10-11",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-2-2026-10-23",
+    "name": "payPeriodEnd",
+    "value": "2026-10-17",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-2-2026-10-23",
+    "name": "frequency",
+    "value": "weekly",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-2-2026-10-23",
+    "name": "rate",
+    "value": 19.5,
+    "page": 1,
+    "bbox": [
+      54.0,
+      190.0,
+      134.8,
+      199.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-2-2026-10-23",
+    "name": "hours",
+    "value": 22.0,
+    "page": 1,
+    "bbox": [
+      261.5,
+      235.0,
+      290.0,
+      244.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-2-2026-10-23",
+    "name": "regular",
+    "value": 429.0,
+    "page": 1,
+    "bbox": [
+      405.8,
+      235.0,
+      440.0,
+      244.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-2-2026-10-23",
+    "name": "gross",
+    "value": 429.0,
+    "page": 1,
+    "bbox": [
+      405.8,
+      250.0,
+      440.0,
+      259.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-2-2026-10-23",
+    "name": "ytdGross",
+    "value": 20299.5,
+    "page": 1,
+    "bbox": [
+      496.7,
+      250.0,
+      548.0,
+      259.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-2-2026-10-23",
+    "name": "cpp",
+    "value": 21.52,
+    "page": 1,
+    "bbox": [
+      411.5,
+      295.0,
+      440.0,
+      304.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-2-2026-10-23",
+    "name": "ytdCpp",
+    "value": 1035.56,
+    "page": 1,
+    "bbox": [
+      502.4,
+      295.0,
+      548.0,
+      304.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-2-2026-10-23",
+    "name": "ei",
+    "value": 6.99,
+    "page": 1,
+    "bbox": [
+      417.2,
+      310.0,
+      440.0,
+      319.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-2-2026-10-23",
+    "name": "ytdEi",
+    "value": 330.91,
+    "page": 1,
+    "bbox": [
+      513.8,
+      310.0,
+      548.0,
+      319.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-2-2026-10-23",
+    "name": "tax",
+    "value": 25.05,
+    "page": 1,
+    "bbox": [
+      411.5,
+      325.0,
+      440.0,
+      334.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-2-2026-10-23",
+    "name": "ytdTax",
+    "value": 1430.11,
+    "page": 1,
+    "bbox": [
+      502.4,
+      325.0,
+      548.0,
+      334.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-2-2026-10-23",
+    "name": "totalDeductions",
+    "value": 53.56,
+    "page": 1,
+    "bbox": [
+      411.5,
+      340.0,
+      440.0,
+      349.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-2-2026-10-23",
+    "name": "net",
+    "value": 375.44,
+    "page": 1,
+    "bbox": [
+      405.8,
+      367.0,
+      440.0,
+      376.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-2-2026-10-23",
+    "name": "ytdNet",
+    "value": 17502.92,
+    "page": 1,
+    "bbox": [
+      496.7,
+      367.0,
+      548.0,
+      376.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-2-2026-10-30",
+    "name": "employer",
+    "value": "Copperkettle Bakery Co-operative Inc.",
+    "page": 1,
+    "bbox": [
+      103.1,
+      100.0,
+      264.1,
+      109.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-2-2026-10-30",
+    "name": "employee",
+    "value": "A. R. Venkataraman",
+    "page": 1,
+    "bbox": [
+      104.7,
+      115.0,
+      190.2,
+      124.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-2-2026-10-30",
+    "name": "payDate",
+    "value": "2026-10-30",
+    "page": 1,
+    "bbox": [
+      99.9,
+      160.0,
+      148.5,
+      169.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-2-2026-10-30",
+    "name": "payPeriodStart",
+    "value": "2026-10-18",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-2-2026-10-30",
+    "name": "payPeriodEnd",
+    "value": "2026-10-24",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-2-2026-10-30",
+    "name": "frequency",
+    "value": "weekly",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-2-2026-10-30",
+    "name": "rate",
+    "value": 19.5,
+    "page": 1,
+    "bbox": [
+      54.0,
+      190.0,
+      134.8,
+      199.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-2-2026-10-30",
+    "name": "hours",
+    "value": 23.0,
+    "page": 1,
+    "bbox": [
+      261.5,
+      235.0,
+      290.0,
+      244.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-2-2026-10-30",
+    "name": "regular",
+    "value": 448.5,
+    "page": 1,
+    "bbox": [
+      405.8,
+      235.0,
+      440.0,
+      244.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-2-2026-10-30",
+    "name": "gross",
+    "value": 448.5,
+    "page": 1,
+    "bbox": [
+      405.8,
+      250.0,
+      440.0,
+      259.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-2-2026-10-30",
+    "name": "ytdGross",
+    "value": 20748.0,
+    "page": 1,
+    "bbox": [
+      496.7,
+      250.0,
+      548.0,
+      259.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-2-2026-10-30",
+    "name": "cpp",
+    "value": 22.68,
+    "page": 1,
+    "bbox": [
+      411.5,
+      295.0,
+      440.0,
+      304.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-2-2026-10-30",
+    "name": "ytdCpp",
+    "value": 1058.24,
+    "page": 1,
+    "bbox": [
+      502.4,
+      295.0,
+      548.0,
+      304.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-2-2026-10-30",
+    "name": "ei",
+    "value": 7.31,
+    "page": 1,
+    "bbox": [
+      417.2,
+      310.0,
+      440.0,
+      319.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-2-2026-10-30",
+    "name": "ytdEi",
+    "value": 338.22,
+    "page": 1,
+    "bbox": [
+      513.8,
+      310.0,
+      548.0,
+      319.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-2-2026-10-30",
+    "name": "tax",
+    "value": 28.77,
+    "page": 1,
+    "bbox": [
+      411.5,
+      325.0,
+      440.0,
+      334.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-2-2026-10-30",
+    "name": "ytdTax",
+    "value": 1458.88,
+    "page": 1,
+    "bbox": [
+      502.4,
+      325.0,
+      548.0,
+      334.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-2-2026-10-30",
+    "name": "totalDeductions",
+    "value": 58.76,
+    "page": 1,
+    "bbox": [
+      411.5,
+      340.0,
+      440.0,
+      349.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-2-2026-10-30",
+    "name": "net",
+    "value": 389.74,
+    "page": 1,
+    "bbox": [
+      405.8,
+      367.0,
+      440.0,
+      376.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "payslip-2-2026-10-30",
+    "name": "ytdNet",
+    "value": 17892.66,
+    "page": 1,
+    "bbox": [
+      496.7,
+      367.0,
+      548.0,
+      376.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-09",
+    "name": "institution",
+    "value": "Fernhollow Credit Union",
+    "page": 1,
+    "bbox": [
+      54.0,
+      38.0,
+      251.4,
+      55.0
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-09",
+    "name": "accountHolder",
+    "value": "A. R. Venkataraman",
+    "page": 1,
+    "bbox": [
+      129.5,
+      88.0,
+      215.0,
+      97.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-09",
+    "name": "institutionNumber",
+    "value": "952",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-09",
+    "name": "transit",
+    "value": "20488",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-09",
+    "name": "accountMasked",
+    "value": "XXXXXXX5512",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-09",
+    "name": "periodStart",
+    "value": "2026-09-01",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-09",
+    "name": "periodEnd",
+    "value": "2026-09-30",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-09",
+    "name": "openingBalance",
+    "value": 3439.42,
+    "page": 1,
+    "bbox": [
+      511.0,
+      158.0,
+      548.0,
+      167.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-09",
+    "name": "deposit",
+    "value": 432.67,
+    "page": 1,
+    "bbox": [
+      300.0,
+      212.0,
+      548.0,
+      221.0
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-09",
+    "name": "deposit",
+    "value": 461.28,
+    "page": 1,
+    "bbox": [
+      300.0,
+      240.0,
+      548.0,
+      249.0
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-09",
+    "name": "deposit",
+    "value": 2265.14,
+    "page": 1,
+    "bbox": [
+      300.0,
+      310.0,
+      548.0,
+      319.0
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-09",
+    "name": "deposit",
+    "value": 425.51,
+    "page": 1,
+    "bbox": [
+      300.0,
+      338.0,
+      548.0,
+      347.0
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-09",
+    "name": "deposit",
+    "value": 432.67,
+    "page": 1,
+    "bbox": [
+      300.0,
+      408.0,
+      548.0,
+      417.0
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-09",
+    "name": "deposit",
+    "value": 2265.14,
+    "page": 1,
+    "bbox": [
+      300.0,
+      436.0,
+      548.0,
+      445.0
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-09",
+    "name": "closingBalance",
+    "value": 6763.07,
+    "page": 1,
+    "bbox": [
+      511.0,
+      470.0,
+      548.0,
+      479.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-10",
+    "name": "institution",
+    "value": "Fernhollow Credit Union",
+    "page": 1,
+    "bbox": [
+      54.0,
+      38.0,
+      251.4,
+      55.0
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-10",
+    "name": "accountHolder",
+    "value": "A. R. Venkataraman",
+    "page": 1,
+    "bbox": [
+      129.5,
+      88.0,
+      215.0,
+      97.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-10",
+    "name": "institutionNumber",
+    "value": "952",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-10",
+    "name": "transit",
+    "value": "20488",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-10",
+    "name": "accountMasked",
+    "value": "XXXXXXX5512",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-10",
+    "name": "periodStart",
+    "value": "2026-10-01",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-10",
+    "name": "periodEnd",
+    "value": "2026-10-31",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-10",
+    "name": "openingBalance",
+    "value": 6763.07,
+    "page": 1,
+    "bbox": [
+      511.0,
+      158.0,
+      548.0,
+      167.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-10",
+    "name": "deposit",
+    "value": 353.97,
+    "page": 1,
+    "bbox": [
+      300.0,
+      212.0,
+      548.0,
+      221.0
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-10",
+    "name": "deposit",
+    "value": 375.44,
+    "page": 1,
+    "bbox": [
+      300.0,
+      268.0,
+      548.0,
+      277.0
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-10",
+    "name": "deposit",
+    "value": 2265.14,
+    "page": 1,
+    "bbox": [
+      300.0,
+      324.0,
+      548.0,
+      333.0
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-10",
+    "name": "deposit",
+    "value": 389.74,
+    "page": 1,
+    "bbox": [
+      300.0,
+      352.0,
+      548.0,
+      361.0
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-10",
+    "name": "deposit",
+    "value": 375.44,
+    "page": 1,
+    "bbox": [
+      300.0,
+      380.0,
+      548.0,
+      389.0
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-10",
+    "name": "deposit",
+    "value": 389.74,
+    "page": 1,
+    "bbox": [
+      300.0,
+      408.0,
+      548.0,
+      417.0
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-10",
+    "name": "deposit",
+    "value": 2265.14,
+    "page": 1,
+    "bbox": [
+      300.0,
+      422.0,
+      548.0,
+      431.0
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-10",
+    "name": "closingBalance",
+    "value": 10285.18,
+    "page": 1,
+    "bbox": [
+      505.7,
+      470.0,
+      548.0,
+      479.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "employment_letter",
+    "name": "letterDate",
+    "value": "2026-11-15",
+    "page": 1,
+    "bbox": [
+      54.0,
+      116.0,
+      146.2,
+      126.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "employment_letter",
+    "name": "employee",
+    "value": "A. R. Venkataraman",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "employment_letter",
+    "name": "employer",
+    "value": "Orchard Lane Dental Studio Professional Corporation",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "employment_letter",
+    "name": "jobTitle",
+    "value": "Dental Office Coordinator",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "employment_letter",
+    "name": "employmentType",
+    "value": "full-time, permanent",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "employment_letter",
+    "name": "startDate",
+    "value": "2020-02-03",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "employment_letter",
+    "name": "annualSalary",
+    "value": 72000.0,
+    "page": 1,
+    "bbox": [
+      54.0,
+      229.2,
+      437.4,
+      239.8
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  }
+]

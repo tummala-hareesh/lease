@@ -1,0 +1,268 @@
+[
+  {
+    "id": "passport",
+    "type": "passport",
+    "typeConfidence": 1.0,
+    "source": "pdf_text",
+    "sha256": "d8e1a84b4bfcd89bdcf5f28b969565d1085c958ef706641bd35c2d60820fd9bc",
+    "pages": 1,
+    "pdfMeta": {
+      "issuer": "CAN passport authority (synthetic)",
+      "template": "passport-a",
+      "creator": "Synthetic Flatbed Scan 2.0",
+      "producer": "Synthetic Flatbed Scan 2.0 PDF export",
+      "creationDate": "2026-04-12T19:12:00-04:00",
+      "modDate": "2026-04-12T19:12:00-04:00",
+      "revisions": 1,
+      "signed": false
+    },
+    "typeCues": [],
+    "typeOverriddenByUser": false
+  },
+  {
+    "id": "passport-photo-tilt",
+    "type": "passport",
+    "typeConfidence": 1.0,
+    "source": "image",
+    "sha256": "f3a9575802932ab6af74028676d23e712b4108fe10e7130ae38505b4e2835d4b",
+    "pages": null,
+    "pdfMeta": null,
+    "typeCues": [],
+    "typeOverriddenByUser": false
+  },
+  {
+    "id": "passport-photo-blur",
+    "type": "passport",
+    "typeConfidence": 1.0,
+    "source": "image",
+    "sha256": "7b07f255a2b2bcc871ff7e4cb8c76b0f326c5344431aa3ef785dda8989a73e6c",
+    "pages": null,
+    "pdfMeta": null,
+    "typeCues": [],
+    "typeOverriddenByUser": false
+  },
+  {
+    "id": "drivers_licence",
+    "type": "drivers_licence",
+    "typeConfidence": 1.0,
+    "source": "pdf_text",
+    "sha256": "5c0c417b7856aa5923d45266d70b23426eb30a4d2a147f92eda61d1d4e136df9",
+    "pages": 1,
+    "pdfMeta": {
+      "issuer": "Ontario licensing authority (synthetic)",
+      "template": "dl-a",
+      "creator": "Synthetic Phone Scanner 5.1",
+      "producer": "Synthetic Phone Scanner 5.1 PDF export",
+      "creationDate": "2026-04-14T19:41:00-04:00",
+      "modDate": "2026-04-14T19:41:00-04:00",
+      "revisions": 1,
+      "signed": false
+    },
+    "typeCues": [],
+    "typeOverriddenByUser": false
+  },
+  {
+    "id": "drivers_licence-photo-tilt",
+    "type": "drivers_licence",
+    "typeConfidence": 1.0,
+    "source": "image",
+    "sha256": "0e49598360dd11d0b8a849ee446bfcf25b039bd2d98b404c33f61f9eaba720bd",
+    "pages": null,
+    "pdfMeta": null,
+    "typeCues": [],
+    "typeOverriddenByUser": false
+  },
+  {
+    "id": "drivers_licence-photo-blur",
+    "type": "drivers_licence",
+    "typeConfidence": 1.0,
+    "source": "image",
+    "sha256": "b2b564f11496be4cad97983cd440646f9731e4ef7c73e7442f81e71d4006cd13",
+    "pages": null,
+    "pdfMeta": null,
+    "typeCues": [],
+    "typeOverriddenByUser": false
+  },
+  {
+    "id": "drivers_licence-back",
+    "type": "drivers_licence",
+    "typeConfidence": 1.0,
+    "source": "image",
+    "sha256": "5a46927dd33f49ea31e035c9d0959269a0c6b471f4b147da2b6bfabb0682dc08",
+    "pages": null,
+    "pdfMeta": null,
+    "typeCues": [],
+    "typeOverriddenByUser": false
+  },
+  {
+    "id": "drivers_licence-back-photo-tilt",
+    "type": "drivers_licence",
+    "typeConfidence": 1.0,
+    "source": "image",
+    "sha256": "4a5b9309bed311a6e09108feffa0358bbf109f0789352aa78844e5288b29a78e",
+    "pages": null,
+    "pdfMeta": null,
+    "typeCues": [],
+    "typeOverriddenByUser": false
+  },
+  {
+    "id": "payslip-1-2026-03-13",
+    "type": "payslip",
+    "typeConfidence": 1.0,
+    "source": "pdf_text",
+    "sha256": "22157ece1339b9c3dbec263c8289d32fdae930500419d800da082bf4dd5b44ce",
+    "pages": 1,
+    "pdfMeta": {
+      "issuer": "Bellwood Analytics Inc.",
+      "template": "payslip-a",
+      "creator": "PageSmith Editor 3.1",
+      "producer": "PageSmith Editor 3.1 (synthetic)",
+      "creationDate": "2026-04-14T21:06:00-04:00",
+      "modDate": "2026-04-14T21:06:00-04:00",
+      "revisions": 1,
+      "signed": false
+    },
+    "typeCues": [],
+    "typeOverriddenByUser": false
+  },
+  {
+    "id": "payslip-1-2026-03-27",
+    "type": "payslip",
+    "typeConfidence": 1.0,
+    "source": "pdf_text",
+    "sha256": "e456bd1c07c66932ad5923c6905fcb44fa6bfbd146e987f769841b445e631654",
+    "pages": 1,
+    "pdfMeta": {
+      "issuer": "Bellwood Analytics Inc.",
+      "template": "payslip-a",
+      "creator": "PageSmith Editor 3.1",
+      "producer": "PageSmith Editor 3.1 (synthetic)",
+      "creationDate": "2026-04-14T21:12:00-04:00",
+      "modDate": "2026-04-14T21:12:00-04:00",
+      "revisions": 1,
+      "signed": false
+    },
+    "typeCues": [],
+    "typeOverriddenByUser": false
+  },
+  {
+    "id": "bank_statement-2026-01",
+    "type": "bank_statement",
+    "typeConfidence": 1.0,
+    "source": "pdf_text",
+    "sha256": "f97d97a4b2d3515a5d566a07d7894361e92289c352d67762bab4d8152208eda7",
+    "pages": 1,
+    "pdfMeta": {
+      "issuer": "Testland Savings Bank",
+      "template": "bank-a",
+      "creator": "PageSmith Editor 3.1",
+      "producer": "PageSmith Editor 3.1 (synthetic)",
+      "creationDate": "2026-04-14T21:18:00-04:00",
+      "modDate": "2026-04-14T21:18:00-04:00",
+      "revisions": 1,
+      "signed": false
+    },
+    "typeCues": [],
+    "typeOverriddenByUser": false
+  },
+  {
+    "id": "bank_statement-2026-02",
+    "type": "bank_statement",
+    "typeConfidence": 1.0,
+    "source": "pdf_text",
+    "sha256": "7f6b2219029f0f4e6267320ddaafa321a717a61da42fdbc7daa1d1b69cd1935e",
+    "pages": 1,
+    "pdfMeta": {
+      "issuer": "Testland Savings Bank",
+      "template": "bank-a",
+      "creator": "PageSmith Editor 3.1",
+      "producer": "PageSmith Editor 3.1 (synthetic)",
+      "creationDate": "2026-04-14T21:24:00-04:00",
+      "modDate": "2026-04-14T21:24:00-04:00",
+      "revisions": 1,
+      "signed": false
+    },
+    "typeCues": [],
+    "typeOverriddenByUser": false
+  },
+  {
+    "id": "bank_statement-2026-03",
+    "type": "bank_statement",
+    "typeConfidence": 1.0,
+    "source": "pdf_text",
+    "sha256": "9227d01b4268e33dec0c1e1dea605b5f387fb41f933bca6b2c8fac9b503f6edb",
+    "pages": 1,
+    "pdfMeta": {
+      "issuer": "Testland Savings Bank",
+      "template": "bank-a",
+      "creator": "PageSmith Editor 3.1",
+      "producer": "PageSmith Editor 3.1 (synthetic)",
+      "creationDate": "2026-04-14T21:30:00-04:00",
+      "modDate": "2026-04-14T21:30:00-04:00",
+      "revisions": 1,
+      "signed": false
+    },
+    "typeCues": [],
+    "typeOverriddenByUser": false
+  },
+  {
+    "id": "employment_letter",
+    "type": "employment_letter",
+    "typeConfidence": 1.0,
+    "source": "pdf_text",
+    "sha256": "a22a58f3c1c9c1e3133651a025f364d00748752cbbb75751f617a7ecebb35df7",
+    "pages": 1,
+    "pdfMeta": {
+      "issuer": "Bellwood Analytics Inc.",
+      "template": "letter-a",
+      "creator": "PageSmith Editor 3.1",
+      "producer": "PageSmith Editor 3.1 (synthetic)",
+      "creationDate": "2026-04-14T21:00:00-04:00",
+      "modDate": "2026-04-14T21:00:00-04:00",
+      "revisions": 1,
+      "signed": false
+    },
+    "typeCues": [],
+    "typeOverriddenByUser": false
+  },
+  {
+    "id": "t4-2025",
+    "type": "t4",
+    "typeConfidence": 1.0,
+    "source": "pdf_text",
+    "sha256": "9ea5602cc12531ac24cb109011b026a54d9bc9a6b34cfc89ac11bb97e43bdeb0",
+    "pages": 1,
+    "pdfMeta": {
+      "issuer": "Bellwood Analytics Inc.",
+      "template": "t4-a",
+      "creator": "PageSmith Editor 3.1",
+      "producer": "PageSmith Editor 3.1 (synthetic)",
+      "creationDate": "2026-04-14T21:36:00-04:00",
+      "modDate": "2026-04-14T21:36:00-04:00",
+      "revisions": 1,
+      "signed": false
+    },
+    "typeCues": [],
+    "typeOverriddenByUser": false
+  },
+  {
+    "id": "credit_report",
+    "type": "credit_report",
+    "typeConfidence": 1.0,
+    "source": "pdf_text",
+    "sha256": "63bc3910c2abcd07b6a91da2c1a4650b6f53b15ff5f0abec7cb23719b93b5187",
+    "pages": 1,
+    "pdfMeta": {
+      "issuer": "Equifax (synthetic)",
+      "template": "credit-a",
+      "creator": "PageSmith Editor 3.1",
+      "producer": "PageSmith Editor 3.1 (synthetic)",
+      "creationDate": "2026-04-14T21:42:00-04:00",
+      "modDate": "2026-04-14T21:42:00-04:00",
+      "revisions": 1,
+      "signed": false
+    },
+    "typeCues": [],
+    "typeOverriddenByUser": false
+  }
+]

@@ -1,0 +1,208 @@
+[
+  {
+    "id": "passport",
+    "type": "passport",
+    "typeConfidence": 1.0,
+    "source": "pdf_text",
+    "sha256": "03161f3583949442562d57d086db55208ec10451c6e0f2645cfeeb1e47411558",
+    "pages": 1,
+    "pdfMeta": {
+      "issuer": "CAN passport authority (synthetic)",
+      "template": "passport-b",
+      "creator": "Synthetic Flatbed Scan 2.0",
+      "producer": "Synthetic Flatbed Scan 2.0 PDF export",
+      "creationDate": "2026-04-12T19:12:00-04:00",
+      "modDate": "2026-04-12T19:12:00-04:00",
+      "revisions": 1,
+      "signed": false
+    },
+    "typeCues": [],
+    "typeOverriddenByUser": false
+  },
+  {
+    "id": "passport-photo-tilt",
+    "type": "passport",
+    "typeConfidence": 1.0,
+    "source": "image",
+    "sha256": "11bdab3adcad29c157010a9ed4970e8a5b663eb648c3fcf16786cac285e1408e",
+    "pages": null,
+    "pdfMeta": null,
+    "typeCues": [],
+    "typeOverriddenByUser": false
+  },
+  {
+    "id": "passport-photo-blur",
+    "type": "passport",
+    "typeConfidence": 1.0,
+    "source": "image",
+    "sha256": "14008ab17b5f1f3081003110cb7d18047e1336ac58f8fc8ec8bb450610584cd3",
+    "pages": null,
+    "pdfMeta": null,
+    "typeCues": [],
+    "typeOverriddenByUser": false
+  },
+  {
+    "id": "drivers_licence",
+    "type": "drivers_licence",
+    "typeConfidence": 1.0,
+    "source": "pdf_text",
+    "sha256": "8217c592ff49d819bc56f610f939ed64281660b3008f41b7163ff31f0f201f27",
+    "pages": 1,
+    "pdfMeta": {
+      "issuer": "Ontario licensing authority (synthetic)",
+      "template": "dl-a",
+      "creator": "Synthetic Phone Scanner 5.1",
+      "producer": "Synthetic Phone Scanner 5.1 PDF export",
+      "creationDate": "2026-04-14T19:41:00-04:00",
+      "modDate": "2026-04-14T19:41:00-04:00",
+      "revisions": 1,
+      "signed": false
+    },
+    "typeCues": [],
+    "typeOverriddenByUser": false
+  },
+  {
+    "id": "drivers_licence-photo-tilt",
+    "type": "drivers_licence",
+    "typeConfidence": 1.0,
+    "source": "image",
+    "sha256": "4ef7dd91d6b536a1cb69f7e83cc4e710ce510d5eecc5d450eecd244243925dd8",
+    "pages": null,
+    "pdfMeta": null,
+    "typeCues": [],
+    "typeOverriddenByUser": false
+  },
+  {
+    "id": "drivers_licence-photo-blur",
+    "type": "drivers_licence",
+    "typeConfidence": 1.0,
+    "source": "image",
+    "sha256": "aae99fd6197d66723dc62d23c409f4577affc3db5f9fcd9a3916fcc00059a3a9",
+    "pages": null,
+    "pdfMeta": null,
+    "typeCues": [],
+    "typeOverriddenByUser": false
+  },
+  {
+    "id": "drivers_licence-back",
+    "type": "drivers_licence",
+    "typeConfidence": 1.0,
+    "source": "image",
+    "sha256": "0e2d93a8bef22503694b80a909fa21bfaa14d1d0f2a06c2fa613d92a9ef03577",
+    "pages": null,
+    "pdfMeta": null,
+    "typeCues": [],
+    "typeOverriddenByUser": false
+  },
+  {
+    "id": "drivers_licence-back-photo-tilt",
+    "type": "drivers_licence",
+    "typeConfidence": 1.0,
+    "source": "image",
+    "sha256": "2941f4fef53a30a323e0cd12972844fab8b4e55e0a02ccbc3a6e7ebc4f3485f7",
+    "pages": null,
+    "pdfMeta": null,
+    "typeCues": [],
+    "typeOverriddenByUser": false
+  },
+  {
+    "id": "bank_statement-2026-01",
+    "type": "bank_statement",
+    "typeConfidence": 1.0,
+    "source": "pdf_text",
+    "sha256": "ec1a70131ccbff57d12f760c6dfbed2df004a13fb137af63c5920f463bc1bcfc",
+    "pages": 1,
+    "pdfMeta": {
+      "issuer": "Testland Savings Bank",
+      "template": "bank-a",
+      "creator": "Testland eStatements",
+      "producer": "Testland eStatements 7.1 (synthetic)",
+      "creationDate": "2026-02-02T03:00:00-05:00",
+      "modDate": "2026-02-02T03:00:00-05:00",
+      "revisions": 1,
+      "signed": false
+    },
+    "typeCues": [],
+    "typeOverriddenByUser": false
+  },
+  {
+    "id": "bank_statement-2026-02",
+    "type": "bank_statement",
+    "typeConfidence": 1.0,
+    "source": "pdf_text",
+    "sha256": "1e55dd2a249240d9bbf3fbc68473bfd73989c87d0d89be523ac015b9d1132fc4",
+    "pages": 1,
+    "pdfMeta": {
+      "issuer": "Testland Savings Bank",
+      "template": "bank-a",
+      "creator": "Testland eStatements",
+      "producer": "Testland eStatements 7.1 (synthetic)",
+      "creationDate": "2026-03-02T03:00:00-05:00",
+      "modDate": "2026-03-02T03:00:00-05:00",
+      "revisions": 1,
+      "signed": false
+    },
+    "typeCues": [],
+    "typeOverriddenByUser": false
+  },
+  {
+    "id": "bank_statement-2026-03",
+    "type": "bank_statement",
+    "typeConfidence": 1.0,
+    "source": "pdf_text",
+    "sha256": "a087763f352c0568bc5f0084e8e78871e003e83ec75970061b8f2c88fc43857a",
+    "pages": 1,
+    "pdfMeta": {
+      "issuer": "Testland Savings Bank",
+      "template": "bank-a",
+      "creator": "Testland eStatements",
+      "producer": "Testland eStatements 7.1 (synthetic)",
+      "creationDate": "2026-04-02T03:00:00-04:00",
+      "modDate": "2026-04-02T03:00:00-04:00",
+      "revisions": 1,
+      "signed": false
+    },
+    "typeCues": [],
+    "typeOverriddenByUser": false
+  },
+  {
+    "id": "notice_of_assessment-2025",
+    "type": "notice_of_assessment",
+    "typeConfidence": 1.0,
+    "source": "pdf_text",
+    "sha256": "8e041bd278aec618ca44ba9ba1db8e587e0c82f62fb5b93eb5ff367579c7db99",
+    "pages": 1,
+    "pdfMeta": {
+      "issuer": "Canada Revenue Agency (synthetic)",
+      "template": "noa-a",
+      "creator": "Tax account portal (synthetic)",
+      "producer": "Synthetic tax authority PDF service 2.1",
+      "creationDate": "2026-03-24T04:15:00-04:00",
+      "modDate": "2026-03-24T04:15:00-04:00",
+      "revisions": 1,
+      "signed": false
+    },
+    "typeCues": [],
+    "typeOverriddenByUser": false
+  },
+  {
+    "id": "credit_report",
+    "type": "credit_report",
+    "typeConfidence": 1.0,
+    "source": "pdf_text",
+    "sha256": "5cf3ea2b77a4de9430fac9ed4ba19b05cb87a4cd00824299688307d56f8cea29",
+    "pages": 1,
+    "pdfMeta": {
+      "issuer": "TransUnion (synthetic)",
+      "template": "credit-a",
+      "creator": "TransUnion consumer portal (synthetic)",
+      "producer": "TransUnion report service 5.0 (synthetic)",
+      "creationDate": "2026-04-08T19:05:00-04:00",
+      "modDate": "2026-04-08T19:05:00-04:00",
+      "revisions": 1,
+      "signed": false
+    },
+    "typeCues": [],
+    "typeOverriddenByUser": false
+  }
+]

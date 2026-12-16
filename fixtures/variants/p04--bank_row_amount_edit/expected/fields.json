@@ -1,0 +1,1007 @@
+[
+  {
+    "docId": "passport",
+    "name": "issuingState",
+    "value": "CAN",
+    "page": 1,
+    "bbox": [
+      134.6,
+      129.2,
+      156.8,
+      136.9
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "passport",
+    "name": "documentNumber",
+    "value": "NG482136",
+    "page": 1,
+    "bbox": [
+      279.8,
+      129.2,
+      336.6,
+      136.9
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "passport",
+    "name": "surname",
+    "value": "MacPherson",
+    "page": 1,
+    "bbox": [
+      70.1,
+      157.4,
+      144.3,
+      165.1
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "passport",
+    "name": "givenNames",
+    "value": "Robert James",
+    "page": 1,
+    "bbox": [
+      70.1,
+      185.6,
+      148.8,
+      195.3
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "passport",
+    "name": "nationality",
+    "value": "CAN",
+    "page": 1,
+    "bbox": [
+      70.1,
+      213.9,
+      204.8,
+      222.3
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "passport",
+    "name": "dateOfBirth",
+    "value": "1972-01-30",
+    "page": 1,
+    "bbox": [
+      70.1,
+      242.1,
+      135.8,
+      251.8
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "passport",
+    "name": "sex",
+    "value": "M",
+    "page": 1,
+    "bbox": [
+      215.3,
+      242.1,
+      224.2,
+      249.7
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "passport",
+    "name": "issueDate",
+    "value": "2017-07-14",
+    "page": 1,
+    "bbox": [
+      70.1,
+      270.3,
+      134.2,
+      280.0
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "passport",
+    "name": "expiryDate",
+    "value": "2027-07-13",
+    "page": 1,
+    "bbox": [
+      215.3,
+      270.3,
+      279.4,
+      280.0
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "passport",
+    "name": "mrz",
+    "value": "P<CANMACPHERSON<<ROBERT<JAMES<<<<<<<<<<<<<<<\nNG482136<5CAN7201301M2707130<<<<<<<<<<<<<<06",
+    "page": 1,
+    "bbox": [
+      68.5,
+      370.3,
+      529.8,
+      385.6
+    ],
+    "extractor": "mrz@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "drivers_licence",
+    "name": "licenceNumber",
+    "value": "M2919-14127-20730",
+    "page": 1,
+    "bbox": [
+      203.4,
+      146.7,
+      341.9,
+      156.2
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "drivers_licence",
+    "name": "name",
+    "value": "Robert James MacPherson",
+    "page": 1,
+    "bbox": [
+      203.4,
+      174.6,
+      400.1,
+      186.6
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "drivers_licence",
+    "name": "address",
+    "value": "16 Thistledown Road, Kingston, ON K7L 0Z2",
+    "page": 1,
+    "bbox": [
+      203.4,
+      202.5,
+      361.8,
+      212.0
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "drivers_licence",
+    "name": "dateOfBirth",
+    "value": "1972-01-30",
+    "page": 1,
+    "bbox": [
+      203.4,
+      249.3,
+      280.1,
+      259.8
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "drivers_licence",
+    "name": "issueDate",
+    "value": "2022-01-30",
+    "page": 1,
+    "bbox": [
+      203.4,
+      278.7,
+      271.1,
+      288.7
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "drivers_licence",
+    "name": "expiryDate",
+    "value": "2027-01-30",
+    "page": 1,
+    "bbox": [
+      303.0,
+      278.7,
+      370.7,
+      288.7
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "drivers_licence",
+    "name": "sex",
+    "value": "M",
+    "page": 1,
+    "bbox": [
+      402.6,
+      278.7,
+      413.1,
+      287.7
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "drivers_licence",
+    "name": "licenceClass",
+    "value": "G",
+    "page": 1,
+    "bbox": [
+      322.9,
+      297.1,
+      332.9,
+      306.6
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "drivers_licence-back",
+    "name": "barcodeLicenceNumber",
+    "value": "M2919-14127-20730",
+    "page": 1,
+    "bbox": null,
+    "extractor": "aamva/drivers_licence@0.1.0",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "drivers_licence-back",
+    "name": "barcodeSurname",
+    "value": "MACPHERSON",
+    "page": 1,
+    "bbox": null,
+    "extractor": "aamva/drivers_licence@0.1.0",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "drivers_licence-back",
+    "name": "barcodeGivenNames",
+    "value": "ROBERT JAMES",
+    "page": 1,
+    "bbox": null,
+    "extractor": "aamva/drivers_licence@0.1.0",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "drivers_licence-back",
+    "name": "barcodeDateOfBirth",
+    "value": "1972-01-30",
+    "page": 1,
+    "bbox": null,
+    "extractor": "aamva/drivers_licence@0.1.0",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "drivers_licence-back",
+    "name": "barcodeIssueDate",
+    "value": "2022-01-30",
+    "page": 1,
+    "bbox": null,
+    "extractor": "aamva/drivers_licence@0.1.0",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "drivers_licence-back",
+    "name": "barcodeExpiryDate",
+    "value": "2027-01-30",
+    "page": 1,
+    "bbox": null,
+    "extractor": "aamva/drivers_licence@0.1.0",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "drivers_licence-back",
+    "name": "barcodeSex",
+    "value": "M",
+    "page": 1,
+    "bbox": null,
+    "extractor": "aamva/drivers_licence@0.1.0",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "drivers_licence-back",
+    "name": "barcodeIssuer",
+    "value": "636012",
+    "page": 1,
+    "bbox": null,
+    "extractor": "aamva/drivers_licence@0.1.0",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-01",
+    "name": "institution",
+    "value": "Testland Savings Bank",
+    "page": 1,
+    "bbox": [
+      54.0,
+      26.0,
+      251.1,
+      44.0
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-01",
+    "name": "accountHolder",
+    "value": "Bob MacPherson",
+    "page": 1,
+    "bbox": [
+      129.5,
+      88.0,
+      202.3,
+      97.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-01",
+    "name": "institutionNumber",
+    "value": "951",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-01",
+    "name": "transit",
+    "value": "10733",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-01",
+    "name": "accountMasked",
+    "value": "XXXXXX0457",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-01",
+    "name": "periodStart",
+    "value": "2026-01-01",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-01",
+    "name": "periodEnd",
+    "value": "2026-01-31",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-01",
+    "name": "openingBalance",
+    "value": 2373.53,
+    "page": 1,
+    "bbox": [
+      511.0,
+      158.0,
+      548.0,
+      167.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-01",
+    "name": "closingBalance",
+    "value": 6742.97,
+    "page": 1,
+    "bbox": [
+      511.0,
+      400.0,
+      548.0,
+      409.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-02",
+    "name": "institution",
+    "value": "Testland Savings Bank",
+    "page": 1,
+    "bbox": [
+      54.0,
+      26.0,
+      251.1,
+      44.0
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-02",
+    "name": "accountHolder",
+    "value": "Bob MacPherson",
+    "page": 1,
+    "bbox": [
+      129.5,
+      88.0,
+      202.3,
+      97.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-02",
+    "name": "institutionNumber",
+    "value": "951",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-02",
+    "name": "transit",
+    "value": "10733",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-02",
+    "name": "accountMasked",
+    "value": "XXXXXX0457",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-02",
+    "name": "periodStart",
+    "value": "2026-02-01",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-02",
+    "name": "periodEnd",
+    "value": "2026-02-28",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-02",
+    "name": "openingBalance",
+    "value": 6742.97,
+    "page": 1,
+    "bbox": [
+      511.0,
+      158.0,
+      548.0,
+      167.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-02",
+    "name": "closingBalance",
+    "value": 11847.46,
+    "page": 1,
+    "bbox": [
+      505.7,
+      414.0,
+      548.0,
+      423.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-03",
+    "name": "institution",
+    "value": "Testland Savings Bank",
+    "page": 1,
+    "bbox": [
+      54.0,
+      26.0,
+      251.1,
+      44.0
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-03",
+    "name": "accountHolder",
+    "value": "Bob MacPherson",
+    "page": 1,
+    "bbox": [
+      129.5,
+      88.0,
+      202.3,
+      97.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-03",
+    "name": "institutionNumber",
+    "value": "951",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-03",
+    "name": "transit",
+    "value": "10733",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-03",
+    "name": "accountMasked",
+    "value": "XXXXXX0457",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-03",
+    "name": "periodStart",
+    "value": "2026-03-01",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-03",
+    "name": "periodEnd",
+    "value": "2026-03-31",
+    "page": 1,
+    "bbox": null,
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-03",
+    "name": "openingBalance",
+    "value": 11847.46,
+    "page": 1,
+    "bbox": [
+      505.7,
+      158.0,
+      548.0,
+      167.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "bank_statement-2026-03",
+    "name": "closingBalance",
+    "value": 16874.3,
+    "page": 1,
+    "bbox": [
+      505.7,
+      414.0,
+      548.0,
+      423.5
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "notice_of_assessment-2025",
+    "name": "taxYear",
+    "value": 2025,
+    "page": 1,
+    "bbox": [
+      100.7,
+      90.0,
+      122.9,
+      100.0
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "notice_of_assessment-2025",
+    "name": "assessmentDate",
+    "value": "2026-03-24",
+    "page": 1,
+    "bbox": [
+      116.2,
+      108.0,
+      185.7,
+      118.0
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "notice_of_assessment-2025",
+    "name": "taxpayerName",
+    "value": "Robert James MacPherson",
+    "page": 1,
+    "bbox": [
+      104.0,
+      126.0,
+      225.2,
+      136.0
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "notice_of_assessment-2025",
+    "name": "address",
+    "value": "16 Thistledown Road, Kingston, ON K7L 0Z2",
+    "page": 1,
+    "bbox": [
+      100.1,
+      144.0,
+      299.7,
+      154.0
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "notice_of_assessment-2025",
+    "name": "totalIncome",
+    "value": 71250.0,
+    "page": 1,
+    "bbox": [
+      513.5,
+      226.0,
+      558.0,
+      236.0
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "notice_of_assessment-2025",
+    "name": "netIncome",
+    "value": 64980.5,
+    "page": 1,
+    "bbox": [
+      513.5,
+      246.0,
+      558.0,
+      256.0
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "credit_report",
+    "name": "bureau",
+    "value": "TransUnion",
+    "page": 1,
+    "bbox": [
+      474.6,
+      28.0,
+      531.5,
+      39.0
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "credit_report",
+    "name": "fullName",
+    "value": "Robert James MacPherson",
+    "page": 1,
+    "bbox": [
+      109.6,
+      100.0,
+      230.7,
+      110.0
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "credit_report",
+    "name": "dateOfBirth",
+    "value": "1972-01-30",
+    "page": 1,
+    "bbox": [
+      119.0,
+      118.0,
+      170.1,
+      128.0
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "credit_report",
+    "name": "address",
+    "value": "16 Thistledown Road, Kingston, ON K7L 0Z2",
+    "page": 1,
+    "bbox": [
+      100.1,
+      136.0,
+      299.7,
+      146.0
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "credit_report",
+    "name": "reportDate",
+    "value": "2026-04-08",
+    "page": 1,
+    "bbox": [
+      115.7,
+      154.0,
+      166.8,
+      164.0
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "credit_report",
+    "name": "score",
+    "value": 688,
+    "page": 1,
+    "bbox": [
+      118.5,
+      172.0,
+      135.1,
+      182.0
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "credit_report",
+    "name": "collections",
+    "value": 1,
+    "page": 1,
+    "bbox": [
+      552.4,
+      256.0,
+      558.0,
+      266.0
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "credit_report",
+    "name": "latePayments",
+    "value": 3,
+    "page": 1,
+    "bbox": [
+      552.4,
+      276.0,
+      558.0,
+      286.0
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "credit_report",
+    "name": "inquiries",
+    "value": 4,
+    "page": 1,
+    "bbox": [
+      552.4,
+      296.0,
+      558.0,
+      306.0
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "credit_report",
+    "name": "publicRecords",
+    "value": 0,
+    "page": 1,
+    "bbox": [
+      552.4,
+      316.0,
+      558.0,
+      326.0
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  },
+  {
+    "docId": "credit_report",
+    "name": "bankruptcies",
+    "value": 0,
+    "page": 1,
+    "bbox": [
+      552.4,
+      336.0,
+      558.0,
+      346.0
+    ],
+    "extractor": "pdf_text@1",
+    "confidence": 1.0,
+    "editedByUser": false,
+    "originalValue": null
+  }
+]

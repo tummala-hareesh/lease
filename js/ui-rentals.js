@@ -125,11 +125,67 @@ function unitPageHtml(u){
     ten+=`<div class="panel"><div class="sec-no">Notices drafted</div>${ns.length?`<div class="rowlist">${ns.slice().reverse().map(n=>`<div class="r"><div class="t">${esc(n.form.toUpperCase())}</div><div class="m">Dated ${esc(fmtDate(n.noticeDate))}${n.terminationDate?' · termination '+esc(fmtDate(n.terminationDate)):''}</div></div>`).join('')}</div>`:'<p class="hint">None yet.</p>'}</div>`;
   }
   const hist=past.length?`<details class="panel"><summary class="sec-no" style="cursor:pointer">History (${past.length})</summary><div class="rowlist" style="margin-top:6px">${past.map(x=>`<div class="r"><div><div class="t">${esc(x.tenants.map(y=>y.name).join(', '))}</div><div class="m">${esc(fmtDate(x.start))} – ${x.endedOn?esc(fmtDate(x.endedOn)):'(upcoming)'}</div></div></div>`).join('')}</div></details>`:'';
-  return head+ten+hist;
+  return head+policyPanelHtml(u)+ten+(t?'':unitApplicantsHtml(u))+hist;
+}
+// Applicants for one vacant unit, side by side (#19; ADR-004, ADR-005 5a/5b). Per applicant: the policy version,
+// evidence n of m complete and what is missing, each check's recorded status, and the signals to review by name.
+// No result, score, income figure or ranking: applicants stay in the order they applied, and the decision is the
+// landlord's own, recorded in each screening.
+function unitApplicantsHtml(u){
+  const ss=(data.screenings||[]).filter(s=>s.unitId===u.id&&!s.leaseOnly).sort((a,b)=>(a.createdAt||'')<(b.createdAt||'')?-1:(a.createdAt||'')>(b.createdAt||'')?1:0);
+  if(!ss.length) return '';
+  // B11: signals and completeness come from the screening's evidence file (v2 when its documents were read by the
+  // current rules, else the legacy check), marked as on the Result card: observe mode, earlier check.
+  const rows=ss.map(s=>{ let e=evaluate(s), sig=[];
+    try{ const ef=evidenceModelFor(s); e=Object.assign({},e,{complete:ef.completeness.complete, total:ef.completeness.total, missing:ef.completeness.missing});
+      sig=ef.signals.map(x=>x.title+(x.observe?' (observe mode)':x.earlierCheck?' (earlier check)':'')); }catch(err){}
+    return {s, e, signals:e.flags.concat(sig), st:Object.fromEntries(DIMS.map(d=>[d.key,dimStatus(s,d.key)]))}; });
+  const list=xs=>xs.length?`<ul style="margin:0;padding-left:16px">${xs.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'';
+  const cells={
+    policy:r=>r.s.policyVersion?'Version '+esc(r.s.policyVersion):'<span class="hint">No unit policy</span>',
+    evidence:r=>`<span class="chip ${evidenceClass(r.e)}">${r.e.complete} of ${r.e.total} complete</span>`,
+    missing:r=>r.e.missing.length?list(r.e.missing):'Nothing missing',
+    signals:r=>r.signals.length?`<b>${r.signals.length}</b>${list(r.signals)}`:'None',
+  };
+  const lines=[['Policy',cells.policy],['Evidence',cells.evidence],['Missing',cells.missing]]
+    .concat(DIMS.map(d=>[d.short,r=>chip(r.st[d.key])]))
+    .concat([['Signals to review',cells.signals]]);
+  const name=r=>`<a href="#/applicants/${esc(r.s.id)}">${esc(r.s.applicant.name||'Unnamed applicant')}</a>`;
+  const table=`<div class="tablewrap cmp-table"><table><thead><tr><th></th>${rows.map(r=>`<th>${name(r)}</th>`).join('')}</tr></thead><tbody>
+    ${lines.map(([lab,f])=>`<tr><td>${esc(lab)}</td>${rows.map(r=>`<td>${f(r)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+  const cards=`<div class="cmp-cards">${rows.map(r=>`<div class="cmp-card"><div class="t">${name(r)}</div>
+    <div class="rowlist">${lines.map(([lab,f])=>`<div class="r"><div class="m">${esc(lab)}</div><div>${f(r)}</div></div>`).join('')}</div></div>`).join('')}</div>`;
+  return `<div class="panel"><h2 class="panel-h">Applicants for this unit</h2>
+    <p class="hint" style="margin:4px 0 10px">Evidence on file and signals to review for each applicant, in the order they applied. Screenings started from this unit appear here. Record your own decision and reason in each screening.</p>
+    ${table}${cards}</div>`;
+}
+// ADR-005 5d: one screening policy per unit, versioned. Saving a change makes version n+1 for new applicants only.
+function policyPanelHtml(u){
+  const p=currentPolicy(u), editing=!p||ui.unitForm==='policy';
+  const using=v=>(data.screenings||[]).filter(s=>s.unitId===u.id&&s.policyVersion===v&&!s.leaseOnly).length;
+  const docs=p?p.requiredDocs:DEFAULT_REQUIRED_DOCS;
+  const view=p?`<p style="margin:6px 0 0"><span class="stamp">Version ${esc(p.version)} · locked ${esc(fmtDT(p.lockedAt))}</span></p>
+      <p style="margin:8px 0 0;font-size:14px">Stated minimum credit score: <b>${esc(p.criteria.minCredit)}</b> · References and rental history: <b>Required</b></p>
+      <p style="margin:4px 0 0;font-size:14px">Documents asked of every applicant: <b>${p.requiredDocs.map(t=>esc(DOC_TYPES[t]||t)).join(', ')||'none'}</b></p>
+      <p class="hint" style="margin:6px 0 0">${using(p.version)} applicant${using(p.version)===1?'':'s'} screened under this version.${p.version>1?' Earlier versions stay with the applicants who started under them.':''} Changing it creates a new version for new applicants only.</p>
+      ${editing?'':`<div class="actions" style="margin-top:8px"><button onclick="ui.unitForm='policy';render()">Change the policy</button></div>`}`:
+      `<p class="hint" style="margin:6px 0 0">No policy yet. Lock one before the first applicant so every applicant for this unit is screened the same way.</p>`;
+  const form=editing?`<div style="margin-top:10px">${p?`<p class="note" style="margin:0 0 8px">Saving creates version ${p.version+1}. It applies to new applicants only: applicants already started keep version ${p.version}.</p>`:''}
+      <div class="field" style="max-width:260px"><label for="pol-min">Stated minimum credit score (300 to 900)</label><input id="pol-min" type="number" min="300" max="900" value="${esc(p?p.criteria.minCredit:'')}"></div>
+      <p class="hint" style="margin:0 0 6px">References and rental history are always required (O. Reg. 290/98 allows income questions only with them).</p>
+      <fieldset style="border:0;padding:0;margin:0"><legend class="sec-no" style="margin-bottom:4px">Documents to ask every applicant for</legend>
+      ${POLICY_DOC_TYPES.map(t=>`<label class="consent"><input type="checkbox" id="pol-doc-${t}"${docs.includes(t)?' checked':''}> ${esc(DOC_TYPES[t]||t)}</label>`).join('')}</fieldset>
+      <div class="actions" style="margin-top:8px"><button class="primary" onclick="saveUnitPolicy('${esc(u.id)}')">${p?'Save as version '+(p.version+1):'Lock policy (version 1)'}</button>${p?`<button onclick="ui.unitForm=null;render()">Cancel</button>`:''}</div></div>`:'';
+  return `<div class="panel" id="unit-policy"><div class="sec-no">Screening policy</div>${view}${form}</div>`;
+}
+function saveUnitPolicy(unitId){
+  const docs=POLICY_DOC_TYPES.filter(t=>val('pol-doc-'+t)===true);
+  try{ const p=lockUnitPolicy(data,unitId,{minCredit:val('pol-min'),requiredDocs:docs},nowISO()); save(); ui.unitForm=null; render(); toast('Policy version '+p.version+' locked. It applies to new applicants only.'); }
+  catch(e){ rentalFail(e); }
 }
 function screenForUnit(unitId){
   const u=data.units.find(x=>x.id===unitId); if(!u) return;
-  const s=blankScreening(); s.rental.property=unitAddress(u); s.unitId=u.id; data.screenings.unshift(s); save();
+  const s=blankScreening(); s.rental.property=unitAddress(u); s.unitId=u.id; applyUnitPolicy(data,s); data.screenings.unshift(s); save();
   ui={view:'edit',id:s.id,confirmDelete:null}; render();
 }
 // Leases are written in the 2229E editor, which reads a screening record. A tenancy added directly gets a

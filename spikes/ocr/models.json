@@ -1,0 +1,38 @@
+{
+  "note": "Model files are not committed (size). run.sh downloads them into spikes/ocr/models/ and checks sha256. Same files and hashes as rapidocr 3.10.1 default_models.yaml (PP-OCRv5 mobile).",
+  "licence": "Apache-2.0 (PaddleOCR PP-OCRv5 weights; RapidOCR ONNX conversion, Apache-2.0)",
+  "models": [
+    {
+      "file": "ch_PP-OCRv5_det_mobile.onnx",
+      "role": "text detection (DBNet), PP-OCRv5 mobile, multilingual",
+      "url": "https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/v3.10.0/onnx/PP-OCRv5/det/ch_PP-OCRv5_det_mobile.onnx",
+      "sha256": "4d97c44a20d30a81aad087d6a396b08f786c4635742afc391f6621f5c6ae78ae",
+      "bytes": 4819576,
+      "gzipBytes": 4532663
+    },
+    {
+      "file": "latin_PP-OCRv5_rec_mobile.onnx",
+      "role": "text recognition (SVTR/CTC), PP-OCRv5 mobile, Latin script incl. French accents; character list in ONNX metadata key 'character'",
+      "url": "https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/v3.10.0/onnx/PP-OCRv5/rec/latin_PP-OCRv5_rec_mobile.onnx",
+      "sha256": "b20bd37c168a570f583afbc8cd7925603890efbcdc000a59e22c269d160b5f5a",
+      "bytes": 7904513,
+      "gzipBytes": 7263083
+    },
+    {
+      "file": "latin_PP-OCRv5_rec_mobile.dict.txt",
+      "role": "character list extracted from the rec model's ONNX metadata by run.sh (502 entries)",
+      "derived": true,
+      "sha256": "3c0a8a79b612653c25f765271714f71281e4e955962c153e272b7b8c1d2b13ff",
+      "bytes": 1843
+    }
+  ],
+  "alsoConsidered": [
+    {
+      "file": "en_PP-OCRv5_rec_mobile.onnx",
+      "url": "https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/v3.10.0/onnx/PP-OCRv5/rec/en_PP-OCRv5_rec_mobile.onnx",
+      "sha256": "c3461add59bb4323ecba96a492ab75e06dda42467c9e3d0c18db5d1d21924be8",
+      "bytes": 7872351,
+      "why_not": "latin model covers English + French accents with the same size"
+    }
+  ]
+}

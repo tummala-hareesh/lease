@@ -1,0 +1,311 @@
+{
+  "about": "Run settings for the golden evidence files (written by `make goldens`; read by tests/pipeline-run-cli.js and lease_pipeline.goldens). Each run: fixture folder, golden file, injected clock (persona as-of date, noon UTC), evidence file header.",
+  "policy": {
+    "version": 1,
+    "requiredDocs": [
+      "id",
+      "credit",
+      "paystub",
+      "bank",
+      "lease"
+    ]
+  },
+  "consent": [
+    "identity",
+    "credit",
+    "references",
+    "income",
+    "employment",
+    "public"
+  ],
+  "runs": [
+    {
+      "base": "personas/p01",
+      "golden": "p01.json",
+      "now": "2026-04-15T12:00:00.000Z",
+      "header": {
+        "ref": "fixture:p01"
+      }
+    },
+    {
+      "base": "personas/p02",
+      "golden": "p02.json",
+      "now": "2026-04-15T12:00:00.000Z",
+      "header": {
+        "ref": "fixture:p02"
+      }
+    },
+    {
+      "base": "personas/p03",
+      "golden": "p03.json",
+      "now": "2026-04-15T12:00:00.000Z",
+      "header": {
+        "ref": "fixture:p03"
+      }
+    },
+    {
+      "base": "personas/p04",
+      "golden": "p04.json",
+      "now": "2026-04-15T12:00:00.000Z",
+      "header": {
+        "ref": "fixture:p04"
+      }
+    },
+    {
+      "base": "personas/p05",
+      "golden": "p05.json",
+      "now": "2026-04-15T12:00:00.000Z",
+      "header": {
+        "ref": "fixture:p05"
+      }
+    },
+    {
+      "base": "personas/p06",
+      "golden": "p06.json",
+      "now": "2026-11-20T12:00:00.000Z",
+      "header": {
+        "ref": "fixture:p06"
+      }
+    },
+    {
+      "base": "variants/p01--adp_payer",
+      "golden": "p01--adp_payer.json",
+      "now": "2026-04-15T12:00:00.000Z",
+      "header": {
+        "ref": "fixture:p01--adp_payer"
+      }
+    },
+    {
+      "base": "variants/p01--bonus_stub",
+      "golden": "p01--bonus_stub.json",
+      "now": "2026-04-15T12:00:00.000Z",
+      "header": {
+        "ref": "fixture:p01--bonus_stub"
+      }
+    },
+    {
+      "base": "variants/p01--deposit_payer_conflict",
+      "golden": "p01--deposit_payer_conflict.json",
+      "now": "2026-04-15T12:00:00.000Z",
+      "header": {
+        "ref": "fixture:p01--deposit_payer_conflict"
+      }
+    },
+    {
+      "base": "variants/p01--overlapping_statements_balance",
+      "golden": "p01--overlapping_statements_balance.json",
+      "now": "2026-04-15T12:00:00.000Z",
+      "header": {
+        "ref": "fixture:p01--overlapping_statements_balance"
+      }
+    },
+    {
+      "base": "variants/p01--payslip_net_change",
+      "golden": "p01--payslip_net_change.json",
+      "now": "2026-04-15T12:00:00.000Z",
+      "header": {
+        "ref": "fixture:p01--payslip_net_change"
+      }
+    },
+    {
+      "base": "variants/p01--pdf_incremental_amount_edit",
+      "golden": "p01--pdf_incremental_amount_edit.json",
+      "now": "2026-04-15T12:00:00.000Z",
+      "header": {
+        "ref": "fixture:p01--pdf_incremental_amount_edit"
+      }
+    },
+    {
+      "base": "variants/p01--same_session_issuers",
+      "golden": "p01--same_session_issuers.json",
+      "now": "2026-04-15T12:00:00.000Z",
+      "header": {
+        "ref": "fixture:p01--same_session_issuers"
+      }
+    },
+    {
+      "base": "variants/p01--second_id_name_change",
+      "golden": "p01--second_id_name_change.json",
+      "now": "2026-04-15T12:00:00.000Z",
+      "header": {
+        "ref": "fixture:p01--second_id_name_change"
+      }
+    },
+    {
+      "base": "variants/p01--signed_pdf",
+      "golden": "p01--signed_pdf.json",
+      "now": "2026-04-15T12:00:00.000Z",
+      "header": {
+        "ref": "fixture:p01--signed_pdf"
+      }
+    },
+    {
+      "base": "variants/p01--split_deposit",
+      "golden": "p01--split_deposit.json",
+      "now": "2026-04-15T12:00:00.000Z",
+      "header": {
+        "ref": "fixture:p01--split_deposit"
+      }
+    },
+    {
+      "base": "variants/p02--letter_employer_change",
+      "golden": "p02--letter_employer_change.json",
+      "now": "2026-04-15T12:00:00.000Z",
+      "header": {
+        "ref": "fixture:p02--letter_employer_change"
+      }
+    },
+    {
+      "base": "variants/p02--mrz_digit_break",
+      "golden": "p02--mrz_digit_break.json",
+      "now": "2026-04-15T12:00:00.000Z",
+      "header": {
+        "ref": "fixture:p02--mrz_digit_break"
+      }
+    },
+    {
+      "base": "variants/p02--pdf_created_before_content",
+      "golden": "p02--pdf_created_before_content.json",
+      "now": "2026-04-15T12:00:00.000Z",
+      "header": {
+        "ref": "fixture:p02--pdf_created_before_content"
+      }
+    },
+    {
+      "base": "variants/p02--remove_deposit",
+      "golden": "p02--remove_deposit.json",
+      "now": "2026-04-15T12:00:00.000Z",
+      "header": {
+        "ref": "fixture:p02--remove_deposit"
+      }
+    },
+    {
+      "base": "variants/p02--ytd_break",
+      "golden": "p02--ytd_break.json",
+      "now": "2026-04-15T12:00:00.000Z",
+      "header": {
+        "ref": "fixture:p02--ytd_break"
+      }
+    },
+    {
+      "base": "variants/p03--dl_reissued_back",
+      "golden": "p03--dl_reissued_back.json",
+      "now": "2026-04-15T12:00:00.000Z",
+      "header": {
+        "ref": "fixture:p03--dl_reissued_back"
+      }
+    },
+    {
+      "base": "variants/p03--institution_number_mismatch",
+      "golden": "p03--institution_number_mismatch.json",
+      "now": "2026-04-15T12:00:00.000Z",
+      "header": {
+        "ref": "fixture:p03--institution_number_mismatch"
+      }
+    },
+    {
+      "base": "variants/p03--nickname_transliteration",
+      "golden": "p03--nickname_transliteration.json",
+      "now": "2026-04-15T12:00:00.000Z",
+      "header": {
+        "ref": "fixture:p03--nickname_transliteration"
+      }
+    },
+    {
+      "base": "variants/p03--odsp_income",
+      "golden": "p03--odsp_income.json",
+      "now": "2026-04-15T12:00:00.000Z",
+      "header": {
+        "ref": "fixture:p03--odsp_income"
+      }
+    },
+    {
+      "base": "variants/p04--bank_row_amount_edit",
+      "golden": "p04--bank_row_amount_edit.json",
+      "now": "2026-04-15T12:00:00.000Z",
+      "header": {
+        "ref": "fixture:p04--bank_row_amount_edit"
+      }
+    },
+    {
+      "base": "variants/p04--dl_number_day_edit",
+      "golden": "p04--dl_number_day_edit.json",
+      "now": "2026-04-15T12:00:00.000Z",
+      "header": {
+        "ref": "fixture:p04--dl_number_day_edit"
+      }
+    },
+    {
+      "base": "variants/p04--financial_name_change",
+      "golden": "p04--financial_name_change.json",
+      "now": "2026-04-15T12:00:00.000Z",
+      "header": {
+        "ref": "fixture:p04--financial_name_change"
+      }
+    },
+    {
+      "base": "variants/p05--second_id_dob_change",
+      "golden": "p05--second_id_dob_change.json",
+      "now": "2026-04-15T12:00:00.000Z",
+      "header": {
+        "ref": "fixture:p05--second_id_dob_change"
+      }
+    },
+    {
+      "base": "variants/p05--two_employers_cpp",
+      "golden": "p05--two_employers_cpp.json",
+      "now": "2026-11-20T12:00:00.000Z",
+      "header": {
+        "ref": "fixture:p05--two_employers_cpp"
+      }
+    },
+    {
+      "base": "variants/p05--word_print_letter",
+      "golden": "p05--word_print_letter.json",
+      "now": "2026-04-15T12:00:00.000Z",
+      "header": {
+        "ref": "fixture:p05--word_print_letter"
+      }
+    },
+    {
+      "base": "variants/p05--ytd_cpp_stall",
+      "golden": "p05--ytd_cpp_stall.json",
+      "now": "2026-04-15T12:00:00.000Z",
+      "header": {
+        "ref": "fixture:p05--ytd_cpp_stall"
+      }
+    },
+    {
+      "base": "variants/p06--letter_salary_inflated",
+      "golden": "p06--letter_salary_inflated.json",
+      "now": "2026-11-20T12:00:00.000Z",
+      "header": {
+        "ref": "fixture:p06--letter_salary_inflated"
+      }
+    },
+    {
+      "base": "variants/p06--passport_printed_number_edit",
+      "golden": "p06--passport_printed_number_edit.json",
+      "now": "2026-11-20T12:00:00.000Z",
+      "header": {
+        "ref": "fixture:p06--passport_printed_number_edit"
+      }
+    },
+    {
+      "base": "variants/p06--payslip_cpp_shift",
+      "golden": "p06--payslip_cpp_shift.json",
+      "now": "2026-11-20T12:00:00.000Z",
+      "header": {
+        "ref": "fixture:p06--payslip_cpp_shift"
+      }
+    },
+    {
+      "base": "variants/p06--shared_font_subsets",
+      "golden": "p06--shared_font_subsets.json",
+      "now": "2026-11-20T12:00:00.000Z",
+      "header": {
+        "ref": "fixture:p06--shared_font_subsets"
+      }
+    }
+  ]
+}

@@ -1,0 +1,390 @@
+{
+  "id": "p03",
+  "label": "Non-Latin name with transliteration, ODSP income",
+  "incomeType": "odsp",
+  "asOf": "2026-04-15",
+  "identity": {
+    "givenNames": "Weilin",
+    "middleNames": "",
+    "familyName": "Zhang",
+    "dateOfBirth": "1979-03-17",
+    "sex": "X",
+    "nativeName": "张伟林",
+    "preferredName": null,
+    "nameOnFinancialDocs": null,
+    "alternateNames": [
+      "Wei-Lin Zhang",
+      "Wei Lin Zhang"
+    ]
+  },
+  "address": {
+    "line1": "402 Larkspur Avenue, Apt 1104",
+    "city": "Toronto",
+    "province": "ON",
+    "postalCode": "M2N 0Z5"
+  },
+  "passport": {
+    "issuingState": "CAN",
+    "nationality": "CAN",
+    "number": "VM449840",
+    "issueDate": "2021-02-11",
+    "expiryDate": "2031-02-10",
+    "mrz": [
+      "P<CANZHANG<<WEILIN<<<<<<<<<<<<<<<<<<<<<<<<<<",
+      "VM449840<8CAN7903177<3102101<<<<<<<<<<<<<<04"
+    ],
+    "template": "passport-a",
+    "printedNumber": null
+  },
+  "driversLicence": {
+    "number": "Z7315-37247-96117",
+    "licenceClass": "G",
+    "issueDate": "2024-03-17",
+    "expiryDate": "2029-03-17",
+    "heightCm": 170,
+    "template": "dl-b",
+    "dateOfBirth": null,
+    "surname": null,
+    "givenNames": null,
+    "barcode": {}
+  },
+  "employers": [],
+  "otherIncome": [
+    {
+      "kind": "odsp",
+      "payer": "ONT ODSP",
+      "monthlyAmount": 1408.0,
+      "clients": []
+    }
+  ],
+  "bank": {
+    "institutionName": "Fernhollow Credit Union",
+    "institutionNumber": "952",
+    "transit": "20915",
+    "accountMasked": "XXXXXXX1094",
+    "accountType": "Chequing",
+    "template": "bank-b",
+    "months": [
+      "2026-01",
+      "2026-02",
+      "2026-03"
+    ],
+    "rent": 985.0,
+    "splitAmount": null
+  },
+  "payslipsPerEmployer": 2,
+  "payStubs": [],
+  "statements": [
+    {
+      "id": "bank_statement-2026-01",
+      "periodStart": "2026-01-01",
+      "periodEnd": "2026-01-31",
+      "openingBalance": 2737.79,
+      "closingBalance": 2454.88,
+      "transactions": [
+        {
+          "date": "2026-01-01",
+          "description": "E-TRANSFER SENT RENT",
+          "amount": -985.0,
+          "balance": 1752.79,
+          "kind": "rent",
+          "employer": null
+        },
+        {
+          "date": "2026-01-08",
+          "description": "BILL PMT CITY TRANSIT PASS",
+          "amount": -128.75,
+          "balance": 1624.04,
+          "kind": "bill",
+          "employer": null
+        },
+        {
+          "date": "2026-01-11",
+          "description": "BILL PMT SKYLINE MOBILE",
+          "amount": -62.1,
+          "balance": 1561.94,
+          "kind": "bill",
+          "employer": null
+        },
+        {
+          "date": "2026-01-13",
+          "description": "POS PURCHASE PINEWOOD PHARMACY",
+          "amount": -75.25,
+          "balance": 1486.69,
+          "kind": "purchase",
+          "employer": null
+        },
+        {
+          "date": "2026-01-14",
+          "description": "BILL PMT NORTHGRID UTILITIES",
+          "amount": -70.31,
+          "balance": 1416.38,
+          "kind": "bill",
+          "employer": null
+        },
+        {
+          "date": "2026-01-16",
+          "description": "POS PURCHASE BLUE HERON CAFE",
+          "amount": -104.69,
+          "balance": 1311.69,
+          "kind": "purchase",
+          "employer": null
+        },
+        {
+          "date": "2026-01-17",
+          "description": "E-TRANSFER RECEIVED M. LAVOIE",
+          "amount": 110.0,
+          "balance": 1421.69,
+          "kind": "transfer_in",
+          "employer": null
+        },
+        {
+          "date": "2026-01-20",
+          "description": "POS PURCHASE QUICKSTOP FUEL",
+          "amount": -109.72,
+          "balance": 1311.97,
+          "kind": "purchase",
+          "employer": null
+        },
+        {
+          "date": "2026-01-24",
+          "description": "POS PURCHASE MAPLEWOOD DELI",
+          "amount": -138.04,
+          "balance": 1173.93,
+          "kind": "purchase",
+          "employer": null
+        },
+        {
+          "date": "2026-01-25",
+          "description": "POS PURCHASE FRESHFIELD MARKET",
+          "amount": -122.1,
+          "balance": 1051.83,
+          "kind": "purchase",
+          "employer": null
+        },
+        {
+          "date": "2026-01-30",
+          "description": "GOVT DEP ONT ODSP",
+          "amount": 1408.0,
+          "balance": 2459.83,
+          "kind": "odsp",
+          "employer": null
+        },
+        {
+          "date": "2026-01-31",
+          "description": "MONTHLY ACCOUNT FEE",
+          "amount": -4.95,
+          "balance": 2454.88,
+          "kind": "fee",
+          "employer": null
+        }
+      ]
+    },
+    {
+      "id": "bank_statement-2026-02",
+      "periodStart": "2026-02-01",
+      "periodEnd": "2026-02-28",
+      "openingBalance": 2454.88,
+      "closingBalance": 1881.73,
+      "transactions": [
+        {
+          "date": "2026-02-01",
+          "description": "E-TRANSFER SENT RENT",
+          "amount": -985.0,
+          "balance": 1469.88,
+          "kind": "rent",
+          "employer": null
+        },
+        {
+          "date": "2026-02-02",
+          "description": "POS PURCHASE PINEWOOD PHARMACY",
+          "amount": -91.93,
+          "balance": 1377.95,
+          "kind": "purchase",
+          "employer": null
+        },
+        {
+          "date": "2026-02-08",
+          "description": "BILL PMT NORTHGRID UTILITIES",
+          "amount": -121.82,
+          "balance": 1256.13,
+          "kind": "bill",
+          "employer": null
+        },
+        {
+          "date": "2026-02-09",
+          "description": "BILL PMT SKYLINE MOBILE",
+          "amount": -67.92,
+          "balance": 1188.21,
+          "kind": "bill",
+          "employer": null
+        },
+        {
+          "date": "2026-02-10",
+          "description": "POS PURCHASE CORNERSTONE GROCERS",
+          "amount": -118.61,
+          "balance": 1069.6,
+          "kind": "purchase",
+          "employer": null
+        },
+        {
+          "date": "2026-02-11",
+          "description": "POS PURCHASE LANTERN BOOKS",
+          "amount": -121.74,
+          "balance": 947.86,
+          "kind": "purchase",
+          "employer": null
+        },
+        {
+          "date": "2026-02-17",
+          "description": "POS PURCHASE FRESHFIELD MARKET",
+          "amount": -46.76,
+          "balance": 901.1,
+          "kind": "purchase",
+          "employer": null
+        },
+        {
+          "date": "2026-02-19",
+          "description": "BILL PMT CITY TRANSIT PASS",
+          "amount": -128.75,
+          "balance": 772.35,
+          "kind": "bill",
+          "employer": null
+        },
+        {
+          "date": "2026-02-22",
+          "description": "POS PURCHASE FRESHFIELD MARKET",
+          "amount": -153.2,
+          "balance": 619.15,
+          "kind": "purchase",
+          "employer": null
+        },
+        {
+          "date": "2026-02-27",
+          "description": "GOVT DEP ONT ODSP",
+          "amount": 1408.0,
+          "balance": 2027.15,
+          "kind": "odsp",
+          "employer": null
+        },
+        {
+          "date": "2026-02-27",
+          "description": "POS PURCHASE FRESHFIELD MARKET",
+          "amount": -140.47,
+          "balance": 1886.68,
+          "kind": "purchase",
+          "employer": null
+        },
+        {
+          "date": "2026-02-28",
+          "description": "MONTHLY ACCOUNT FEE",
+          "amount": -4.95,
+          "balance": 1881.73,
+          "kind": "fee",
+          "employer": null
+        }
+      ]
+    },
+    {
+      "id": "bank_statement-2026-03",
+      "periodStart": "2026-03-01",
+      "periodEnd": "2026-03-31",
+      "openingBalance": 1881.73,
+      "closingBalance": 1653.05,
+      "transactions": [
+        {
+          "date": "2026-03-01",
+          "description": "E-TRANSFER SENT RENT",
+          "amount": -985.0,
+          "balance": 896.73,
+          "kind": "rent",
+          "employer": null
+        },
+        {
+          "date": "2026-03-01",
+          "description": "POS PURCHASE PINEWOOD PHARMACY",
+          "amount": -124.71,
+          "balance": 772.02,
+          "kind": "purchase",
+          "employer": null
+        },
+        {
+          "date": "2026-03-04",
+          "description": "POS PURCHASE MAPLEWOOD DELI",
+          "amount": -11.0,
+          "balance": 761.02,
+          "kind": "purchase",
+          "employer": null
+        },
+        {
+          "date": "2026-03-05",
+          "description": "POS PURCHASE RIVERBEND HARDWARE",
+          "amount": -104.81,
+          "balance": 656.21,
+          "kind": "purchase",
+          "employer": null
+        },
+        {
+          "date": "2026-03-07",
+          "description": "POS PURCHASE FRESHFIELD MARKET",
+          "amount": -124.41,
+          "balance": 531.8,
+          "kind": "purchase",
+          "employer": null
+        },
+        {
+          "date": "2026-03-11",
+          "description": "BILL PMT CITY TRANSIT PASS",
+          "amount": -128.75,
+          "balance": 403.05,
+          "kind": "bill",
+          "employer": null
+        },
+        {
+          "date": "2026-03-11",
+          "description": "POS PURCHASE PINEWOOD PHARMACY",
+          "amount": -20.44,
+          "balance": 382.61,
+          "kind": "purchase",
+          "employer": null
+        },
+        {
+          "date": "2026-03-15",
+          "description": "BILL PMT NORTHGRID UTILITIES",
+          "amount": -85.87,
+          "balance": 296.74,
+          "kind": "bill",
+          "employer": null
+        },
+        {
+          "date": "2026-03-16",
+          "description": "BILL PMT SKYLINE MOBILE",
+          "amount": -46.74,
+          "balance": 250.0,
+          "kind": "bill",
+          "employer": null
+        },
+        {
+          "date": "2026-03-31",
+          "description": "GOVT DEP ONT ODSP",
+          "amount": 1408.0,
+          "balance": 1658.0,
+          "kind": "odsp",
+          "employer": null
+        },
+        {
+          "date": "2026-03-31",
+          "description": "MONTHLY ACCOUNT FEE",
+          "amount": -4.95,
+          "balance": 1653.05,
+          "kind": "fee",
+          "employer": null
+        }
+      ]
+    }
+  ],
+  "t4": null,
+  "noticeOfAssessment": null,
+  "creditReport": null,
+  "notes": []
+}
