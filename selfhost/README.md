@@ -98,7 +98,7 @@ lease_pipeline/
   audit.py    hash-chained audit log, same entries and hashes as js/audit.js (ADR-006 6a)
   goldens.py  `make goldens`: tests/parity/report-case.json and tests/parity/evidence/*.json
   rules/      RULESET_VERSION (ON-2026.12) and rules, starting with D-MRZ-01 (MRZ check digits)
-api/          FastAPI app (grown from docs/research/07-fastapi-integration-api/reference-service);
+api/          FastAPI app (grown from the research 07 reference service);
               routers/evidence.py = POST /v1/evidence-file and /v1/documents/read, cors.py = allowed browser origins
 scripts/      export_schema.py -> ../schema/ (JSON Schema draft 2020-12, one file per model + index.json);
               smoke_evidence.py: `make selfhost-smoke` (stdlib only)

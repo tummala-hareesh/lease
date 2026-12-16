@@ -1,10 +1,10 @@
-// ADR-005: Ontario rules enforced in code (docs/architecture/DECISIONS.md). Each test fails if a rule regresses.
+// ADR-005: Ontario rules enforced in code (docs/compliance.md). Each test fails if a rule regresses.
 //   5a No outcome: evidence status (n of m complete, k signals to review), never met / not met / review; the
 //      landlord may record their own decision and reason, labelled as theirs; old override data is ignored.
 //   5b Credit minimum is a fact ("Score 612 · your stated minimum 650"), never a pass/fail status.
 //   5c Income only with credit check + references/rental history; no rent-to-income figure, no "covers rent" switch.
 //   5e No fee or deposit charged to the applicant anywhere in screening (government search fees may be mentioned).
-//   5h Retention periods in js/retention.js match the ADR text (90 days, 1 year).
+//   5h Retention periods in js/retention.js match the rule text in docs/compliance.md (90 days, 1 year).
 //   5g SIN never stored: extractors and the save path drop SIN-shaped numbers.
 //   ADR-004: an expired ID is a completeness item (ask for a current ID), 0 risk points.
 'use strict';
@@ -374,8 +374,8 @@ test('no banned outcome or rent-to-income identifiers or labels come back in js/
 });
 
 /* ---------- 5h: retention periods match ADR-005 ---------- */
-test('5h retention rule numbers (90 days / 365 days) match ADR-005', () => {
-  const adr = fs.readFileSync(path.join(ROOT, 'docs/architecture/DECISIONS.md'), 'utf8');
+test('5h retention rule numbers (90 days / 365 days) match ADR-005 as written in docs/compliance.md', () => {
+  const adr = fs.readFileSync(path.join(ROOT, 'docs/compliance.md'), 'utf8');
   const h = adr.split('\n').join(' ').match(/\*\*5h[\s\S]*?(?=- \*\*5i)/);
   assert.ok(h, 'ADR-005 5h text found');
   const days = Number((h[0].match(/\*\*(\d+) days\*\*/) || [])[1]);

@@ -14,3 +14,7 @@ __pycache__/
 node_modules/
 tests/e2e/test-results/
 tests/e2e/playwright-report/
+
+# Research notes and full decision records: kept on the maintainer's machine only
+docs/research/
+docs/architecture/
