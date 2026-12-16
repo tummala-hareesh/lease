@@ -57,6 +57,7 @@ selfhost-smoke:
 
 test:
 	$(NODE) --test tests/*.test.js
+	python3 -m unittest discover -s scripts -q
 	$(MAKE) bench
 
 schema:
