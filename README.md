@@ -19,7 +19,7 @@ backup file for moving between devices.
 - **Notices**: LTB notice drafts (N4, N5, N7, N8, N12, N13) with Bill 60 rules (N4 7 days; N12 compensation);
   an N4 can be filled straight from the ledger.
 - **Guides**: `/guides/n4-7-day-rule`, `/guides/spot-fake-documents` (static, dated, sourced).
-- **Landing page**: the entry to LEASE at `/` (`index.html` + `landing/_style.css`; no inline style or script, so it works under an enforced CSP). The app is at `/app` (`app.html`); old links (`/#/...`, Rent Roll's `#rr=`) are forwarded there by `landing/forward.js`, and `/landing` redirects to `/`. E-signing is shown as planned (#31).
+- **Landing page**: the entry to LEASE at `/` (`index.html` + `landing/_style.css`; no inline style or script, so it works under an enforced CSP). The app is at `/app` (`app.html`); old links (`/#/...`, Rent Roll's `#rr=`) are forwarded there by `landing/forward.js`, and `/landing` redirects to `/`. E-signing is shown as planned (#31). The page ends with two panes side by side: a free 30-minute webinar sign-up and "Explore LEASE yourself" (no link appears twice in the page body; `tests/landing.test.js`).
 
 ## Code layout
 `app.html` holds the app's markup and styles and loads plain scripts from `js/` in order (no bundler, no build step).
@@ -34,6 +34,20 @@ Every screen has an address (`#/home`, `#/rentals`, `#/applicants/<id>/step/2`, 
 1. Push this folder (index.html, app.html, landing/, guides/, js/, vercel.json, api/, README.md) to a GitHub repo.
 2. Vercel > Add New > Project > import it. Framework: Other. No build command. Deploy.
    CLI alternative: `npx vercel --prod` inside this folder.
+
+## Webinar sign-up (Tally + Calendly)
+"I'd like to learn more about LEASE" on the landing page is a plain link to the Tally form
+https://tally.so/r/Kpol6V. Tally counts and keeps the sign-ups (first name, email, role, optional topics, two unticked
+CASL consent boxes: webinar emails required, news emails optional), then redirects to the Calendly 30-minute event
+https://calendly.com/hareesht/lease-webinar-free. LEASE itself stores nothing: no form, no script, no API call.
+
+`scripts/tally_webinar_form.py` (standard library only) builds the form through the Tally API:
+```
+TALLY_API_KEY=$(pass show api/tally) python3 scripts/tally_webinar_form.py [--calendly <url>] [--dry-run]   # new draft
+TALLY_API_KEY=$(pass show api/tally) python3 scripts/tally_webinar_form.py --update <form id> --calendly <url>  # redirect only
+```
+New forms start as drafts: check them in Tally's editor, then publish. `--update` changes only the redirect, so edits
+made in the editor are kept. To use a different form, change the one `tally.so/r/` link in `index.html`.
 
 ## Optional: employer web search (preliminary employment check)
 The preliminary employment check searches the public web for the EMPLOYER NAME only (never the applicant).
@@ -104,6 +118,8 @@ with no points, bands or rule ids.
 The document readers (ID, payslip, bank statement), the LTB notice date and compensation rules (Bill 60) and the usage counter are tested in Node 18+ with no install:
 `node --test tests/*.test.js`. The pure modules (`js/extract.js`, `js/notice-rules.js`, `js/pulse-rules.js`)
 export themselves to Node through a guard that does nothing in the browser, and run against synthetic fixtures in `tests/fixtures/` (no real applicant data). Tests marked todo are known gaps.
+The webinar form builder: `python3 -m unittest discover -s scripts`. `make test` runs both, plus the pipeline bench;
+`make e2e` runs the Playwright browser tests (landing page under an enforced CSP, app smoke, OCR, barcode).
 
 ## Yearly upkeep
 - Each summer, add the next year's rent-increase guideline to `RENT_GUIDELINES` in `js/deadlines.js`.

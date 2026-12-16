@@ -19,7 +19,7 @@ when its acceptance check passes. New checks are prototyped in the Python bench,
 | **B11** Browser integration | New pipeline replaces `doc-reader`/`risk` paths; Playwright smoke; GitHub Actions CI incl. parity + Docker smoke. | CI green on PR |
 | **B12** Self-host wiring | API runs the Python pipeline; browser "use my self-host URL" setting (opt-in). | Same persona gives identical evidence JSON via browser and self-host |
 
-## Status (2026-12-14)
+## Status (2026-12-16)
 
 B0–B12 are done on `arch/v2`. Every scored rule fires on its own tamper variant only, and nothing fires on clean
 personas or tricky variants. JS and Python give the same evidence file for all 35 fixture folders, and the browser app
@@ -79,6 +79,12 @@ medium-precision rules (D-PAY-02, D-BANK-02, D-PDF-01, X-ID-01, X-ID-04, X-PAY-0
 X-META-01: legitimate causes the synthetic fixtures cannot measure), and the info-only X-META-03 and X-EMP-02. Effect on
 the fixtures: clean personas and tricky variants stay low (0 points); six tamper variants move to medium (3–5
 points), `ytd_cpp_stall` gets 2 points and stays low; nothing reaches high. Review with real-document results (B15 and after).
+
+Landing page and entry point (2026-12-16, on `arch/v2`): the landing page is the entry at `/` and the app moved
+to `/app`, with old `/#/...` links forwarded (#32, #34). The app and guides share the landing page's design system
+(#33, via #34; see DESIGN.md). E-signing for the Standard Lease is shown as planned (issue #31, `megastar:backlog`).
+A free 30-minute webinar sign-up (Tally form → Calendly event; LEASE stores nothing) sits beside "Explore LEASE
+yourself" at the end of the page (#36, #37). Reaches production with B15.
 
 Backlog (2026-12-15): issues #19 (applicant comparison per unit), #21 (ES modules + data-action delegation) and #22
 (enforce the CSP) are researched and labelled `megastar:backlog`; none is picked for a build yet.
