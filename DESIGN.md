@@ -137,6 +137,7 @@ IBM Plex Mono, --t-xs, uppercase, letter-spacing .08em, color --muted.
 
 | Date | Decision | Rationale |
 |---|---|---|
+| 2026-12-16 | Landing page ends with two panes side by side: dark "Free 30-minute webinar" (Tally sign-up) and light "Free for every Ontario landlord." (Explore LEASE yourself); stacked under 900px. No link repeats in the page body; "Explore LEASE" replaces "Open LEASE" | One closing choice, two ways in (be shown, or try it); repeated buttons read as noise |
 | 2026-12-16 | App and guides take the landing page's system: Inter Tight + IBM Plex Mono, paper/ink/brick palette, light header with ink rule, square corners; gold and Source Serif retired | One look from the landing page into the app (landing direction J); brick passes AA as text, gold did not |
 | 2026-12-16 | Footer drops "never leaves your browser", "No server" and "PIPEDA-compliant by design" | Not true in every case (employer search, self-host), and the landing page doesn't claim them |
 | 2026-11-30 | Text minimum 12px, body 16px; every button, field and pill at least 44px tall | Phone users after a stressful tenant call (design review F8) |
