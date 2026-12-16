@@ -19,6 +19,7 @@ backup file for moving between devices.
 - **Notices**: LTB notice drafts (N4, N5, N7, N8, N12, N13) with Bill 60 rules (N4 7 days; N12 compensation);
   an N4 can be filled straight from the ledger.
 - **Guides**: `/guides/n4-7-day-rule`, `/guides/spot-fake-documents` (static, dated, sourced).
+- **Landing page**: `/landing` (static, `landing/index.html` + `landing/_style.css`; no inline style or script, so it works under an enforced CSP; the app stays at `/`). E-signing is shown as planned (#31).
 
 ## Code layout
 `index.html` holds the markup and styles and loads plain scripts from `js/` in order (no bundler, no build step).
