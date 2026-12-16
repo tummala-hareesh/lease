@@ -103,6 +103,16 @@ class Send(unittest.TestCase):
         self.assertEqual(req.get_header("Content-type"), "application/json")
         self.assertEqual(json.loads(req.data)["status"], "DRAFT")
 
+    def test_update_sends_only_the_redirect_setting(self):
+        req = f.make_update_request("Kpol6V", CAL, "tly-test")
+        self.assertEqual(req.full_url, "https://api.tally.so/forms/Kpol6V")
+        self.assertEqual(req.get_method(), "PATCH")
+        self.assertEqual(json.loads(req.data), {"settings": {"redirectOnCompletion": {"html": CAL}}})
+
+    def test_update_checks_the_calendly_link(self):
+        with self.assertRaises(ValueError):
+            f.make_update_request("Kpol6V", "https://evil.example/x", "k")
+
     def test_key_comes_from_env_then_file(self):
         self.assertEqual(f.read_key({"TALLY_API_KEY": " tly-a \n"}, "/nonexistent"), "tly-a")
         self.assertIsNone(f.read_key({}, "/nonexistent"))

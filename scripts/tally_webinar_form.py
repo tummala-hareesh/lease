@@ -6,6 +6,7 @@ redirects to the Calendly 30-minute webinar event.
 
 Usage:
   python3 scripts/tally_webinar_form.py [--calendly https://calendly.com/<you>/<event>] [--dry-run]
+  python3 scripts/tally_webinar_form.py --update <form id> --calendly https://calendly.com/<you>/<event>
 
 The API key is read from TALLY_API_KEY, or else from ~/.config/tally/api_key.
 Create one at https://tally.so/settings/api-keys. Standard library only.
@@ -78,9 +79,13 @@ def _choices(type_, group_type, texts, required):
     ]
 
 
-def build_form(calendly_url):
-    if calendly_url is not None and not calendly_url.startswith("https://calendly.com/"):
+def _check_calendly(url):
+    if url is not None and not url.startswith("https://calendly.com/"):
         raise ValueError("--calendly must be an https://calendly.com/... event link")
+
+
+def build_form(calendly_url):
+    _check_calendly(calendly_url)
     blocks = [
         _block("FORM_TITLE", {"title": TITLE, "button": {"label": "Sign up and pick a time"}}),
         _block("TEXT", {"html": INTRO}),
@@ -109,6 +114,20 @@ def make_request(form, key):
     )
 
 
+def make_update_request(form_id, calendly_url, key):
+    """PATCH only the redirect, so questions edited in Tally's editor are left alone."""
+    if not calendly_url:
+        raise ValueError("--update needs --calendly")
+    _check_calendly(calendly_url)
+    body = {"settings": {"redirectOnCompletion": {"html": calendly_url}}}
+    return urllib.request.Request(
+        f"{API}/{form_id}",
+        data=json.dumps(body).encode(),
+        method="PATCH",
+        headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
+    )
+
+
 def read_key(env=os.environ, path=KEY_FILE):
     k = env.get("TALLY_API_KEY")
     if not k and os.path.exists(path):
@@ -120,8 +139,22 @@ def read_key(env=os.environ, path=KEY_FILE):
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--calendly", help="Calendly 30-minute webinar event link (can be set later in Tally)")
+    p.add_argument("--update", metavar="FORM_ID", help="set the Calendly redirect on an existing form")
     p.add_argument("--dry-run", action="store_true", help="print the request body, send nothing")
     a = p.parse_args(argv)
+    if a.update:
+        key = read_key()
+        if not key:
+            print(f"No API key: set TALLY_API_KEY or save it to {KEY_FILE}", file=sys.stderr)
+            return 1
+        try:
+            with urllib.request.urlopen(make_update_request(a.update, a.calendly, key)) as r:
+                out = json.load(r)
+        except urllib.error.HTTPError as e:
+            print(f"Tally said {e.code}: {e.read().decode(errors='replace')}", file=sys.stderr)
+            return 1
+        print(f"Updated {out.get('id')}: redirect -> {a.calendly}")
+        return 0
     form = build_form(a.calendly)
     if a.dry_run:
         print(json.dumps(form, indent=2, ensure_ascii=False))
