@@ -71,3 +71,22 @@ test('landing: e-signing is labelled as planned, not offered as working', () => 
 test('landing: the house picture has a text alternative', () => {
   assert.match(html, /<svg[^>]*role="img"[^>]*aria-label="[^"]{10,}"/);
 });
+
+// Webinar sign-up: the button opens the Tally form (Tally counts and keeps sign-ups, then hands over to Calendly
+// for a 30-minute slot). LEASE itself stores nothing: a plain link, no form, no script.
+const TALLY = /href="(https:\/\/tally\.so\/r\/[A-Za-z0-9]+)"/g;
+
+test('landing: "I\'d like to learn more about LEASE" opens the Tally sign-up form', () => {
+  const buttons = [...html.matchAll(/<a [^>]*href="([^"]+)"[^>]*>I'd like to learn more about LEASE/g)].map(m => m[1]);
+  assert.ok(buttons.length >= 2, 'in the webinar band and the closing row');
+  for (const h of buttons) assert.match(h, /^https:\/\/tally\.so\/r\/[A-Za-z0-9]+$/, h);
+  assert.equal(new Set(buttons).size, 1, 'one form');
+  for (const [a] of html.matchAll(/<a [^>]*href="https:\/\/tally\.so[^>]*>/g)) assert.match(a, /rel="noopener"/);
+});
+
+test('landing: the webinar band says what it is and where sign-up happens', () => {
+  assert.match(html, /<section id="webinar"/);
+  assert.match(text, /free 30-minute webinar/i);
+  assert.match(text, /Tally/); assert.match(text, /Calendly/);
+  assert.doesNotMatch(html, /<form\b/i, 'LEASE collects nothing itself');
+});
