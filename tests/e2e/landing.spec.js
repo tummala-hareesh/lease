@@ -66,3 +66,17 @@ test('the app links back to the landing page', async ({ page }) => {
   await expect(page.locator('h1')).toContainText('handles the rest.');
   expect(await page.evaluate(() => getComputedStyle(document.querySelector('mark')).backgroundColor)).toBe('rgb(180, 71, 44)');
 });
+
+// The closing pair: each pane's button is centred in its pane, and on a desktop both buttons sit on one line.
+for (const width of [390, 1440]) {
+  test(`landing at ${width}px: the webinar and Try it now buttons are centred${width > 900 ? ' and level' : ''}`, async ({ page, baseURL }) => {
+    await open(page, baseURL, width);
+    const boxes = await page.evaluate(() => [...document.querySelectorAll('#webinar .pane')].map((pane) => {
+      const p = pane.getBoundingClientRect(), b = pane.querySelector('a.btn').getBoundingClientRect();
+      return { paneMid: p.left + p.width / 2, btnMid: b.left + b.width / 2, top: b.top };
+    }));
+    expect(boxes).toHaveLength(2);
+    for (const b of boxes) expect(Math.abs(b.btnMid - b.paneMid)).toBeLessThanOrEqual(1);
+    if (width > 900) expect(Math.abs(boxes[0].top - boxes[1].top)).toBeLessThanOrEqual(1);
+  });
+}

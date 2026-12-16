@@ -71,3 +71,41 @@ test('landing: e-signing is labelled as planned, not offered as working', () => 
 test('landing: the house picture has a text alternative', () => {
   assert.match(html, /<svg[^>]*role="img"[^>]*aria-label="[^"]{10,}"/);
 });
+
+// Webinar sign-up: the button opens the Tally form (Tally counts and keeps sign-ups, then hands over to Calendly
+// for a 30-minute slot). LEASE itself stores nothing: a plain link, no form, no script.
+const TALLY = /href="(https:\/\/tally\.so\/r\/[A-Za-z0-9]+)"/g;
+
+test('landing: "I\'d like to learn more about LEASE" opens the Tally sign-up form', () => {
+  const buttons = [...html.matchAll(/<a [^>]*href="([^"]+)"[^>]*>I'd like to learn more about LEASE/g)].map(m => m[1]);
+  assert.equal(buttons.length, 1, 'one sign-up button, in the webinar pane');
+  assert.match(buttons[0], /^https:\/\/tally\.so\/r\/[A-Za-z0-9]+$/);
+  for (const [a] of html.matchAll(/<a [^>]*href="https:\/\/tally\.so[^>]*>/g)) assert.match(a, /rel="noopener"/);
+});
+
+test('landing: the webinar band says what it is and where sign-up happens', () => {
+  assert.match(html, /<section id="webinar"/);
+  assert.match(text, /free 30-minute webinar/i);
+  assert.match(text, /Tally/); assert.match(text, /Calendly/);
+  assert.doesNotMatch(html, /<form\b/i, 'LEASE collects nothing itself');
+});
+
+test('landing: no link is repeated in the page body (the header nav is chrome, outside <main>)', () => {
+  const main = html.slice(html.indexOf('<main'), html.indexOf('</main>'));
+  const seen = new Map();
+  for (const [, h] of main.matchAll(/href="([^"]+)"/g)) seen.set(h, (seen.get(h) || 0) + 1);
+  const dupes = [...seen].filter(([, n]) => n > 1).map(([h]) => h);
+  assert.deepEqual(dupes, []);
+});
+
+test('landing: webinar and "Free for every Ontario landlord." sit side by side, each with one button', () => {
+  const sec = html.match(/<section id="webinar"[^>]*>([\s\S]*?)<\/section>/);
+  assert.ok(sec, 'webinar section');
+  const panes = [...sec[1].matchAll(/<div class="pane pane-(dark|light)">/g)];
+  assert.equal(panes.length, 2);
+  assert.match(sec[1], /Free for every Ontario landlord\./);
+  assert.match(sec[1], /<a [^>]*href="\/app#\/home"[^>]*>Explore LEASE yourself/);
+  assert.equal([...sec[1].matchAll(/<a /g)].length, 2);
+  assert.doesNotMatch(html, /class="closing/, 'the old closing row is merged in');
+  assert.doesNotMatch(html, /Open LEASE/, 'Explore, not Open');
+});

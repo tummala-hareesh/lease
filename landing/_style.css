@@ -100,12 +100,25 @@ h2 em{font-style:normal;color:var(--brick)}
 .points h3{font-size:20px;font-weight:600}
 .points p{font-size:16px;margin-top:4px}
 
-/* closing and footer */
-.closing{padding-top:72px;padding-bottom:72px}
-.closing h2{font-size:clamp(44px,7vw,84px);letter-spacing:-.05em;line-height:.95}
-.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;padding-top:24px;padding-bottom:40px;border-top:2px solid var(--ink);font-size:14px;color:var(--muted)}
+/* closing pair: webinar sign-up beside "explore it yourself" */
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:auto auto 1fr auto auto;column-gap:24px}
+/* both panes share the .duo rows (eyebrow, title, text, button, fine print), so the buttons sit on one line */
+.pane{grid-row:span 5;display:grid;grid-template-rows:subgrid;align-content:start;padding:clamp(28px,4vw,48px);border:2px solid var(--ink)}
+.pane-dark{background:var(--ink);color:var(--bg)}
+.pane-dark .eyebrow{color:var(--sand)}
+.pane-dark h2 em{color:var(--sand)}
+.pane-light{background:var(--card)}
+.pane h2{font-size:clamp(32px,4vw,52px);letter-spacing:-.04em;line-height:1}
+.pane-lede{font-size:19px;margin-top:16px;max-width:520px}
+.pane-dark .pane-lede,.fine{color:#e4d6c2}
+.pane-btn{justify-self:center;margin-top:32px;text-align:center}
+.pane .fine{justify-self:center;text-align:center;margin-top:12px}
+.pane-dark .btn-brick:hover{background:var(--sand);color:var(--ink)}
+.fine{font-size:14px}
 
 @media (max-width:900px){
+  .duo{grid-template-columns:minmax(0,1fr);grid-template-rows:none;row-gap:24px}
+  .pane{grid-row:auto;grid-template-rows:none}
   .c4,.c5,.c7,.c8{grid-column:span 12}
   .house{max-width:260px;margin:0 auto}
 }
