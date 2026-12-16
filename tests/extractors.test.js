@@ -1,5 +1,5 @@
 // Run: node --test tests/*.test.js
-// Guards the document readers in index.html (ID, payslip, bank statement) against regressions.
+// Guards the document readers in app.html (ID, payslip, bank statement) against regressions.
 // Tests marked { todo } document known gaps from issue #1: they run, but don't fail the suite.
 'use strict';
 const test = require('node:test');

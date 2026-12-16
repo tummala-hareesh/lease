@@ -586,7 +586,7 @@ function docsPanelHtml(s){
     if(!D.length) return `<p class="hint" style="margin:12px 0">No documents uploaded yet — use the Upload button above or drag and drop a file here.</p>`;
     if(!tabDocs.length) return `<p class="hint" style="margin:12px 0">No ${esc((tabInfo&&tabInfo.name)||tab)} uploaded yet.${tabInfo?` <label class="file-btn">Upload one now<input type="file" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.bmp,application/pdf,image/*" style="display:none" onchange="readDocFiles(this.files,'${tab}');this.value=''"></label>`:''}</p>`;
     const cards=tabDocs.map(d=>docCardHtml(s,d)).join('');
-    const xchk=visChecks.length?`<h4 style="margin:12px 0 6px;font-family:'Source Serif 4',serif">Cross-checks</h4>${marksHtml(visChecks.map(c=>({st:c.lvl,txt:c.txt})))}` :'';
+    const xchk=visChecks.length?`<h4 style="margin:12px 0 6px;font-family:var(--sans)">Cross-checks</h4>${marksHtml(visChecks.map(c=>({st:c.lvl,txt:c.txt})))}` :'';
     const inc=(tab==='all'||['paystub','letter','noa','t4'].includes(tab))&&est?`<div class="note"><b>Income estimate:</b> ${fmtMoney(est.monthly)}/month (${esc(est.basis)}).</div>`:'';
     return cards+xchk+inc;
   })();

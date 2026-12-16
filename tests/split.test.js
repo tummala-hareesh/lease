@@ -10,7 +10,7 @@ const path = require('node:path');
 const vm = require('node:vm');
 
 const ROOT = path.join(__dirname, '..');
-const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+const html = fs.readFileSync(path.join(ROOT, 'app.html'), 'utf8');
 const srcs = [...html.matchAll(/<script src="(js\/[^"]+)"><\/script>/g)].map(m => m[1]);
 const files = srcs.map(s => ({ name: s, code: fs.readFileSync(path.join(ROOT, s), 'utf8') }));
 
@@ -25,7 +25,7 @@ function topLevel(code) {
   return out;
 }
 
-test('index.html loads the app from js/ files and has no inline app script left', () => {
+test('app.html loads the app from js/ files and has no inline app script left', () => {
   assert.ok(srcs.length >= 10, 'expected the app split into js/*.js files, found ' + srcs.length);
   const inline = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
   assert.equal(inline.length, 0, 'inline <script> blocks remain');

@@ -9,12 +9,12 @@ const ROOT = path.join(__dirname, '..');
 const files = fs.readdirSync(path.join(ROOT, 'js')).filter(f => f.endsWith('.js'));
 const src = f => fs.readFileSync(path.join(ROOT, 'js', f), 'utf8');
 const all = files.map(f => [f, src(f)]);
-const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+const html = fs.readFileSync(path.join(ROOT, 'app.html'), 'utf8');
 // Each tag may contain template expressions with ">" in them, so match ${…} as a unit.
 const tags = (s, name) => s.match(new RegExp('<' + name + '\\b(?:\\$\\{[^}]*\\}|[^>])*>', 'g')) || [];
 
 test('no emoji in the app scripts or page, including the warning sign (#15)', () => {
-  for (const [f, s] of all.concat([['index.html', html]])) assert.doesNotMatch(s, /\p{Emoji_Presentation}|️|⚠/u, f);
+  for (const [f, s] of all.concat([['app.html', html]])) assert.doesNotMatch(s, /\p{Emoji_Presentation}|️|⚠/u, f);
 });
 
 test('every upload label uses the 44px file-btn class (#14)', () => {
@@ -50,6 +50,6 @@ test('CSS gives those controls a 44px minimum (#14)', () => {
 });
 
 test('no text below 12px in page or scripts (#14)', () => {
-  for (const [f, s] of all.concat([['index.html', html]]))
+  for (const [f, s] of all.concat([['app.html', html]]))
     for (const m of s.matchAll(/font-size:\s*([\d.]+)px/g)) assert.ok(+m[1] >= 12, f + ': ' + m[0]);
 });

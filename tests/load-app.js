@@ -1,4 +1,4 @@
-// Loads the browser app (every js/ file index.html lists, except main.js which starts it) into one Node vm
+// Loads the browser app (every js/ file app.html lists, except main.js which starts it) into one Node vm
 // context with a minimal DOM stub, so tests can call the page-rendering functions and check their HTML.
 'use strict';
 const fs = require('node:fs');
@@ -15,7 +15,7 @@ function stubEl() {
 // opts.crypto: give the page WebCrypto (Node's webcrypto) for tests of hashing (audit log, document sha256).
 function loadApp(opts) {
   const o = opts || {};
-  const html = fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8');
+  const html = fs.readFileSync(path.join(ROOT, 'app.html'), 'utf8');
   const srcs = [...html.matchAll(/<script src="(js\/[^"]+)"><\/script>/g)].map(m => m[1]).filter(s => s !== 'js/main.js');
   const store = {};
   const ctx = {

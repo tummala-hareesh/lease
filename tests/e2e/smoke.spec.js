@@ -40,7 +40,7 @@ test.afterEach(() => expect(errors, 'no uncaught errors in the page').toEqual([]
 
 // Rentals ─▶ add a rental ─▶ lock its policy ─▶ screen an applicant ─▶ name + consent for every purpose.
 async function startScreening(page) {
-  await page.goto('/index.html#/rentals');
+  await page.goto('/app#/rentals');
   await page.getByRole('button', { name: '+ Add a rental' }).click();
   await page.locator('#nr-addr').fill('45 Demo Ave, Toronto ON');
   await page.locator('#nr-label').fill('Unit 2');
@@ -122,7 +122,7 @@ test('data saved before B11 loads: the earlier document check, labelled, with ho
   await page.addInitScript((snap) => {
     if (!sessionStorage.getItem('lease-e2e-seeded')) { localStorage.setItem('lease:v2', snap); sessionStorage.setItem('lease-e2e-seeded', '1'); }
   }, JSON.stringify(preB11()));
-  await page.goto('/index.html#/applicants/scr1/step/4');
+  await page.goto('/app#/applicants/scr1/step/4');
   const card = page.locator('#risk-card');
   await expect(card).toContainText('the numbers on the payslip do not add up');
   await expect(card).toContainText('From the earlier document check');
@@ -130,6 +130,6 @@ test('data saved before B11 loads: the earlier document check, labelled, with ho
   await expect(page.locator('#evidence')).toContainText(/Evidence: \d+ of \d+ complete/);
   await page.locator('ol.steps button', { hasText: 'Documents' }).click();
   await expect(page.getByText('stub-nov.pdf').first()).toBeVisible();
-  await page.goto('/index.html#/applicants');
+  await page.goto('/app#/applicants');
   await expect(page.getByText('Jordan Rivera').first()).toBeVisible();
 });

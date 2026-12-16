@@ -216,7 +216,7 @@ const FEE_ALLOW = [ // government search fees: information only, paid by whoever
   /OSB records search \(min\. \$8\)/,
 ];
 test('5e no UI string offers an application fee or deposit charged to the applicant', () => {
-  const files = fs.readdirSync(path.join(ROOT, 'js')).filter(f => f.endsWith('.js') && f !== 'ltb-data.js').map(f => 'js/' + f).concat('index.html');
+  const files = fs.readdirSync(path.join(ROOT, 'js')).filter(f => f.endsWith('.js') && f !== 'ltb-data.js').map(f => 'js/' + f).concat('app.html');
   const bad = [];
   for (const f of files) {
     const text = fs.readFileSync(path.join(ROOT, f), 'utf8');
@@ -361,10 +361,10 @@ test('old saved screenings (override, income yes/no, references off) load, rende
 });
 
 /* ---------- regression guard (style of tests/split.test.js) ---------- */
-test('no banned outcome or rent-to-income identifiers or labels come back in js/ or index.html', () => {
+test('no banned outcome or rent-to-income identifiers or labels come back in js/ or app.html', () => {
   const BANNED = [/r2i/i, /not_met/, /rent-to-income/i, /Outcome against/, /OUTCOME_LABEL/, /income\.sufficient/, /override\.outcome/, /% of income/, /Does income cover/];
   const ALLOW = []; // [file, regex] pairs, if one is ever needed
-  const files = fs.readdirSync(path.join(ROOT, 'js')).filter(f => f.endsWith('.js')).map(f => 'js/' + f).concat('index.html');
+  const files = fs.readdirSync(path.join(ROOT, 'js')).filter(f => f.endsWith('.js')).map(f => 'js/' + f).concat('app.html');
   const hits = [];
   for (const f of files) {
     const lines = fs.readFileSync(path.join(ROOT, f), 'utf8').split('\n');

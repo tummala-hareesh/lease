@@ -14,5 +14,5 @@ module.exports = defineConfig({
   reporter: [['list']],
   outputDir: 'test-results',
   use: { baseURL: `http://127.0.0.1:${PORT}`, trace: 'retain-on-failure', ...devices['Desktop Chrome'] },
-  webServer: { command: `node server.js ${PORT}`, cwd: __dirname, url: `http://127.0.0.1:${PORT}/index.html`, reuseExistingServer: !process.env.CI },
+  webServer: { command: `node server.js ${PORT}`, cwd: __dirname, url: `http://127.0.0.1:${PORT}/app.html`, reuseExistingServer: !process.env.CI },
 });

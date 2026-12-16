@@ -22,7 +22,7 @@ for (const p of pages) {
     assert.match(html, /<meta name="viewport"/);
   });
   test(p + ': every link into the app is a real route', () => {
-    const links = [...html.matchAll(/href="\/(#\/[^"]*)"/g)].map(m => m[1]);
+    const links = [...html.matchAll(/href="\/app(#\/[^"]*)"/g)].map(m => m[1]);
     assert.ok(links.length >= 1);
     for (const h of links) assert.ok(!R.parseRoute(h).unknown, h);
   });

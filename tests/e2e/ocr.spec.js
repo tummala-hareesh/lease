@@ -48,7 +48,7 @@ const bytesOf = (id) => [...fs.readFileSync(path.join(P01, 'docs', id + '.jpg'))
 const layerOf = (id) => JSON.parse(fs.readFileSync(path.join(P01, 'ocr', id + '.json'), 'utf8'));
 
 test('the browser reads each p01 photo like the self-host (RapidOCR), within a tolerance', async ({ page }) => {
-  await page.goto('/index.html');
+  await page.goto('/app');
   for (const id of PHOTOS) {
     const out = await page.evaluate(async ({ id, bytes, consent, type }) => {
       const P = globalThis.LEASE_PIPELINE;
@@ -75,7 +75,7 @@ test('the browser reads each p01 photo like the self-host (RapidOCR), within a t
 });
 
 test('a landlord adds a licence photo: the card shows what the photo reader read', async ({ page }) => {
-  await page.goto('/index.html#/rentals');
+  await page.goto('/app#/rentals');
   await page.getByRole('button', { name: '+ Add a rental' }).click();
   await page.locator('#nr-addr').fill('45 Demo Ave, Toronto ON');
   await page.getByRole('button', { name: 'Add rental', exact: true }).click();
