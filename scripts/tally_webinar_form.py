@@ -5,7 +5,7 @@ Sign-ups are counted and kept by Tally, never by LEASE. After the form is submit
 redirects to the Calendly 30-minute webinar event.
 
 Usage:
-  python3 scripts/tally_webinar_form.py --calendly https://calendly.com/<you>/<event> [--dry-run]
+  python3 scripts/tally_webinar_form.py [--calendly https://calendly.com/<you>/<event>] [--dry-run]
 
 The API key is read from TALLY_API_KEY, or else from ~/.config/tally/api_key.
 Create one at https://tally.so/settings/api-keys. Standard library only.
@@ -79,7 +79,7 @@ def _choices(type_, group_type, texts, required):
 
 
 def build_form(calendly_url):
-    if not (calendly_url or "").startswith("https://calendly.com/"):
+    if calendly_url is not None and not calendly_url.startswith("https://calendly.com/"):
         raise ValueError("--calendly must be an https://calendly.com/... event link")
     blocks = [
         _block("FORM_TITLE", {"title": TITLE, "button": {"label": "Sign up and pick a time"}}),
@@ -96,11 +96,8 @@ def build_form(calendly_url):
         *_choices("CHECKBOX", "CHECKBOXES", [CONSENT_NEWS], required=False),
         _block("TEXT", {"html": PRIVACY}),
     ]
-    return {
-        "status": "DRAFT",
-        "settings": {"redirectOnCompletion": {"html": calendly_url}},
-        "blocks": blocks,
-    }
+    settings = {"redirectOnCompletion": {"html": calendly_url}} if calendly_url else {}
+    return {"status": "DRAFT", "settings": settings, "blocks": blocks}
 
 
 def make_request(form, key):
@@ -122,7 +119,7 @@ def read_key(env=os.environ, path=KEY_FILE):
 
 def main(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("--calendly", required=True, help="Calendly 30-minute webinar event link")
+    p.add_argument("--calendly", help="Calendly 30-minute webinar event link (can be set later in Tally)")
     p.add_argument("--dry-run", action="store_true", help="print the request body, send nothing")
     a = p.parse_args(argv)
     form = build_form(a.calendly)
@@ -143,6 +140,8 @@ def main(argv=None):
     print(f"Created draft form {fid} ({out.get('name')})")
     print(f"Edit and publish:  https://tally.so/forms/{fid}/edit")
     print(f"Landing page link: https://tally.so/r/{fid}")
+    if not a.calendly:
+        print("No Calendly redirect yet: set it in Tally (Settings > Redirect on completion).")
     return 0
 
 

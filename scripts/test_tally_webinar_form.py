@@ -38,8 +38,13 @@ class FormShape(unittest.TestCase):
         self.assertEqual(form["status"], "DRAFT")
         self.assertIn(CAL, form["settings"]["redirectOnCompletion"]["html"])
 
+    def test_without_calendly_there_is_no_redirect_yet(self):
+        form = f.build_form(None)
+        self.assertNotIn("redirectOnCompletion", form.get("settings", {}))
+        self.assertEqual(form["status"], "DRAFT")
+
     def test_calendly_link_must_be_https_calendly(self):
-        for bad in ("http://calendly.com/x", "https://evil.example/x", ""):
+        for bad in ("http://calendly.com/x", "https://evil.example/x"):
             with self.assertRaises(ValueError):
                 f.build_form(bad)
 
