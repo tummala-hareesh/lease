@@ -9,6 +9,7 @@ are changing. The top-level [README](../README.md) is the short version for visi
 | 🏗️ [Architecture](architecture.md) | The pieces (landing page, app, guides, serverless functions, self-host), how they fit, the decisions behind them |
 | 🖥️ [Browser app](browser-app.md) | `app.html` and `js/`: script order, router, rendering, screens, adding a screen |
 | 🔬 [Document pipeline](pipeline.md) | Stages 0–8, extraction, OCR and barcodes, signals and scoring, JS ↔ Python parity |
+| ✍️ [E-signing](e-signing.md) | Signing the Standard Lease on one device: flow, what is kept where, Ontario notes, what is not built |
 | 🔐 [Data and privacy](data-and-privacy.md) | Saved data, migration and rollback, backup, consent, audit log, retention, evidence file |
 | ⚖️ [Ontario rules in code](compliance.md) | What LEASE must never do, and the test that guards each rule |
 | 🧪 [Testing](testing.md) | Test suites, fixtures, goldens, browser tests, CI jobs |

@@ -112,7 +112,7 @@ function unitPageHtml(u){
       ${kv('Tenants',esc(t.tenants.map(x=>x.name).join(', ')))}${kv('Started',esc(fmtDate(t.start)))}
       ${kv('Term',t.term==='fixed'&&t.fixedTermEnd?'Fixed until '+esc(fmtDate(t.fixedTermEnd))+(t.fixedTermEnd<today?' (now month to month)':''):'Month to month')}
       ${kv('Rent',money2(rent)+' due on day '+t.rentDueDay+(t.rentHistory.length>1?' · last increase '+esc(fmtDate(t.rentHistory[t.rentHistory.length-1].from)):''))}
-      ${t.deposit?kv('Rent deposit',money2(t.deposit)):''}${t.endedOn?kv('Ends',esc(fmtDate(t.endedOn))+' (last day)'):''}</div>
+      ${t.deposit?kv('Rent deposit',money2(t.deposit)):''}${t.endedOn?kv('Ends',esc(fmtDate(t.endedOn))+' (last day)'):''}</div>${signedLeaseRowHtml(t)}
       <div class="actions" style="margin-top:10px;flex-wrap:wrap"><button data-onclick="openTenancyLease('${esc(t.id)}')">${t.screeningId?'Lease (2229E)':'Write the lease (2229E)'}</button><button data-onclick="ui.unitForm='edit';render()">Edit</button><button data-onclick="ui.unitForm='increase';render()">Record a rent increase</button><button data-onclick="startNoticeForTenancy('${esc(t.id)}')">Start a notice</button>${t.endedOn?'':`<button class="danger" data-onclick="ui.unitForm='end';render()">End tenancy</button>`}</div></div>`;
     if(ui.unitForm==='edit') ten+=tenancyForm(t,u.id);
     if(ui.unitForm==='increase') ten+=`<div class="panel"><h3>Record a rent increase</h3><p class="hint">Use this after the N1 increase takes effect. Earlier months keep the old rent.</p>

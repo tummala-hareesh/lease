@@ -19,7 +19,7 @@ const ACTION_CALLS=new Set([
   'loadOwnerProfile','lockCriteria','markMailSent','markPaid','newScreening','onDocDrop','openAddRental','openMail',
   'openScreening','openSearch','openTenancyLease','readDocFiles','recordConsentFromForm','removeDoc','removeScreening',
   'render','renderList','resetDocField','runLtbCheck','runPrelim','runRetentionNow','sampleScreening','saveEndTenancy',
-  'saveIncrease','saveLedgerRow','saveNewRental','saveOwnerProfile','saveTenancyForm','saveUnitPolicy','screenForUnit',
+  'attachSignedLease','cancelSigning','clearSignaturePad','downloadSignedLease','finishSigning','saveIncrease','signAs','startSigning','saveLedgerRow','saveNewRental','saveOwnerProfile','saveTenancyForm','saveUnitPolicy','screenForUnit',
   'sendToRentRoll','setAgent','setAgreement','setAttestation','setCreditMode','setCreditProvider','setDecision',
   'setDocField','setNF','setOwner','setPulse','setSelfHost','setSourceVerified','setUnitExempt','setv','setvR',
   'startN4ForTenancy','startNoticeForTenancy','testSelfHost','toggleConsent','toggleDocCard','toggleEmployPart2',

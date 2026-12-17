@@ -10,7 +10,8 @@ notice. It keeps up with Ontario rules.
 
 - 🧾 **Screening:** documents are read on your device (PDFs and photos, with OCR). LEASE shows the evidence and
   signals to review, never a verdict: *"5 of 6 complete · 2 signals to review"*. You record your own decision.
-- 📝 **Standard Lease (2229E):** filled in from the screening. E-signing is planned (#31).
+- 📝 **Standard Lease (2229E):** filled in from the screening, then signed by everyone on one device (draw or type).
+  The signed PDF stays with the tenancy.
 - 🏘️ **Rentals:** units, tenancies, rent ledger, rent increases with Ontario dates.
 - 📮 **LTB notices:** N4, N5, N7, N8, N12, N13 with Bill 60 rules; an N4 straight from the ledger.
 - 📖 **Guides:** [the N4 7-day rule](https://lease-ontario.vercel.app/guides/n4-7-day-rule),

@@ -51,6 +51,7 @@ Playwright + Chromium, served by `tests/e2e/server.js` (a static server that map
 |---|---|
 | `landing.spec.js` | No CSP violations under an enforced policy (`script-src 'self'`), no sideways scroll at 390 and 1440 px, buttons ≥ 44 px, closing buttons centred and level, links lead to real app routes, old `/#/…` links forwarded |
 | `routes.spec.js` | Every app route under the enforced CSP: clicks each button and link with a handler (skipping deletes, downloads, print, mail and file dialogs), then downloads the evidence-file and lease PDFs; fails on any error, dead handler or CSP violation |
+| `esign.spec.js` | A landlord draws and a tenant types their name; the signed PDF downloads with the signing record and is found again on the unit page (#31) |
 | `smoke.spec.js` | Persona p01 uploaded end to end, a tamper variant, data saved by older versions |
 | `ocr.spec.js` | The live OCR engine reads fixture photos like the committed output, within a tolerance |
 | `barcode.spec.js` | zxing-wasm reads the licence barcodes |

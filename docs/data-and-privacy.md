@@ -10,11 +10,13 @@ the landlord points the app at their own self-host.
 |---|---|
 | `localStorage['lease:v2']` | The whole store. `save()` writes it and increments `rev`. |
 | `localStorage['tenantScreening:v1']` | A copy in the old format, written on every save, so redeploying an older version (rollback) still shows current screenings and owner profiles. Never deleted. |
+| IndexedDB `tenantScreening` / `kv` | The LTB decisions catalogue, and each signed lease PDF under `signed-lease:<tenancy id>` (not in backups yet; see [E-signing](e-signing.md)). |
 
 **v2 shape:** `{schema:2, rev, updatedAt, migratedFromV1At, lastBackupAt, settings, owner, ownerProfiles[],
 screenings[], properties[], units[], tenancies[], ledger[], notices[], auditLog[], retainedRecords[]}`.
 `units[].policies[]` appear once a unit's screening policy is fixed. The lease stays in `screening.agreement`;
-a tenancy points at it through `screeningId` (one copy only).
+a tenancy points at it through `screeningId` (one copy only). A signed lease adds `tenancies[].signedLease`
+(hashes, times, methods; [E-signing](e-signing.md)).
 
 ```
 first load:  lease:v2 present? ── yes ─▶ use it (unreadable → read-only + "nothing was deleted" + export)
