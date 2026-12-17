@@ -36,6 +36,7 @@ function renderAgreement(el){
     ${ag.generatedAt?`<button data-onclick="window.print()">Print</button>`:''}
     ${lastGen}
   </div>
+  ${esignPanelHtml(s)}
   <div class="panel">
     <div class="sec-no">Ontario Standard Lease · Form 2229E (December 2020) · O. Reg. 9/18</div>
     <h2 style="font-size:22px;margin:2px 0 6px">Residential Tenancy Agreement</h2>
@@ -199,10 +200,12 @@ function renderAgreement(el){
       ${ag.generatedAt?`<span style="font-size:12px;color:var(--muted)">Last generated ${esc(fmtDT(ag.generatedAt))}</span>`:''}
     </div>
   </div>`;
-  refreshAgreementLive();
+  refreshAgreementLive(); mountSignaturePads();
 }
 
-function buildLeasePdf(){
+// signing (#31, optional): a complete js/esign.js session. Its signatures go on the section 17 lines and an
+// "Electronic signing record" page is added at the end.
+function buildLeasePdf(signing){
   const s=cur(); if(!s) return null;
   const ag=s.agreement||{}; const o=data.owner; const a=s.applicant; const r=s.rental;
   const J=window.jspdf&&window.jspdf.jsPDF; if(!J) return null;
@@ -518,7 +521,7 @@ function buildLeasePdf(){
     const pair=sigParties.slice(i,i+2);
     need(sigH+10); y+=6;
     pair.forEach(([name,role],pi)=>{
-      const sx=ML+pi*(hw+8), sw=hw;
+      const sx=ML+pi*(hw+8), sw=hw, signed=signing&&signing.parties[i+pi];
       doc.setFillColor.apply(doc,FGRAY); doc.setDrawColor.apply(doc,BORDER);
       doc.setLineWidth(0.4); doc.rect(sx,y,sw,sigH,'FD');
       doc.setFillColor.apply(doc,LTBLUE); doc.rect(sx,y,sw,14,'F');
@@ -532,6 +535,12 @@ function buildLeasePdf(){
       doc.setDrawColor(90,90,90); doc.setLineWidth(0.5);
       doc.line(sx+5,y+76,sx+sw-5,y+76);
       sf('helvetica','normal',6.5,GRAY); doc.text('Date signed (YYYY-MM-DD)',sx+5,y+84);
+      if(signed&&signed.signedAt){
+        if(signed.method==='drawn'&&signed.image) doc.addImage(signed.image,'PNG',sx+5,y+37,80,16);
+        else { sf('times','italic',13,BLACK); doc.text(pdfClean(signed.typed||signed.name),sx+7,y+51); }
+        sf('helvetica','normal',9,BLACK); const sd=new Date(signed.signedAt), d2=n=>String(n).padStart(2,'0'); // the local date, as on paper
+        doc.text(sd.getFullYear()+'-'+d2(sd.getMonth()+1)+'-'+d2(sd.getDate())+'  (signed electronically)',sx+5,y+73);
+      }
     });
     y+=sigH+10;
   }
@@ -544,6 +553,14 @@ function buildLeasePdf(){
   doc.text(pdfClean('LEASE — Landlord Essentials: Applicants, Screening & Evictions  |  Screen. Lease. Done.'),ML+4,y+9);
   doc.text(pdfClean('Built by an Ontario small landlord, for Ontario small landlords — completely free, always.  |  forms.mgcs.gov.on.ca/en/dataset/047-2229'),ML+4,y+19);
   y+=30;
+
+  // ── ELECTRONIC SIGNING RECORD (#31) ───────────────────────────
+  if(signing){
+    doc.addPage(); y=MT+14;
+    sh('','Electronic signing record');
+    signingRecordLines(signing).forEach(l=>{ const ls=doc.splitTextToSize(pdfClean(l),CW); need(ls.length*12+4);
+      sf(/^[0-9a-f]{64}$/.test(l)?'courier':'helvetica','normal',9,BLACK); ls.forEach(x=>{ doc.text(x,ML,y); y+=12; }); y+=4; });
+  }
 
   // ── PAGE HEADERS / FOOTERS ────────────────────────────────────
   const pages=doc.getNumberOfPages();

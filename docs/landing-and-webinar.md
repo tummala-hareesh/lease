@@ -22,7 +22,7 @@ The app's footer links back with "About LEASE" → `/`. Tests: `tests/entry.test
 ## 🧱 The page
 
 Sections in order: hero ("Collect the documents. **LEASE** handles the rest.") · §1 Screen / Sign / Manage ·
-§2 Screening · §3 Signing (e-signing marked **planned**, issue #31) · §4 Always current (guides) · §5 Privacy ·
+§2 Screening · §3 Signing (e-signing on this device, #31) · §4 Always current (guides) · §5 Privacy ·
 the closing pair (webinar beside "Free for every Ontario landlord.") · footer.
 
 **Rules the tests hold it to** (`tests/landing.test.js`):
@@ -33,7 +33,7 @@ the closing pair (webinar beside "Free for every Ontario landlord.") · footer.
   (the header button is navigation, outside `<main>`).
 - ✍️ **Honest copy:** an avoided-words list ("fraud score", "risk score", approve, reject, "recommended action",
   "verified income", "fake", "guarantee", "criteria", "rent-to-income");
-  e-signing stays marked planned until #31 ships; "Information, not legal advice" in the footer.
+  no "planned" label left; "Information, not legal advice" in the footer.
 - 📱 **Phones:** no sideways scroll at 390 px, buttons at least 44 px tall (browser test).
 - 🎨 **Design system:** tokens shared with the app and guides ([DESIGN.md](../DESIGN.md), `tests/design-tokens.test.js`).
 

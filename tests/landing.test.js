@@ -61,11 +61,12 @@ test('landing: none of the words LEASE avoids', () => {
     assert.doesNotMatch(text, w, String(w));
 });
 
-test('landing: e-signing is labelled as planned, not offered as working', () => {
-  assert.match(text, /e-signature/i);
+test('landing: e-signing is shown as working on this device (#31), with no "planned" label left', () => {
   const card = text.match(/Signatures (.{0,40})/);
-  assert.ok(card && /planned/i.test(card[1]), 'the lease card marks signatures as planned');
-  assert.match(text, /Planned Sign and keep track\./, 'the signing step carries a Planned tag');
+  assert.ok(card && /E-sign on this device/.test(card[1]), 'the lease card shows on-device signing');
+  assert.match(text, /Sign and keep track\. Everyone signs on your phone or laptop/);
+  assert.doesNotMatch(text, /planned/i);
+  assert.doesNotMatch(text, /open-source e-signature tool/i, 'no outside signing service is used');
 });
 
 test('landing: the house picture has a text alternative', () => {
