@@ -60,8 +60,8 @@ function resolveNoticeForm(q1,q2){
 
 function noticeWizardHtml(){
   const q1=ui.noticeQ1||'', q2=ui.noticeQ2||'';
-  const btn=(key,icon,label,sub,codes,active)=>`<button class="notice-opt${active?' on':''}" aria-pressed="${active}" onclick="ui.noticeQ1='${key}';ui.noticeQ2='';render()">${lineIcon(icon,28)}<span class="notice-opt-t"><span class="notice-opt-l">${label}</span><span class="notice-opt-s">${sub}</span></span><span class="code">${codes}</span></button>`;
-  const sbtn=(key,label,active)=>`<button onclick="ui.noticeQ2='${key}';render()" style="border:2px solid ${active?'var(--ink)':'var(--line)'};background:${active?'var(--ink)':'var(--raised)'};color:${active?'var(--raised)':'var(--ink)'};padding:9px 14px;border-radius:3px;cursor:pointer;font-size:14px">${label}</button>`;
+  const btn=(key,icon,label,sub,codes,active)=>`<button class="notice-opt${active?' on':''}" aria-pressed="${active}" data-onclick="ui.noticeQ1='${key}';ui.noticeQ2='';render()">${lineIcon(icon,28)}<span class="notice-opt-t"><span class="notice-opt-l">${label}</span><span class="notice-opt-s">${sub}</span></span><span class="code">${codes}</span></button>`;
+  const sbtn=(key,label,active)=>`<button data-onclick="ui.noticeQ2='${key}';render()" style="border:2px solid ${active?'var(--ink)':'var(--line)'};background:${active?'var(--ink)':'var(--raised)'};color:${active?'var(--raised)':'var(--ink)'};padding:9px 14px;border-radius:3px;cursor:pointer;font-size:14px">${label}</button>`;
 
   let html=`<div class="panel"><div class="sec-no">LTB notices · Step 1</div>
     <h1 class="page-h" style="margin-bottom:4px">What's happening?</h1>
@@ -104,7 +104,7 @@ function noticeWizardHtml(){
       <div style="font-size:14px;margin:2px 0 4px">${esc(m.title)}</div>
       <div style="font-size:14px;color:var(--muted)">${esc(m.cure)}</div>
       <div class="actions" style="margin-top:10px">
-        <button class="primary" onclick="ui.noticeData=null;ui.noticeForm='${formKey}';render()">Fill in ${esc(m.short)} details →</button>
+        <button class="primary" data-onclick="ui.noticeData=null;ui.noticeForm='${formKey}';render()">Fill in ${esc(m.short)} details →</button>
       </div>
     </div>`;
   } else if(q1){
@@ -132,8 +132,8 @@ function n8LateHtml(){
 function noticeFormBodyHtml(formKey){
   initNoticeData();
   const nd=ui.noticeData;
-  const nf=(k,label,type,extra)=>`<div class="field"><label>${label}</label><input type="${type||'text'}" value="${esc(nd[k]||'')}" ${extra||''} onchange="setNF('${k}',this.value)"></div>`;
-  const nta=(k,label,rows)=>`<div class="field"><label>${label}</label><textarea rows="${rows||2}" onchange="setNF('${k}',this.value)">${esc(nd[k]||'')}</textarea></div>`;
+  const nf=(k,label,type,extra)=>`<div class="field"><label>${label}</label><input type="${type||'text'}" value="${esc(nd[k]||'')}" ${extra||''} data-onchange="setNF('${k}',this.value)"></div>`;
+  const nta=(k,label,rows)=>`<div class="field"><label>${label}</label><textarea rows="${rows||2}" data-onchange="setNF('${k}',this.value)">${esc(nd[k]||'')}</textarea></div>`;
   const kd=(label,val,note)=>`<div style="margin:4px 0"><span style="font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em">${label}:</span> <b>${val||'—'}</b>${note?` <span style="font-size:12px;color:var(--muted)"> — ${note}</span>`:''}</div>`;
 
   let html=`<div class="row">${nf('landlordName','Landlord name')}${nf('landlordAddress','Landlord address')}</div>
@@ -190,7 +190,7 @@ function noticeFormBodyHtml(formKey){
     const c=n12Compensation({noticeDate:nd.noticeDate, termDate:nd.n12TermDate, who:nd.whoMovesIn});
     html+=`<div class="row">${nf('noticeDate','Date of notice','date')}${nf('n12TermDate','Termination date on the notice (optional)','date')}</div>
       <div class="field"><label>Who needs to move in?</label>
-        <select onchange="setNF('whoMovesIn',this.value)">
+        <select data-onchange="setNF('whoMovesIn',this.value)">
           <option value="landlord" ${nd.whoMovesIn==='landlord'?'selected':''}>The landlord</option>
           <option value="purchaser" ${nd.whoMovesIn==='purchaser'?'selected':''}>A purchaser of the property</option>
           <option value="family" ${nd.whoMovesIn==='family'?'selected':''}>A family member of the landlord</option>
@@ -210,7 +210,7 @@ function noticeFormBodyHtml(formKey){
     const comp3=nd.rentAmount?money(Number(nd.rentAmount)*3):"3 months' rent";
     html+=`${nf('noticeDate','Date of notice','date')}
       <div class="field"><label>Reason for notice</label>
-        <select onchange="setNF('workReason',this.value)">
+        <select data-onchange="setNF('workReason',this.value)">
           <option value="demolition" ${nd.workReason==='demolition'?'selected':''}>Demolition</option>
           <option value="repair" ${nd.workReason==='repair'?'selected':''}>Extensive repairs requiring the unit to be vacant</option>
           <option value="conversion" ${nd.workReason==='conversion'?'selected':''}>Conversion to non-residential use</option>
@@ -233,7 +233,7 @@ function renderNotices(el){
   }
   initNoticeData();
   const m=NOTICE_META[ui.noticeForm];
-  el.innerHTML=`<div style="margin-bottom:12px"><button onclick="ui.noticeForm=null;render()" style="font-size:14px">← Back to wizard</button></div>
+  el.innerHTML=`<div style="margin-bottom:12px"><button data-onclick="ui.noticeForm=null;render()" style="font-size:14px">← Back to wizard</button></div>
     <div class="panel">
       <div class="sec-no">LTB Notice — ${esc(m.short)}</div>
       <h3 style="margin-bottom:6px">${esc(m.short)} — ${esc(m.title)}</h3>
@@ -251,7 +251,7 @@ function renderNotices(el){
             <div style="font-size:12px;color:var(--muted);margin-top:1px">Download the official form from Tribunals Ontario — this is the one you serve on the tenant.</div>
           </div>
           <div>
-            <button onclick="downloadNoticePdf('${ui.noticeForm}')">Download draft PDF</button>
+            <button data-onclick="downloadNoticePdf('${ui.noticeForm}')">Download draft PDF</button>
             <div style="font-size:12px;color:var(--muted);margin-top:2px">Reference draft only — clearly marked. Not the official notice.</div>
           </div>
         </div>

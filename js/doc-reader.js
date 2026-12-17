@@ -90,7 +90,7 @@ async function readOne(s,file){
   if(/\.heic$/i.test(file.name)){ toast('HEIC photos are not supported. Save or export the photo as JPG or PNG and add it again.'); return; }
   let lines=[], method='text', conf=null, auth=null, csvRows=null, pdfDoc=null, pdfInfo=null, ocrLayer=null, ocrLabel=null;
   if(isPdf){
-    const lib=await ensurePdfJs(); const doc=await lib.getDocument({data:bytes.slice()}).promise; const meta={info:{}};
+    const lib=await ensurePdfJs(); const doc=await lib.getDocument({data:bytes.slice(),isEvalSupported:false}).promise; const meta={info:{}};
     try{ meta.info=(await doc.getMetadata()).info||{}; }catch(e){}
     pdfDoc=doc; pdfInfo=meta.info;
     const per=[]; for(let p=1;p<=Math.min(doc.numPages,8);p++){ const page=await doc.getPage(p); const tc=await page.getTextContent(); per.push(itemsToLines(tc.items.map(i=>({str:i.str,x:i.transform[4],y:i.transform[5]})))); }
@@ -239,9 +239,9 @@ function manualBannerHtml(s,key){
   let h=`<div class="note" style="border-left:4px solid ${low.length&&!acc?'var(--red)':'var(--amber)'}">`;
   if(low.length){
     h+=`<b>${acc?'Low-confidence reading, accepted by you':'Low-confidence reading: manual verification needed'}</b><div>${low.map(d=>esc(DOC_TYPES[d.type])+' '+docScore(s,d)+'% (below '+LOW_CONF+'%)').join(' | ')}. Open the original, compare it with the values read, and fix any that are wrong in 3 · Documents.${acc?'':' The app will not fill this section from these documents until you do one of the following.'}</div>
-    <label class="consent" style="margin:6px 0 0"><input type="checkbox" ${m.verified?'checked':''} onchange="setvR('${p}verified',this.checked)"><span>Manually verified: I compared these values with the original document and they are correct.</span></label>
-    <label class="consent" style="margin:4px 0 0"><input type="checkbox" ${m.override?'checked':''} onchange="setvR('${p}override',this.checked)"><span>Override: proceed with the values as read. My reason is recorded in the report.</span></label>
-    ${m.override?`<div class="field" style="margin:6px 0 0"><label>Reason for override (minimum 10 characters)</label><textarea rows="2" onchange="setvR('${p}note',this.value)">${esc(m.note||'')}</textarea></div>`:''}`;
+    <label class="consent" style="margin:6px 0 0"><input type="checkbox" ${m.verified?'checked':''} data-onchange="setvR('${p}verified',this.checked)"><span>Manually verified: I compared these values with the original document and they are correct.</span></label>
+    <label class="consent" style="margin:4px 0 0"><input type="checkbox" ${m.override?'checked':''} data-onchange="setvR('${p}override',this.checked)"><span>Override: proceed with the values as read. My reason is recorded in the report.</span></label>
+    ${m.override?`<div class="field" style="margin:6px 0 0"><label>Reason for override (minimum 10 characters)</label><textarea rows="2" data-onchange="setvR('${p}note',this.value)">${esc(m.note||'')}</textarea></div>`:''}`;
   }
   if(ed.length) h+=`<div style="margin-top:6px"><b>Edited by you:</b> ${ed.map(e=>esc(e.label)+': '+esc(String(e.from===''?'(blank)':e.from))+' → '+esc(String(e.to===''?'(blank)':e.to))).join('; ')}</div>`;
   return h+'</div>';
@@ -469,10 +469,10 @@ function docCardHtml(s,d){
     const v=specVal(sp,d.f); const edited=d.over&&d.over[sp.k]; const c=fc[sp.k];
     let input;
     if(sp.t==='ro'||sp.t==='mrz'||sp.t==='derived') input=`<div style="padding:7px 0;${v==null||v===''?'color:var(--amber)':''}">${v==null||v===''?'not found':esc(fmtField(sp,d.f))}</div>`;
-    else if(sp.t==='result') input=`<select onchange="setDocField('${d.id}','${sp.k}',this.value)"><option value="">not found</option>${Object.keys(RESULT_LABEL).map(k=>`<option value="${k}" ${d.f[sp.k]===k?'selected':''}>${RESULT_LABEL[k]}</option>`).join('')}</select>`;
-    else if(sp.t==='freq') input=`<select onchange="setDocField('${d.id}','${sp.k}',this.value)"><option value="">not found</option>${Object.keys(FREQ_LABEL).map(k=>`<option value="${k}" ${d.f[sp.k]===k?'selected':''}>${FREQ_LABEL[k]}</option>`).join('')}</select>`;
-    else input=`<input type="text" value="${esc(v==null?'':v)}" placeholder="not found" style="${(v==null||v==='')?'border-color:var(--amber)':''}" onchange="setDocField('${d.id}','${sp.k}',this.value)">`;
-    return `<div><div class="hint" style="margin:0 0 2px;text-transform:uppercase;font-size:12px;letter-spacing:.04em;display:flex;justify-content:space-between;gap:6px"><span>${esc(sp.l)}${sp.c?' *':''}</span><span>${c!=null?`<b style="color:${confColor(c)}">${c}%</b>`:''}</span></div>${input}${edited?`<div class="hint" style="margin:2px 0 0;color:var(--amber)">Edited by you (was ${esc(String(edited.from===''?'blank':edited.from))}) <a class="tap-link" href="#" onclick="resetDocField('${d.id}','${sp.k}');return false">undo</a></div>`:''}</div>`;
+    else if(sp.t==='result') input=`<select data-onchange="setDocField('${d.id}','${sp.k}',this.value)"><option value="">not found</option>${Object.keys(RESULT_LABEL).map(k=>`<option value="${k}" ${d.f[sp.k]===k?'selected':''}>${RESULT_LABEL[k]}</option>`).join('')}</select>`;
+    else if(sp.t==='freq') input=`<select data-onchange="setDocField('${d.id}','${sp.k}',this.value)"><option value="">not found</option>${Object.keys(FREQ_LABEL).map(k=>`<option value="${k}" ${d.f[sp.k]===k?'selected':''}>${FREQ_LABEL[k]}</option>`).join('')}</select>`;
+    else input=`<input type="text" value="${esc(v==null?'':v)}" placeholder="not found" style="${(v==null||v==='')?'border-color:var(--amber)':''}" data-onchange="setDocField('${d.id}','${sp.k}',this.value)">`;
+    return `<div><div class="hint" style="margin:0 0 2px;text-transform:uppercase;font-size:12px;letter-spacing:.04em;display:flex;justify-content:space-between;gap:6px"><span>${esc(sp.l)}${sp.c?' *':''}</span><span>${c!=null?`<b style="color:${confColor(c)}">${c}%</b>`:''}</span></div>${input}${edited?`<div class="hint" style="margin:2px 0 0;color:var(--amber)">Edited by you (was ${esc(String(edited.from===''?'blank':edited.from))}) <a class="tap-link" href="#" data-onclick="resetDocField('${d.id}','${sp.k}');return false">undo</a></div>`:''}</div>`;
   }).join('');
   const marks=docChecks(s).filter(c=>c.ids.includes(d.id)).map(c=>({st:c.lvl,txt:c.txt}));
   const coll=DOC_ST.cardCollapsed.has(d.id);
@@ -485,9 +485,9 @@ function docCardHtml(s,d){
         ${coll&&alertDot?`<span style="color:var(--amber);display:inline-flex" role="img" aria-label="Needs review" title="Needs review">${lineIcon('alert',14)}</span>`:''}
       </div>
       <div class="actions noprint" style="display:flex;gap:6px;align-items:center">
-        <button class="small" onclick="toggleDocCard('${d.id}')">${coll?'Expand ▾':'Collapse ▴'}</button>
-        <select style="width:auto" onchange="reclassifyDoc('${d.id}',this.value)">${Object.keys(DOC_TYPES).map(k=>`<option value="${k}" ${d.type===k?'selected':''}>${esc(DOC_TYPES[k])}</option>`).join('')}</select>
-        <button class="small danger" onclick="removeDoc('${d.id}')">Remove</button>
+        <button class="small" data-onclick="toggleDocCard('${d.id}')">${coll?'Expand ▾':'Collapse ▴'}</button>
+        <select style="width:auto" data-onchange="reclassifyDoc('${d.id}',this.value)">${Object.keys(DOC_TYPES).map(k=>`<option value="${k}" ${d.type===k?'selected':''}>${esc(DOC_TYPES[k])}</option>`).join('')}</select>
+        <button class="small danger" data-onclick="removeDoc('${d.id}')">Remove</button>
       </div>
     </div>
     ${coll?'':`
@@ -533,7 +533,7 @@ function docNavHtml(s){
     const c=r.have||r.altHave?(r.low?'var(--amber)':'var(--green)'):'var(--line)';
     return `<span style="display:inline-block;width:7px;height:7px;border-radius:50%;background:${c};flex:none;margin-right:3px"></span>`;
   };
-  const btn=(r)=>`<button role="tab" class="${cur===r.type?'on':''}" onclick="goDocTab('${r.type}')">
+  const btn=(r)=>`<button role="tab" class="${cur===r.type?'on':''}" data-onclick="goDocTab('${r.type}')">
     ${dot(r)}${esc(DOC_SHORT[r.type]||r.name)}${r.count?`<span class="badge" style="margin:0 0 0 4px;padding:0 4px">${r.count}</span>`:''}
   </button>`;
   const need=rows.filter(r=>r.tier==='req');
@@ -545,7 +545,7 @@ function docNavHtml(s){
     </div>
     <div class="dimnav" role="tablist">${need.map(btn).join('')}</div>
     <div style="margin-top:6px"><span class="sec-no">Also helpful</span></div>
-    <div class="dimnav" role="tablist">${more.map(btn).join('')}<button role="tab" class="${cur==='all'?'on':''}" onclick="goDocTab('all')">All</button></div>
+    <div class="dimnav" role="tablist">${more.map(btn).join('')}<button role="tab" class="${cur==='all'?'on':''}" data-onclick="goDocTab('all')">All</button></div>
   </div>`;
 }
 function docChecklistHtml(s){
@@ -556,7 +556,7 @@ function docChecklistHtml(s){
     const m={id:()=>f.expiry?'expires '+f.expiry:'', paystub:()=>{ const ds=D.map(d=>d.f.payDate).filter(Boolean).sort(); return ds.length?'latest '+ds[ds.length-1]:''; }, credit:()=>(f.score!=null?'score '+f.score:'')+(f.reportDate?' · '+f.reportDate:''), bank:()=>f.periodStart?f.periodStart+' to '+f.periodEnd:'', letter:()=>f.employer||'', lease:()=>f.end?'ends '+f.end:'', noa:()=>f.year?'tax year '+f.year:'', t4:()=>f.year?'tax year '+f.year:'', osb:()=>(RESULT_LABEL[f.result]||'')+(f.date?' · '+f.date:''), court:()=>(RESULT_LABEL[f.result]||'')+(f.date?' · '+f.date:''), police:()=>(RESULT_LABEL[f.result]||'')+(f.date?' · '+f.date:'')};
     const x=(m[r.type]||(()=>''))(); return n+(x||'added'); };
   const row=r=>{ const ok=r.have||r.altHave; const dot=`<span style="display:inline-flex;flex:none;width:18px;height:18px;border-radius:50%;border:2px solid ${ok?(r.low?'var(--amber)':'var(--green)'):'var(--line)'};background:${ok?(r.low?'var(--amber)':'var(--green)'):'#fff'};color:#fff;font-size:12px;font-weight:700;align-items:center;justify-content:center">${ok?(r.low?'!':'✓'):''}</span>`;
-    const uploadBtn=`<label class="file-btn${ok?'':' primary'}">${ok?'Add more':'Upload'}<input type="file" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.bmp,application/pdf,image/*" style="display:none" onchange="readDocFilesTab(this.files,'${r.type}');this.value=''"></label>`;
+    const uploadBtn=`<label class="file-btn${ok?'':' primary'}">${ok?'Add more':'Upload'}<input type="file" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.bmp,application/pdf,image/*" style="display:none" data-onchange="readDocFilesTab(this.files,'${r.type}');this.value=''"></label>`;
     return `<li style="display:flex;gap:8px;align-items:center;padding:5px 0;border-bottom:1px solid var(--line)">${dot}<span style="${ok?'':'font-weight:600'};flex:1;min-width:0">${esc(short[r.type]||r.name)}</span><span class="hint" style="margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:120px">${ok?(r.low?'check it · ':'')+esc(detail(r)):esc(r.feeds.map(k=>DIM_NAME[k]).join(', '))}</span>${uploadBtn}</li>`; };
   return `<div class="doclist" style="margin:10px 0 14px;border:1px solid var(--line);border-radius:4px;background:#fff;padding:10px 12px">
     <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:6px"><b>Must-have documents</b><span class="badge" style="margin:0">${haveN} of ${need.length} added</span></div>
@@ -575,7 +575,7 @@ function docsPanelHtml(s){
   // upload button for the active tab type
   const tabInfo=DOC_LIST.find(r=>r.type===tab);
   const uploadRow=tabInfo?`<label class="file-btn primary">
-      Upload ${esc(DOC_SHORT[tab]||tabInfo.name)}<input type="file" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.bmp,application/pdf,image/*" style="display:none" onchange="readDocFiles(this.files,'${tab}');this.value=''"></label>`:'';
+      Upload ${esc(DOC_SHORT[tab]||tabInfo.name)}<input type="file" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.bmp,application/pdf,image/*" style="display:none" data-onchange="readDocFiles(this.files,'${tab}');this.value=''"></label>`:'';
 
   // cross-checks scoped to the visible docs
   const visibleIds=new Set(tabDocs.map(d=>d.id));
@@ -584,7 +584,7 @@ function docsPanelHtml(s){
   // cards section
   const cardsHtml=(()=>{
     if(!D.length) return `<p class="hint" style="margin:12px 0">No documents uploaded yet — use the Upload button above or drag and drop a file here.</p>`;
-    if(!tabDocs.length) return `<p class="hint" style="margin:12px 0">No ${esc((tabInfo&&tabInfo.name)||tab)} uploaded yet.${tabInfo?` <label class="file-btn">Upload one now<input type="file" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.bmp,application/pdf,image/*" style="display:none" onchange="readDocFiles(this.files,'${tab}');this.value=''"></label>`:''}</p>`;
+    if(!tabDocs.length) return `<p class="hint" style="margin:12px 0">No ${esc((tabInfo&&tabInfo.name)||tab)} uploaded yet.${tabInfo?` <label class="file-btn">Upload one now<input type="file" multiple accept=".pdf,.png,.jpg,.jpeg,.webp,.bmp,application/pdf,image/*" style="display:none" data-onchange="readDocFiles(this.files,'${tab}');this.value=''"></label>`:''}</p>`;
     const cards=tabDocs.map(d=>docCardHtml(s,d)).join('');
     const xchk=visChecks.length?`<h4 style="margin:12px 0 6px;font-family:var(--sans)">Cross-checks</h4>${marksHtml(visChecks.map(c=>({st:c.lvl,txt:c.txt})))}` :'';
     const inc=(tab==='all'||['paystub','letter','noa','t4'].includes(tab))&&est?`<div class="note"><b>Income estimate:</b> ${fmtMoney(est.monthly)}/month (${esc(est.basis)}).</div>`:'';
@@ -597,16 +597,16 @@ function docsPanelHtml(s){
     ${docNavHtml(s)}
     <div style="display:flex;align-items:center;gap:8px;margin:8px 0 4px;flex-wrap:wrap">
       ${tab!=='all'?uploadRow:''}
-      <div ondragover="event.preventDefault()" ondrop="onDocDrop(event)" style="flex:1;min-width:160px;border:1px dashed var(--line);border-radius:4px;padding:6px 12px;font-size:14px;color:var(--muted);text-align:center">Drag &amp; drop here</div>
+      <div data-ondragover="event.preventDefault()" data-ondrop="onDocDrop(event)" style="flex:1;min-width:160px;border:1px dashed var(--line);border-radius:4px;padding:6px 12px;font-size:14px;color:var(--muted);text-align:center">Drag &amp; drop here</div>
       <span class="badge" style="white-space:nowrap">${D.length}/${MAX_DOCS} docs</span>
     </div>
     <div id="docBusy" class="hint" style="min-height:18px">${DOC_ST.busy?'Reading...':''}</div>
     ${needs.length?`<div class="note" style="border-left:4px solid var(--red)"><b>Manual verification needed:</b> ${needs.map(k=>DIM_NAME[k]).join(', ')}. Confidence is under ${LOW_CONF}% for at least one document. Verify or override in the section itself (4 · Checks).</div>`:''}
     ${cardsHtml}
     ${D.length?`<div style="border-top:1px solid var(--line);margin-top:10px;padding-top:10px">
-      <div class="consent"><input type="checkbox" ${conf.idPhoto?'checked':''} onchange="setvR('docConfirm.idPhoto',this.checked)"><span>I compared the ID photo with the applicant (in person or on video) and it matches.</span></div>
+      <div class="consent"><input type="checkbox" ${conf.idPhoto?'checked':''} data-onchange="setvR('docConfirm.idPhoto',this.checked)"><span>I compared the ID photo with the applicant (in person or on video) and it matches.</span></div>
       <p class="hint">Documents show what the applicant provided. ID photo comparison is your own verification step — the app won't mark Identity clear without it.</p>
-      <div class="actions noprint"><button class="primary" onclick="applyDocs()">Apply to the checks below</button></div></div>`:''}
+      <div class="actions noprint"><button class="primary" data-onclick="applyDocs()">Apply to the checks below</button></div></div>`:''}
     ${DOC_ST.applied.length?`<div class="note"><b>Applied:</b><ul style="margin:4px 0 0;padding-left:18px">${DOC_ST.applied.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
     <details style="margin-top:10px"><summary style="cursor:pointer;font-size:14px;color:var(--muted)">Document checklist</summary>${docChecklistHtml(s)}</details>
   </div>`;

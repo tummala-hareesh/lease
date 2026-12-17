@@ -15,10 +15,10 @@ function askPulse(s){
   el.innerHTML=`<div class="sec-no">Quick, anonymous</div>
     <p class="pulse-q">Did this report replace a paid screening check?</p>
     <div class="pulse-b">
-      <button class="small" onclick="answerPulse('replaced_paid')">Yes, I skipped a paid check</button>
-      <button class="small" onclick="answerPulse('alongside_paid')">I'm paying for one too</button>
-      <button class="small" onclick="answerPulse('no_paid_planned')">I wasn't going to pay</button>
-      <button class="small" style="border-color:var(--line);color:var(--muted)" onclick="closePulse()">Skip</button>
+      <button class="small" data-onclick="answerPulse('replaced_paid')">Yes, I skipped a paid check</button>
+      <button class="small" data-onclick="answerPulse('alongside_paid')">I'm paying for one too</button>
+      <button class="small" data-onclick="answerPulse('no_paid_planned')">I wasn't going to pay</button>
+      <button class="small" style="border-color:var(--line);color:var(--muted)" data-onclick="closePulse()">Skip</button>
     </div>
     <p class="hint" style="margin:8px 0 0">Only this answer and a monthly count are sent. No applicant or personal data.</p>`;
   document.body.appendChild(el);

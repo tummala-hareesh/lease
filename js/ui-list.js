@@ -3,10 +3,10 @@ function chip(status){ return `<span class="chip c-${status}">${STATUS_LABEL[sta
 function evidenceChip(e){ return `<span class="chip ${evidenceClass(e)}" title="${esc(evidenceText(e))}">${esc(evidenceText(e,true))}</span>`; }
 function ownerActiveForm(o, extraButtons){
   const ownerSet=!!(o.name||o.address);
-  return `<div class="field"><label>Full legal name</label><input id="own-name" type="text" value="${esc(o.name||'')}" oninput="setOwner('name',this.value)" placeholder="e.g. Jane Smith"></div>
-    <div class="field"><label>Address</label><input id="own-addr" type="text" value="${esc(o.address||'')}" oninput="setOwner('address',this.value)" placeholder="123 Main St, Toronto ON M1A 1A1"></div>
-    <div class="field"><label>Phone</label><input id="own-phone" type="tel" value="${esc(o.phone||'')}" oninput="setOwner('phone',this.value)"></div>
-    <div class="field"><label>Email</label><input id="own-email" type="email" value="${esc(o.email||'')}" oninput="setOwner('email',this.value)"></div>
+  return `<div class="field"><label>Full legal name</label><input id="own-name" type="text" value="${esc(o.name||'')}" data-oninput="setOwner('name',this.value)" placeholder="e.g. Jane Smith"></div>
+    <div class="field"><label>Address</label><input id="own-addr" type="text" value="${esc(o.address||'')}" data-oninput="setOwner('address',this.value)" placeholder="123 Main St, Toronto ON M1A 1A1"></div>
+    <div class="field"><label>Phone</label><input id="own-phone" type="tel" value="${esc(o.phone||'')}" data-oninput="setOwner('phone',this.value)"></div>
+    <div class="field"><label>Email</label><input id="own-email" type="email" value="${esc(o.email||'')}" data-oninput="setOwner('email',this.value)"></div>
     <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px">${extraButtons}</div>`;
 }
 function ownerProfileEditForm(p){
@@ -21,19 +21,19 @@ function settingsPageHtml(){
   const activeId=data.owner._id||null;
   let ownerBody='';
   {
-    const tabBtn=(t,lbl)=>`<button class="small ${(tab==='saved'?'saved':'edit')===t?'primary':''}" style="border-radius:12px" onclick="ui.ownerTab='${t}';renderList()">${lbl}</button>`;
+    const tabBtn=(t,lbl)=>`<button class="small ${(tab==='saved'?'saved':'edit')===t?'primary':''}" style="border-radius:12px" data-onclick="ui.ownerTab='${t}';renderList()">${lbl}</button>`;
     ownerBody=`<div style="margin-top:10px;border-top:1px solid var(--line);padding-top:10px">
       <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px">${tabBtn('edit','Active')}&nbsp;${tabBtn('saved','Saved ('+data.ownerProfiles.length+')')}</div>`;
 
     if(tab!=='saved'){
       const savedAt=o._savedAt?`<span style="color:var(--green);font-size:12px;font-weight:600">✓ Saved ${esc(fmtDT(o._savedAt))}</span>`:'';
       ownerBody+=ownerActiveForm(o,
-        `<button id="owner-save-btn" class="small primary" onclick="saveOwnerProfile()" ${ownerSet?'':'disabled'}>Save to profiles</button>${savedAt}`
+        `<button id="owner-save-btn" class="small primary" data-onclick="saveOwnerProfile()" ${ownerSet?'':'disabled'}>Save to profiles</button>${savedAt}`
       );
 
     } else if(tab==='saved'){
       const profs=data.ownerProfiles;
-      ownerBody+=`<button class="small primary" style="margin-bottom:10px;width:100%" onclick="addNewOwnerProfile()">+ New profile</button>`;
+      ownerBody+=`<button class="small primary" style="margin-bottom:10px;width:100%" data-onclick="addNewOwnerProfile()">+ New profile</button>`;
       if(!profs.length){
         ownerBody+=`<p class="hint">No saved profiles yet.</p>`;
       } else {
@@ -45,9 +45,9 @@ function settingsPageHtml(){
               <div class="sec-no" style="margin-bottom:6px">Editing profile</div>
               ${ownerProfileEditForm(p)}
               <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">
-                <button class="small primary" onclick="commitProfileEdit('${p.id}')">Save</button>
-                <button class="small" onclick="cancelProfileEdit('${p.id}')">Cancel</button>
-                <button class="small danger" onclick="deleteOwnerProfile('${p.id}')">Delete</button>
+                <button class="small primary" data-onclick="commitProfileEdit('${p.id}')">Save</button>
+                <button class="small" data-onclick="cancelProfileEdit('${p.id}')">Cancel</button>
+                <button class="small danger" data-onclick="deleteOwnerProfile('${p.id}')">Delete</button>
               </div>
             </div>`;
           }
@@ -57,9 +57,9 @@ function settingsPageHtml(){
             <div style="font-size:12px;color:var(--muted)">${[p.phone,p.email].filter(Boolean).map(esc).join(' · ')||''}</div>
             <div style="font-size:12px;color:var(--muted);margin-top:2px">${p.savedAt?'Saved '+fmtDate(p.savedAt):''}</div>
             <div style="display:flex;gap:6px;margin-top:7px">
-              <button class="small primary" onclick="loadOwnerProfile('${p.id}')">Set active</button>
-              <button class="small" onclick="ui.editingProfileId='${p.id}';renderList()">Edit</button>
-              <button class="small danger" onclick="deleteOwnerProfile('${p.id}')">Delete</button>
+              <button class="small primary" data-onclick="loadOwnerProfile('${p.id}')">Set active</button>
+              <button class="small" data-onclick="ui.editingProfileId='${p.id}';renderList()">Edit</button>
+              <button class="small danger" data-onclick="deleteOwnerProfile('${p.id}')">Delete</button>
             </div></div>`;
         }).join('');
       }
@@ -84,7 +84,7 @@ function yourDataPanelHtml(){
     ${retentionPanelHtml()}
     ${auditPanelHtml()}
     <div style="margin-top:12px;border-top:1px solid var(--line);padding-top:10px">
-      <label class="consent" style="margin-top:4px"><input type="checkbox" ${pulseOn()?'checked':''} onchange="setPulse(this.checked)"> Send anonymous usage counts</label>
+      <label class="consent" style="margin-top:4px"><input type="checkbox" ${pulseOn()?'checked':''} data-onchange="setPulse(this.checked)"> Send anonymous usage counts</label>
       <p class="hint" style="margin:4px 0 0">Only "a report, lease or notice was downloaded" and your answer to one optional question, counted per month. Never applicant or personal data.</p>
     </div></section>`;
 }
@@ -104,7 +104,7 @@ function applicantsPageHtml(){
     return `<a class="r" href="#/applicants/${esc(s.id)}" style="color:inherit;text-decoration:none"><div><div class="t">${esc(s.applicant.name||'Unnamed applicant')}</div><div class="m">${esc(s.rental.property||'No rental address yet')}</div></div><div>${evidenceChip(e)}</div></a>`; }).join('')}</div>`
     :`<p class="hint">No applicants yet. Start a screening when someone applies, or try the sample to see how it works.</p>`;
   return `<h1 class="page-h">Applicants</h1>
-    <div class="actions" style="margin-bottom:12px"><button class="primary" onclick="newScreening()">+ New screening</button><button onclick="sampleScreening()">Try a sample</button></div>${list}`;
+    <div class="actions" style="margin-bottom:12px"><button class="primary" data-onclick="newScreening()">+ New screening</button><button data-onclick="sampleScreening()">Try a sample</button></div>${list}`;
 }
 function privacyLineHtml(){ return `<p class="privacy-line">${lineIcon('lock',18)}<span>Stored in this browser only. Files you upload are read on this device and never sent anywhere.</span></p>`; }
 const HOME_BUCKETS=[['now','Needs you now','c-concern'],['month','This month','c-review'],['later','Coming up','c-unchecked']];
@@ -116,8 +116,8 @@ function homePageHtml(){
       <p class="hint" style="margin:0 0 12px">LEASE keeps your rentals, applicants, leases and notices in this browser. No account, no fees.</p>
       <div class="rowlist">
         <div class="r"><div><div class="t">1 · Add your owner details${ownerSet?' ✓':''}</div><div class="m">Your legal name and address for service fill in leases and notices.</div></div><a class="button-link" href="#/settings/edit">${ownerSet?'Edit':'Add'} →</a></div>
-        <div class="r"><div><div class="t">2 · Screen an applicant</div><div class="m">Upload their documents, lock your criteria, get a PDF evidence report.</div></div><button class="primary" onclick="newScreening()">Start</button></div>
-        <div class="r"><div><div class="t">3 · Not sure yet?</div><div class="m">Walk through a sample applicant first. You can delete it after.</div></div><button onclick="sampleScreening()">Try a sample</button></div>
+        <div class="r"><div><div class="t">2 · Screen an applicant</div><div class="m">Upload their documents, lock your criteria, get a PDF evidence report.</div></div><button class="primary" data-onclick="newScreening()">Start</button></div>
+        <div class="r"><div><div class="t">3 · Not sure yet?</div><div class="m">Walk through a sample applicant first. You can delete it after.</div></div><button data-onclick="sampleScreening()">Try a sample</button></div>
       </div>
       ${privacyLineHtml()}`;
   }
@@ -192,17 +192,17 @@ function backupTabHtml(){
       <div class="sec-no">Unlock backup</div>
       <p class="hint" style="margin:4px 0 8px">${esc(ui.pendingImport.name)} is encrypted. Enter the passphrase you chose when you made it.</p>
       <div class="field"><label for="bk-unlock">Passphrase</label><input id="bk-unlock" type="password" autocomplete="current-password"></div>
-      <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="small primary" onclick="importEncryptedBackup()">Unlock and import</button><button class="small" onclick="ui.pendingImport=null;renderList()">Cancel</button></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="small primary" data-onclick="importEncryptedBackup()">Unlock and import</button><button class="small" data-onclick="ui.pendingImport=null;renderList()">Cancel</button></div>
     </div>`:'';
-  const rescue=storeReadOnly?`<div class="note" style="margin-bottom:10px;border-left:4px solid var(--red)"><b>Your saved data could not be read.</b> Nothing was deleted. Export it as it is stored, then import a backup or contact support.<div style="margin-top:6px"><button class="small primary" onclick="exportStoredRaw()">Export saved data as stored</button></div></div>`:'';
+  const rescue=storeReadOnly?`<div class="note" style="margin-bottom:10px;border-left:4px solid var(--red)"><b>Your saved data could not be read.</b> Nothing was deleted. Export it as it is stored, then import a backup or contact support.<div style="margin-top:6px"><button class="small primary" data-onclick="exportStoredRaw()">Export saved data as stored</button></div></div>`:'';
   return rescue+`<p class="hint" style="margin-bottom:8px">Everything is saved only in this browser. A backup file is the only way to restore it on a new phone or computer, or after clearing your browser.</p>
       <div class="field"><label for="bk-pass">Passphrase (at least 8 characters)</label><input id="bk-pass" type="password" autocomplete="new-password"></div>
       <div class="field"><label for="bk-pass2">Type it again</label><input id="bk-pass2" type="password" autocomplete="new-password"></div>
       <p class="hint" style="margin:0 0 8px">If you forget the passphrase the backup cannot be opened. Nobody can recover it.</p>
       <div style="display:flex;flex-direction:column;gap:8px">
-        <button class="small primary" onclick="exportEncryptedBackup()">Export encrypted backup</button>
-        <label class="file-btn">Import backup<input type="file" accept=".json,application/json" style="display:none" onchange="importBackup(this.files[0]);this.value=''"></label>
-        <button class="small" style="border-color:var(--line);color:var(--muted)" onclick="exportBackup()">Export without encryption (readable file with applicant details)</button>
+        <button class="small primary" data-onclick="exportEncryptedBackup()">Export encrypted backup</button>
+        <label class="file-btn">Import backup<input type="file" accept=".json,application/json" style="display:none" data-onchange="importBackup(this.files[0]);this.value=''"></label>
+        <button class="small" style="border-color:var(--line);color:var(--muted)" data-onclick="exportBackup()">Export without encryption (readable file with applicant details)</button>
       </div>${pending}`;
 }
 /* ---------- retention (ADR-005 5h): runs on load and from Settings > Your data ---------- */
@@ -214,7 +214,7 @@ function retentionPanelHtml(){
       ${lines.length?`<ul style="margin:4px 0 6px;padding-left:20px">${lines.map(l=>`<li>${esc(l)}</li>`).join('')}</ul>`:'<p style="margin:4px 0 6px">Nothing scheduled.</p>'}
       ${kept?`<p class="hint" style="margin:0 0 6px">${kept} minimal record${kept===1?'':'s'} kept.</p>`:''}
       ${rem?`<div class="note" style="margin:0 0 6px">${rem} applicant file${rem===1?' has':'s have'} no decision after ${RETENTION.reminderAfterDays} days. Record your decision and its date, or delete the file if you no longer need it.</div>`:''}
-      <button class="small" onclick="runRetentionNow()">Run retention now</button></div>`;
+      <button class="small" data-onclick="runRetentionNow()">Run retention now</button></div>`;
 }
 function retentionBlocked(){ return storeReadOnly||!!(storeStartup&&['unreadable','upgrade_failed','upgrade_unsaved'].includes(storeStartup.kind)); }
 // Never runs when saved data could not be read or saved (nothing is deleted on load errors).

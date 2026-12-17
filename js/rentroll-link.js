@@ -61,7 +61,7 @@ function rrPanelHtml(s){
     <p class="hint">Sends the evidence status, score, check results and consents. No outcome is sent: you decide in Rent Roll. The credit PDF, your notes and the PDF report stay in this tool.</p>
     ${s.source?`<p class="hint">Linked to a Rent Roll applicant (criteria v${esc(s.source.criteriaVersion)}).</p>`:`<p class="hint">Not opened from Rent Roll, so this downloads a file. In Rent Roll, open the Screening tab and choose "Import a screening result".</p>`}
     ${ok?'':`<div class="note">Finish the screening first${e.missing.length?': '+esc(e.missing.join(', ')):''}.</div>`}
-    <div class="actions noprint"><button class="primary" ${ok?'':'disabled'} onclick="sendToRentRoll()">${link?'Send to Rent Roll':'Download result file'}</button>${link?`<button ${ok?'':'disabled'} onclick="downloadResultFile()">Download file instead</button>`:''}</div>
+    <div class="actions noprint"><button class="primary" ${ok?'':'disabled'} data-onclick="sendToRentRoll()">${link?'Send to Rent Roll':'Download result file'}</button>${link?`<button ${ok?'':'disabled'} data-onclick="downloadResultFile()">Download file instead</button>`:''}</div>
     ${s.ackAt?`<p class="hint">Rent Roll confirmed it received this on ${esc(fmtDT(s.ackAt))}.</p>`:(s.sentAt?`<p class="hint">Sent ${esc(fmtDT(s.sentAt))}. Waiting for Rent Roll to confirm. If nothing happens, use "Download file instead".</p>`:(s.downloadedAt?`<p class="hint">File downloaded ${esc(fmtDT(s.downloadedAt))}.</p>`:''))}
     ${ok&&e.signalsToReview?`<div class="note">${esc(evidenceText(e))}. Review them with the applicant before you decide.</div>`:''}</div>`;
 }

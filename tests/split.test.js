@@ -1,7 +1,7 @@
 // Guards the split of the app into plain <script src> files (no bundler, shared global scope).
 // Classic scripts share one global scope, so the risks are: a file that doesn't parse, a name declared twice
 // (a duplicate let/const kills every later script; a duplicate function silently replaces the earlier one),
-// and an inline onclick/onchange/oninput that calls a function no file defines (a dead button).
+// and a data-onclick/-onchange/-oninput handler (#21, js/actions.js) that calls a function no file defines (a dead button).
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -49,12 +49,12 @@ test('no top-level name is declared in two files', () => {
   assert.deepEqual(dups, []);
 });
 
-test('every inline event handler calls a function some file defines', () => {
+test('every data-on* event handler calls a function some file defines', () => {
   const defined = new Set(files.flatMap(f => topLevel(f.code).map(x => x[1])));
   ['render', 'toast', 'confirm', 'alert', 'event'].forEach(n => defined.add(n));
   const all = html + '\n' + files.map(f => f.code).join('\n');
   const called = new Set();
-  for (const m of all.matchAll(/\bon(?:click|change|input)="([^"]*)"/g)) {
+  for (const m of all.matchAll(/\bdata-on(?:click|change|input|drop|dragover)="([^"]*)"/g)) {
     // each statement in the handler; take the first identifier called as a function, ignoring property calls
     for (const m2 of m[1].matchAll(/(?:^|[;{(\s!])([A-Za-z_$][\w$]*)\s*\(/g)) called.add(m2[1]);
   }

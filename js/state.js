@@ -25,7 +25,7 @@ const LINE_ICONS={
 function lineIcon(name,size){ const z=size||24; return `<svg width="${z}" height="${z}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${LINE_ICONS[name]}</svg>`; }
 function stepperHtml(s){
   const i=stepInfo(s);
-  return `<ol class="steps" role="list">${STEPS.map(st=>`<li><button class="stbtn ${i[st.n].c} ${ui.step===st.n?'on':''}" aria-current="${ui.step===st.n?'step':'false'}" onclick="goStep(${st.n})"><span class="n">${i[st.n].c==='done'?'✓':(i[st.n].c==='skip'?'–':st.n)}</span> <span class="l">${st.l}</span><span class="s">${esc(i[st.n].t)}</span></button></li>`).join('')}</ol>`;
+  return `<ol class="steps" role="list">${STEPS.map(st=>`<li><button class="stbtn ${i[st.n].c} ${ui.step===st.n?'on':''}" aria-current="${ui.step===st.n?'step':'false'}" data-onclick="goStep(${st.n})"><span class="n">${i[st.n].c==='done'?'✓':(i[st.n].c==='skip'?'–':st.n)}</span> <span class="l">${st.l}</span><span class="s">${esc(i[st.n].t)}</span></button></li>`).join('')}</ol>`;
 }
 function goStep(n){ ui.step=Math.max(1,Math.min(4,n)); render(); window.scrollTo({top:0,behavior:'smooth'}); }
 function goDim(k){ ui.dim=k; render(); }
@@ -33,11 +33,11 @@ function stp(n){ return ui.step===n?'on':''; }
 function stepWrap(n,html){ return `<div class="stp ${stp(n)}" data-step="${n}">${html}</div>`; }
 function dimOrder(s){ return DIMS.filter(d=>isMust(s,d)).concat(DIMS.filter(d=>!isMust(s,d))); }
 function dimNavHtml(s){
-  const cur=ui.dim||'identity'; const btn=d=>`<button role="tab" class="${cur===d.key?'on':''}" onclick="goDim('${d.key}')"><span class="dot c-${dimStatus(s,d.key)}" data-dimdot="${d.key}"></span>${d.short}</button>`;
+  const cur=ui.dim||'identity'; const btn=d=>`<button role="tab" class="${cur===d.key?'on':''}" data-onclick="goDim('${d.key}')"><span class="dot c-${dimStatus(s,d.key)}" data-dimdot="${d.key}"></span>${d.short}</button>`;
   const must=DIMS.filter(d=>isMust(s,d)), nice=DIMS.filter(d=>!isMust(s,d));
   const mDone=must.filter(d=>dimStatus(s,d.key)!=='unchecked').length;
   return `<div class="dimgrp"><div class="sec-no">Must haves <span class="badge" style="margin-left:4px">${mDone} of ${must.length} recorded</span></div><div class="dimnav" role="tablist">${must.map(btn).join('')}</div>
-    <div class="sec-no" style="margin-top:6px">Nice to haves <span class="badge" style="margin-left:4px">optional</span></div><div class="dimnav" role="tablist">${nice.map(btn).join('')}<button class="${cur==='all'?'on':''}" onclick="goDim('all')">Show all</button></div></div>`;
+    <div class="sec-no" style="margin-top:6px">Nice to haves <span class="badge" style="margin-left:4px">optional</span></div><div class="dimnav" role="tablist">${nice.map(btn).join('')}<button class="${cur==='all'?'on':''}" data-onclick="goDim('all')">Show all</button></div></div>`;
 }
 function dimCardsHtml(s){
   if(ui.dim!=='all') return DIMS.filter(d=>d.key===ui.dim).map(d=>dimCard(s,d)).join('');
@@ -46,11 +46,11 @@ function dimCardsHtml(s){
 }
 function dimNextHtml(s){
   const cur=ui.dim||'identity'; if(cur==='all') return ''; const O=dimOrder(s); const i=O.findIndex(d=>d.key===cur);
-  return i<O.length-1?`<div class="dimnext"><button class="small" onclick="goDim('${O[i+1].key}')">Next check: ${O[i+1].short} →</button></div>`:`<div class="dimnext"><button class="small primary" onclick="goStep(4)">All checks reviewed: see the result →</button></div>`;
+  return i<O.length-1?`<div class="dimnext"><button class="small" data-onclick="goDim('${O[i+1].key}')">Next check: ${O[i+1].short} →</button></div>`:`<div class="dimnext"><button class="small primary" data-onclick="goStep(4)">All checks reviewed: see the result →</button></div>`;
 }
 function stepFootHtml(){
   const n=ui.step; const prev=STEPS[n-2], next=STEPS[n];
-  return `<div class="stfoot noprint"><div>${prev?`<button onclick="goStep(${n-1})">← ${prev.l}</button>`:''}</div><div style="display:flex;gap:8px;flex-wrap:wrap">${n===4?`<button class="${needsReview(cur())?'primary':''}" onclick="ui.view='report';render();window.scrollTo(0,0)">View report (evidence file)</button>`:''}${next?`<button class="primary" onclick="goStep(${n+1})">Next: ${next.l} →</button>`:''}</div></div>`;
+  return `<div class="stfoot noprint"><div>${prev?`<button data-onclick="goStep(${n-1})">← ${prev.l}</button>`:''}</div><div style="display:flex;gap:8px;flex-wrap:wrap">${n===4?`<button class="${needsReview(cur())?'primary':''}" data-onclick="ui.view='report';render();window.scrollTo(0,0)">View report (evidence file)</button>`:''}${next?`<button class="primary" data-onclick="goStep(${n+1})">Next: ${next.l} →</button>`:''}</div></div>`;
 }
 function uid(){ return Math.random().toString(36).slice(2,10); }
 function nowISO(){ return new Date().toISOString(); }

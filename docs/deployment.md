@@ -23,12 +23,16 @@ also writes the old v1 format (see [Data and privacy](data-and-privacy.md#-saved
 - **Redirects:** `/landing` and `/landing/` → `/` (permanent).
 - **Security headers on every path:** `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`,
   `X-Frame-Options: DENY`, `Permissions-Policy: camera=(), microphone=(), geolocation=()`.
-- **Content Security Policy, report-only for now.** It allows `'self'` plus cdnjs and jsDelivr (scripts), Google Fonts,
-  Ontario Open Data, Wikidata, OpenStreetMap and `localhost` (self-host) for `connect-src`. It still needs
-  `'unsafe-inline'` for the app's inline handlers. Enforcing it is issue #22, after #21. Notes for that work:
-  - The landing page already passes an enforced `script-src 'self'` (tested in `tests/e2e/landing.spec.js`).
-  - onnxruntime-web needs `'wasm-unsafe-eval'` in `script-src`.
-  - A self-host at a non-localhost https address needs its origin in `connect-src`.
+- **Content Security Policy, enforced (#22).**
+  - `script-src 'self' 'wasm-unsafe-eval'` plus cdnjs (pdf.js, jsPDF) and jsDelivr (OCR, barcode). No
+    `'unsafe-inline'`, no `'unsafe-eval'`: handlers are `data-on*` attributes (#21), and pdf.js is called with
+    `isEvalSupported:false`. `'wasm-unsafe-eval'` lets onnxruntime-web, Tesseract and zxing-wasm compile WebAssembly.
+  - `connect-src` allows cdnjs (pdf.js fetches its worker), jsDelivr, Ontario Open Data, Wikidata, OpenStreetMap
+    and `localhost` (self-host). A self-host at another https address needs its origin added here.
+  - `style-src` keeps `'unsafe-inline'`: the views use `style="…"` attributes. Styles cannot run script.
+  - `object-src 'none'`, `frame-ancestors 'none'`, `base-uri 'self'`, `form-action 'self'`.
+  - `tests/e2e/server.js` sends these same headers, so every browser test runs under the real policy and fails on
+    any violation. **Changing the policy:** edit `vercel.json`, then run `make e2e`.
 
 ## ⚡ Serverless functions
 
@@ -91,4 +95,4 @@ by the site itself (`models/ocr/`).
 - 📈 Each summer, add next year's rent-increase guideline to `RENT_GUIDELINES` in `js/deadlines.js`.
 - 💵 Add each new year's CPP / EI rates and maximums in both pipelines (`js/pipeline/per-doc-signals.js`, `cross-doc-signals.js` · `selfhost/lease_pipeline/rules/payslip.py`, `ytd.py`).
 - 📖 Re-check the guides' "Last checked" dates and the LTB form versions when rules change.
-- 🛡️ Watch the browser console for CSP reports before enforcing the policy.
+- 🛡️ Adding a new CDN, API or self-host address? Add it to the CSP in `vercel.json` and run `make e2e`.

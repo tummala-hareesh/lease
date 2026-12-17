@@ -26,14 +26,14 @@ function renderAgreement(el){
   Object.keys(D).forEach(k=>{ if(!(k in s.agreement)) s.agreement[k]=D[k]; });
   const ag=s.agreement; const o=data.owner; const a=s.applicant; const r=s.rental;
   const ownerMissing=!(o.name&&o.address);
-  const chk=(k,lbl)=>`<label class="check-row"><input type="checkbox" ${ag[k]?'checked':''} onchange="setAgreement('${k}',this.checked)" style="width:auto"> ${lbl}</label>`;
-  const sel=(k,opts)=>`<select onchange="setAgreement('${k}',this.value)">${opts.map(([v,t])=>`<option value="${v}" ${String(ag[k])===String(v)?'selected':''}>${t}</option>`).join('')}</select>`;
+  const chk=(k,lbl)=>`<label class="check-row"><input type="checkbox" ${ag[k]?'checked':''} data-onchange="setAgreement('${k}',this.checked)" style="width:auto"> ${lbl}</label>`;
+  const sel=(k,opts)=>`<select data-onchange="setAgreement('${k}',this.value)">${opts.map(([v,t])=>`<option value="${v}" ${String(ag[k])===String(v)?'selected':''}>${t}</option>`).join('')}</select>`;
   const lastGen=ag.generatedAt?`<span style="font-size:12px;color:var(--muted);margin-left:12px">Last generated ${esc(fmtDT(ag.generatedAt))}</span>`:'';
   el.innerHTML=`
   <div class="actions noprint" style="align-items:center;flex-wrap:wrap;gap:8px">
-    ${s.leaseOnly&&s.unitId?`<a class="button-link" href="#/rentals/${esc(s.unitId)}">← Back to rental</a>`:`<button onclick="ui.view='edit';goStep(4);render()">← Back to result</button>`}
-    <button class="primary" onclick="downloadLeasePdf()" title="Generate PDF from current form data">${ag.generatedAt?'Re-generate PDF':'Generate PDF'} (Form 2229E)</button>
-    ${ag.generatedAt?`<button onclick="window.print()">Print</button>`:''}
+    ${s.leaseOnly&&s.unitId?`<a class="button-link" href="#/rentals/${esc(s.unitId)}">← Back to rental</a>`:`<button data-onclick="ui.view='edit';goStep(4);render()">← Back to result</button>`}
+    <button class="primary" data-onclick="downloadLeasePdf()" title="Generate PDF from current form data">${ag.generatedAt?'Re-generate PDF':'Generate PDF'} (Form 2229E)</button>
+    ${ag.generatedAt?`<button data-onclick="window.print()">Print</button>`:''}
     ${lastGen}
   </div>
   <div class="panel">
@@ -41,7 +41,7 @@ function renderAgreement(el){
     <h2 style="font-size:22px;margin:2px 0 6px">Residential Tenancy Agreement</h2>
     <p class="hint">${esc(r.property||'No property entered')} · ${a.name||'Unnamed applicant'}</p>
     <p class="hint" style="margin-top:2px">Official blank form: <a href="https://forms.mgcs.gov.on.ca/en/dataset/047-2229" target="_blank" rel="noopener noreferrer">forms.mgcs.gov.on.ca/en/dataset/047-2229</a></p>
-    ${ownerMissing?`<div class="note" style="margin-top:10px">Owner profile is incomplete — landlord fields will be blank. <button class="small" onclick="go('settings',{ownerTab:'edit'})">Fill in owner details</button></div>`:''}
+    ${ownerMissing?`<div class="note" style="margin-top:10px">Owner profile is incomplete — landlord fields will be blank. <button class="small" data-onclick="go('settings',{ownerTab:'edit'})">Fill in owner details</button></div>`:''}
 
     <h3 style="margin-top:22px">Section 1 — Parties to the Agreement</h3>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:8px">
@@ -50,8 +50,8 @@ function renderAgreement(el){
         <div><b>${esc(o.name||'—')}</b></div>
         <div style="font-size:14px;color:var(--muted)">${esc(o.address||'—')}</div>
         <div style="font-size:14px;color:var(--muted)">${[o.phone,o.email].filter(Boolean).map(esc).join(' · ')||'—'}</div>
-        <p class="hint" style="margin-top:4px"><button class="small" onclick="go('settings',{ownerTab:'edit'})">Edit owner profile ↑</button></p>
-        <div class="field" style="margin-top:8px"><label>Co-landlord name (if any)</label><input type="text" value="${esc(ag.coLandlord||'')}" placeholder="Optional" onchange="setAgreement('coLandlord',this.value)"></div>
+        <p class="hint" style="margin-top:4px"><button class="small" data-onclick="go('settings',{ownerTab:'edit'})">Edit owner profile ↑</button></p>
+        <div class="field" style="margin-top:8px"><label>Co-landlord name (if any)</label><input type="text" value="${esc(ag.coLandlord||'')}" placeholder="Optional" data-onchange="setAgreement('coLandlord',this.value)"></div>
       </div>
       <div>
         <div class="sec-no" style="margin-bottom:6px">Tenant</div>
@@ -59,7 +59,7 @@ function renderAgreement(el){
         <div style="font-size:14px;color:var(--muted)">${esc(a.email||'—')}</div>
         <div style="font-size:14px;color:var(--muted)">${esc(a.phone||'—')}</div>
         <p class="hint" style="margin-top:4px">From applicant section (Step 1).</p>
-        <div class="field" style="margin-top:8px"><label>Additional tenants (names, one per line)</label><textarea rows="2" placeholder="Optional" onchange="setAgreement('additionalTenants',this.value)">${esc(ag.additionalTenants||'')}</textarea></div>
+        <div class="field" style="margin-top:8px"><label>Additional tenants (names, one per line)</label><textarea rows="2" placeholder="Optional" data-onchange="setAgreement('additionalTenants',this.value)">${esc(ag.additionalTenants||'')}</textarea></div>
       </div>
     </div>
 
@@ -68,17 +68,17 @@ function renderAgreement(el){
     <p class="hint">Address entered in Step 1 of screening.</p>
     <div class="row" style="margin-top:8px">
       <div class="field"><label>Parking space(s) included</label>${sel('parkingSpaces',[['0','None'],['1','1 space'],['2','2 spaces'],['3','3 spaces']])}</div>
-      <div class="field" id="ag-parking-cost" style="display:${Number(ag.parkingSpaces||0)>0?'':'none'}"><label>Parking cost if not in rent ($)</label><input type="number" value="${esc(ag.parkingCost||'')}" min="0" step="0.01" placeholder="0 if included" onchange="setAgreement('parkingCost',this.value)"></div>
+      <div class="field" id="ag-parking-cost" style="display:${Number(ag.parkingSpaces||0)>0?'':'none'}"><label>Parking cost if not in rent ($)</label><input type="number" value="${esc(ag.parkingCost||'')}" min="0" step="0.01" placeholder="0 if included" data-onchange="setAgreement('parkingCost',this.value)"></div>
     </div>
     <div class="row">
-      <div class="field"><label>Parking description (stall #, etc.)</label><input type="text" value="${esc(ag.parkingDescription||'')}" placeholder="e.g. Stall 3, outdoor" onchange="setAgreement('parkingDescription',this.value)"></div>
-      <div class="field"><label>Storage locker / unit</label><input type="text" value="${esc(ag.storageDescription||'')}" placeholder="e.g. Locker B2, or None" onchange="setAgreement('storageDescription',this.value)"></div>
+      <div class="field"><label>Parking description (stall #, etc.)</label><input type="text" value="${esc(ag.parkingDescription||'')}" placeholder="e.g. Stall 3, outdoor" data-onchange="setAgreement('parkingDescription',this.value)"></div>
+      <div class="field"><label>Storage locker / unit</label><input type="text" value="${esc(ag.storageDescription||'')}" placeholder="e.g. Locker B2, or None" data-onchange="setAgreement('storageDescription',this.value)"></div>
     </div>
-    <div class="field"><label>Other spaces included (e.g. yard, garage)</label><input type="text" value="${esc(ag.unitOther||'')}" placeholder="Optional" onchange="setAgreement('unitOther',this.value)"></div>
+    <div class="field"><label>Other spaces included (e.g. yard, garage)</label><input type="text" value="${esc(ag.unitOther||'')}" placeholder="Optional" data-onchange="setAgreement('unitOther',this.value)"></div>
 
     <h3 style="margin-top:20px">Section 3 — Contact Information for Landlord</h3>
     <p class="hint">Address where the landlord can receive notices from the tenant. Defaults to the owner profile address.</p>
-    <div class="field"><label>Address for serving notices</label><input type="text" value="${esc(ag.landlordNoticeAddress||o.address||'')}" placeholder="Street address for notices" onchange="setAgreement('landlordNoticeAddress',this.value)"></div>
+    <div class="field"><label>Address for serving notices</label><input type="text" value="${esc(ag.landlordNoticeAddress||o.address||'')}" placeholder="Street address for notices" data-onchange="setAgreement('landlordNoticeAddress',this.value)"></div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
       <div><div class="sec-no" style="margin-bottom:4px">Phone</div><div style="font-size:14px">${esc(o.phone||'—')}</div></div>
       <div><div class="sec-no" style="margin-bottom:4px">Email</div><div style="font-size:14px">${esc(o.email||'—')}</div></div>
@@ -87,26 +87,26 @@ function renderAgreement(el){
 
     <h3 style="margin-top:20px">Section 4 — Term of Tenancy Agreement</h3>
     <div class="row">
-      <div class="field"><label>Start date</label><input type="date" value="${esc(r.moveIn||'')}" onchange="setv('rental.moveIn',this.value)"></div>
+      <div class="field"><label>Start date</label><input type="date" value="${esc(r.moveIn||'')}" data-onchange="setv('rental.moveIn',this.value)"></div>
       <div class="field"><label>Tenancy type</label>${sel('termType',[['fixed','Fixed term — ends on end date'],['monthly','Month-to-month — continues until notice']])}</div>
     </div>
     <div class="field" id="ag-term-end" style="display:${ag.termType==='fixed'?'':'none'}">
-      <label>End date (fixed term)</label><input type="date" value="${esc(ag.termEnd||'')}" onchange="setAgreement('termEnd',this.value)">
+      <label>End date (fixed term)</label><input type="date" value="${esc(ag.termEnd||'')}" data-onchange="setAgreement('termEnd',this.value)">
       <p class="hint">After the fixed term ends, the tenancy automatically becomes month-to-month unless both parties agree to a new fixed term.</p>
     </div>
 
     <h3 style="margin-top:20px">Section 5 — Rent</h3>
     <div class="row">
-      <div class="field"><label>Base rent ($/month)</label><input type="number" value="${esc(r.rent||'')}" min="0" step="0.01" onchange="setv('rental.rent',this.value)"></div>
-      <div class="field"><label>Due on day of month</label><input type="number" value="${esc(ag.rentDay||'1')}" min="1" max="31" onchange="setAgreement('rentDay',this.value)"></div>
+      <div class="field"><label>Base rent ($/month)</label><input type="number" value="${esc(r.rent||'')}" min="0" step="0.01" data-onchange="setv('rental.rent',this.value)"></div>
+      <div class="field"><label>Due on day of month</label><input type="number" value="${esc(ag.rentDay||'1')}" min="1" max="31" data-onchange="setAgreement('rentDay',this.value)"></div>
     </div>
     <div class="row">
-      <div class="field"><label>Payment method</label><input type="text" value="${esc(ag.rentMethod||'')}" placeholder="e.g. e-Transfer, cheque, cash" onchange="setAgreement('rentMethod',this.value)"></div>
-      <div class="field"><label>Payable to (name)</label><input type="text" value="${esc(ag.rentPayableTo||o.name||'')}" placeholder="Landlord name or company" onchange="setAgreement('rentPayableTo',this.value)"></div>
+      <div class="field"><label>Payment method</label><input type="text" value="${esc(ag.rentMethod||'')}" placeholder="e.g. e-Transfer, cheque, cash" data-onchange="setAgreement('rentMethod',this.value)"></div>
+      <div class="field"><label>Payable to (name)</label><input type="text" value="${esc(ag.rentPayableTo||o.name||'')}" placeholder="Landlord name or company" data-onchange="setAgreement('rentPayableTo',this.value)"></div>
     </div>
     <div class="row">
-      <div class="field"><label>First payment date</label><input type="date" value="${esc(ag.firstRentDate||r.moveIn||'')}" onchange="setAgreement('firstRentDate',this.value)"></div>
-      <div class="field"><label>First payment amount ($)</label><input type="number" value="${esc(ag.firstRentAmount||r.rent||'')}" min="0" step="0.01" placeholder="May differ if partial month" onchange="setAgreement('firstRentAmount',this.value)"></div>
+      <div class="field"><label>First payment date</label><input type="date" value="${esc(ag.firstRentDate||r.moveIn||'')}" data-onchange="setAgreement('firstRentDate',this.value)"></div>
+      <div class="field"><label>First payment amount ($)</label><input type="number" value="${esc(ag.firstRentAmount||r.rent||'')}" min="0" step="0.01" placeholder="May differ if partial month" data-onchange="setAgreement('firstRentAmount',this.value)"></div>
     </div>
 
     <h3 style="margin-top:20px">Section 6 — Services and Utilities</h3>
@@ -114,15 +114,15 @@ function renderAgreement(el){
     <div style="display:flex;flex-wrap:wrap;gap:8px 24px;margin:6px 0">
       ${[['includesHeat','Heat'],['includesWater','Water and hot water'],['includesElectricity','Electricity']].map(([k,lbl])=>chk(k,lbl)).join('')}
     </div>
-    <div class="field" style="margin-top:8px"><label>Other services included (e.g. internet, air conditioning)</label><input type="text" value="${esc(ag.otherServices||'')}" placeholder="None, or describe" onchange="setAgreement('otherServices',this.value)"></div>
+    <div class="field" style="margin-top:8px"><label>Other services included (e.g. internet, air conditioning)</label><input type="text" value="${esc(ag.otherServices||'')}" placeholder="None, or describe" data-onchange="setAgreement('otherServices',this.value)"></div>
 
     <h3 style="margin-top:20px">Section 7 — Rent Discounts</h3>
     <p class="hint">A rent discount reduces what the tenant pays. The discount amount is included in the base rent above; describe it here if applicable.</p>
     ${chk('hasDiscount','A rent discount applies')}
     <div id="ag-discount-detail" style="display:${ag.hasDiscount?'':'none'}">
       <div class="row" style="margin-top:6px">
-        <div class="field"><label>Discount amount ($/month)</label><input type="number" value="${esc(ag.discountAmount||'')}" min="0" step="0.01" onchange="setAgreement('discountAmount',this.value)"></div>
-        <div class="field"><label>Discount description</label><input type="text" value="${esc(ag.discountDescription||'')}" placeholder="e.g. Lawn maintenance discount" onchange="setAgreement('discountDescription',this.value)"></div>
+        <div class="field"><label>Discount amount ($/month)</label><input type="number" value="${esc(ag.discountAmount||'')}" min="0" step="0.01" data-onchange="setAgreement('discountAmount',this.value)"></div>
+        <div class="field"><label>Discount description</label><input type="text" value="${esc(ag.discountDescription||'')}" placeholder="e.g. Lawn maintenance discount" data-onchange="setAgreement('discountDescription',this.value)"></div>
       </div>
     </div>
 
@@ -131,8 +131,8 @@ function renderAgreement(el){
     ${chk('depositHeld','A rent deposit has been collected')}
     <div id="ag-deposit-detail" style="display:${ag.depositHeld?'':'none'}">
       <div class="row" style="margin-top:6px">
-        <div class="field"><label>Deposit amount ($)</label><input type="number" value="${esc(ag.depositAmount||r.rent||'')}" min="0" step="0.01" onchange="setAgreement('depositAmount',this.value)"></div>
-        <div class="field"><label>Date deposit paid</label><input type="date" value="${esc(ag.depositDate||'')}" onchange="setAgreement('depositDate',this.value)"></div>
+        <div class="field"><label>Deposit amount ($)</label><input type="number" value="${esc(ag.depositAmount||r.rent||'')}" min="0" step="0.01" data-onchange="setAgreement('depositAmount',this.value)"></div>
+        <div class="field"><label>Date deposit paid</label><input type="date" value="${esc(ag.depositDate||'')}" data-onchange="setAgreement('depositDate',this.value)"></div>
       </div>
     </div>
 
@@ -141,15 +141,15 @@ function renderAgreement(el){
     ${chk('keyDeposit','A key deposit has been collected')}
     <div id="ag-keydeposit-detail" style="display:${ag.keyDeposit?'':'none'}">
       <div class="row" style="margin-top:6px">
-        <div class="field"><label>Deposit amount ($)</label><input type="number" value="${esc(ag.keyDepositAmount||'')}" min="0" step="0.01" onchange="setAgreement('keyDepositAmount',this.value)"></div>
-        <div class="field"><label>Cost to replace key ($)</label><input type="number" value="${esc(ag.keyReplacementCost||'')}" min="0" step="0.01" onchange="setAgreement('keyReplacementCost',this.value)"></div>
+        <div class="field"><label>Deposit amount ($)</label><input type="number" value="${esc(ag.keyDepositAmount||'')}" min="0" step="0.01" data-onchange="setAgreement('keyDepositAmount',this.value)"></div>
+        <div class="field"><label>Cost to replace key ($)</label><input type="number" value="${esc(ag.keyReplacementCost||'')}" min="0" step="0.01" data-onchange="setAgreement('keyReplacementCost',this.value)"></div>
       </div>
     </div>
 
     <h3 style="margin-top:20px">Section 10 — Smoking</h3>
     ${sel('smokingAllowed',[['false','Smoking and vaping are not permitted anywhere on the property'],['true','Smoking is permitted — describe where below']])}
     <div id="ag-smoking-detail" style="display:${ag.smokingAllowed?'':'none'}">
-      <div class="field" style="margin-top:8px"><label>Where smoking/vaping is permitted</label><input type="text" value="${esc(ag.smokingDetails||'')}" placeholder="e.g. Outdoor designated area only" onchange="setAgreement('smokingDetails',this.value)"></div>
+      <div class="field" style="margin-top:8px"><label>Where smoking/vaping is permitted</label><input type="text" value="${esc(ag.smokingDetails||'')}" placeholder="e.g. Outdoor designated area only" data-onchange="setAgreement('smokingDetails',this.value)"></div>
     </div>
 
     <h3 style="margin-top:20px">Section 11 — Tenant's Insurance</h3>
@@ -158,7 +158,7 @@ function renderAgreement(el){
 
     <h3 style="margin-top:20px">Section 12 — Changes to the Rental Unit</h3>
     <p style="font-size:14px;color:var(--muted);line-height:1.5;margin:6px 0">Under the <i>Residential Tenancies Act</i>, a tenant may install decorative items such as pictures without the landlord's permission, but may not make other alterations, additions or repairs without consent. The tenant must restore the unit to the original condition on vacating, except for reasonable wear and tear.</p>
-    <div class="field"><label>Additional terms about changes (optional)</label><input type="text" value="${esc(ag.changesNotes||'')}" placeholder="e.g. Tenant may paint with landlord approval and must repaint on vacating" onchange="setAgreement('changesNotes',this.value)"></div>
+    <div class="field"><label>Additional terms about changes (optional)</label><input type="text" value="${esc(ag.changesNotes||'')}" placeholder="e.g. Tenant may paint with landlord approval and must repaint on vacating" data-onchange="setAgreement('changesNotes',this.value)"></div>
 
     <h3 style="margin-top:20px">Section 13 — Maintenance and Repairs</h3>
     <p style="font-size:14px;color:var(--muted);line-height:1.5;margin:6px 0">The landlord is responsible for maintaining the unit in a good state of repair, complying with health, safety, housing, and maintenance standards. The tenant must keep the unit clean and repair damage caused by the tenant or their guests. The tenant must notify the landlord of any repairs needed promptly.</p>
@@ -168,7 +168,7 @@ function renderAgreement(el){
 
     <h3 style="margin-top:20px">Section 15 — Additional Terms</h3>
     <p class="hint">Both parties agree to the additional terms below. Additional terms cannot take away any rights or responsibilities under the <i>Residential Tenancies Act, 2006</i>. Any such terms are void. Both parties must sign or initial any handwritten additions.</p>
-    <div class="field"><textarea rows="5" placeholder="e.g. No pets. Tenant responsible for snow removal on front walk. Tenant may not sublet." onchange="setAgreement('additionalTerms',this.value)">${esc(ag.additionalTerms||'')}</textarea></div>
+    <div class="field"><textarea rows="5" placeholder="e.g. No pets. Tenant responsible for snow removal on front walk. Tenant may not sublet." data-onchange="setAgreement('additionalTerms',this.value)">${esc(ag.additionalTerms||'')}</textarea></div>
 
     <h3 style="margin-top:20px">Section 16 — Changes to this Agreement</h3>
     <p style="font-size:14px;color:var(--muted);line-height:1.5;margin:6px 0">Changes to this agreement can only be made if both parties agree. Any agreed changes must be made in writing and signed by both parties. A change to this agreement that takes away a right or responsibility under the <i>Residential Tenancies Act, 2006</i> is void.</p>
@@ -194,8 +194,8 @@ function renderAgreement(el){
 
     <div class="note" style="margin-top:24px">This tool generates a draft based on Form 2229E (Ontario Standard Lease, December 2020, O. Reg. 9/18 under the <i>Residential Tenancies Act, 2006</i>). It does not constitute legal advice. Both parties must sign and each must receive a copy. Official blank form: <a href="https://forms.mgcs.gov.on.ca/en/dataset/047-2229" target="_blank" rel="noopener noreferrer">forms.mgcs.gov.on.ca/en/dataset/047-2229</a></div>
     <div class="actions noprint" style="margin-top:16px;align-items:center;flex-wrap:wrap;gap:8px">
-      <button class="primary" onclick="downloadLeasePdf()">${ag.generatedAt?'Re-generate PDF':'Generate PDF'} (Form 2229E)</button>
-      ${ag.generatedAt?`<button onclick="window.print()">Print</button>`:''}
+      <button class="primary" data-onclick="downloadLeasePdf()">${ag.generatedAt?'Re-generate PDF':'Generate PDF'} (Form 2229E)</button>
+      ${ag.generatedAt?`<button data-onclick="window.print()">Print</button>`:''}
       ${ag.generatedAt?`<span style="font-size:12px;color:var(--muted)">Last generated ${esc(fmtDT(ag.generatedAt))}</span>`:''}
     </div>
   </div>`;

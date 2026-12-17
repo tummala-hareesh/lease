@@ -1,5 +1,5 @@
 /* ======================= UI: EDITOR ======================= */
-function inp(path,label,type,val,extra){ return `<div class="field"><label>${label}</label><input type="${type||'text'}" value="${esc(val)}" ${extra||''} onchange="setv('${path}',this.value)"></div>`; }
+function inp(path,label,type,val,extra){ return `<div class="field"><label>${label}</label><input type="${type||'text'}" value="${esc(val)}" ${extra||''} data-onchange="setv('${path}',this.value)"></div>`; }
 function renderMain(){
   const el=document.getElementById('main');
   if(ui.view==='settings'){ el.innerHTML=settingsPageHtml(); return; }
@@ -26,7 +26,7 @@ function criteriaSectionHtml(s){
   if(st.kind==='unit_policy_available'){
     const p=st.latest;
     return `<p class="hint" style="margin:0 0 8px">${where} has a screening policy (version ${esc(p.version)}, locked ${esc(fmtDT(p.lockedAt))}). Every applicant for this unit is screened under it; it applies to new applicants only and cannot be changed for this one.</p>
-      ${critLine(p.criteria)}${docsLine(p.requiredDocs)}<div style="margin-top:10px"><button class="primary" onclick="lockCriteria()">Start screening under policy v${esc(p.version)}</button></div>`;
+      ${critLine(p.criteria)}${docsLine(p.requiredDocs)}<div style="margin-top:10px"><button class="primary" data-onclick="lockCriteria()">Start screening under policy v${esc(p.version)}</button></div>`;
   }
   const scope=st.kind==='unlinked'?`<p class="hint" style="margin:0 0 8px"><span class="badge">Not linked to a unit</span> These criteria apply to this screening only. Screen from a unit (Rentals) to use one policy for every applicant.</p>`:'';
   if(locked) return `${scope}<span class="stamp">LOCKED ${esc(fmtDT(s.criteria.lockedAt))}</span>${critLine(s.criteria)}
@@ -37,7 +37,7 @@ function criteriaSectionHtml(s){
       <div class="row">${inp('criteria.minCredit','Minimum credit score','number',s.criteria.minCredit,'id="criteria-min-credit" min="300" max="900"')}
         <div class="field"><label>References and rental history</label><p style="margin:6px 0 0"><b>Always required</b></p></div></div>
        <p class="hint" style="margin:0 0 8px">Ontario lets you ask about income only together with a credit check, references and rental history (O. Reg. 290/98), so every screening includes all three. The minimum score is your stated preference: LEASE records the score next to it and never turns it into a pass or a fail.</p>
-       <button class="primary" onclick="lockCriteria()">Lock criteria &amp; start screening</button>`;
+       <button class="primary" data-onclick="lockCriteria()">Lock criteria &amp; start screening</button>`;
 }
 function renderEditor(el){
   const s=cur(); const locked=!!s.criteria.lockedAt;
@@ -67,10 +67,10 @@ function renderEditor(el){
             const isActive=activeId&&activeId===p.id;
             return `<div style="display:flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid ${isActive?'var(--ink)':'var(--line)'};border-left:3px solid ${isActive?'var(--ink)':'var(--line)'};border-radius:3px;background:${isActive?'#fff':'var(--raised)'}">
               <div style="flex:1;min-width:0"><div style="font-weight:600;font-size:14px">${esc(p.name||'(unnamed)')}${isActive?` <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--green);font-weight:700">✓ Active</span>`:''}</div><div style="font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.address||'—')}</div></div>
-              ${isActive?'':`<button class="small primary" onclick="useOwnerForScreening('${p.id}')">Use</button>`}
+              ${isActive?'':`<button class="small primary" data-onclick="useOwnerForScreening('${p.id}')">Use</button>`}
             </div>`;
           }).join('')}</div>
-        </div>`:`<p class="hint" style="margin:0 0 8px">No saved owner profiles. <button class="small" onclick="ui.view='settings';ui.ownerTab='saved';render()">Add a profile →</button></p>`;
+        </div>`:`<p class="hint" style="margin:0 0 8px">No saved owner profiles. <button class="small" data-onclick="ui.view='settings';ui.ownerTab='saved';render()">Add a profile →</button></p>`;
         return pickerHtml;
       })()}
       <div class="row">${inp('rental.property','Rental property / unit address','text',s.rental.property)}${inp('rental.rent','Asking monthly rent ($)','number',s.rental.rent,'min="0" step="0.01"')}${inp('rental.moveIn','Intended move-in','date',s.rental.moveIn)}</div>
@@ -92,7 +92,7 @@ function renderEditor(el){
   ${stepWrap(2,docsPanelHtml(s))}
   <div class="stp ${stp(3)}" data-step="3"><div class="panel"><div class="sec-no">3 · Checks</div><h2 class="panel-h">Checks, one at a time</h2>
     <p class="hint">${locked?'Record each check. Tick the consent first where one is needed.':'Lock the criteria in Setup to unlock the checks.'}</p>
-    ${locked?'':`<div class="note">Criteria are not locked yet. <button class="small" onclick="goStep(1)">Go to Setup</button></div>`}
+    ${locked?'':`<div class="note">Criteria are not locked yet. <button class="small" data-onclick="goStep(1)">Go to Setup</button></div>`}
     ${dimNavHtml(s)}
     <fieldset ${locked?'':'disabled'}>${dimCardsHtml(s)}</fieldset>${dimNextHtml(s)}</div></div>
 
@@ -138,7 +138,7 @@ function refsBodyHtml(s){
 
   // ── Part 2: contact outreach (consent-gated) ──
   const part2Open=!!(s.refs&&s.refs.part2Open);
-  const part2Btn=`<button class="small" style="margin-top:10px" onclick="toggleRefsPart2()">${part2Open?'Hide contact outreach ▴':'Contact previous landlord (optional) ▾'}</button>`;
+  const part2Btn=`<button class="small" style="margin-top:10px" data-onclick="toggleRefsPart2()">${part2Open?'Hide contact outreach ▴':'Contact previous landlord (optional) ▾'}</button>`;
   let part2Html='';
   if(part2Open){
     part2Html=`<div style="margin-top:10px;border-top:1px solid var(--line);padding-top:10px">
@@ -153,7 +153,7 @@ function refsBodyHtml(s){
   const resultRow=`<div style="border-top:1px solid var(--line);padding-top:10px;margin-top:8px">
     <p class="hint" style="margin:0 0 6px"><b>Your call</b> — record what the reference check found, after reviewing the lease and any landlord contact:</p>
     <div class="row"><div class="field"><label>Reference check result</label>
-      <select onchange="setvR('checks.references.status',this.value)">
+      <select data-onchange="setvR('checks.references.status',this.value)">
         ${['unchecked','clear','concern','na'].map(v=>`<option value="${v}" ${(ck.status||'unchecked')===v?'selected':''}>${STATUS_LABEL[v]}</option>`).join('')}
       </select>
     </div></div>
@@ -231,14 +231,14 @@ function employmentBodyHtml(s){
 
   // ── Part 2: direct contact (consent-gated, collapsible) ──
   const part2Open=!!(s.employ&&s.employ.part2Open);
-  const part2Btn=`<button class="small" style="margin-top:10px" onclick="toggleEmployPart2()">${part2Open?'Hide employer contact ▴':'Contact employer directly (optional) ▾'}</button>`;
+  const part2Btn=`<button class="small" style="margin-top:10px" data-onclick="toggleEmployPart2()">${part2Open?'Hide employer contact ▴':'Contact employer directly (optional) ▾'}</button>`;
   let part2Html='';
   if(part2Open){
     part2Html=`<div style="margin-top:10px;border-top:1px solid var(--line);padding-top:10px">
       <p class="hint" style="margin:0 0 8px"><b>Part 2 — Direct employer contact</b><br>Only if preliminary check is inconclusive or you want certainty. Requires applicant consent below.</p>
       ${consentOk?'':`<div class="note" style="margin-bottom:8px">Tick the consent at the top of this section first.</div>`}
       ${mailPanelHtml(s,'employer')}
-      <label class="consent" style="margin-top:8px"><input type="checkbox" ${(s.docConfirm&&s.docConfirm.employer)?'checked':''} onchange="setvR('docConfirm.employer',this.checked)"> I confirmed the employer directly (call or email to a number I looked up myself).</label>
+      <label class="consent" style="margin-top:8px"><input type="checkbox" ${(s.docConfirm&&s.docConfirm.employer)?'checked':''} data-onchange="setvR('docConfirm.employer',this.checked)"> I confirmed the employer directly (call or email to a number I looked up myself).</label>
     </div>`;
   }
 
@@ -375,7 +375,7 @@ function creditBodyHtml(s){
   const partA=`<div class="doccheck" style="border-style:solid;margin-bottom:10px">
     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap">
       <div><b>Option A — Applicant-supplied report</b> <span class="badge" style="background:var(--green);color:#fff">Free · $0</span></div>
-      <label class="check-row"><input type="radio" name="creditMode_${s.id}" value="applicant" ${mode==='applicant'?'checked':''} onchange="setCreditMode('applicant')"> Use this option</label>
+      <label class="check-row"><input type="radio" name="creditMode_${s.id}" value="applicant" ${mode==='applicant'?'checked':''} data-onchange="setCreditMode('applicant')"> Use this option</label>
     </div>
     <p class="hint" style="margin:4px 0 8px">Ask the applicant to upload their own Equifax or TransUnion PDF from Documents (step 2). No cost. Authenticity is checked in-browser.</p>
     ${autoDoc?`<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px">
@@ -392,10 +392,10 @@ function creditBodyHtml(s){
   const partB=`<div class="doccheck" style="border-style:solid">
     <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap">
       <div><b>Option B — Owner-initiated credit pull</b> <span class="badge" style="background:var(--amber);color:#333">${costNote}</span></div>
-      <label class="check-row"><input type="radio" name="creditMode_${s.id}" value="owner" ${mode==='owner'?'checked':''} onchange="setCreditMode('owner')"> Use this option</label>
+      <label class="check-row"><input type="radio" name="creditMode_${s.id}" value="owner" ${mode==='owner'?'checked':''} data-onchange="setCreditMode('owner')"> Use this option</label>
     </div>
     <p class="hint" style="margin:4px 0 8px">You pull directly from a bureau or screening provider. Requires applicant consent and your own account with the provider. Average cost ~$25 per applicant.</p>
-    <div class="row"><div class="field"><label>Provider</label><select onchange="setCreditProvider(this.value)">
+    <div class="row"><div class="field"><label>Provider</label><select data-onchange="setCreditProvider(this.value)">
       ${CREDIT_PROVIDERS.map((p,i)=>`<option value="${i}" ${i===providerIdx?'selected':''}>${esc(p.name)} (~$${p.cost})</option>`).join('')}
     </select></div></div>
     ${provider.url?`<p class="hint" style="margin:2px 0 8px">Open your account: <a href="${esc(provider.url)}" target="_blank" rel="noopener">${esc(provider.name)} ↗</a></p>`:''}
@@ -421,15 +421,15 @@ function dimCard(s,d){
   }
   let common='';
   if(ok && !['credit','income','references','employment'].includes(d.key)){
-    common=`<div class="row"><div class="field"><label>Result</label><select onchange="setvR('checks.${d.key}.status',this.value)">
+    common=`<div class="row"><div class="field"><label>Result</label><select data-onchange="setvR('checks.${d.key}.status',this.value)">
       ${['unchecked','clear','concern','na'].map(v=>`<option value="${v}" ${(ck.status||'unchecked')===v?'selected':''}>${STATUS_LABEL[v]}</option>`).join('')}</select></div></div>`;
   }
-  const srcRow = ok ? `<div class="row"><div class="field"><label>Source used</label><input list="src-${d.key}" value="${esc(ck.source)}" onchange="setv('checks.${d.key}.source',this.value)"><datalist id="src-${d.key}">${d.sources.map(x=>`<option value="${esc(x)}">`).join('')}</datalist></div>
+  const srcRow = ok ? `<div class="row"><div class="field"><label>Source used</label><input list="src-${d.key}" value="${esc(ck.source)}" data-onchange="setv('checks.${d.key}.source',this.value)"><datalist id="src-${d.key}">${d.sources.map(x=>`<option value="${esc(x)}">`).join('')}</datalist></div>
     ${inp('checks.'+d.key+'.date','Date checked','date',ck.date)}</div>
-    <div class="field"><label>Note (facts only)</label><textarea rows="2" onchange="setv('checks.${d.key}.note',this.value)">${esc(ck.note)}</textarea></div>` : '';
+    <div class="field"><label>Note (facts only)</label><textarea rows="2" data-onchange="setv('checks.${d.key}.note',this.value)">${esc(ck.note)}</textarea></div>` : '';
   return `<div class="dim"><div class="dim-h"><div><b>${d.name}</b>${isMust(s,d)?'<span class="badge">required</span>':(d.key==='income'?'<span class="badge">locked</span>':'<span class="badge">optional</span>')}</div><span data-chip="${d.key}"></span></div>
     <p class="hint" style="margin:4px 0">${d.desc}${d.link?` <a href="${d.link[1]}" target="_blank" rel="noopener">${d.link[0]} ↗</a>`:''}</p>
-    ${d.consent&&!['references','employment'].includes(d.key)?`<label class="consent"><input type="checkbox" ${ok?'checked':''} onchange="toggleConsent('${d.consent}',this.checked)"> Applicant consent: ${CONSENTS[d.consent]}${ok&&s.consents[d.consent]?` <span class="badge">${esc(fmtDT(s.consents[d.consent].at))}</span>`:''}</label>`:''}
+    ${d.consent&&!['references','employment'].includes(d.key)?`<label class="consent"><input type="checkbox" ${ok?'checked':''} data-onchange="toggleConsent('${d.consent}',this.checked)"> Applicant consent: ${CONSENTS[d.consent]}${ok&&s.consents[d.consent]?` <span class="badge">${esc(fmtDT(s.consents[d.consent].at))}</span>`:''}</label>`:''}
     ${ok||['references','employment'].includes(d.key)?'':'<div class="note">Awaiting consent. This check cannot be recorded without it.</div>'}
     ${(ok||['references','employment'].includes(d.key))?sectionChecksHtml(s,d.key)+manualBannerHtml(s,d.key):''}${d.key==='ltb'&&ok?ltbPanelHtml(s):''}${['bankruptcy','court','police'].includes(d.key)&&ok?searchPackHtml(s,d.key):''}${body}${common}${srcRow}</div>`;
 }
@@ -472,9 +472,9 @@ function searchPackHtml(s,key){
       <div class="row" style="margin-top:8px">${inp('pack.prev','Previous names or spellings (separate with ;)','text',(s.pack&&s.pack.prev)||'')}${inp('pack.dob','Date of birth (to compare on records)','date',(s.pack&&s.pack.dob)||'')}</div></div>`}
     <ol style="margin:0 0 8px;padding-left:18px;font-size:14px">${p.steps.map(x=>`<li>${x}</li>`).join('')}</ol>
     <div class="actions noprint" style="margin:6px 0">
-      <button onclick="copyPack('${key}')">${key==='police'?'Copy request to applicant':'Copy search details'}</button>
-      ${dm.link?`<button class="primary" onclick="openSearch('${key}','${dm.link[1]}')">Open ${esc(dm.link[0])} ↗</button>`:''}
-      <label class="file-btn">Add the result file<input type="file" multiple accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/*" style="display:none" onchange="packAddFiles(this.files);this.value=''"></label></div>
+      <button data-onclick="copyPack('${key}')">${key==='police'?'Copy request to applicant':'Copy search details'}</button>
+      ${dm.link?`<button class="primary" data-onclick="openSearch('${key}','${dm.link[1]}')">Open ${esc(dm.link[0])} ↗</button>`:''}
+      <label class="file-btn">Add the result file<input type="file" multiple accept=".pdf,.png,.jpg,.jpeg,application/pdf,image/*" style="display:none" data-onchange="packAddFiles(this.files);this.value=''"></label></div>
     <div style="font-size:14px">${done(true)}Consent recorded ${s.consents&&s.consents[dm.consent]&&s.consents[dm.consent].at?esc(fmtDT(s.consents[dm.consent].at)):''}<br>${key==='police'?'':done(opened)+(opened?'Official search opened '+esc(fmtDT(opened)):'Official search not opened yet')+'<br>'}${done(has)}${has?'Result added':'Result not added yet'}</div>
     <p class="hint" style="margin:8px 0 0"><b>Reminder:</b> ${p.use}</p></div>`;
 }
@@ -500,8 +500,8 @@ function screeningHeaderHtml(s){
 function screeningToolsHtml(s){
   const go="ui.view='notices';ui.noticeForm=null;ui.noticeQ1='';ui.noticeQ2='';render();window.scrollTo(0,0)";
   return `<div class="tools-row noprint"><span class="sec-no">During the tenancy</span>
-    <div class="tools-links"><button class="link-btn" onclick="${go}">LTB notices</button><button class="link-btn" onclick="downloadRealtorPdf()">Realtor summary</button><button class="link-btn" onclick="duplicateScreening()">Copy to a new screening</button></div></div>
-  <div class="danger-row noprint"><button class="small danger" onclick="removeScreening('${s.id}')">${ui.confirmDelete===s.id?'Click again to delete':'Delete this screening'}</button></div>`;
+    <div class="tools-links"><button class="link-btn" data-onclick="${go}">LTB notices</button><button class="link-btn" data-onclick="downloadRealtorPdf()">Realtor summary</button><button class="link-btn" data-onclick="duplicateScreening()">Copy to a new screening</button></div></div>
+  <div class="danger-row noprint"><button class="small danger" data-onclick="removeScreening('${s.id}')">${ui.confirmDelete===s.id?'Click again to delete':'Delete this screening'}</button></div>`;
 }
 // ADR-005 5a: evidence status, never a verdict. The decision and its reason are the landlord's own words.
 function evidenceStatusHtml(s){
@@ -514,9 +514,9 @@ function evidenceStatusHtml(s){
   if(e.docSignals) h+=`<p style="margin:6px 0 0">${e.docSignals} point${e.docSignals===1?'':'s'} to verify in the documents (listed above).</p>`;
   if(s.credit&&s.credit.score!==''&&s.credit.score!=null) h+=`<p style="margin:6px 0 0">Credit: ${esc(creditFactLine(s))}</p>`;
   h+=`</div>`;
-  if(e.signalsToReview) h+=`<div class="field" style="margin-top:12px"><label>Applicant's response to the points above (offer them a chance to explain before deciding)</label><textarea rows="2" onchange="setv('applicantResponse',this.value)">${esc(s.applicantResponse)}</textarea></div>`;
-  h+=`<div style="margin-top:12px"><div class="field"><label>Landlord's decision and reason (yours, in your own words)</label><textarea rows="3" onchange="setDecision('decision.text',this.value)">${esc(dec.text||'')}</textarea></div>
-    <div class="row"><div class="field"><label>Date of your decision</label><input type="date" value="${esc(dec.date||'')}" onchange="setDecision('decision.date',this.value)"></div></div>
+  if(e.signalsToReview) h+=`<div class="field" style="margin-top:12px"><label>Applicant's response to the points above (offer them a chance to explain before deciding)</label><textarea rows="2" data-onchange="setv('applicantResponse',this.value)">${esc(s.applicantResponse)}</textarea></div>`;
+  h+=`<div style="margin-top:12px"><div class="field"><label>Landlord's decision and reason (yours, in your own words)</label><textarea rows="3" data-onchange="setDecision('decision.text',this.value)">${esc(dec.text||'')}</textarea></div>
+    <div class="row"><div class="field"><label>Date of your decision</label><input type="date" value="${esc(dec.date||'')}" data-onchange="setDecision('decision.date',this.value)"></div></div>
     <p class="hint" style="margin:2px 0 0">This is your decision, not LEASE's. Apply the same criteria to every applicant and record facts only. It appears in the report labelled as yours.</p></div>`;
   if(!e.missing.length){
     const ag=s.agreement; const hasLease=!!(ag&&ag.generatedAt);
@@ -524,7 +524,7 @@ function evidenceStatusHtml(s){
       <h4 style="margin:4px 0 6px;font-family:var(--sans)">If you offer the unit: prepare the lease</h4>
       <p class="hint">Generate the Ontario Standard Lease (Form 2229E) pre-filled with applicant and property details.</p>
       ${hasLease?`<span class="hint">Lease generated ${esc(fmtDT(ag.generatedAt))}. </span>`:''}
-      <div class="actions"><button class="${e.signalsToReview?'':'primary'}" onclick="ui.view='agreement';render();window.scrollTo(0,0)">${hasLease?'Edit lease agreement':'Generate lease agreement →'}</button></div></div>`;
+      <div class="actions"><button class="${e.signalsToReview?'':'primary'}" data-onclick="ui.view='agreement';render();window.scrollTo(0,0)">${hasLease?'Edit lease agreement':'Generate lease agreement →'}</button></div></div>`;
   }
   return h;
 }
