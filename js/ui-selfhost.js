@@ -44,11 +44,11 @@ function selfHostPanelHtml(){
   return `<details class="panel" id="selfhost"${open?' open':''}>
     <summary class="panel-sum"><span class="panel-h">Self-host server</span> <span class="hint">· optional: read documents on your own computer or server</span></summary>
     <p class="hint" style="margin:8px 0">If you run the LEASE self-host server (see selfhost/README.md), LEASE can send an applicant's documents to it to be read, instead of reading them in this browser. They go only to the address below; LEASE has no server that sees them. When this is on, each document you add to a screening is read by your server; the checks then run in this browser, the same way for every applicant. If your server cannot be reached, the document is read in this browser instead and you are told.</p>
-    <label class="consent" style="margin-top:4px"><input id="sh-on" type="checkbox" ${s.on?'checked':''} onchange="setSelfHost('on',this.checked)"> Use my self-host server</label>
-    <div class="field" style="margin-top:8px"><label for="sh-url">Server address</label><input id="sh-url" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="http://localhost:8000" value="${esc(s.url)}" onchange="setSelfHost('url',this.value)"></div>
+    <label class="consent" style="margin-top:4px"><input id="sh-on" type="checkbox" ${s.on?'checked':''} data-onchange="setSelfHost('on',this.checked)"> Use my self-host server</label>
+    <div class="field" style="margin-top:8px"><label for="sh-url">Server address</label><input id="sh-url" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="http://localhost:8000" value="${esc(s.url)}" data-onchange="setSelfHost('url',this.value)"></div>
     ${c&&!c.ok?`<p class="hint" role="alert" style="margin:0 0 8px;color:var(--red)">${esc(c.error)}</p>`:''}
-    <div class="field"><label for="sh-token">Access token (optional)</label><input id="sh-token" type="password" autocomplete="off" value="${esc(s.token)}" onchange="setSelfHost('token',this.value)"></div>
+    <div class="field"><label for="sh-token">Access token (optional)</label><input id="sh-token" type="password" autocomplete="off" value="${esc(s.token)}" data-onchange="setSelfHost('token',this.value)"></div>
     <p class="hint" style="margin:0 0 8px">Only if the server sets LEASE_SELFHOST_TOKEN. It is saved in this browser and in your backups.</p>
-    <button class="small" onclick="testSelfHost()" ${c&&c.ok?'':'disabled'}>Test connection</button>
+    <button class="small" data-onclick="testSelfHost()" ${c&&c.ok?'':'disabled'}>Test connection</button>
     ${selfHostTestHtml()}</details>`;
 }

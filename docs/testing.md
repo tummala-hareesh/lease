@@ -9,7 +9,7 @@ command and on every push in CI.
 |---|---|---|
 | 🟨 Browser app (Node) | `node --test tests/*.test.js` | Pure modules, screens rendered in a Node vm, pipeline stages, compliance rules, landing page, design tokens. No install. |
 | 🐍 Pipeline (Python) | `make bench` (pytest in `selfhost/`) | Stages, extractors, rules, API endpoints, JS ↔ Python parity, schema, fixtures tree |
-| 🌐 Browser (Playwright) | `make e2e` | Real Chromium: landing page under an enforced CSP, app smoke test, OCR, licence barcode, pdf.js text layer |
+| 🌐 Browser (Playwright) | `make e2e` | Real Chromium, under the production headers and CSP: every route and button, landing page, app smoke test, OCR, licence barcode, pdf.js text layer |
 | 🧩 Scripts | `python3 -m unittest discover -s scripts` | The Tally webinar form builder |
 | 🐳 Self-host smoke | `make selfhost && make selfhost-smoke` | The Docker image answers `/health` and gives a persona's golden evidence file |
 
@@ -50,6 +50,7 @@ Playwright + Chromium, served by `tests/e2e/server.js` (a static server that map
 | Spec | Checks |
 |---|---|
 | `landing.spec.js` | No CSP violations under an enforced policy (`script-src 'self'`), no sideways scroll at 390 and 1440 px, buttons ≥ 44 px, closing buttons centred and level, links lead to real app routes, old `/#/…` links forwarded |
+| `routes.spec.js` | Every app route under the enforced CSP: clicks each button and link with a handler (skipping deletes, downloads, print, mail and file dialogs), then downloads the evidence-file and lease PDFs; fails on any error, dead handler or CSP violation |
 | `smoke.spec.js` | Persona p01 uploaded end to end, a tamper variant, data saved by older versions |
 | `ocr.spec.js` | The live OCR engine reads fixture photos like the committed output, within a tolerance |
 | `barcode.spec.js` | zxing-wasm reads the licence barcodes |

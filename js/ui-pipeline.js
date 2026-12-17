@@ -54,7 +54,7 @@ function pipelineDrop(s,id){
 // The text layer pdf.js gives (js/pipeline/pdfjs-textlayer.js), with the page count and info admit checks first.
 async function pipelineTextlayer(bytes,o){
   let doc=o&&o.pdfDoc, info=o&&o.info;
-  if(!doc){ const lib=await ensurePdfJs(); doc=await lib.getDocument({data:bytes.slice()}).promise; }
+  if(!doc){ const lib=await ensurePdfJs(); doc=await lib.getDocument({data:bytes.slice(),isEvalSupported:false}).promise; }
   if(info==null){ try{ info=(await doc.getMetadata()).info||{}; }catch(e){ info={}; } }
   if(doc.numPages>LEASE_PIPELINE.limits.maxPages) return {numPages:doc.numPages, info, pages:[]}; // admit refuses it unread
   const tl=await pipelineLib().pdfjsTextlayer.fromPdfjs(doc);
@@ -246,9 +246,9 @@ function pipelineDocHtml(s,d){
   const rows=one.map(f=>{
     const pct=Math.round((f.confidence||0)*100), id='pf-'+d.id+'-'+f.name, ok=PIPE_SAFE.test(d.id)&&PIPE_SAFE.test(f.name);
     const orig=f.editedByUser?f.originalValue:f.value;
-    const input=ok&&orig!=null?`<input id="${esc(id)}" type="text" value="${esc(f.value==null?'':String(f.value))}" onchange="correctPipelineField('${d.id}','${f.name}',this.value)">`
+    const input=ok&&orig!=null?`<input id="${esc(id)}" type="text" value="${esc(f.value==null?'':String(f.value))}" data-onchange="correctPipelineField('${d.id}','${f.name}',this.value)">`
       :`<div style="padding:7px 0">${f.value==null?'not read':esc(String(f.value))}</div>`;
-    return `<div><label for="${esc(id)}" class="hint" style="margin:0 0 2px;font-size:12px;display:flex;justify-content:space-between;gap:6px"><span>${esc(pipeFieldLabel(f.name))}</span><b style="color:${confColor(pct)}">${pct}%</b></label>${input}${f.editedByUser?`<div class="hint" style="margin:2px 0 0;color:var(--amber)">Edited by you (was ${esc(String(f.originalValue))})${ok?` <a class="tap-link" href="#" onclick="correctPipelineField('${d.id}','${f.name}',${esc(JSON.stringify(String(f.originalValue)))});return false">undo</a>`:''}</div>`:''}</div>`;
+    return `<div><label for="${esc(id)}" class="hint" style="margin:0 0 2px;font-size:12px;display:flex;justify-content:space-between;gap:6px"><span>${esc(pipeFieldLabel(f.name))}</span><b style="color:${confColor(pct)}">${pct}%</b></label>${input}${f.editedByUser?`<div class="hint" style="margin:2px 0 0;color:var(--amber)">Edited by you (was ${esc(String(f.originalValue))})${ok?` <a class="tap-link" href="#" data-onclick="correctPipelineField('${d.id}','${f.name}',${esc(JSON.stringify(String(f.originalValue)))});return false">undo</a>`:''}</div>`:''}</div>`;
   }).join('');
   const many=Object.keys(count).filter(n=>count[n]>1).map(n=>pipeFieldLabel(n)+': '+count[n]+' rows').join(' · ');
   const reader=d.pipeReader==='selfhost'?'<p class="hint" style="margin:6px 0">Read by your self-host server.</p>'

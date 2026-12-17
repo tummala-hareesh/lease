@@ -99,8 +99,8 @@ function prelimPanelHtml(s){
     <b>Step 1: preliminary check (payslip data + public web search)</b>
     <p class="hint">Checks the payslip (arithmetic, CPP, EI and tax deductions, year to date, name, employer) and searches the public web for the <i>employer only</i>. The applicant's name is never searched. If it does not pass, use the email below (step 2).</p>
     <div class="row">${inp2(p+'name','Employer name',inp.name)}${inp2(p+'city','Employer city',inp.city)}${inp2(p+'phone','Employer phone (from the letter)',inp.phone)}${inp2(p+'site','Employer website (optional)',inp.site)}</div>
-    <div class="actions noprint"><button class="primary" ${(inp.name&&!PRELIM_ST.busy)?'':'disabled'} onclick="runPrelim()">${PRELIM_ST.busy?'Searching...':(pr?'Run it again':'Run preliminary check')}</button>
-      ${pr?`<button onclick="applyPrelim()">Use this result for the Employment check</button>`:''}</div>
+    <div class="actions noprint"><button class="primary" ${(inp.name&&!PRELIM_ST.busy)?'':'disabled'} data-onclick="runPrelim()">${PRELIM_ST.busy?'Searching...':(pr?'Run it again':'Run preliminary check')}</button>
+      ${pr?`<button data-onclick="applyPrelim()">Use this result for the Employment check</button>`:''}</div>
     ${!hasDocs?'<p class="hint">Add a paystub or employment letter in 3 · Documents first, or type the employer name and run the web search alone.</p>':''}
     ${pr?`<div style="margin-top:10px"><span class="chip ${chipCls[pr.result]}">${lab[pr.result]}</span> <b>${pr.score}/100</b> <span class="hint">${esc(fmtDT(pr.at))}</span>
       ${marksHtml(pr.signals)}
@@ -110,7 +110,7 @@ function prelimPanelHtml(s){
     <div class="hint" style="margin-top:8px">Open these yourself: ${inp.name?webLinks(inp).map(l=>`<a href="${esc(l[1])}" target="_blank" rel="noopener">${esc(l[0])}</a>`).join(' · '):'(enter the employer name)'}</div>
     <p class="hint"><b>Step 2: email the employer</b> (below) if this check is not a pass, or whenever you want direct confirmation.</p></div>`;
 }
-function inp2(path,label,val){ return `<div class="field"><label>${esc(label)}</label><input type="text" value="${esc(val||'')}" onchange="setvR('${path}',this.value)"></div>`; }
+function inp2(path,label,val){ return `<div class="field"><label>${esc(label)}</label><input type="text" value="${esc(val||'')}" data-onchange="setvR('${path}',this.value)"></div>`; }
 
 /* ======================= VERIFICATION EMAILS ======================= */
 /* Writes a factual, consent-referenced request to a previous landlord or an employer. Nothing is sent by the app:
@@ -162,7 +162,7 @@ function mailPanelHtml(s,kind){
     <div class="row">${L?inp(p+'address','Tenancy address','text',m.address||'')+inp(p+'from','From','text',m.from||'')+inp(p+'to','To','text',m.to||''):inp(p+'title','Position stated','text',m.title||'')+inp(p+'start','Start date stated','text',m.start||'')}</div>
     <p class="hint"><b>Subject:</b> ${esc(mk.subject)}</p>
     <pre style="white-space:pre-wrap;font:12px/1.5 'IBM Plex Mono',monospace;background:#fff;border:1px solid var(--line);padding:10px;max-height:240px;overflow:auto">${esc(mk.body)}</pre>
-    <div class="actions noprint"><button class="primary" ${cons?'':'disabled'} onclick="openMail('${kind}')">Open in my email program</button><button onclick="copyMail('${kind}')">Copy email</button><button onclick="markMailSent('${kind}')">Mark as sent</button></div>
+    <div class="actions noprint"><button class="primary" ${cons?'':'disabled'} data-onclick="openMail('${kind}')">Open in my email program</button><button data-onclick="copyMail('${kind}')">Copy email</button><button data-onclick="markMailSent('${kind}')">Mark as sent</button></div>
     ${m.sentAt?`<p class="hint">Marked sent ${esc(fmtDT(m.sentAt))}. When they reply, record the answers in the check below and tick the result.</p>`:''}</div>`;
 }
 function openMail(kind){ const s=cur(); if(!s) return; const mk=buildMail(s,kind);

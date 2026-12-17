@@ -22,5 +22,6 @@ if(!window.__TEST__){
   if(retained&&retained.receipts.length) setTimeout(()=>toast('Retention: '+retentionSummary(retained)),storeStartup?2400:0);
   window.addEventListener('storage', onStorageEvent);
   window.addEventListener('popstate', onRouteEvent); window.addEventListener('hashchange', onRouteEvent);
+  installActions(); // #21: data-onclick / data-onchange / … handlers (js/actions.js)
   document.addEventListener('keydown', onGlobalKey); document.addEventListener('click', onGlobalClick);
 }

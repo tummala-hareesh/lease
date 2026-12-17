@@ -8,7 +8,7 @@ function rentalFail(e){ toast(e&&e.code?e.message:'Could not save: '+(e&&e.messa
 function val(id){ const e=document.getElementById(id); return e?(e.type==='checkbox'?e.checked:e.value):''; }
 function exemptSelect(u){
   const ex=u.rentControlExempt===true?'yes':u.rentControlExempt===false?'no':'';
-  return `<div class="field" style="margin:0;min-width:220px"><label for="ex-${esc(u.id)}">Rent-increase guideline</label><select id="ex-${esc(u.id)}" onchange="setUnitExempt('${esc(u.id)}',this.value)">
+  return `<div class="field" style="margin:0;min-width:220px"><label for="ex-${esc(u.id)}">Rent-increase guideline</label><select id="ex-${esc(u.id)}" data-onchange="setUnitExempt('${esc(u.id)}',this.value)">
     <option value=""${ex===''?' selected':''}>Not sure yet</option><option value="no"${ex==='no'?' selected':''}>Applies (lived in before Nov 15, 2018)</option><option value="yes"${ex==='yes'?' selected':''}>Exempt (first lived in after Nov 15, 2018)</option></select></div>`;
 }
 function rentalsPageHtml(){
@@ -17,8 +17,8 @@ function rentalsPageHtml(){
       <div class="field"><label for="nr-addr">Address</label><input id="nr-addr" type="text" autocomplete="street-address" placeholder="14 Elm St, Oakville ON"></div>
       <div class="field"><label for="nr-label">Unit (leave blank for a whole house)</label><input id="nr-label" type="text" placeholder="Unit 2, Basement, Upper…"></div>
       <div class="field"><label for="nr-ex">Rent-increase guideline</label><select id="nr-ex"><option value="">Not sure yet</option><option value="no">Applies (lived in before Nov 15, 2018)</option><option value="yes">Exempt (first lived in after Nov 15, 2018)</option></select></div>
-      <div class="actions"><button class="primary" onclick="saveNewRental()">Add rental</button><button onclick="ui.unitForm=null;render()">Cancel</button></div></div>`:'';
-  const addBtn=`<div class="actions" style="margin-bottom:12px"><button class="primary" onclick="ui.unitForm='add-rental';render();const f=document.getElementById('nr-addr');if(f)f.focus()">+ Add a rental</button></div>`;
+      <div class="actions"><button class="primary" data-onclick="saveNewRental()">Add rental</button><button data-onclick="ui.unitForm=null;render()">Cancel</button></div></div>`:'';
+  const addBtn=`<div class="actions" style="margin-bottom:12px"><button class="primary" data-onclick="openAddRental()">+ Add a rental</button></div>`;
   if(!units.length) return `<h1 class="page-h">Rentals</h1>${addBtn}<p class="hint">No rentals yet. Add each unit you rent out: its rent, tenants, deadlines and notices then live here.</p>${addForm}`;
   const row=u=>{
     const t=currentTenancy(data,u.id,today); const st=t?tenancyStatus(t,today):null;
@@ -31,6 +31,7 @@ function rentalsPageHtml(){
   return `<h1 class="page-h">Rentals</h1>${addBtn}${addForm}`+props.map(p=>{ const us=units.filter(u=>u.propertyId===p.id); if(!us.length) return '';
     return `<div class="sec-no" style="margin:16px 0 4px">${esc(p.address)}</div><div class="rowlist">${us.map(row).join('')}</div>`; }).join('');
 }
+function openAddRental(){ ui.unitForm='add-rental'; render(); const f=document.getElementById('nr-addr'); if(f) f.focus(); }
 function saveNewRental(){
   try{ const u=addRental(data,{address:val('nr-addr'),label:val('nr-label'),exempt:val('nr-ex')},uid); save(); ui.unitForm=null; go('rentals',{unitId:u.id}); toast('Rental added'); }
   catch(e){ rentalFail(e); }
@@ -48,7 +49,7 @@ function tenancyForm(t,unitId){
       <div class="field"><label for="tf-dep">Rent deposit ($, optional)</label><input id="tf-dep" type="number" min="0" step="0.01" value="${esc(v.deposit||'')}"></div></div>
     <div class="row"><div class="field"><label for="tf-term">Term</label><select id="tf-term"><option value="fixed"${v.term==='fixed'?' selected':''}>Fixed term</option><option value="monthly"${v.term!=='fixed'?' selected':''}>Month to month</option></select></div>
       <div class="field"><label for="tf-end">Fixed term ends (if fixed)</label><input id="tf-end" type="date" value="${esc(v.fixedTermEnd||'')}"></div></div>
-    <div class="actions"><button class="primary" onclick="saveTenancyForm('${esc(unitId)}','${t?esc(t.id):''}')">Save</button><button onclick="ui.unitForm=null;render()">Cancel</button></div></div>`;
+    <div class="actions"><button class="primary" data-onclick="saveTenancyForm('${esc(unitId)}','${t?esc(t.id):''}')">Save</button><button data-onclick="ui.unitForm=null;render()">Cancel</button></div></div>`;
 }
 function saveTenancyForm(unitId,tid){
   const f={tenants:val('tf-names'),email:val('tf-email'),phone:val('tf-phone'),start:val('tf-start'),rent:val('tf-rent'),rentDueDay:val('tf-day'),deposit:val('tf-dep'),term:val('tf-term'),fixedTermEnd:val('tf-end')};
@@ -80,7 +81,7 @@ function ledgerHtml(t){
     const editing=ui.unitForm==='ledger:'+r.period;
     const status=r.owing>0?`<span class="chip c-concern">${money2(r.owing)} owing</span>`:'<span class="chip c-clear">Paid</span>';
     const main=`<div class="r" style="flex-wrap:wrap"><div><div class="t">${esc(fmtDate(r.due))} · ${money2(r.amount)}</div><div class="m">Paid ${money2(r.paid)}${r.paidOn?' on '+esc(fmtDate(r.paidOn)):''}${r.nsfFee?' · NSF fee '+money2(r.nsfFee):''}${r.note?' · '+esc(r.note):''}</div></div>
-      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">${status}${r.owing>0?`<button class="small primary" onclick="markPaid('${esc(t.id)}','${r.period}',${r.amount})">Paid in full</button>`:''}<button class="small" onclick="ui.unitForm='ledger:${r.period}';render()">Edit</button></div></div>`;
+      <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap">${status}${r.owing>0?`<button class="small primary" data-onclick="markPaid('${esc(t.id)}','${r.period}',${r.amount})">Paid in full</button>`:''}<button class="small" data-onclick="ui.unitForm='ledger:${r.period}';render()">Edit</button></div></div>`;
     if(!editing) return main;
     return main+`<div class="panel"><div class="row"><div class="field"><label for="lg-paid">Amount paid ($)</label><input id="lg-paid" type="number" min="0" step="0.01" value="${r.paid||''}"></div>
       <div class="field"><label for="lg-on">Paid on</label><input id="lg-on" type="date" value="${esc(r.paidOn||todayISO())}"></div></div>
@@ -88,10 +89,10 @@ function ledgerHtml(t){
       <div class="field"><label for="lg-nsf">NSF / bank fee charged ($, not rent)</label><input id="lg-nsf" type="number" min="0" step="0.01" value="${r.nsfFee||''}"></div></div>
       <div class="field"><label for="lg-note">Note</label><input id="lg-note" type="text" maxlength="200" value="${esc(r.note||'')}"></div>
       <p class="hint" style="margin:0 0 8px">If a payment bounced, set the amount paid back to what actually cleared.</p>
-      <div class="actions"><button class="primary" onclick="saveLedgerRow('${esc(t.id)}','${r.period}')">Save</button><button onclick="ui.unitForm=null;render()">Cancel</button></div></div>`;
+      <div class="actions"><button class="primary" data-onclick="saveLedgerRow('${esc(t.id)}','${r.period}')">Save</button><button data-onclick="ui.unitForm=null;render()">Cancel</button></div></div>`;
   }).join('');
   const sum=a.rentOwing>0?`<div class="note" style="border-left:4px solid var(--red);margin:8px 0"><b>${money2(a.rentOwing)} rent unpaid.</b>${a.feesOwing?' Separately, '+money2(a.feesOwing)+' in NSF/bank fees (an N4 can only claim rent).':''}
-      <div style="margin-top:8px"><button class="primary" onclick="startN4ForTenancy('${esc(t.id)}')">Draft an N4 with these amounts</button></div></div>`
+      <div style="margin-top:8px"><button class="primary" data-onclick="startN4ForTenancy('${esc(t.id)}')">Draft an N4 with these amounts</button></div></div>`
     :(a.feesOwing?`<p class="hint">${money2(a.feesOwing)} in NSF/bank fees recorded (not rent).</p>`:'');
   return sum+`<div class="rowlist">${rows}</div>${a.rows.length>12?`<p class="hint">Showing the last 12 months.</p>`:''}`;
 }
@@ -103,7 +104,7 @@ function unitPageHtml(u){
   let ten;
   if(!t){
     ten=`<div class="panel"><div class="sec-no">Tenancy</div><p style="margin:6px 0 10px">Vacant.</p>
-      ${ui.unitForm==='tenancy'?'':`<div class="actions"><button class="primary" onclick="ui.unitForm='tenancy';render()">Add the tenant</button><button onclick="screenForUnit('${esc(u.id)}')">Screen an applicant</button></div>`}</div>`+(ui.unitForm==='tenancy'?tenancyForm(null,u.id):'');
+      ${ui.unitForm==='tenancy'?'':`<div class="actions"><button class="primary" data-onclick="ui.unitForm='tenancy';render()">Add the tenant</button><button data-onclick="screenForUnit('${esc(u.id)}')">Screen an applicant</button></div>`}</div>`+(ui.unitForm==='tenancy'?tenancyForm(null,u.id):'');
   } else {
     const st=tenancyStatus(t,today), rent=rentOn(t,today);
     const kv=(k,v)=>`<div class="r"><div class="m">${k}</div><div class="t" style="text-align:right">${v}</div></div>`;
@@ -112,14 +113,14 @@ function unitPageHtml(u){
       ${kv('Term',t.term==='fixed'&&t.fixedTermEnd?'Fixed until '+esc(fmtDate(t.fixedTermEnd))+(t.fixedTermEnd<today?' (now month to month)':''):'Month to month')}
       ${kv('Rent',money2(rent)+' due on day '+t.rentDueDay+(t.rentHistory.length>1?' · last increase '+esc(fmtDate(t.rentHistory[t.rentHistory.length-1].from)):''))}
       ${t.deposit?kv('Rent deposit',money2(t.deposit)):''}${t.endedOn?kv('Ends',esc(fmtDate(t.endedOn))+' (last day)'):''}</div>
-      <div class="actions" style="margin-top:10px;flex-wrap:wrap"><button onclick="openTenancyLease('${esc(t.id)}')">${t.screeningId?'Lease (2229E)':'Write the lease (2229E)'}</button><button onclick="ui.unitForm='edit';render()">Edit</button><button onclick="ui.unitForm='increase';render()">Record a rent increase</button><button onclick="startNoticeForTenancy('${esc(t.id)}')">Start a notice</button>${t.endedOn?'':`<button class="danger" onclick="ui.unitForm='end';render()">End tenancy</button>`}</div></div>`;
+      <div class="actions" style="margin-top:10px;flex-wrap:wrap"><button data-onclick="openTenancyLease('${esc(t.id)}')">${t.screeningId?'Lease (2229E)':'Write the lease (2229E)'}</button><button data-onclick="ui.unitForm='edit';render()">Edit</button><button data-onclick="ui.unitForm='increase';render()">Record a rent increase</button><button data-onclick="startNoticeForTenancy('${esc(t.id)}')">Start a notice</button>${t.endedOn?'':`<button class="danger" data-onclick="ui.unitForm='end';render()">End tenancy</button>`}</div></div>`;
     if(ui.unitForm==='edit') ten+=tenancyForm(t,u.id);
     if(ui.unitForm==='increase') ten+=`<div class="panel"><h3>Record a rent increase</h3><p class="hint">Use this after the N1 increase takes effect. Earlier months keep the old rent.</p>
       <div class="row"><div class="field"><label for="ri-from">New rent starts</label><input id="ri-from" type="date"></div><div class="field"><label for="ri-amt">New monthly rent ($)</label><input id="ri-amt" type="number" min="0" step="0.01"></div></div>
-      <div class="actions"><button class="primary" onclick="saveIncrease('${esc(t.id)}')">Save</button><button onclick="ui.unitForm=null;render()">Cancel</button></div></div>`;
+      <div class="actions"><button class="primary" data-onclick="saveIncrease('${esc(t.id)}')">Save</button><button data-onclick="ui.unitForm=null;render()">Cancel</button></div></div>`;
     if(ui.unitForm==='end') ten+=`<div class="panel"><h3>End tenancy</h3><p class="hint">Record the last day after the tenant has moved out (or the LTB has ordered the end). Rent stops being due after this date. The records move to History.</p>
       <div class="field"><label for="et-date">Last day of the tenancy</label><input id="et-date" type="date" value="${esc(today)}"></div>
-      <div class="actions"><button class="danger" onclick="saveEndTenancy('${esc(t.id)}')">End tenancy</button><button onclick="ui.unitForm=null;render()">Cancel</button></div></div>`;
+      <div class="actions"><button class="danger" data-onclick="saveEndTenancy('${esc(t.id)}')">End tenancy</button><button data-onclick="ui.unitForm=null;render()">Cancel</button></div></div>`;
     ten+=`<div class="panel"><div class="sec-no">Rent</div>${ledgerHtml(t)}</div>`;
     const ns=(data.notices||[]).filter(n=>n.tenancyId===t.id);
     ten+=`<div class="panel"><div class="sec-no">Notices drafted</div>${ns.length?`<div class="rowlist">${ns.slice().reverse().map(n=>`<div class="r"><div class="t">${esc(n.form.toUpperCase())}</div><div class="m">Dated ${esc(fmtDate(n.noticeDate))}${n.terminationDate?' · termination '+esc(fmtDate(n.terminationDate)):''}</div></div>`).join('')}</div>`:'<p class="hint">None yet.</p>'}</div>`;
@@ -168,14 +169,14 @@ function policyPanelHtml(u){
       <p style="margin:8px 0 0;font-size:14px">Stated minimum credit score: <b>${esc(p.criteria.minCredit)}</b> · References and rental history: <b>Required</b></p>
       <p style="margin:4px 0 0;font-size:14px">Documents asked of every applicant: <b>${p.requiredDocs.map(t=>esc(DOC_TYPES[t]||t)).join(', ')||'none'}</b></p>
       <p class="hint" style="margin:6px 0 0">${using(p.version)} applicant${using(p.version)===1?'':'s'} screened under this version.${p.version>1?' Earlier versions stay with the applicants who started under them.':''} Changing it creates a new version for new applicants only.</p>
-      ${editing?'':`<div class="actions" style="margin-top:8px"><button onclick="ui.unitForm='policy';render()">Change the policy</button></div>`}`:
+      ${editing?'':`<div class="actions" style="margin-top:8px"><button data-onclick="ui.unitForm='policy';render()">Change the policy</button></div>`}`:
       `<p class="hint" style="margin:6px 0 0">No policy yet. Lock one before the first applicant so every applicant for this unit is screened the same way.</p>`;
   const form=editing?`<div style="margin-top:10px">${p?`<p class="note" style="margin:0 0 8px">Saving creates version ${p.version+1}. It applies to new applicants only: applicants already started keep version ${p.version}.</p>`:''}
       <div class="field" style="max-width:260px"><label for="pol-min">Stated minimum credit score (300 to 900)</label><input id="pol-min" type="number" min="300" max="900" value="${esc(p?p.criteria.minCredit:'')}"></div>
       <p class="hint" style="margin:0 0 6px">References and rental history are always required (O. Reg. 290/98 allows income questions only with them).</p>
       <fieldset style="border:0;padding:0;margin:0"><legend class="sec-no" style="margin-bottom:4px">Documents to ask every applicant for</legend>
       ${POLICY_DOC_TYPES.map(t=>`<label class="consent"><input type="checkbox" id="pol-doc-${t}"${docs.includes(t)?' checked':''}> ${esc(DOC_TYPES[t]||t)}</label>`).join('')}</fieldset>
-      <div class="actions" style="margin-top:8px"><button class="primary" onclick="saveUnitPolicy('${esc(u.id)}')">${p?'Save as version '+(p.version+1):'Lock policy (version 1)'}</button>${p?`<button onclick="ui.unitForm=null;render()">Cancel</button>`:''}</div></div>`:'';
+      <div class="actions" style="margin-top:8px"><button class="primary" data-onclick="saveUnitPolicy('${esc(u.id)}')">${p?'Save as version '+(p.version+1):'Lock policy (version 1)'}</button>${p?`<button data-onclick="ui.unitForm=null;render()">Cancel</button>`:''}</div></div>`:'';
   return `<div class="panel" id="unit-policy"><div class="sec-no">Screening policy</div>${view}${form}</div>`;
 }
 function saveUnitPolicy(unitId){

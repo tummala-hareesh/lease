@@ -27,7 +27,7 @@ function reportModel(s){
 function renderReport(el){
   const s=cur(); const m=reportModel(s);
   const ef=m.ef, H=ef.header;
-  el.innerHTML=`<div class="actions noprint"><button onclick="ui.view='edit';render()">← Back to screening</button><button class="primary" onclick="downloadPdf()">Download PDF</button><button onclick="downloadEvidenceJson()">Download JSON</button><button onclick="window.print()">Print</button></div>
+  el.innerHTML=`<div class="actions noprint"><button data-onclick="ui.view='edit';render()">← Back to screening</button><button class="primary" data-onclick="downloadPdf()">Download PDF</button><button data-onclick="downloadEvidenceJson()">Download JSON</button><button data-onclick="window.print()">Print</button></div>
   <div class="panel">
     <div class="sec-no">Evidence file · Ref ${esc(H.ref)}</div>
     <h2 style="font-size:26px;margin:2px 0 4px">${esc(m.applicant.name||'Unnamed applicant')}</h2>
@@ -46,7 +46,7 @@ function renderReport(el){
     <p>${m.decision.text?esc(m.decision.text)+(m.decision.date?` <span class="hint">(${esc(fmtDate(m.decision.date))})</span>`:''):'<i>Not recorded yet.</i>'}</p>
     <div class="noprint" style="margin-top:14px;border-top:1px solid var(--line);padding-top:10px"><div class="sec-no">For the applicant</div>
       <p class="hint" style="margin:4px 0 6px">"Points to clarify": the questions above and anything still missing, in neutral words, with no points or ratings. Give the applicant a chance to respond before you decide.</p>
-      <div class="actions" style="margin:0"><button class="small" onclick="downloadApplicantCopyPdf()">Points to clarify (PDF)</button><button class="small" onclick="copyApplicantCopy()">Copy as text</button></div>
+      <div class="actions" style="margin:0"><button class="small" data-onclick="downloadApplicantCopyPdf()">Points to clarify (PDF)</button><button class="small" data-onclick="copyApplicantCopy()">Copy as text</button></div>
       ${ui.applicantCopyText?`<textarea rows="8" readonly style="width:100%;margin-top:8px" aria-label="Points to clarify">${esc(ui.applicantCopyText)}</textarea>`:''}</div>
     <h2 style="margin-top:22px;font-size:20px">Supporting detail</h2>
     <h3 style="margin-top:18px">Criteria</h3>

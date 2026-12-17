@@ -99,7 +99,7 @@ async function runDocCheck(file){
   const meta={info:{},xmp:{}}; let items=[], hasText=false, textOk=false;
   if(isPdf){
     try{
-      const lib=await ensurePdfJs(); const doc=await lib.getDocument({data:bytes.slice()}).promise;
+      const lib=await ensurePdfJs(); const doc=await lib.getDocument({data:bytes.slice(),isEvalSupported:false}).promise;
       try{ const md=await doc.getMetadata(); meta.info=md.info||{}; if(md.metadata){ ['xmp:creatortool','xmp:modifydate','xmp:createdate','pdf:producer'].forEach(k=>{ try{ const v=md.metadata.get(k); if(v) meta.xmp[k]=v; }catch(e){} }); } }catch(e){}
       for(let p=1;p<=Math.min(doc.numPages,10);p++){ const tc=await (await doc.getPage(p)).getTextContent(); tc.items.forEach(i=>items.push({str:i.str,fontName:i.fontName,height:i.height})); }
       hasText=items.some(i=>i.str.trim().length>0); textOk=true;
@@ -118,7 +118,7 @@ function setAttestation(on){ const s=cur(); s.attestation=on?{given:true,at:nowI
 function stepsHtml(s){
   const sv=s.sourceVerified||{}; if(sv.method!==VERIFY_METHODS[1]) return '';
   const st=sv.steps||[]; const done=LIVE_STEPS.filter((_,i)=>st[i]).length;
-  return `<div class="consent" style="display:block"><b>Live verification checklist (${done} of ${LIVE_STEPS.length})</b>${LIVE_STEPS.map((t,i)=>`<label class="check-row"><input type="checkbox" style="width:auto;margin-top:3px" ${st[i]?'checked':''} onchange="toggleStep(${i},this.checked)"> ${t}</label>`).join('')}<div class="hint" style="margin:6px 0 0">Verification counts only when every step is ticked.</div></div>`;
+  return `<div class="consent" style="display:block"><b>Live verification checklist (${done} of ${LIVE_STEPS.length})</b>${LIVE_STEPS.map((t,i)=>`<label class="check-row"><input type="checkbox" style="width:auto;margin-top:3px" ${st[i]?'checked':''} data-onchange="toggleStep(${i},this.checked)"> ${t}</label>`).join('')}<div class="hint" style="margin:6px 0 0">Verification counts only when every step is ticked.</div></div>`;
 }
 function verifyLine(m){
   if(m.verified) return 'Verified at the source: '+m.sourceVerified.method+' ('+fmtDate(m.sourceVerified.date)+').';
@@ -131,10 +131,10 @@ function docCheckHtml(s){
   const d=s.docCheck; const sv=s.sourceVerified||{};
   return `<div class="doccheck"><b>Authenticity check (optional)</b>
     <p class="hint">Upload the applicant's credit report PDF. It is analysed in your browser and not uploaded anywhere. Only the file name, a SHA-256 fingerprint and the findings are saved. This looks for signs of editing. It cannot prove a report is genuine.</p>
-    <label class="consent"><input type="checkbox" ${(s.attestation&&s.attestation.given)?'checked':''} onchange="setAttestation(this.checked)"> Applicant attests the report is unaltered, was obtained directly from Equifax or TransUnion, and is dated within the last 30 days.${(s.attestation&&s.attestation.given)?` <span class="badge">${esc(fmtDT(s.attestation.at))}</span>`:''}</label>
-    <input type="file" accept="application/pdf,image/*" onchange="runDocCheck(this.files[0])">
+    <label class="consent"><input type="checkbox" ${(s.attestation&&s.attestation.given)?'checked':''} data-onchange="setAttestation(this.checked)"> Applicant attests the report is unaltered, was obtained directly from Equifax or TransUnion, and is dated within the last 30 days.${(s.attestation&&s.attestation.given)?` <span class="badge">${esc(fmtDT(s.attestation.at))}</span>`:''}</label>
+    <input type="file" accept="application/pdf,image/*" data-onchange="runDocCheck(this.files[0])">
     ${d?`<div style="margin-top:10px"><span class="chip ${TIER_CLASS[d.tier]}">${TIER_LABEL[d.tier]}</span> <span class="badge">${esc(d.fileName)} · ${esc((d.sha256||'').slice(0,12))} · ${esc(fmtDT(d.checkedAt))}</span>${findingsHtml(d.findings)}</div>`:''}
-    <div class="field" style="margin-top:10px"><label>Verified at the source</label><select onchange="setSourceVerified(this.value)"><option value="">Not verified at the source</option>${VERIFY_METHODS.map(v=>`<option ${sv.method===v?'selected':''}>${v}</option>`).join('')}</select></div>
+    <div class="field" style="margin-top:10px"><label>Verified at the source</label><select data-onchange="setSourceVerified(this.value)"><option value="">Not verified at the source</option>${VERIFY_METHODS.map(v=>`<option ${sv.method===v?'selected':''}>${v}</option>`).join('')}</select></div>
     ${stepsHtml(s)}
     <p class="hint" style="margin:0">Suggested use: run the upload check on everyone, then verify at the source for the finalist you are about to accept. A warning or unconfirmed result flags the screening for your review until you do.</p></div>`;
 }

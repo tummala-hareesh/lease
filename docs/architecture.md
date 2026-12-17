@@ -67,8 +67,10 @@ The full decision records are kept outside the repo; code comments cite them by 
 - **Static only.** Anything new must work as plain files on Vercel's free (Hobby, non-commercial) plan.
 - **Privacy by default.** No applicant data leaves the browser unless the landlord points the app at their own
   self-host. The two serverless functions never receive applicant data.
-- **Classic scripts share one global scope.** `tests/split.test.js` fails if two files declare the same name, or an
-  inline handler calls a function no file defines. Moving to ES modules is issue #21.
-- **CSP is report-only** today because the app still uses inline handlers; enforcing it is issue #22.
+- **Classic scripts share one global scope.** `tests/split.test.js` fails if two files declare the same name, or a
+  `data-on*` handler calls a function no file defines.
+- **No inline script, enforced CSP.** Handlers are `data-onclick` / `data-onchange` / … attributes run by
+  `js/actions.js` (#21), so `vercel.json` enforces a policy whose `script-src` has no `'unsafe-inline'` or
+  `'unsafe-eval'` (#22). See [Browser app](browser-app.md) and [Deployment](deployment.md).
 - **Phones matter.** Landlords use LEASE on a phone after a stressful call: 44 px touch targets, 16 px body text,
   OCR models lazy-loaded.

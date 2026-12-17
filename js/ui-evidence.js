@@ -37,7 +37,7 @@ function auditPanelHtml(){
       <h3 style="margin:0 0 4px">Audit log</h3>
       <p id="audit-status" style="margin:0 0 6px${bad?';color:var(--red);font-weight:600':''}">${esc(text)}</p>
       <p class="hint" style="margin:0 0 6px">LEASE records what was done (policy locked, consent received, document read, signals run, values corrected, decision recorded, files exported, retention receipts) with no personal data. Each event is chained to the one before by a SHA-256 hash, so a later change shows as a break. It is tamper-evident, not tamper-proof: the data lives in your browser, which you control. It is included in your encrypted backup.</p>
-      <button class="small" onclick="exportAuditLog()">Export audit log (JSON)</button></div>`;
+      <button class="small" data-onclick="exportAuditLog()">Export audit log (JSON)</button></div>`;
 }
 async function exportAuditLog(){
   logAudit({type:'evidence_exported', ref:'audit_log', format:'audit_json'});
@@ -74,14 +74,14 @@ function consentPanelHtml(s){
     const status=c.given?(c.legacy?'Given before per-purpose consent'+(c.date?' · '+fmtDate(c.date):''):'Received '+fmtDate(c.date)+' · '+(CONSENT_HOW[c.how]||c.how))
       :(c.withdrawnAt?'Withdrawn '+fmtDate(c.withdrawnAt):'Not recorded');
     return `<div class="r" style="align-items:flex-start;gap:8px"><label class="consent" style="flex:1;margin:0"><input type="checkbox" id="cp-${p.key}"> <span><b>${esc(p.label)}</b><br><span class="hint">${esc(p.collects)}</span></span></label>
-      <div style="text-align:right"><span class="chip ${c.given?'c-recorded':'c-unchecked'}">${esc(status)}</span>${c.given?`<div><button class="link-btn" onclick="withdrawConsentUI('${p.key}')">Record withdrawal</button></div>`:''}</div></div>`;
+      <div style="text-align:right"><span class="chip ${c.given?'c-recorded':'c-unchecked'}">${esc(status)}</span>${c.given?`<div><button class="link-btn" data-onclick="withdrawConsentUI('${p.key}')">Record withdrawal</button></div>`:''}</div></div>`;
   }).join('');
   return `<div id="consent-panel"><p class="hint" style="margin:0 0 8px">Consent comes first: LEASE reads a document only once the applicant's consent for its purpose is recorded. Give the applicant the form, then record what they agreed to. The form asks for no SIN.</p>
-    <div class="actions" style="margin:0 0 8px"><button class="small" onclick="downloadConsentForm()">Download consent form (PDF)</button></div>
+    <div class="actions" style="margin:0 0 8px"><button class="small" data-onclick="downloadConsentForm()">Download consent form (PDF)</button></div>
     <div class="rowlist">${rows}</div>
     <div class="row" style="margin-top:8px"><div class="field"><label for="cp-date">Date received</label><input id="cp-date" type="date" value="${esc(todayISO())}"></div>
       <div class="field"><label for="cp-how">How it was received</label><select id="cp-how">${Object.keys(CONSENT_HOW).map(k=>`<option value="${k}">${esc(CONSENT_HOW[k])}</option>`).join('')}</select></div></div>
-    <button class="small primary" onclick="recordConsentFromForm()">Record consent received for the ticked purposes</button></div>`;
+    <button class="small primary" data-onclick="recordConsentFromForm()">Record consent received for the ticked purposes</button></div>`;
 }
 function recordConsentFromForm(){
   const s=cur(); if(!s) return;

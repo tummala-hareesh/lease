@@ -17,7 +17,7 @@ a file above it. `js/main.js` is last and starts the app.
 | Lease, notices, extras | `employment.js` · `rentroll-link.js` · `agreement.js` (Standard Lease 2229E) · `notice-rules.js` · `notices.js` · `pulse-rules.js` · `pulse.js` · `backup.js` · `selfhost-client.js` · `ui-selfhost.js` |
 | Rentals | `deadlines.js` · `rentals.js` · `policy.js` · `retention.js` · `ledger.js` · `ui-rentals.js` |
 | Evidence | `risk.js` · `realtor.js` · `evidence.js` · `ui-risk.js` · `ui-evidence.js` · `ui-pipeline.js` |
-| Start | `router.js` · `main.js` |
+| Start | `router.js` · `actions.js` (`data-on*` handlers) · `main.js` |
 
 **Adding a file:** add its `<script>` tag in the right place in `app.html`, keep names unique across files
 (`tests/split.test.js` checks), and add a test. Pure logic goes in its own file with the Node export guard (below).
@@ -25,7 +25,8 @@ a file above it. `js/main.js` is last and starts the app.
 ## ▶️ Startup (`js/main.js`)
 
 `load()` saved data → `runRetention()` (before anything is shown) → `queueAuditSeal()` → `applyRoute(location.hash)`
-→ Rent Roll hand-off → `render()` → LTB catalogue metadata → startup message. Tests set `window.__TEST__` to skip this.
+→ Rent Roll hand-off → `render()` → LTB catalogue metadata → startup message → `installActions()` and the other
+document listeners. Tests set `window.__TEST__` to skip this.
 
 ## 🧭 Routes
 
@@ -53,9 +54,25 @@ Old links to `/#/…` land on the landing page, whose `landing/forward.js` sends
 - One global `ui` object holds what is on screen; `render()` redraws the main area from `ui` and the saved data.
 - Screens are built as HTML strings (`…Html()` functions). **Every value from a document or the user goes through
   `esc()`** before it reaches `innerHTML`: documents are attacker-controlled text.
-- Buttons use inline `onclick` / `onchange` / `oninput` handlers that set `ui` fields and call `render()`
-  (`render()` = `renderNav()` + `renderMain()` + `syncRoute()`). Moving to `data-action` delegation and ES modules
-  is issue #21; it is what lets the CSP drop `'unsafe-inline'` (issue #22).
+- Buttons and fields carry **`data-onclick` / `data-onchange` / `data-oninput` / `data-ondrop` / `data-ondragover`**
+  attributes, never inline `on…=` handlers (#21). One listener per event on `document` (`installActions()` in
+  `js/main.js`) finds the element and hands the attribute to `runAction()` in `js/actions.js`. The attribute holds a
+  tiny call language, **parsed, never eval'd**:
+  ```html
+  <button data-onclick="ui.unitForm='end';render()">End tenancy</button>
+  <input data-onchange="setAgreement('rentDay',this.value)">
+  <a href="#" data-onclick="resetDocField('d1','net');return false">undo</a>
+  ```
+  Statements are `fn(args)` for a function on `ACTION_CALLS`, `ui.field=value`, `window.print()`,
+  `window.scrollTo(x,y)`, `event.preventDefault()` and `return false`. Values are string, number, `null`/`true`/`false`
+  literals, `{key:value}` objects, `this.value`, `this.checked`, `this.files`, `this.files[0]` and `event`. Anything
+  else is refused, so a missed `esc()` can at worst call a listed app function, never run script.
+  **Adding a handler:** write the attribute, and add the function's name to `ACTION_CALLS` (`tests/actions.test.js`
+  fails until you do). Anything longer than a couple of statements belongs in a named function.
+- `render()` = `renderNav()` + `renderMain()` + `syncRoute()`.
+- The files are still classic scripts sharing one global scope, not `type="module"`. Modules would not change the
+  CSP (it already forbids inline script) and would mean rewriting every cross-file reference, so they wait until a
+  bundler or a real need arrives.
 - Styles live in `app.html`'s `<style>` and use the shared tokens in [DESIGN.md](../DESIGN.md)
   (`tests/design-tokens.test.js` keeps the app, guides and landing page in step).
 

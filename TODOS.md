@@ -1,24 +1,12 @@
 # TODOS
 
-## Applicant comparison per unit
-- **What:** Side-by-side table of all applicants for one unit, scored only on the locked criteria plus red flags.
-- **Why:** Soft market (rents down 25 months) means 4-6 applicants per vacancy; today you open screenings one by one.
-- **Pros:** Faster, fairer, consistent decisions. **Cons:** One more phone layout; must never rank on Human Rights Code grounds.
-- **Context:** Deferred in /plan-ceo-review 2026-11-29 (D3.6). Needs `screenings[].unitId` from the v2 model (Phase 1, T3/T6).
-- **Effort:** M (human) → S (CC). **Priority:** P2. **Depends on:** Phase 1 v2 model.
+Open work is tracked as GitHub issues (label `megastar:backlog`). This file keeps the reasoning for items that are not
+issues yet.
 
-## Move to ES modules + strict CSP
-- **What:** Replace remaining inline `onclick/onchange/oninput` handlers with `data-action` delegation, switch to `type="module"`, then ship a CSP without `'unsafe-inline'`.
-- **Why:** Applicant documents are attacker-controlled text rendered via `innerHTML`; a strict CSP is the backstop if one `esc()` is ever missed.
-- **Pros:** No globals, XSS defence in depth. **Cons:** Touches every view; risk of dead buttons without browser tests.
-- **Context:** Deferred in /plan-eng-review 2026-11-29 (E-D1). Phase 1 uses classic scripts; new v2 views already use delegation, so this finishes the old views (screening stepper, report, agreement).
-- **Effort:** L (human) → M (CC). **Priority:** P3. **Depends on:** Phase 1 complete.
-
-## Non-Latin names in PDFs
-- **What:** Embed a Unicode font subset so tenant names in Punjabi, Tamil, Chinese and other scripts print in the report, lease, notice and summary PDFs.
-- **Why:** `pdfClean` keeps Latin-1 only; other scripts are dropped from PDFs today.
-- **Effort:** M → S (CC). **Priority:** P2.
-
-## Enforce the Content Security Policy
-- **What:** After a few weeks of the report-only header showing no violations, switch to an enforced CSP (needs the ES-modules item to drop 'unsafe-inline').
-- **Priority:** P3. **Depends on:** Move to ES modules + strict CSP.
+## ES modules (`type="module"`)
+- **What:** Load `js/` as ES modules with explicit imports instead of classic scripts sharing one global scope.
+- **Why not now:** The security goal of #21 is met without it: there are no inline handlers (`js/actions.js`) and the
+  CSP is enforced without `'unsafe-inline'` (#22). Modules would mean rewriting every cross-file reference and the
+  Node test loader (`tests/load-app.js`), for tidiness rather than safety.
+- **When:** If a bundler is adopted, or global-name clashes start costing time (`tests/split.test.js` catches them today).
+- **Priority:** P4.

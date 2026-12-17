@@ -38,7 +38,7 @@ test('standalone links are 44px tall (#14)', () => {
     assert.match(t, /class="tap-link"/, t);
   assert.match(src('ui-editor.js'), /<a class="tap-link" href="#\/applicants">/);
   assert.match(src('ui-rentals.js'), /<a class="tap-link" href="#\/rentals">/);
-  assert.match(src('doc-reader.js'), /<a class="tap-link" href="#" onclick="resetDocField/);
+  assert.match(src('doc-reader.js'), /<a class="tap-link" href="#" data-onclick="resetDocField/);
   for (const t of tags(html, 'a').filter(t => /\/guides\//.test(t))) assert.match(t, /class="tap-link"/, t);
 });
 

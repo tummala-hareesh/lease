@@ -7,6 +7,7 @@
 // Run from the repo root: make e2e.
 'use strict';
 const { test, expect } = require('@playwright/test');
+const { watchCsp } = require('./csp.js');
 const fs = require('node:fs');
 const path = require('node:path');
 const { preB11 } = require('../pre-b11-snapshot.js');
@@ -28,6 +29,7 @@ let errors;
 test.beforeEach(async ({ page, baseURL }) => {
   errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
+  await watchCsp(page, errors);
   await page.route('**/*', (route) => {
     const url = route.request().url();
     if (url.startsWith(baseURL)) return route.continue();
