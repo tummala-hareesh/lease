@@ -505,7 +505,9 @@ function evidenceStatusHtml(s){
     <div class="field"><label for="dec-text">Landlord's decision and reason (yours, in your own words)</label><textarea id="dec-text" rows="3" data-onchange="setDecision('decision.text',this.value)">${esc(dec.text||'')}</textarea></div>
     <div class="row"><div class="field" style="max-width:240px"><label for="dec-date">Date of your decision</label><input id="dec-date" type="date" value="${esc(dec.date||'')}" data-onchange="setDecision('decision.date',this.value)"></div></div>
     <p class="hint" style="margin:2px 0 0">This is your decision, not LEASE's. Use the same rules for every applicant and record facts only. It appears in the report labelled as yours.</p></section>`;
-  if(ch==='offer'){
+  const lead=ch==='offer'&&leadLeaseOf(data,s);
+  if(lead) h+=`<section class="next-row"><div><b>On ${esc(lead.applicant.name||'another applicant')}'s lease</b><div class="hint" style="margin:0">They rent together, so everyone signs one lease.</div></div><a class="button-link" href="#/applicants/${esc(lead.id)}/lease">Open the lease →</a></section>`;
+  else if(ch==='offer'){
     const ag=s.agreement; const hasLease=!!(ag&&ag.generatedAt);
     h+=`<section class="next-row"><div><b>Next: the Ontario Standard Lease</b><div class="hint" style="margin:0">${hasLease?'Lease generated '+esc(fmtDT(ag.generatedAt))+'.':'Filled in from this screening. Everyone signs on a phone or laptop.'}</div></div>
       <button class="primary" data-onclick="ui.view='agreement';render();window.scrollTo(0,0)">${hasLease?'Open the lease →':'Prepare the lease →'}</button></section>`;

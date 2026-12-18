@@ -10,15 +10,16 @@ the signed PDF stay in the browser, like the rest of LEASE.
 
 ```
 lease page (renderAgreement) ─▶ "Sign on this device" ─▶ startSigning()
-    parties = landlord, co-landlord, tenant, additional tenants   (section 17 order; every name must be filled in)
+    parties = landlord, co-landlord, every tenant on the lease (applicant, co-applicants, typed-in names)   (section 17 order; every name must be filled in)
     terms fingerprint = SHA-256 of canonical JSON(landlord, tenant, rental, every agreement field except generatedAt)
     ui.esign = session      (in memory only: a half-signed lease is never saved)
 each party ─▶ tick consent ─▶ draw on the pad, or type their name exactly as printed ─▶ signAs(key)
 everyone signed ─▶ finishSigning()
     terms fingerprint unchanged? (no: "The lease changed after signing started")
-    buildLeasePdf(session): signatures on the section 17 lines, local date, plus an "Electronic signing record" page
-    SHA-256 of the signed PDF ─▶ IndexedDB 'signed-lease:<tenancy id>' ─▶ tenancy.signedLease ─▶ audit 'lease_signed'
-    ─▶ the PDF downloads
+    generateLease(..., session): the official form with signatures and local dates in section 17, and a second PDF (the
+    attachment) with additional terms, the "Electronic signing record" and the signed form's SHA-256
+    SHA-256 of both PDFs ─▶ IndexedDB 'signed-lease:<tenancy id>' ─▶ tenancy.signedLease ─▶ audit 'lease_signed'
+    ─▶ both PDFs download, named [start date]-[address].pdf and [start date]-[address]-attachment.pdf
 signed somewhere else ─▶ "Attach the signed PDF" ─▶ attachSignedLease(file): PDF only, ≤ 20 MB, kept the same way
 ```
 
@@ -29,15 +30,15 @@ copy instead of the signing panel.
 |---|---|
 | `js/esign.js` | Pure rules (Node export guard): parties, terms fingerprint, consent and signature checks, status, record page lines, what the tenancy keeps, the audit event |
 | `js/ui-esign.js` | Panel, signature pads (pointer events, added after render with no inline handlers), IndexedDB storage, downloads |
-| `js/agreement.js` | `buildLeasePdf(signing)` stamps the signatures and adds the record page |
+| `js/lease-form.js` | Fills the official PDF (`templates/`), places the signatures, builds the attachment with the record page |
 | Tests | `tests/esign.test.js`, `tests/ux-esign.test.js`, `tests/e2e/esign.spec.js` (draw, type, finish, find it again on the unit page, under the production CSP) |
 
 ## 🔐 What is kept where
 
 | Where | What |
 |---|---|
-| `tenancy.signedLease` (saved data) | `completedAt`, `sha256` of the signed PDF, `termsSha256`, `source` (`signed-here` / `attached`), `storeKey`, and per party: role, name, method (`drawn` / `typed`), `signedAt`. **No signature images.** |
-| IndexedDB `tenantScreening` / `kv` → `signed-lease:<tenancy id>` | `{name, bytes}`: the signed PDF |
+| `tenancy.signedLease` (saved data) | `completedAt`, `sha256` of the signed form, `attachmentSha256`, `termsSha256`, `source` (`signed-here` / `attached`), `storeKey`, and per party: role, name, method (`drawn` / `typed`), `signedAt`. **No signature images.** |
+| IndexedDB `tenantScreening` / `kv` → `signed-lease:<tenancy id>` | `{name, bytes, extra:{name, bytes}}`: the signed form and its attachment |
 | Audit log | `{type:'lease_signed', ref:'tenancy:<id>', sha256, source, parties:<count>}`: no names (ADR-006) |
 | The signed PDF | Signatures, names, local dates, and the record page: consent wording, each party's method and UTC time, the terms fingerprint |
 

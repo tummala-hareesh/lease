@@ -21,10 +21,12 @@ const ESIGN_MAX_ATTACH=20*1024*1024;
 
 function esignError(code,msg){ const e=new Error(msg||code); e.code=code; return e; }
 function esignNorm(n){ return String(n||'').trim().replace(/\s+/g,' ').toLowerCase(); }
-function signingParties(owner,s){
+// people: everyone renting (leaseTenants in js/lease-form.js); without it, the applicant and the typed-in names.
+function signingParties(owner,s,people){
   const ag=(s&&s.agreement)||{}, o=owner||{}, a=(s&&s.applicant)||{};
   const out=[{key:'landlord', role:'Landlord', name:String(o.name||'').trim()}];
   if(String(ag.coLandlord||'').trim()) out.push({key:'co-landlord', role:'Co-landlord', name:String(ag.coLandlord).trim()});
+  if(people){ people.forEach((p,i)=>out.push({key:i?'tenant-'+(i+1):'tenant', role:i?'Additional Tenant':'Tenant', name:p.name})); return out; }
   out.push({key:'tenant', role:'Tenant', name:String(a.name||'').trim()});
   String(ag.additionalTenants||'').split('\n').map(x=>x.trim()).filter(Boolean)
     .forEach((n,i)=>out.push({key:'tenant-'+(i+2), role:'Additional Tenant', name:n}));
@@ -35,14 +37,15 @@ function esignCanonical(v){
   if(Array.isArray(v)) return '['+v.map(esignCanonical).join(',')+']';
   return '{'+Object.keys(v).filter(k=>v[k]!==undefined).sort().map(k=>JSON.stringify(k)+':'+esignCanonical(v[k])).join(',')+'}';
 }
-function termsOf(owner,s){
+function termsOf(owner,s,people){
   const o=owner||{}, a=(s&&s.applicant)||{}, ag=Object.assign({},(s&&s.agreement)||{});
   delete ag.generatedAt;
   return {landlord:{name:o.name||'', address:o.address||'', phone:o.phone||'', email:o.email||''},
-    tenant:{name:a.name||'', email:a.email||'', phone:a.phone||''}, rental:(s&&s.rental)||{}, agreement:ag};
+    tenant:{name:a.name||'', email:a.email||'', phone:a.phone||''}, rental:(s&&s.rental)||{}, agreement:ag,
+    people:people?people.map(p=>({name:p.name, email:p.email||'', phone:p.phone||''})):undefined};
 }
-async function termsHash(c,owner,s){
-  const h=await c.subtle.digest('SHA-256', new TextEncoder().encode(esignCanonical(termsOf(owner,s))));
+async function termsHash(c,owner,s,people){
+  const h=await c.subtle.digest('SHA-256', new TextEncoder().encode(esignCanonical(termsOf(owner,s,people))));
   return [...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('');
 }
 async function bytesSha256(c,bytes){
@@ -78,14 +81,14 @@ function signingRecordLines(sess){
   return [
     'Consent: each person below ticked "'+ESIGN_CONSENT+'"',
     ...sess.parties.map(p=>p.role+': '+p.name+' · '+(p.method==='drawn'?'drew a signature':p.method==='typed'?'typed their name':'not signed')+(p.signedAt?' · '+esignUtc(p.signedAt):'')),
-    'Signed together on one device with LEASE. Signing started '+esignUtc(sess.startedAt)+'.',
+    'Signed together on one device. Signing started '+esignUtc(sess.startedAt)+'.',
     'Terms fingerprint (SHA-256 of the parties, unit, rent and every lease term when signing started; unchanged at the end):',
     sess.termsSha256,
   ];
 }
-function signedLeaseMeta(sess,sha,storeKey,at){
+function signedLeaseMeta(sess,sha,storeKey,at,attachmentSha){
   if(!signingStatus(sess).complete) throw esignError('not_complete','Everyone has to sign first.');
-  return {completedAt:at, sha256:sha, termsSha256:sess.termsSha256, source:'signed-here', storeKey,
+  return {completedAt:at, sha256:sha, termsSha256:sess.termsSha256, source:'signed-here', storeKey, ...(attachmentSha?{attachmentSha256:attachmentSha}:{}),
     parties:sess.parties.map(p=>({role:p.role, name:p.name, method:p.method, signedAt:p.signedAt}))};
 }
 function attachedLeaseMeta(file,sha,storeKey,at){
