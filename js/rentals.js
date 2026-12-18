@@ -42,7 +42,8 @@ function addTenancy(d,unitId,f,mkId){
 function updateTenancy(d,t,f){
   const c=checkTenancyFields(Object.assign({rent:(t.rentHistory[0]||{}).amount},f));
   if(!unitIsFree(d,t.unitId,c.start,t.id)) throw rentalError('unit_occupied','Another tenancy covers that start date.');
-  Object.assign(t,{tenants:c.tenants, start:c.start, term:c.term, fixedTermEnd:c.fixedTermEnd, rentDueDay:c.rentDueDay, deposit:c.deposit});
+  const tenants=c.tenants.map(n=>{ const old=t.tenants.find(x=>x.name===n.name)||{}; return Object.assign({},old,n,{email:n.email||old.email||'', phone:n.phone||old.phone||''}); });
+  Object.assign(t,{tenants, start:c.start, term:c.term, fixedTermEnd:c.fixedTermEnd, rentDueDay:c.rentDueDay, deposit:c.deposit});
   if(t.rentHistory.length<=1) t.rentHistory=[{from:c.start, amount:c.rent}]; else t.rentHistory[0].from=c.start;
   return t;
 }

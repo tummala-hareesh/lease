@@ -14,7 +14,7 @@ a file above it. `js/main.js` is last and starts the app.
 | Core | `config.js` (labels, consent purposes) · `pdf-unicode.js` · `state.js` (ui state, stepper, ids, dates) · `store.js` (saved data) · `audit.js` · `consent.js` · `evaluate.js` |
 | Screens and documents | `ui-list.js` · `ui-editor.js` · `stages.js` · `ui-stages.js` (step 3, the five screening stages) · `doc-authenticity.js` · `ltb-data.js` · `report.js` · `extract.js` (legacy readers) · `doc-reader.js` |
 | Pipeline (`js/pipeline/`) | `constants` · `classify-rules` · `admit` · `classify` · `layout` · `extract` · `normalize` · `resolve` · `per-doc-signals` · `cross-doc-signals` · `assess` · `report` · `ocr-layer` · `ocr` · `barcode` · `run` · `pdfjs-textlayer` |
-| Lease, notices, extras | `employment.js` · `rentroll-link.js` · `agreement.js` (Standard Lease 2229E) · `esign.js` · `ui-esign.js` (e-signing, [E-signing](e-signing.md)) · `notice-rules.js` · `notices.js` · `pulse-rules.js` · `pulse.js` · `backup.js` · `selfhost-client.js` · `ui-selfhost.js` |
+| Lease, notices, extras | `employment.js` · `rentroll-link.js` · `lease-form.js` · `unit-info.js` · `agreement.js` (Standard Lease 2229E) · `esign.js` · `ui-esign.js` (e-signing, [E-signing](e-signing.md)) · `notice-rules.js` · `notices.js` · `pulse-rules.js` · `pulse.js` · `backup.js` · `selfhost-client.js` · `ui-selfhost.js` |
 | Rentals | `deadlines.js` · `rentals.js` · `policy.js` · `retention.js` · `ledger.js` · `ui-rentals.js` |
 | Evidence | `risk.js` · `realtor.js` · `evidence.js` · `ui-risk.js` · `ui-evidence.js` · `ui-pipeline.js` |
 | Start | `router.js` · `actions.js` (`data-on*` handlers) · `main.js` |
@@ -100,7 +100,7 @@ one shared scope, like the browser). Examples: `extract.js`, `notice-rules.js`, 
 | Employment check (employer name only) | `employment.js` → `api/employer-search.js` |
 | LTB public records | `ltb-data.js` (Ontario Open Data catalogue, cached in IndexedDB) |
 | Evidence file, realtor summary, points to clarify | `evidence.js`, `ui-evidence.js`, `realtor.js`, `report.js` |
-| Standard Lease (2229E) PDF | `agreement.js`, `pdf-unicode.js` (non-Latin names) |
+| Standard Lease (2229E) PDF | `lease-form.js` fills the official form in `templates/` with pdf.js; additional terms, and text too long for its box, go on a second PDF (the attachment). `agreement.js` is the editor, `unit-info.js` the answers kept per unit (`unit.leaseInfo`). One lease can cover several offered applicants (`agreement.coTenants`) |
 | LTB notices and Bill 60 dates | `notices.js`, `notice-rules.js` |
 | Backup, retention, audit log | `backup.js`, `retention.js`, `audit.js` |
 | Self-host connection (opt-in) | `selfhost-client.js`, `ui-selfhost.js` |

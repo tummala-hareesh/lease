@@ -8,7 +8,8 @@ const path = require('node:path');
 const { watchCsp } = require('./csp.js');
 
 const MOD = path.join(__dirname, 'node_modules');
-const JSPDF = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+const CDN = 'https://cdnjs.cloudflare.com/ajax/libs/';
+const LOCAL = { [CDN + 'jspdf/2.5.1/jspdf.umd.min.js']: 'jspdf/dist/jspdf.umd.min.js', [CDN + 'pdf.js/3.11.174/pdf.min.js']: 'pdfjs-dist/build/pdf.min.js', [CDN + 'pdf.js/3.11.174/pdf.worker.min.js']: 'pdfjs-dist/build/pdf.worker.min.js' };
 
 test.skip(!!process.env.LEASE_E2E_NO_BROWSER, 'Chromium could not start: ' + process.env.LEASE_E2E_NO_BROWSER);
 
@@ -20,7 +21,7 @@ test.beforeEach(async ({ page, baseURL }) => {
   await page.route('**/*', (route) => {
     const url = route.request().url();
     if (url.startsWith(baseURL)) return route.continue();
-    if (url === JSPDF) return route.fulfill({ path: path.join(MOD, 'jspdf/dist/jspdf.umd.min.js'), contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' } });
+    if (LOCAL[url]) return route.fulfill({ path: path.join(MOD, LOCAL[url]), contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' } });
     return route.abort('blockedbyclient');
   });
 });
@@ -59,9 +60,11 @@ test('landlord draws, tenant types, the signed lease is kept with the tenancy', 
   await page.getByRole('button', { name: 'Sign as tenant' }).click();
   await expect(page.locator('#esign')).toContainText('Signed by everyone');
 
-  const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: /Finish: save and download/ }).click()]);
-  expect(dl.suggestedFilename()).toMatch(/^lease-signed-.*\.pdf$/);
-  const pdf = fs.readFileSync(await dl.path()).toString('latin1');
+  const both = async (act) => { const got = [], on = (d) => got.push(d); page.on('download', on); await act(); await expect.poll(() => got.length, { timeout: 30000 }).toBe(2); page.off('download', on); return got.sort((x, y) => x.suggestedFilename().length - y.suggestedFilename().length); };
+  const [dl, record] = await both(() => page.getByRole('button', { name: /Finish: save and download/ }).click());
+  expect(dl.suggestedFilename()).toMatch(/^no-start-date-45-Demo-Ave.*\.pdf$/);   // the sample has no start date
+  expect(record.suggestedFilename()).toMatch(/-attachment\.pdf$/);
+  const pdf = fs.readFileSync(await record.path()).toString('latin1');
   expect(pdf).toContain('Electronic signing record');
   expect(pdf).toContain('typed their name');
   expect(pdf).toContain('drew a signature');
@@ -72,6 +75,6 @@ test('landlord draws, tenant types, the signed lease is kept with the tenancy', 
   await page.goto('/app#/rentals');
   await page.locator('main a[href^="#/rentals/"]').first().click();
   await expect(page.locator('main')).toContainText('Signed lease');
-  const [again] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download signed lease' }).click()]);
+  const [again] = await both(() => page.getByRole('button', { name: 'Download signed lease' }).click());
   expect(fs.readFileSync(await again.path()).equals(fs.readFileSync(await dl.path()))).toBe(true);
 });

@@ -112,7 +112,7 @@ function unitPageHtml(u){
     const st=tenancyStatus(t,today), rent=rentOn(t,today);
     const kv=(k,v)=>`<div class="r"><div class="m">${k}</div><div class="t" style="text-align:right">${v}</div></div>`;
     ten=`<div class="panel"><div class="sec-no">${st==='upcoming'?'Upcoming tenancy':'Current tenancy'}</div><div class="rowlist" style="margin-top:6px">
-      ${kv('Tenants',esc(t.tenants.map(x=>x.name).join(', ')))}${kv('Started',esc(fmtDate(t.start)))}
+      ${kv('Tenants',t.tenants.map(x=>x.screeningId&&data.screenings.some(y=>y.id===x.screeningId)?`<a href="#/applicants/${esc(x.screeningId)}">${esc(x.name)}</a>`:esc(x.name)).join(', '))}${kv('Started',esc(fmtDate(t.start)))}
       ${kv('Term',t.term==='fixed'&&t.fixedTermEnd?'Fixed until '+esc(fmtDate(t.fixedTermEnd))+(t.fixedTermEnd<today?' (now month to month)':''):'Month to month')}
       ${kv('Rent',money2(rent)+' due on day '+t.rentDueDay+(t.rentHistory.length>1?' · last increase '+esc(fmtDate(t.rentHistory[t.rentHistory.length-1].from)):''))}
       ${t.deposit?kv('Rent deposit',money2(t.deposit)):''}${t.endedOn?kv('Ends',esc(fmtDate(t.endedOn))+' (last day)'):''}</div>${signedLeaseRowHtml(t)}
@@ -129,7 +129,29 @@ function unitPageHtml(u){
     ten+=`<div class="panel"><div class="sec-no">Notices drafted</div>${ns.length?`<div class="rowlist">${ns.slice().reverse().map(n=>`<div class="r"><div class="t">${esc(n.form.toUpperCase())}</div><div class="m">Dated ${esc(fmtDate(n.noticeDate))}${n.terminationDate?' · termination '+esc(fmtDate(n.terminationDate)):''}</div></div>`).join('')}</div>`:'<p class="hint">None yet.</p>'}</div>`;
   }
   const hist=past.length?`<details class="panel"><summary class="sec-no" style="cursor:pointer">History (${past.length})</summary><div class="rowlist" style="margin-top:6px">${past.map(x=>`<div class="r"><div><div class="t">${esc(x.tenants.map(y=>y.name).join(', '))}</div><div class="m">${esc(fmtDate(x.start))} – ${x.endedOn?esc(fmtDate(x.endedOn)):'(upcoming)'}</div></div></div>`).join('')}</div></details>`:'';
-  return head+ten+(t?'':unitApplicantsHtml(u))+hist+details;
+  return head+ten+(t?'':unitLeaseHtml(u)+unitApplicantsHtml(u))+hist+unitInfoHtml(u)+details;
+}
+// Several screened applicants renting together: one lease with all their names. Shown on a vacant unit.
+function unitLeasePeople(u){
+  return (data.screenings||[]).filter(s=>!s.leaseOnly&&!s.tenancyId&&(s.unitId===u.id||!s.unitId)&&s.decision&&s.decision.choice==='offer'&&String(s.applicant.name||'').trim())
+    .sort((a,b)=>(b.unitId===u.id)-(a.unitId===u.id));
+}
+function unitLeaseHtml(u){
+  const ps=unitLeasePeople(u); if(!ps.length) return '';
+  const lead=ps.find(s=>((s.agreement||{}).coTenants||[]).length), on=s=>lead?(s===lead||lead.agreement.coTenants.includes(s.id)):s.unitId===u.id;
+  return `<div class="panel" id="unit-lease"><h2 class="panel-h">Prepare the lease</h2><p class="hint" style="margin:4px 0 8px">Tick everyone who will rent this unit together. They all go on one lease and each of them signs it.</p>
+    ${ps.map(s=>`<label class="check-row"><input type="checkbox" id="ul-${esc(s.id)}" ${on(s)?'checked':''} style="width:auto"> ${esc(s.applicant.name)}${s.unitId?'':' <span class="hint">'+esc(s.rental.property||'no unit chosen')+'</span>'}</label>`).join('')}
+    <div class="actions" style="margin-top:8px"><button class="primary" data-onclick="leaseForUnit('${esc(u.id)}')">Prepare one lease</button></div></div>`;
+}
+function leaseForUnit(unitId){
+  const u=data.units.find(x=>x.id===unitId); if(!u) return;
+  const picked=unitLeasePeople(u).filter(s=>val('ul-'+s.id)===true); if(!picked.length){ toast('Tick at least one person.'); return; }
+  const lead=picked.find(s=>((s.agreement||{}).coTenants||[]).length)||picked[0];
+  unitLeasePeople(u).forEach(s=>{ if(s.agreement&&s.agreement.coTenants) s.agreement.coTenants=s===lead?[]:s.agreement.coTenants.filter(id=>!picked.some(p=>p.id===id)); });
+  if(!lead.agreement) lead.agreement={};
+  lead.agreement.coTenants=picked.filter(s=>s!==lead).map(s=>s.id);
+  if(!lead.unitId){ lead.unitId=u.id; lead.rental.property=unitAddress(u); }
+  lead.updatedAt=nowISO(); save(); ui={view:'agreement',id:lead.id,confirmDelete:null}; render(); window.scrollTo(0,0);
 }
 // Applicants for one vacant unit, side by side (#19; ADR-004, ADR-005 5a/5b). Per applicant: the policy version,
 // evidence n of m complete and what is missing, each check's recorded status, and the signals to review by name.
