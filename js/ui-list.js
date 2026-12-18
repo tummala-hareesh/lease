@@ -67,26 +67,25 @@ function settingsPageHtml(){
     }
     ownerBody+=`</div>`;
   }
-  return `<h1 class="page-h">Settings</h1>
+  return `<div class="kicker">Your details and your data</div><h1 class="page-h">Settings</h1>
+  <div class="panel card-sec owner-sec"><h2 class="panel-h">You, as the landlord</h2><p class="hint" style="margin:0 0 6px">Goes on every lease and notice.</p><div style="font-weight:600;margin:2px 0 0">${ownerSet?esc(o.name||'(name not set)'):'Not set: add your details'}</div>${ownerSet&&o.address?`<div class="hint" style="margin:0">${esc(o.address)}</div>`:''}${ownerBody}</div>
   ${yourDataPanelHtml()}
-  <div class="panel"><h2 class="panel-h">Owner profile</h2><div style="font-weight:600;margin:2px 0 0">${ownerSet?esc(o.name||'(name not set)'):'Not set: add your details'}</div>${ownerSet&&o.address?`<div class="hint" style="margin:0">${esc(o.address)}</div>`:''}${ownerBody}</div>
-  ${agentPanelHtml()}
-  ${selfHostPanelHtml()}
-  <p class="hint" style="margin:8px 0 0">LEASE is free and has no ads. If it saved you a paid check, you can <a href="https://www.buymeacoffee.com/haritum1989" target="_blank" rel="noopener">chip in ↗</a>.</p>`;
+  <details class="unit-more"><summary>Privacy and advanced</summary><p class="hint">What is kept and for how long, the activity log, usage counts, realtor details, reading on your own server.</p>${retentionPanelHtml()}${auditPanelHtml()}${pulsePanelHtml()}${agentPanelHtml()}${selfHostPanelHtml()}</details>
+  <p class="hint" style="margin:14px 0 0">LEASE is free and has no ads. If it saved you a paid check, you can <a href="https://www.buymeacoffee.com/haritum1989" target="_blank" rel="noopener">chip in ↗</a>.</p>`;
 }
 function yourDataPanelHtml(){
   const age=backupAgeDays(data.lastBackupAt||null);
   const stale=age===null||age>30;
   const stamp=age===null?'Never backed up':(age===0?'Backed up today':'Backed up '+age+' day'+(age===1?'':'s')+' ago');
   return `<section class="panel" id="your-data" aria-labelledby="your-data-h">
-    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:8px"><h2 class="panel-h" id="your-data-h">Your data</h2><span class="stamp"${stale?'':' style="border-color:var(--green);color:var(--green)"'}>${esc(stamp)}</span></div>
-    ${backupTabHtml()}
-    ${retentionPanelHtml()}
-    ${auditPanelHtml()}
-    <div style="margin-top:12px;border-top:1px solid var(--line);padding-top:10px">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:8px"><h2 class="panel-h" id="your-data-h">Backup</h2><span class="stamp"${stale?'':' style="border-color:var(--green);color:var(--green)"'}>${esc(stamp)}</span></div>
+    ${backupTabHtml()}</section>`;
+}
+function pulsePanelHtml(){
+  return `<div style="margin-top:12px;border-top:1px solid var(--line);padding-top:10px">
       <label class="consent" style="margin-top:4px"><input type="checkbox" ${pulseOn()?'checked':''} data-onchange="setPulse(this.checked)"> Send anonymous usage counts</label>
       <p class="hint" style="margin:4px 0 0">Only "a report, lease or notice was downloaded" and your answer to one optional question, counted per month. Never applicant or personal data.</p>
-    </div></section>`;
+    </div>`;
 }
 const NAV_ITEMS=[['home','#/home','Home'],['rentals','#/rentals','Rentals'],['applicants','#/applicants','Applicants'],['notices','#/notices','Notices'],['settings','#/settings/edit','Settings']];
 function renderNav(){

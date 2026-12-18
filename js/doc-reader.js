@@ -564,6 +564,7 @@ function docChecklistHtml(s){
     <ul style="list-style:none;margin:0;padding:0">${need.map(row).join('')}</ul>
     <details style="margin-top:8px"><summary style="cursor:pointer;font-size:14px;color:var(--muted)">Also helpful (${more.length})</summary><ul style="list-style:none;margin:4px 0 0;padding:0">${more.map(r=>{ const ok=r.have||r.altHave; const dot=`<span style="display:inline-flex;flex:none;width:14px;height:14px;border-radius:50%;border:2px solid ${ok?'var(--green)':'var(--line)'};background:${ok?'var(--green)':'#fff'};color:#fff;font-size:12px;font-weight:700;align-items:center;justify-content:center">${ok?'✓':''}</span>`; return `<li style="display:flex;gap:8px;align-items:center;padding:4px 0">${dot}<span style="flex:1">${esc(short[r.type]||r.name)}</span><span class="hint" style="margin:0">${ok?esc(detail(r)):esc(r.feeds.map(k=>DIM_NAME[k]).join(', '))}</span></li>`; }).join('')}</ul></details></div>`;
 }
+const SLOT_LABEL={id:"Driver's licence",credit:'Credit report',paystub:'Payslips (2 or more)',bank:'Bank statements',letter:'Employment letter'};
 function docsPanelHtml(s){
   const D=s.docs||[]; const conf=s.docConfirm||{};
   const checks=docChecks(s); const est=incomeEstimate(s);
@@ -595,15 +596,15 @@ function docsPanelHtml(s){
   const ACCEPT='.pdf,.png,.jpg,.jpeg,.webp,.bmp,.csv,application/pdf,image/*';
   const rows=docListState(s), main=['id','credit','paystub','bank','letter'];
   const slot=r=>{ const mine=D.filter(d=>d.type===r.type);
-    const st=!mine.length?(r.altHave?['ok','Covered by another document']:['todo',r.tier==='req'?'Not added yet':'Optional']):(r.low?['warn','Read with low confidence: check the values']:['ok','Read']);
-    return `<div class="dslot ds-${st[0]}"><span class="sec-no">${esc(r.type==='id'?"Driver's licence or photo ID":r.name)}</span><b>${mine.length?esc(mine.map(d=>d.name||DOC_TYPES[d.type]).join(', ')):'—'}</b>
+    const st=!mine.length?(r.altHave?['ok','Covered by another document']:['todo','Not added yet']):(r.low?['warn','Read with low confidence: check the values']:['ok','Read']);
+    return `<div class="dslot ds-${st[0]}"><span class="sec-no">${esc(SLOT_LABEL[r.type]+(r.tier==='req'?'':' · optional'))}</span>${mine.length?`<b>${esc(mine.map(d=>d.name||DOC_TYPES[d.type]).join(', '))}</b>`:''}
       <span class="ds-st">${st[0]==='ok'?'✓ ':st[0]==='warn'?'! ':''}${esc(st[1])}</span>
       <label class="file-btn ds-add">${mine.length?'Add another':'Add'}<input type="file" multiple accept="${ACCEPT}" style="display:none" data-onchange="readDocFilesTab(this.files,'${r.type}');this.value=''"></label></div>`; };
   const others=rows.filter(r=>!main.includes(r.type)&&r.count);
   return `<div class="panel card-sec">
     <div class="dropzone" data-ondragover="event.preventDefault()" data-ondrop="onDocDrop(event)"><b>Drop all the applicant's files here</b><span>PDFs or phone photos. LEASE sorts them and reads them in this browser. Nothing is uploaded.</span><label class="file-btn primary">Choose files<input type="file" multiple accept="${ACCEPT}" style="display:none" data-onchange="readAnyDocFiles(this.files);this.value=''"></label></div>
     <div id="docBusy" class="hint" style="min-height:18px">${DOC_ST.busy?'Reading...':''}</div>
-    <div class="dslots">${rows.filter(r=>main.includes(r.type)).map(slot).join('')}
+    <div class="dslots">${main.map(k=>rows.find(r=>r.type===k)).filter(Boolean).map(slot).join('')}
       <div class="dslot ds-typed"><span class="sec-no">Emergency contacts</span><b>Typed in, not a file</b><button class="link-btn ds-add" data-onclick="ui.stage='contacts';goStep(3)">Add them in Checks →</button></div></div>
     ${others.length?`<p class="hint">Also on file: ${others.map(r=>esc(r.name)+' ('+r.count+')').join(', ')}.</p>`:''}
     <p class="hint" style="margin:6px 0 0"><span class="badge">${D.length}/${MAX_DOCS} documents</span> Other documents (previous lease, T4, notice of assessment, search results) can go in the same drop zone.</p>

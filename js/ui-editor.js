@@ -46,6 +46,14 @@ function rentalPickerHtml(s){
   return `<div class="row"><div class="field"><label for="pick-unit">Rental</label><select id="pick-unit" data-onchange="pickScreeningUnit(this.value)"><option value="">Another address (type it below)</option>${units.map(u=>`<option value="${esc(u.id)}"${s.unitId===u.id?' selected':''}>${esc(unitAddress(u)||u.label)}</option>`).join('')}</select></div></div>
     ${s.unitId?'':`<div class="row">${inp('rental.property','Rental address','text',s.rental.property)}</div>`}`;
 }
+// All purposes recorded: one line, with the full panel (withdrawals, a new form) folded away.
+function consentSummaryHtml(s){
+  const st=consentStatus(s), all=CONSENT_PURPOSES.every(p=>st[p.key]&&st[p.key].given);
+  if(!all) return consentPanelHtml(s);
+  const dates=[...new Set(CONSENT_PURPOSES.map(p=>st[p.key].date).filter(Boolean))];
+  return `<p style="margin:0" class="ok-line">✓ Consent recorded for all ${CONSENT_PURPOSES.length} purposes${dates.length===1?' on '+esc(fmtDate(dates[0])):''}.</p>
+    <details class="unit-more"><summary>See each purpose, record a withdrawal, or download the form</summary>${consentPanelHtml(s)}</details>`;
+}
 function pickScreeningUnit(id){
   const s=cur(); if(!s||s.criteria.lockedAt) return; const u=(data.units||[]).find(x=>x.id===id);
   if(u){ s.unitId=u.id; s.rental.property=unitAddress(u); applyUnitPolicy(data,s); } else { delete s.unitId; }
@@ -66,15 +74,15 @@ function renderEditor(el){
       <p class="hint" style="margin:4px 0 0">Do not record age, family status, disability, source of income, or other protected grounds. Landlord on the lease: <b>${esc(data.owner.name||'not set')}</b> · <a href="#/settings/edit">change in Settings</a></p>
     </section>
     <section class="panel card-sec"><h2 class="panel-h">What every applicant is asked for</h2>${criteriaSectionHtml(s)}</section>
-    <section class="panel card-sec"><h2 class="panel-h">The applicant's consent</h2>${consentPanelHtml(s)}</section>
+    <section class="panel card-sec"><h2 class="panel-h">The applicant's consent</h2>${consentSummaryHtml(s)}</section>
   </div>
 
   ${stepWrap(2,docsPanelHtml(s))}
-  <div class="stp ${stp(3)}" data-step="3"><div class="panel"><div class="sec-no">3 · Checks</div><h2 class="panel-h">Check each item, then mark it</h2>
+  <div class="stp ${stp(3)}" data-step="3"><div class="panel card-sec"><h2 class="panel-h">Check each item, then mark it</h2>
     ${locked?'':`<div class="note">Criteria are not locked yet. <button class="small" data-onclick="goStep(1)">Go to Setup</button></div>`}
     <fieldset ${locked?'':'disabled'}>${stagesHtml(s)}</fieldset></div></div>
 
-  <div class="stp ${stp(4)}" data-step="4">${riskCardHtml(s)}<div class="panel"><div class="sec-no">4 · Result</div><h2 class="panel-h">Evidence and your decision</h2><div id="evidence"></div></div></div>
+  <div class="stp ${stp(4)}" data-step="4">${riskCardHtml(s)}<div class="panel card-sec"><h2 class="panel-h">How the checks went</h2><div id="evidence"></div></div></div>
   ${stepFootHtml()}
   ${screeningToolsHtml(s)}`;
   refreshLive();
