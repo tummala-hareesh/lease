@@ -497,6 +497,7 @@ function evidenceStatusHtml(s){
   let h=`<div class="rtiles">${tiles}</div>`;
   if(fails.length) h+=`<p style="margin:10px 0 0">Marked Fail: ${fails.map(esc).join('; ')}. Give the applicant a chance to explain before you decide.</p>`;
   h+=`<p class="hint" style="margin:8px 0 0">${esc(evidenceText(e))}${e.missing.length?' · still needed: '+e.missing.map(esc).join(', '):''}${e.flags.length?' · to review: '+e.flags.map(esc).join(', '):''}</p>`;
+  if(e.docSignals) h+=`<p style="margin:6px 0 0">${e.docSignals} point${e.docSignals===1?'':'s'} to verify in the documents (listed above).</p>`;
   if(e.signalsToReview||fails.length) h+=`<div class="field" style="margin-top:12px"><label for="app-resp">Applicant's response to the points above</label><textarea id="app-resp" rows="2" data-onchange="setv('applicantResponse',this.value)">${esc(s.applicantResponse)}</textarea></div>`;
   const opt=(k,l)=>`<label class="check-row${ch===k?' on':''}"><input type="radio" name="dec-choice" value="${k}" ${ch===k?'checked':''} data-onchange="setDecision('decision.choice','${k}')">${l}</label>`;
   h+=`<section class="panel card-sec" style="margin-top:16px"><h3 class="panel-h">Your decision</h3>

@@ -61,13 +61,21 @@ async function startScreening(page) {
 
 async function upload(page, files) {
   await page.locator('ol.steps button', { hasText: 'Documents' }).click();
-  await page.locator('.doclist li', { hasText: 'Paystubs' }).locator('input[type=file]').setInputFiles(files);
-  await expect(page.getByText(new RegExp('^' + files.length + '/\\d+ docs$'))).toBeVisible();
+  // The redesign: one drop zone takes every file and sorts them by type.
+  await page.locator('.dropzone input[type=file]').setInputFiles(files);
+  await expect(page.getByText(new RegExp('^' + files.length + '/\\d+ documents$'))).toBeVisible();
   await expect(page.locator('#docBusy')).toHaveText('');
+  await openRead(page);
+}
+
+// What was read from each file is folded under the document slots.
+async function openRead(page) {
+  const d = page.locator('details.doc-read');
+  if (!(await d.evaluate((el) => el.open))) await d.locator(':scope > summary').click();
 }
 
 async function result(page) {
-  await page.locator('ol.steps button', { hasText: 'Result' }).click();
+  await page.locator('ol.steps button', { hasText: 'Decision' }).click();
   return page.locator('#risk-card');
 }
 
@@ -131,6 +139,7 @@ test('data saved before B11 loads: the earlier document check, labelled, with ho
   await expect(card).toContainText('Add the files again');
   await expect(page.locator('#evidence')).toContainText(/Evidence: \d+ of \d+ complete/);
   await page.locator('ol.steps button', { hasText: 'Documents' }).click();
+  await openRead(page);
   await expect(page.getByText('stub-nov.pdf').first()).toBeVisible();
   await page.goto('/app#/applicants');
   await expect(page.getByText('Jordan Rivera').first()).toBeVisible();
