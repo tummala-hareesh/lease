@@ -103,7 +103,6 @@ function stageSquaresHtml(s){
   return `<span class="sq-row" aria-label="${esc(STAGES.map(st=>st.name+': '+({pass:'pass',fail:'fail'}[stageMark(s,st.key)]||'to check')).join(', '))}">${STAGES.map((st,i)=>{ const m=stageMark(s,st.key);
     return `<span class="sq ${m?'sq-'+m:''}" aria-hidden="true">${m==='pass'?'✓':m==='fail'?'✕':i+1}</span>`; }).join('')}</span>`;
 }
-const DECISION_LABEL={offer:'Offered the unit', decline:'Not offered', wait:'Waiting for the applicant'};
 function isDecided(s){ const c=s.decision&&s.decision.choice; return c==='offer'||c==='decline'; }
 function nextStepOf(s){
   const href='#/applicants/'+esc(s.id);
@@ -203,13 +202,6 @@ function loadOwnerProfile(id){
   const p=data.ownerProfiles.find(x=>x.id===id); if(!p) return;
   data.owner={name:p.name||'',address:p.address||'',phone:p.phone||'',email:p.email||'',_id:p.id};
   save(); ui.ownerTab='edit'; renderList(); toast('Active: '+p.name);
-}
-function useOwnerForScreening(id){
-  const p=data.ownerProfiles.find(x=>x.id===id); if(!p) return;
-  data.owner={name:p.name||'',address:p.address||'',phone:p.phone||'',email:p.email||'',_id:p.id};
-  const s=cur(); if(s&&p.address&&!s.rental.property){ setPath(s,'rental.property',p.address); s.updatedAt=nowISO(); save(); }
-  else save();
-  render(); toast('Owner: '+p.name);
 }
 function deleteOwnerProfile(id){
   if(!confirm('Delete this owner profile?')) return;

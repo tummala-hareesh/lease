@@ -45,10 +45,10 @@ test('Documents step reads "Skipped" once checks have moved on without documents
 
 test('Result step: exactly one primary button between the evidence status and the footer', () => {
   const { a, s } = withSample();
-  a.__app.ui.step = 4;
+  a.__app.ui.step = 4; s.decision = { choice: 'offer' }; // the lease is offered once the landlord chooses to offer the unit
   const h = a.evidenceStatusHtml(s) + a.stepFootHtml();
   assert.equal(count(h, /class="primary"/g), 1, 'one primary action only');
-  assert.match(h, /class="primary"[^>]*>Generate lease/);
+  assert.match(h, /class="primary"[^>]*>Prepare the lease/);
   assert.match(h, /View report/);
 });
 

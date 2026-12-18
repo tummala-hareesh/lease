@@ -71,5 +71,5 @@ test('a mark on credit or payslips becomes their result (the landlord\'s own)', 
 test('the stepper is the one way between steps: the footer only goes forward', () => {
   const { a, app } = setup(); app.ui.step = 3;
   const f = a.stepFootHtml();
-  assert.doesNotMatch(f, /← /); assert.match(f, /Next: Result →/);
+  assert.doesNotMatch(f, /← /); assert.match(f, /Next: Decision →/);
 });

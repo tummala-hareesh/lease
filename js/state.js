@@ -1,7 +1,7 @@
 /* ======================= STATE ======================= */
 let data = { screenings:[], owner:{name:'',address:'',phone:'',email:''}, ownerProfiles:[] };
 let ui = { view:'home', id:null, confirmDelete:null, ownerTab:'edit', editingProfileId:null, noticeForm:null, noticeData:null, noticeQ1:'', noticeQ2:'' };
-const STEPS=[{n:1,l:'Setup'},{n:2,l:'Documents'},{n:3,l:'Checks'},{n:4,l:'Result'}];
+const STEPS=[{n:1,l:'Applicant'},{n:2,l:'Documents'},{n:3,l:'Checks'},{n:4,l:'Decision'}];
 function stepInfo(s){
   const e=evaluate(s); const done=DIMS.filter(d=>dimStatus(s,d.key)!=='unchecked').length; const anyConcern=DIMS.some(d=>dimStatus(s,d.key)==='concern');
   const a=!!(s.applicant.name&&s.rental.property&&s.rental.rent);
@@ -10,7 +10,7 @@ function stepInfo(s){
     1:{c:(a&&s.criteria.lockedAt)?'done':(a?'part':''),t:s.criteria.lockedAt?'Criteria locked':(a?'Lock criteria':'Applicant needed')},
     2:{c:docs?'done':(done?'skip':''),t:docs?docs+' read':(done?'Skipped':'Optional')},
     3:{c:DIMS.filter(d=>isMust(s,d)).every(d=>dimStatus(s,d.key)!=='unchecked')?(anyConcern?'warn':'done'):(done?'part':''),t:STAGES.filter(st=>stageMark(s,st.key)).length+' of '+STAGES.length+' marked'+(anyConcern?' · a Fail':'')},
-    4:{c:e.missing.length?'':(e.signalsToReview?'part':'done'),t:evidenceText(e,true)}
+    4:{c:(s.decision&&s.decision.choice&&s.decision.choice!=='wait')?'done':(s.decision&&s.decision.choice==='wait'?'part':''),t:(s.decision&&DECISION_LABEL[s.decision.choice])||'Not decided'}
   };
 }
 function smartStep(s){ const i=stepInfo(s); if(!s.applicant.name||!s.rental.property||!s.criteria.lockedAt) return 1; if(i[3].c===''||i[3].c==='part') return (s.docs||[]).length?3:2; return 4; }
