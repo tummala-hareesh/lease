@@ -63,9 +63,9 @@ function noticeWizardHtml(){
   const btn=(key,icon,label,sub,codes,active)=>`<button class="notice-opt${active?' on':''}" aria-pressed="${active}" data-onclick="ui.noticeQ1='${key}';ui.noticeQ2='';render()">${lineIcon(icon,28)}<span class="notice-opt-t"><span class="notice-opt-l">${label}</span><span class="notice-opt-s">${sub}</span></span><span class="code">${codes}</span></button>`;
   const sbtn=(key,label,active)=>`<button data-onclick="ui.noticeQ2='${key}';render()" style="border:2px solid ${active?'var(--ink)':'var(--line)'};background:${active?'var(--ink)':'var(--raised)'};color:${active?'var(--raised)':'var(--ink)'};padding:9px 14px;border-radius:3px;cursor:pointer;font-size:14px">${label}</button>`;
 
-  let html=`<div class="panel"><div class="sec-no">LTB notices · Step 1</div>
-    <h1 class="page-h" style="margin-bottom:4px">What's happening?</h1>
-    <p class="hint">Pick one. We suggest the form and fill in your details.</p>
+  let html=`<div class="notice-wiz"><div class="kicker">LTB notices</div>
+    <h1 class="page-h page-xl" style="margin-bottom:4px">What's <span class="hl">happening?</span></h1>
+    <p class="hint">Pick the situation. LEASE suggests the form, works out the dates and fills in your details.</p>
     <div class="notice-opts">
       ${btn('nonpayment','rent','Rent is unpaid','Fill from the unit\'s rent ledger','N4',q1==='nonpayment')}
       ${btn('damage','damage','Damage, disturbance or safety','Interference, damage, overcrowding, serious safety risk','N5 · N7',q1==='damage')}
@@ -226,9 +226,17 @@ function noticeFormBodyHtml(formKey){
   return html;
 }
 
+// Every notice drafted from a tenancy, newest first, each linking to its rental.
+function noticeDraftsHtml(){
+  const ns=(data.notices||[]).slice().reverse(); if(!ns.length) return '';
+  const row=n=>{ const tn=(data.tenancies||[]).find(x=>x.id===n.tenancyId), u=tn&&(data.units||[]).find(x=>x.id===tn.unitId);
+    const who=tn?tn.tenants.map(x=>x.name).filter(Boolean).join(', '):'';
+    return `<div class="todo"><span class="todo-k">${esc(String(n.form||'').toUpperCase())}</span><span class="todo-t"><b>${esc([u?unitAddress(u):'',who].filter(Boolean).join(' · ')||'Notice')}</b><span>Dated ${esc(fmtDate(n.noticeDate))}${n.terminationDate?' · termination '+esc(fmtDate(n.terminationDate)):''}</span></span>${u?`<a class="todo-a" href="#/rentals/${esc(u.id)}">Open rental →</a>`:''}</div>`; };
+  return `<div class="sec-no" style="margin:22px 0 0">Drafts</div><section class="todos" aria-label="Drafted notices">${ns.map(row).join('')}</section>`;
+}
 function renderNotices(el){
   if(!ui.noticeForm){
-    el.innerHTML=noticeWizardHtml();
+    el.innerHTML=noticeWizardHtml()+noticeDraftsHtml();
     return;
   }
   initNoticeData();

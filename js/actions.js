@@ -15,7 +15,7 @@ const ACTION_CALLS=new Set([
   'commitProfileEdit','copyApplicantCopy','copyMail','copyPack','correctPipelineField','deleteOwnerProfile',
   'downloadApplicantCopyPdf','downloadConsentForm','downloadEvidenceJson','downloadLeasePdf','downloadNoticePdf',
   'downloadPdf','downloadRealtorPdf','downloadResultFile','duplicateScreening','exportAuditLog','exportBackup',
-  'exportEncryptedBackup','exportStoredRaw','go','goDim','goDocTab','goStep','importBackup','importEncryptedBackup','loadLtbFile','packAddFiles','readDocFilesTab','reclassifyDoc','runDocCheck','loadLtbUrl',
+  'exportEncryptedBackup','exportStoredRaw','go','pickScreeningUnit','setApplicantsTab','toggleMoreChecks','openStage','passStage','confirmStageFail','clearStage','copyEmployerSearch','openEmployerSearch','setContact','addContact','removeContact','goDocTab','goStep','importBackup','importEncryptedBackup','loadLtbFile','packAddFiles','readDocFilesTab','readAnyDocFiles','reclassifyDoc','runDocCheck','loadLtbUrl',
   'loadOwnerProfile','lockCriteria','markMailSent','markPaid','newScreening','onDocDrop','openAddRental','openMail',
   'openScreening','openSearch','openTenancyLease','readDocFiles','recordConsentFromForm','removeDoc','removeScreening',
   'render','renderList','resetDocField','runLtbCheck','runPrelim','runRetentionNow','sampleScreening','saveEndTenancy',
@@ -23,7 +23,7 @@ const ACTION_CALLS=new Set([
   'sendToRentRoll','setAgent','setAgreement','setAttestation','setCreditMode','setCreditProvider','setDecision',
   'setDocField','setNF','setOwner','setPulse','setSelfHost','setSourceVerified','setUnitExempt','setv','setvR',
   'startN4ForTenancy','startNoticeForTenancy','testSelfHost','toggleConsent','toggleDocCard','toggleEmployPart2',
-  'toggleNewMenu','toggleRefsPart2','toggleStep','useOwnerForScreening','withdrawConsentUI',
+  'toggleNewMenu','toggleRefsPart2','toggleStep','withdrawConsentUI',
 ]);
 const ACTION_BUILTINS={'window.print':()=>window.print(),'window.scrollTo':(x,y)=>window.scrollTo(x,y)};
 const ACTION_REFS=new Set(['this.value','this.checked','this.files','this.files[0]','event']);

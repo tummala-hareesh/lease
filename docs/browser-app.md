@@ -12,7 +12,7 @@ a file above it. `js/main.js` is last and starts the app.
 |---|---|
 | Libraries (CDN) | jsPDF, pdf.js |
 | Core | `config.js` (labels, consent purposes) · `pdf-unicode.js` · `state.js` (ui state, stepper, ids, dates) · `store.js` (saved data) · `audit.js` · `consent.js` · `evaluate.js` |
-| Screens and documents | `ui-list.js` · `ui-editor.js` · `doc-authenticity.js` · `ltb-data.js` · `report.js` · `extract.js` (legacy readers) · `doc-reader.js` |
+| Screens and documents | `ui-list.js` · `ui-editor.js` · `stages.js` · `ui-stages.js` (step 3, the five screening stages) · `doc-authenticity.js` · `ltb-data.js` · `report.js` · `extract.js` (legacy readers) · `doc-reader.js` |
 | Pipeline (`js/pipeline/`) | `constants` · `classify-rules` · `admit` · `classify` · `layout` · `extract` · `normalize` · `resolve` · `per-doc-signals` · `cross-doc-signals` · `assess` · `report` · `ocr-layer` · `ocr` · `barcode` · `run` · `pdfjs-textlayer` |
 | Lease, notices, extras | `employment.js` · `rentroll-link.js` · `agreement.js` (Standard Lease 2229E) · `esign.js` · `ui-esign.js` (e-signing, [E-signing](e-signing.md)) · `notice-rules.js` · `notices.js` · `pulse-rules.js` · `pulse.js` · `backup.js` · `selfhost-client.js` · `ui-selfhost.js` |
 | Rentals | `deadlines.js` · `rentals.js` · `policy.js` · `retention.js` · `ledger.js` · `ui-rentals.js` |
@@ -34,12 +34,12 @@ Every screen has an address, so Back, refresh and bookmarks work (`js/router.js`
 
 | Address | Screen |
 |---|---|
-| `#/home` | Home: what needs attention, with Ontario dates |
+| `#/home` | Home: "n things need you today", summary tiles, quick start |
 | `#/rentals` · `#/rentals/<unitId>` | Properties and units · one unit (tenancy, ledger, increases, notices, history) |
-| `#/applicants` · `#/applicants/<id>` · `…/step/1-4` | Screenings · one screening and its steps |
+| `#/applicants` · `#/applicants/<id>` · `…/step/1-4` | Applicants (in progress / decided, five stage marks each) · one screening: 1 Applicant, 2 Documents, 3 Checks, 4 Decision |
 | `#/applicants/<id>/report` · `…/lease` | Evidence file · Standard Lease |
 | `#/notices` · `#/notices/<form>` | LTB notices (N4, N5, N7, N8, N12, N13) |
-| `#/settings` · `#/settings/edit\|saved\|backup` | Owner profile, saved data, backup |
+| `#/settings` · `#/settings/edit\|saved\|backup` | You as the landlord, Backup, then "Privacy and advanced" (retention, activity log, usage counts, realtor, self-host) |
 
 ```
 button sets ui.view/id/step… ─▶ render() ─▶ syncRoute(): formatRoute(routeFromUi(ui)) ─▶ history.pushState
@@ -105,3 +105,40 @@ one shared scope, like the browser). Examples: `extract.js`, `notice-rules.js`, 
 | Backup, retention, audit log | `backup.js`, `retention.js`, `audit.js` |
 | Self-host connection (opt-in) | `selfhost-client.js`, `ui-selfhost.js` |
 | Anonymous usage counts (opt-out) | `pulse.js`, `pulse-rules.js` → `api/pulse.js` |
+
+## ✅ Step 3 · Checks: five stages
+
+The checks a small landlord needs, one card each, one open at a time (`js/stages.js` is pure, `js/ui-stages.js`
+draws it):
+
+| Stage | Facts shown (read from the documents) | Online check |
+|---|---|---|
+| Identity | Licence authenticity, name, expiry | Opens ServiceOntario's licence page |
+| Credit report | Name, bureau, date pulled, score | None exists; the PDF is checked on the device |
+| Employment | Employer, online search, bank deposits | Copy the search text, or open web, maps or LinkedIn search |
+| Payslips | Name, pay period, monthly pay | None needed |
+| Emergency contacts | Name, relationship, phone (format checked on the device) | Call or text links |
+
+Each stage takes the landlord's **Pass** or **Fail** (a Fail needs a reason). The mark is stored as the check's
+result (`s.checks[dim]` with `mark`, `reason`, `date`) and overrides LEASE's own signals for that stage. Results
+recorded before stages existed (Clear / Concern) count as Pass / Fail. References, LTB, courts, bankruptcy and police
+are under one collapsed **More checks**. The stepper is the only way between steps; the footer only offers
+"Next". Tests: `tests/stages.test.js`, `tests/ux-stages.test.js`.
+
+## 🎨 Page layouts (redesign, 2026-12-18)
+
+The approved design canvas ("LEASE app redesign: every page") set one layout per page; the classes live in `app.html`:
+
+| Page | Layout | Code |
+|---|---|---|
+| Home | Kicker date, headline counting today's items, a ruled to-do list (`.todos`), three tiles, quick start | `homePageHtml` |
+| Applicants | In progress / Decided (`.seg`), a table with five stage squares (`.sq`) and the next step | `applicantsPageHtml`, `nextStepOf` |
+| Rentals · unit | Cards with a status top edge (`.rcard`); unit page with a late-rent banner, unit details folded at the end | `rentalsPageHtml`, `unitPageHtml` |
+| Step 1 | Applicant and rental (pick one of your rentals), what every applicant is asked for, consent (one line once recorded) | `rentalPickerHtml`, `consentSummaryHtml` |
+| Step 2 | One drop zone (files are sorted by type), a slot per document, values read folded below | `docsPanelHtml` |
+| Step 4 | Five stage tiles, then Offer / Don't offer / Wait with your reason; the lease follows an offer | `evidenceStatusHtml` |
+| Lease | One summary line per 2229E section with Edit (`.lsec`); signing in a side panel | `leaseLayout`, `leaseSummaries` |
+| Notices | "What's happening?" in a two-column grid, drafts listed below | `noticeWizardHtml`, `noticeDraftsHtml` |
+
+The decision is stored as `s.decision.choice` (`offer` · `decline` · `wait`) with `text` and `date`; the report
+shows it as the landlord's own ("Not offered: …"). Tests: `tests/ux-redesign.test.js`.

@@ -6,11 +6,11 @@ const { loadApp } = require('./load-app');
 
 const html = (prep) => { const a = loadApp(); a.__app.ui.view = 'settings'; if (prep) prep(a); return a.settingsPageHtml(); };
 
-test('"Your data" with the backup controls comes before the owner profile', () => {
+test('redesign: the landlord details come first, then Backup with its controls visible', () => {
   const h = html();
-  const data = h.indexOf('Your data'), owner = h.indexOf('Owner profile');
-  assert.ok(data > -1, 'Your data section missing');
-  assert.ok(data < owner, 'Your data must come first');
+  const owner = h.indexOf('You, as the landlord'), backup = h.indexOf('>Backup</h2>');
+  assert.ok(owner > -1 && backup > -1, 'both sections present');
+  assert.ok(owner < backup, 'landlord details first');
   assert.match(h, /exportEncryptedBackup\(\)/, 'export button visible without picking a tab');
   assert.match(h, /id="your-data"/, 'section needs an anchor for #/settings/backup');
 });

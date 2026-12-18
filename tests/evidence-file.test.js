@@ -221,12 +221,12 @@ test('app: a realistic flow leaves no personal data anywhere in the audit log', 
   assert.equal((await a.verifyAudit(d.auditLog, webcrypto)).ok, true);
 });
 
-test('app: Settings > Your data shows the audit status line and the export button', async () => {
+test('app: Settings > Privacy and advanced shows the audit status line and the export button', async () => {
   const a = app();
   a.__app.data = a.migrateV1(null);
   a.appendAudit(a.__app.data, { type: 'policy_created', ref: 'unit:u1@v1' }, T);
   await a.refreshAuditStatus();
-  const h = a.yourDataPanelHtml();
+  const h = a.settingsPageHtml();
   assert.match(h, /Audit log: 1 event · chain verified ✓/);
   assert.match(h, /exportAuditLog\(\)/); assert.match(h, /Export audit log \(JSON\)/);
   assert.match(h, /tamper-evident, not tamper-proof/);

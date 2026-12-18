@@ -6,6 +6,7 @@ const DOC_TYPES={id:'Photo ID',paystub:'Paystub',noa:'CRA Notice of Assessment',
 const DOC_MEM={}; const DOC_ST={busy:false,applied:[],collapsed:false,cardCollapsed:new Set(),docTab:'all'}; const MAX_DOCS=10;
 function toggleDocCard(id){ DOC_ST.cardCollapsed.has(id)?DOC_ST.cardCollapsed.delete(id):DOC_ST.cardCollapsed.add(id); render(); }
 function goDocTab(t){ DOC_ST.docTab=t; render(); }
+function readAnyDocFiles(files){ DOC_ST.docTab='all'; readDocFiles(files); }
 function readDocFilesTab(files,type){ DOC_ST.docTab=type; readDocFiles(files,type); }
 const PADDLE_OCR_URL='https://cdn.jsdelivr.net/npm/@paddlejs-models/ocr@1.2.4/lib/index.js';
 const TESSERACT_OCR_URL='https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
@@ -563,6 +564,7 @@ function docChecklistHtml(s){
     <ul style="list-style:none;margin:0;padding:0">${need.map(row).join('')}</ul>
     <details style="margin-top:8px"><summary style="cursor:pointer;font-size:14px;color:var(--muted)">Also helpful (${more.length})</summary><ul style="list-style:none;margin:4px 0 0;padding:0">${more.map(r=>{ const ok=r.have||r.altHave; const dot=`<span style="display:inline-flex;flex:none;width:14px;height:14px;border-radius:50%;border:2px solid ${ok?'var(--green)':'var(--line)'};background:${ok?'var(--green)':'#fff'};color:#fff;font-size:12px;font-weight:700;align-items:center;justify-content:center">${ok?'✓':''}</span>`; return `<li style="display:flex;gap:8px;align-items:center;padding:4px 0">${dot}<span style="flex:1">${esc(short[r.type]||r.name)}</span><span class="hint" style="margin:0">${ok?esc(detail(r)):esc(r.feeds.map(k=>DIM_NAME[k]).join(', '))}</span></li>`; }).join('')}</ul></details></div>`;
 }
+const SLOT_LABEL={id:"Driver's licence",credit:'Credit report',paystub:'Payslips (2 or more)',bank:'Bank statements',letter:'Employment letter'};
 function docsPanelHtml(s){
   const D=s.docs||[]; const conf=s.docConfirm||{};
   const checks=docChecks(s); const est=incomeEstimate(s);
@@ -591,24 +593,28 @@ function docsPanelHtml(s){
     return cards+xchk+inc;
   })();
 
-  return `<div class="panel"><div class="sec-no">2 · Documents</div><h2 class="panel-h">Read documents automatically</h2>
-    ${privacyBannerHtml()}
-    <p class="hint">Upload each document using the button on its tab. Photos and scanned PDFs are read with OCR in-browser — nothing leaves your device.</p>
-    ${docNavHtml(s)}
-    <div style="display:flex;align-items:center;gap:8px;margin:8px 0 4px;flex-wrap:wrap">
-      ${tab!=='all'?uploadRow:''}
-      <div data-ondragover="event.preventDefault()" data-ondrop="onDocDrop(event)" style="flex:1;min-width:160px;border:1px dashed var(--line);border-radius:4px;padding:6px 12px;font-size:14px;color:var(--muted);text-align:center">Drag &amp; drop here</div>
-      <span class="badge" style="white-space:nowrap">${D.length}/${MAX_DOCS} docs</span>
-    </div>
+  const ACCEPT='.pdf,.png,.jpg,.jpeg,.webp,.bmp,.csv,application/pdf,image/*';
+  const rows=docListState(s), main=['id','credit','paystub','bank','letter'];
+  const slot=r=>{ const mine=D.filter(d=>d.type===r.type);
+    const st=!mine.length?(r.altHave?['ok','Covered by another document']:['todo','Not added yet']):(r.low?['warn','Read with low confidence: check the values']:['ok','Read']);
+    return `<div class="dslot ds-${st[0]}"><span class="sec-no">${esc(SLOT_LABEL[r.type]+(r.tier==='req'?'':' · optional'))}</span>${mine.length?`<b>${esc(mine.map(d=>d.name||DOC_TYPES[d.type]).join(', '))}</b>`:''}
+      <span class="ds-st">${st[0]==='ok'?'✓ ':st[0]==='warn'?'! ':''}${esc(st[1])}</span>
+      <label class="file-btn ds-add">${mine.length?'Add another':'Add'}<input type="file" multiple accept="${ACCEPT}" style="display:none" data-onchange="readDocFilesTab(this.files,'${r.type}');this.value=''"></label></div>`; };
+  const others=rows.filter(r=>!main.includes(r.type)&&r.count);
+  return `<div class="panel card-sec">
+    <div class="dropzone" data-ondragover="event.preventDefault()" data-ondrop="onDocDrop(event)"><b>Drop all the applicant's files here</b><span>PDFs or phone photos. LEASE sorts them and reads them in this browser. Nothing is uploaded.</span><label class="file-btn primary">Choose files<input type="file" multiple accept="${ACCEPT}" style="display:none" data-onchange="readAnyDocFiles(this.files);this.value=''"></label></div>
     <div id="docBusy" class="hint" style="min-height:18px">${DOC_ST.busy?'Reading...':''}</div>
-    ${needs.length?`<div class="note" style="border-left:4px solid var(--red)"><b>Manual verification needed:</b> ${needs.map(k=>DIM_NAME[k]).join(', ')}. Confidence is under ${LOW_CONF}% for at least one document. Verify or override in the section itself (4 · Checks).</div>`:''}
-    ${cardsHtml}
-    ${D.length?`<div style="border-top:1px solid var(--line);margin-top:10px;padding-top:10px">
+    <div class="dslots">${main.map(k=>rows.find(r=>r.type===k)).filter(Boolean).map(slot).join('')}
+      <div class="dslot ds-typed"><span class="sec-no">Emergency contacts</span><b>Typed in, not a file</b><button class="link-btn ds-add" data-onclick="ui.stage='contacts';goStep(3)">Add them in Checks →</button></div></div>
+    ${others.length?`<p class="hint">Also on file: ${others.map(r=>esc(r.name)+' ('+r.count+')').join(', ')}.</p>`:''}
+    <p class="hint" style="margin:6px 0 0"><span class="badge">${D.length}/${MAX_DOCS} documents</span> Other documents (previous lease, T4, notice of assessment, search results) can go in the same drop zone.</p>
+    ${needs.length?`<div class="note" style="border-left:4px solid var(--red)"><b>Manual verification needed:</b> ${needs.map(k=>DIM_NAME[k]).join(', ')}. Confidence is under ${LOW_CONF}% for at least one document. Verify or override it in Checks.</div>`:''}
+    ${D.length?`<details class="doc-read"${tab!=='all'?' open':''}><summary>See what was read from each file, and correct it</summary>${docNavHtml(s)}${cardsHtml}</details>
+    <div style="border-top:1px solid var(--line);margin-top:10px;padding-top:10px">
       <div class="consent"><input type="checkbox" ${conf.idPhoto?'checked':''} data-onchange="setvR('docConfirm.idPhoto',this.checked)"><span>I compared the ID photo with the applicant (in person or on video) and it matches.</span></div>
-      <p class="hint">Documents show what the applicant provided. ID photo comparison is your own verification step — the app won't mark Identity clear without it.</p>
-      <div class="actions noprint"><button class="primary" data-onclick="applyDocs()">Apply to the checks below</button></div></div>`:''}
+      <div class="actions noprint"><button class="primary" data-onclick="applyDocs()">Apply to the checks</button></div></div>`:''}
     ${DOC_ST.applied.length?`<div class="note"><b>Applied:</b><ul style="margin:4px 0 0;padding-left:18px">${DOC_ST.applied.map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>`:''}
-    <details style="margin-top:10px"><summary style="cursor:pointer;font-size:14px;color:var(--muted)">Document checklist</summary>${docChecklistHtml(s)}</details>
+    <details style="margin-top:10px"><summary style="cursor:pointer;font-size:14px;color:var(--muted)">What to ask for, and why</summary>${docChecklistHtml(s)}</details>
   </div>`;
 }
 

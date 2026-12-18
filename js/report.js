@@ -8,7 +8,7 @@ function reportModel(s){
     risk:riskOf(s), ef:evidenceModelFor(s,at),
     id:s.id.toUpperCase(), generatedAt:at, applicant:s.applicant, rental:s.rental, criteria:s.criteria,
     evidence:{complete:e.complete, total:e.total, missing:e.missing, flags:e.flags, docSignals:e.docSignals, signalsToReview:e.signalsToReview, text:evidenceText(e)},
-    decision:{text:String((s.decision&&s.decision.text)||'').trim(), date:(s.decision&&s.decision.date)||''},
+    decision:{text:[(s.decision&&DECISION_LABEL[s.decision.choice])||'', String((s.decision&&s.decision.text)||'').trim()].filter(Boolean).join(': '), date:(s.decision&&s.decision.date)||''},
     dims:DIMS.map(d=>{ const ck=s.checks[d.key]||{}; const st=dimStatus(s,d.key); let detail='';
       if(d.key==='credit') detail = creditFactLine(s);
       if(d.key==='income'){ if(!incomeAllowed(s)) detail='Not recorded: criteria were locked without references and rental history.'; else if(st==='recorded') detail=`Monthly income ${money(s.income.monthly)}`+(s.income.basis?` (${s.income.basis})`:'')+'. Recorded as evidence; not compared with the rent.'; }

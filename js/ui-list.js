@@ -67,26 +67,25 @@ function settingsPageHtml(){
     }
     ownerBody+=`</div>`;
   }
-  return `<h1 class="page-h">Settings</h1>
+  return `<div class="kicker">Your details and your data</div><h1 class="page-h">Settings</h1>
+  <div class="panel card-sec owner-sec"><h2 class="panel-h">You, as the landlord</h2><p class="hint" style="margin:0 0 6px">Goes on every lease and notice.</p><div style="font-weight:600;margin:2px 0 0">${ownerSet?esc(o.name||'(name not set)'):'Not set: add your details'}</div>${ownerSet&&o.address?`<div class="hint" style="margin:0">${esc(o.address)}</div>`:''}${ownerBody}</div>
   ${yourDataPanelHtml()}
-  <div class="panel"><h2 class="panel-h">Owner profile</h2><div style="font-weight:600;margin:2px 0 0">${ownerSet?esc(o.name||'(name not set)'):'Not set: add your details'}</div>${ownerSet&&o.address?`<div class="hint" style="margin:0">${esc(o.address)}</div>`:''}${ownerBody}</div>
-  ${agentPanelHtml()}
-  ${selfHostPanelHtml()}
-  <p class="hint" style="margin:8px 0 0">LEASE is free and has no ads. If it saved you a paid check, you can <a href="https://www.buymeacoffee.com/haritum1989" target="_blank" rel="noopener">chip in ↗</a>.</p>`;
+  <details class="unit-more"><summary>Privacy and advanced</summary><p class="hint">What is kept and for how long, the activity log, usage counts, realtor details, reading on your own server.</p>${retentionPanelHtml()}${auditPanelHtml()}${pulsePanelHtml()}${agentPanelHtml()}${selfHostPanelHtml()}</details>
+  <p class="hint" style="margin:14px 0 0">LEASE is free and has no ads. If it saved you a paid check, you can <a href="https://www.buymeacoffee.com/haritum1989" target="_blank" rel="noopener">chip in ↗</a>.</p>`;
 }
 function yourDataPanelHtml(){
   const age=backupAgeDays(data.lastBackupAt||null);
   const stale=age===null||age>30;
   const stamp=age===null?'Never backed up':(age===0?'Backed up today':'Backed up '+age+' day'+(age===1?'':'s')+' ago');
   return `<section class="panel" id="your-data" aria-labelledby="your-data-h">
-    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:8px"><h2 class="panel-h" id="your-data-h">Your data</h2><span class="stamp"${stale?'':' style="border-color:var(--green);color:var(--green)"'}>${esc(stamp)}</span></div>
-    ${backupTabHtml()}
-    ${retentionPanelHtml()}
-    ${auditPanelHtml()}
-    <div style="margin-top:12px;border-top:1px solid var(--line);padding-top:10px">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:8px"><h2 class="panel-h" id="your-data-h">Backup</h2><span class="stamp"${stale?'':' style="border-color:var(--green);color:var(--green)"'}>${esc(stamp)}</span></div>
+    ${backupTabHtml()}</section>`;
+}
+function pulsePanelHtml(){
+  return `<div style="margin-top:12px;border-top:1px solid var(--line);padding-top:10px">
       <label class="consent" style="margin-top:4px"><input type="checkbox" ${pulseOn()?'checked':''} data-onchange="setPulse(this.checked)"> Send anonymous usage counts</label>
       <p class="hint" style="margin:4px 0 0">Only "a report, lease or notice was downloaded" and your answer to one optional question, counted per month. Never applicant or personal data.</p>
-    </div></section>`;
+    </div>`;
 }
 const NAV_ITEMS=[['home','#/home','Home'],['rentals','#/rentals','Rentals'],['applicants','#/applicants','Applicants'],['notices','#/notices','Notices'],['settings','#/settings/edit','Settings']];
 function renderNav(){
@@ -98,13 +97,33 @@ function renderNav(){
 }
 // Settings sub-tabs and owner edits call renderList(); keep that working now that settings lives in the main pane.
 function renderList(){ renderNav(); if(ui.view==='settings'){ renderMain(); syncRoute(); } }
+// Applicants: one row per applicant with the five stage marks (js/stages.js) and the next thing to do.
+function stageSquaresHtml(s){
+  return `<span class="sq-row" aria-label="${esc(STAGES.map(st=>st.name+': '+({pass:'pass',fail:'fail'}[stageMark(s,st.key)]||'to check')).join(', '))}">${STAGES.map((st,i)=>{ const m=stageMark(s,st.key);
+    return `<span class="sq ${m?'sq-'+m:''}" aria-hidden="true">${m==='pass'?'✓':m==='fail'?'✕':i+1}</span>`; }).join('')}</span>`;
+}
+function isDecided(s){ const c=s.decision&&s.decision.choice; return c==='offer'||c==='decline'; }
+function nextStepOf(s){
+  const href='#/applicants/'+esc(s.id);
+  if(!s.applicant.name||!s.rental.property) return {label:'Finish the applicant details', href:href+'/step/1'};
+  if(!(s.docs||[]).length&&!((s.pipeline&&s.pipeline.documents)||[]).length) return {label:'Add documents', href:href+'/step/2'};
+  const st=STAGES.find(x=>!stageMark(s,x.key)); if(st) return {label:'Check '+st.name.toLowerCase(), href:href+'/step/3'};
+  if(!isDecided(s)) return {label:(s.decision&&s.decision.choice==='wait')?'Waiting: decide':'Decide', href:href+'/step/4'};
+  return {label:DECISION_LABEL[s.decision.choice], href:href+'/step/4'};
+}
+function setApplicantsTab(t){ ui.appTab=t; render(); }
 function applicantsPageHtml(){
-  const ss=data.screenings.filter(s=>!s.leaseOnly);
-  const list=ss.length?`<div class="rowlist">${ss.map(s=>{ const e=evaluate(s);
-    return `<a class="r" href="#/applicants/${esc(s.id)}" style="color:inherit;text-decoration:none"><div><div class="t">${esc(s.applicant.name||'Unnamed applicant')}</div><div class="m">${esc(s.rental.property||'No rental address yet')}</div></div><div>${evidenceChip(e)}</div></a>`; }).join('')}</div>`
-    :`<p class="hint">No applicants yet. Start a screening when someone applies, or try the sample to see how it works.</p>`;
-  return `<h1 class="page-h">Applicants</h1>
-    <div class="actions" style="margin-bottom:12px"><button class="primary" data-onclick="newScreening()">+ New screening</button><button data-onclick="sampleScreening()">Try a sample</button></div>${list}`;
+  const ss=data.screenings.filter(s=>!s.leaseOnly), done=ss.filter(isDecided), open=ss.filter(s=>!isDecided(s));
+  const tab=ui.appTab==='decided'?'decided':'open', rows=tab==='decided'?done:open;
+  const head=`<div class="page-top"><div><div class="kicker">Screening</div><h1 class="page-h">Applicants</h1></div><button class="primary" data-onclick="newScreening()">+ New applicant</button></div>`;
+  const sample=`<div class="sample-row"><span>New to LEASE? Open a <b>sample applicant</b> with every step filled in.</span><button data-onclick="sampleScreening()">Open the sample</button></div>`;
+  if(!ss.length) return head+`<p class="hint">No applicants yet. Start one when someone applies.</p>`+sample;
+  const seg=`<div class="seg" role="group" aria-label="Show"><button class="${tab==='open'?'on':''}" aria-pressed="${tab==='open'}" data-onclick="setApplicantsTab('open')">In progress · ${open.length}</button><button class="${tab==='decided'?'on':''}" aria-pressed="${tab==='decided'}" data-onclick="setApplicantsTab('decided')">Decided · ${done.length}</button></div>`;
+  const body=rows.length?`<div class="tablewrap app-table"><table><thead><tr><th>Applicant</th><th>Rental</th><th>ID · Credit · Job · Pay · Contacts</th><th>Next</th></tr></thead><tbody>${rows.map(s=>{ const n=nextStepOf(s);
+      return `<tr><td><a class="app-name" href="#/applicants/${esc(s.id)}">${esc(s.applicant.name||'Unnamed applicant')}</a><div class="hint" style="margin:0">Evidence ${esc(evidenceText(evaluate(s),true))}</div></td><td>${esc(s.rental.property||'No rental yet')}</td><td>${stageSquaresHtml(s)}</td><td><a href="${n.href}">${esc(n.label)} →</a></td></tr>`; }).join('')}</tbody></table></div>`
+    :`<p class="hint">${tab==='decided'?'No decisions recorded yet.':'Nothing in progress.'}</p>`;
+  const key=`<div class="sq-key"><span><span class="sq sq-pass" aria-hidden="true"></span>Pass</span><span><span class="sq sq-fail" aria-hidden="true"></span>Fail</span><span><span class="sq" aria-hidden="true"></span>To check</span></div>`;
+  return head+seg+body+key+(ss.some(s=>s.sample)?'':sample);
 }
 function privacyLineHtml(){ return `<p class="privacy-line">${lineIcon('lock',18)}<span>Stored in this browser only. Files you upload are read on this device and never sent anywhere.</span></p>`; }
 const HOME_BUCKETS=[['now','Needs you now','c-concern'],['month','This month','c-review'],['later','Coming up','c-unchecked']];
@@ -122,15 +141,24 @@ function homePageHtml(){
       ${privacyLineHtml()}`;
   }
   const opts={toReview:needsReview, arrearsOf:t=>arrears(t,data.ledger||[],today)};
-  const items=attentionItems(data,today,opts);
-  const row=i=>`<div class="r"><div><div class="t">${esc(i.title)}</div><div class="m">${esc(i.detail)}</div></div>`+
-    (i.action?`<a class="button-link" href="${esc(i.action.href)}"${i.action.external?' target="_blank" rel="noopener noreferrer"':''}>${esc(i.action.label)}${i.action.external?' ↗':' →'}</a>`:'')+`</div>`;
-  let body=HOME_BUCKETS.map(([b,label,cls])=>{ const xs=items.filter(i=>i.bucket===b); if(!xs.length) return '';
-    return `<div style="display:flex;align-items:center;gap:8px;margin:16px 0 4px"><span class="sec-no">${label}</span><span class="chip ${cls}">${xs.length}</span></div><div class="rowlist">${xs.map(row).join('')}</div>`; }).join('');
-  if(!body){ const nx=nextDate(data,today,opts);
-    body=`<div class="panel" style="margin-top:8px"><div class="t" style="font-weight:600">Nothing needs you right now.</div>${nx?`<p class="hint" style="margin:4px 0 0">Next: ${esc(nx.title)}. ${esc(nx.detail.split('.')[0])}.</p>`:''}</div>`; }
-  return `<h1 class="page-h">Home</h1>${body}<p class="hint" style="margin-top:20px">Dates follow the Residential Tenancies Act as of Sept 21, 2026. Information, not legal advice.</p>`;
+  const items=attentionItems(data,today,opts), now=items.filter(i=>i.bucket==='now');
+  const row=i=>{ const h=i.action&&i.action.href; const inner=`<span class="todo-k">${esc(HOME_KIND[i.kind]||'To do')}</span><span class="todo-t"><b>${esc(i.title)}</b><span>${esc(i.detail||'')}</span></span>${i.action?`<span class="todo-a">${esc(i.action.label)}${i.action.external?' ↗':' →'}</span>`:''}`;
+    return h?`<a class="todo" href="${esc(h)}"${i.action.external?' target="_blank" rel="noopener noreferrer"':''}>${inner}</a>`:`<div class="todo">${inner}</div>`; };
+  const later=items.filter(i=>i.bucket!=='now');
+  const head=now.length?`${now.length} thing${now.length===1?' needs':'s need'} you <span class="hl">today</span>`:`Nothing needs you <span class="hl">today</span>`;
+  let body=now.length?`<section class="todos" aria-label="Today">${now.map(row).join('')}</section>`:'';
+  if(later.length) body+=`<div class="sec-no" style="margin:18px 0 0">Coming up</div><section class="todos" aria-label="Coming up">${later.map(row).join('')}</section>`;
+  if(!items.length){ const nx=nextDate(data,today,opts); if(nx) body+=`<p class="hint">Next: ${esc(nx.title)}. ${esc(nx.detail.split('.')[0])}.</p>`; }
+  const units=data.units||[], rented=units.filter(u=>currentTenancy(data,u.id,today)).length;
+  const owing=(data.tenancies||[]).reduce((n,t)=>{ try{ return n+(arrears(t,data.ledger||[],today).rentOwing||0); }catch(e){ return n; } },0);
+  const apps=data.screenings.filter(s=>!s.leaseOnly), toDecide=apps.filter(s=>!isDecided(s)).length;
+  const tile=(k,v,m)=>`<div class="tile3"><span class="sec-no">${k}</span><b>${v}</b><span>${m}</span></div>`;
+  const tiles=`<section class="tiles3" aria-label="Summary">${tile('Rentals',units.length,rented+' rented · '+(units.length-rented)+' vacant')}${tile('Rent owing',owing?money2(owing):'$0',owing?'Unpaid rent across your rentals':'Everyone is paid up')}${tile('Applicants',apps.length,toDecide+' in progress')}</section>`;
+  const quick=`<section class="quick"><span class="sec-no">Quick start</span><button data-onclick="newScreening()">Screen an applicant</button><a class="button-link" href="#/notices">Draft an LTB notice</a><a class="button-link" href="#/rentals">Add a rental</a></section>`;
+  const day=new Date(today+'T12:00:00').toLocaleDateString('en-CA',{weekday:'long',month:'long',day:'numeric'});
+  return `<div class="kicker">${esc(day)}</div><h1 class="page-h page-xl">${head}</h1>${body}${tiles}${quick}<p class="hint" style="margin-top:20px">Dates follow the Residential Tenancies Act as of Sept 21, 2026. Information, not legal advice.</p>`;
 }
+const HOME_KIND={rent_unpaid:'Rent', tenancy_start:'Tenancy', rent_increase:'Rent increase', term_end:'Lease', exempt_unknown:'Rental', applicants:'Screening', backup:'Backup', owner_missing:'Settings'};
 function setUnitExempt(id,v){ const u=(data.units||[]).find(x=>x.id===id); if(!u) return; u.rentControlExempt=v==='yes'?true:v==='no'?false:null; save(); render(); toast('Saved'); }
 function setOwner(field,val){
   data.owner[field]=val; save();
@@ -173,13 +201,6 @@ function loadOwnerProfile(id){
   const p=data.ownerProfiles.find(x=>x.id===id); if(!p) return;
   data.owner={name:p.name||'',address:p.address||'',phone:p.phone||'',email:p.email||'',_id:p.id};
   save(); ui.ownerTab='edit'; renderList(); toast('Active: '+p.name);
-}
-function useOwnerForScreening(id){
-  const p=data.ownerProfiles.find(x=>x.id===id); if(!p) return;
-  data.owner={name:p.name||'',address:p.address||'',phone:p.phone||'',email:p.email||'',_id:p.id};
-  const s=cur(); if(s&&p.address&&!s.rental.property){ setPath(s,'rental.property',p.address); s.updatedAt=nowISO(); save(); }
-  else save();
-  render(); toast('Owner: '+p.name);
 }
 function deleteOwnerProfile(id){
   if(!confirm('Delete this owner profile?')) return;

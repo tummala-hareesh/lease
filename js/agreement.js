@@ -18,6 +18,32 @@ function refreshAgreementLive(){
   show('ag-smoking-detail', ag.smokingAllowed);
   show('ag-parking-cost', Number(ag.parkingSpaces||0)>0);
 }
+// The 17 sections of Form 2229E as one line each (what is filled in) with Edit; signing sits beside them.
+function leaseSummaries(s){
+  const ag=s.agreement||{}, o=data.owner, a=s.applicant, r=s.rental, yes=v=>v===true||v==='true';
+  const inc=[['includesHeat','heat'],['includesWater','water'],['includesElectricity','electricity']].filter(([k])=>ag[k]).map(x=>x[1]);
+  return {1:[o.name||'Landlord not set',a.name||'Tenant not set'].concat(ag.coLandlord?[ag.coLandlord]:[]).join(' · '),
+    2:(r.property||'No address')+(Number(ag.parkingSpaces)>0?' · '+ag.parkingSpaces+' parking':''),
+    3:ag.landlordNoticeAddress||o.address||'Address for notices not set',
+    4:(r.moveIn?'From '+fmtDate(r.moveIn):'Start date not set')+' · '+(ag.termType==='fixed'?(ag.termEnd?'fixed to '+fmtDate(ag.termEnd):'fixed term'):'month to month'),
+    5:(r.rent?money2(r.rent):'Rent not set')+' due on day '+(ag.rentDay||1)+(ag.rentMethod?' · '+ag.rentMethod:''),
+    6:inc.length?'Included: '+inc.join(', '):'No utilities included',
+    7:ag.hasDiscount?'Discount '+money2(ag.discountAmount||0):'No discount', 8:ag.depositHeld?'Deposit '+money2(ag.depositAmount||r.rent||0):'No rent deposit',
+    9:ag.keyDeposit?'Key deposit '+money2(ag.keyDepositAmount||0):'No key deposit', 10:yes(ag.smokingAllowed)?'Smoking allowed: '+(ag.smokingDetails||'where?'):'No smoking or vaping',
+    11:ag.insuranceRequired?'Tenant insurance required':'Insurance not required', 12:ag.changesNotes||'Standard wording', 13:'Standard wording', 14:'Standard wording',
+    15:(ag.additionalTerms||'').trim()?(ag.additionalTerms.trim().split('\n').length+' additional term'+(ag.additionalTerms.trim().split('\n').length===1?'':'s')):'None', 16:'Standard wording', 17:'On paper, or sign on this device (beside)'};
+}
+function leaseLayout(s,html){
+  const rx=/<h3 style="margin-top:\d+px">Section (\d+) — ([^<]+)<\/h3>/g; const sum=leaseSummaries(s);
+  const parts=html.split(rx); // [head, n, title, body, n, title, body, ...]
+  let out=parts[0];
+  for(let i=1;i<parts.length;i+=3){
+    let body=parts[i+2], tail='';
+    const cut=body.indexOf('<div class="note" style="margin-top:24px">'); if(cut>=0){ tail=body.slice(cut); body=body.slice(0,cut); }
+    out+=`<details class="lsec"><summary><span class="lsec-t"><b>${esc(parts[i+1])}</b><span>${esc(sum[parts[i]]||'')}</span></span><span class="lsec-e">Edit</span></summary><div class="lsec-b">${body}</div></details>`+tail;
+  }
+  return `<div class="lease-grid"><div class="lease-main">${out}</div><aside class="lease-side">${esignPanelHtml(s)}</aside></div>`;
+}
 function renderAgreement(el){
   const s=cur(); if(!s){ el.innerHTML='<p>No screening selected.</p>'; return; }
   // ensure all defaults present without triggering a save
@@ -29,14 +55,13 @@ function renderAgreement(el){
   const chk=(k,lbl)=>`<label class="check-row"><input type="checkbox" ${ag[k]?'checked':''} data-onchange="setAgreement('${k}',this.checked)" style="width:auto"> ${lbl}</label>`;
   const sel=(k,opts)=>`<select data-onchange="setAgreement('${k}',this.value)">${opts.map(([v,t])=>`<option value="${v}" ${String(ag[k])===String(v)?'selected':''}>${t}</option>`).join('')}</select>`;
   const lastGen=ag.generatedAt?`<span style="font-size:12px;color:var(--muted);margin-left:12px">Last generated ${esc(fmtDT(ag.generatedAt))}</span>`:'';
-  el.innerHTML=`
+  el.innerHTML=leaseLayout(s,`
   <div class="actions noprint" style="align-items:center;flex-wrap:wrap;gap:8px">
     ${s.leaseOnly&&s.unitId?`<a class="button-link" href="#/rentals/${esc(s.unitId)}">← Back to rental</a>`:`<button data-onclick="ui.view='edit';goStep(4);render()">← Back to result</button>`}
     <button class="primary" data-onclick="downloadLeasePdf()" title="Generate PDF from current form data">${ag.generatedAt?'Re-generate PDF':'Generate PDF'} (Form 2229E)</button>
     ${ag.generatedAt?`<button data-onclick="window.print()">Print</button>`:''}
     ${lastGen}
   </div>
-  ${esignPanelHtml(s)}
   <div class="panel">
     <div class="sec-no">Ontario Standard Lease · Form 2229E (December 2020) · O. Reg. 9/18</div>
     <h2 style="font-size:22px;margin:2px 0 6px">Residential Tenancy Agreement</h2>
@@ -199,7 +224,7 @@ function renderAgreement(el){
       ${ag.generatedAt?`<button data-onclick="window.print()">Print</button>`:''}
       ${ag.generatedAt?`<span style="font-size:12px;color:var(--muted)">Last generated ${esc(fmtDT(ag.generatedAt))}</span>`:''}
     </div>
-  </div>`;
+  </div>`);
   refreshAgreementLive(); mountSignaturePads();
 }
 

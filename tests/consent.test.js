@@ -178,7 +178,7 @@ test('app: old saved data (B10 audit entries, v1 consents, v1 rollback copy) loa
   a.recordConsent(a.__app.data, s, { purposes: ['public'], date: '2026-12-01', how: 'email' }, T1);
   assert.equal(a.consentGate(s, 'id').ok, true); assert.equal(a.consentGate(s, 'osb').ok, true);
   await a.refreshAuditStatus();
-  assert.match(a.yourDataPanelHtml(), /Audit log: 3 events · chain verified ✓/);
+  assert.match(a.settingsPageHtml(), /Audit log: 3 events · chain verified ✓/);
 });
 
 test('app: v1-only saved data still upgrades and works', async () => {

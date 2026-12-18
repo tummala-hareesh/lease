@@ -1,0 +1,75 @@
+// Step 3 · Checks shows the five stages a small landlord needs (js/ui-stages.js), one card open at a time, with
+// Pass / Fail; the other checks sit in one collapsed "More checks" section. No tab rows, no "Next check" buttons.
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { loadApp } = require('./load-app');
+
+function setup() {
+  const a = loadApp(); const app = a.__app; a.render = () => {}; // render() lives in main.js, which tests do not load
+  const s = a.blankScreening(); s.applicant.name = 'Ana Tenant'; s.applicant.phone = '416-555-0100';
+  s.criteria.lockedAt = '2026-12-01T00:00:00Z';
+  app.data.screenings = [s]; app.ui.id = s.id;
+  return { a, app, s };
+}
+
+test('five stage cards in order, the first unmarked one open; the other checks under More checks', () => {
+  const { a, s } = setup(); const h = a.stagesHtml(s);
+  const names = [...h.matchAll(/<span class="stage-t"><b>([^<]+)<\/b>/g)].map(m => m[1]);
+  assert.deepEqual(names, ['Identity', 'Credit report', 'Employment', 'Payslips', 'Emergency contacts']);
+  assert.equal((h.match(/class="stage open"/g) || []).length, 1);
+  assert.match(h, /aria-expanded="true" data-onclick="openStage\('identity'\)"/);
+  assert.match(h, /<details class="more-checks"><summary[^>]*>More checks/);
+  assert.match(h, /Rental history and landlord references/);
+  assert.doesNotMatch(h, /dimnav|goDim|Next check|Must haves|Nice to haves/);
+});
+
+test('identity card: facts, the ServiceOntario link, Pass and Fail', () => {
+  const { a, s } = setup();
+  s.docs = [{ type: 'id', f: { kind: 'Ontario driver licence', name: 'Ana Tenant', expiry: '2030-01-01' } }];
+  const h = a.stagesHtml(s);
+  assert.match(h, /<dt><span class="fi" aria-hidden="true">✓<\/span>Name<\/dt><dd>Ana Tenant \(matches the application\)<\/dd>/);
+  assert.match(h, /href="https:\/\/www\.ontario\.ca\/page\/drivers-licence" target="_blank" rel="noopener"/);
+  assert.match(h, /data-onclick="passStage\('identity'\)"/);
+});
+
+test('pass moves on to the next stage; fail asks for a reason first', () => {
+  const { a, app, s } = setup();
+  a.passStage('identity');
+  assert.equal(s.checks.identity.mark, 'pass');
+  assert.equal(app.data.auditLog.at(-1).type, 'stage_marked');
+  assert.match(a.stagesHtml(s), /aria-expanded="true" data-onclick="openStage\('credit'\)"/);
+  app.ui.stage = 'employment'; app.ui.failing = 'employment';
+  const h = a.stagesHtml(s);
+  assert.match(h, /id="fail-employment"/); assert.match(h, /confirmStageFail\('employment'\)/);
+});
+
+test('credit cannot be marked before the applicant consents', () => {
+  const { a, app, s } = setup(); app.ui.stage = 'credit';
+  const h = a.stagesHtml(s);
+  assert.match(h, /toggleConsent\('credit',this.checked\)/);
+  assert.match(h, /disabled data-onclick="passStage\('credit'\)"/);
+});
+
+test('emergency contacts: call and text links once the number is valid', () => {
+  const { a, app, s } = setup(); app.ui.stage = 'contacts';
+  s.contacts = [{ name: 'Mo Friend', relation: 'Friend', phone: '647 555 0123' }];
+  const h = a.stagesHtml(s);
+  assert.match(h, /href="tel:\+16475550123"/); assert.match(h, /href="sms:\+16475550123"/);
+  a.setContact(1, 'name', 'Jo Aunt');
+  assert.equal(s.contacts[1].name, 'Jo Aunt');
+});
+
+test('a mark on credit or payslips becomes their result (the landlord\'s own)', () => {
+  const { a, s } = setup(); s.consents = { credit: { given: true, at: 'x' } };
+  a.markStage(s, 'credit', 'fail', 'Report is 90 days old', '2026-12-17T10:00:00Z');
+  assert.equal(a.dimStatus(s, 'credit'), 'concern');
+  a.markStage(s, 'payslips', 'pass', '', '2026-12-17T10:00:00Z');
+  assert.equal(a.dimStatus(s, 'income'), 'clear');
+});
+
+test('the stepper is the one way between steps: the footer only goes forward', () => {
+  const { a, app } = setup(); app.ui.step = 3;
+  const f = a.stepFootHtml();
+  assert.doesNotMatch(f, /← /); assert.match(f, /Next: Decision →/);
+});

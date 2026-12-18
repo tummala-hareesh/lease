@@ -39,64 +39,50 @@ function criteriaSectionHtml(s){
        <p class="hint" style="margin:0 0 8px">Ontario lets you ask about income only together with a credit check, references and rental history (O. Reg. 290/98), so every screening includes all three. The minimum score is your stated preference: LEASE records the score next to it and never turns it into a pass or a fail.</p>
        <button class="primary" data-onclick="lockCriteria()">Lock criteria &amp; start screening</button>`;
 }
+// Step 1: pick one of your rentals (its screening policy comes with it), or type an address for a one-off.
+function rentalPickerHtml(s){
+  const units=data.units||[]; const locked=!!s.criteria.lockedAt;
+  if(!units.length||locked) return `<div class="row">${inp('rental.property','Rental address','text',s.rental.property)}</div>`;
+  return `<div class="row"><div class="field"><label for="pick-unit">Rental</label><select id="pick-unit" data-onchange="pickScreeningUnit(this.value)"><option value="">Another address (type it below)</option>${units.map(u=>`<option value="${esc(u.id)}"${s.unitId===u.id?' selected':''}>${esc(unitAddress(u)||u.label)}</option>`).join('')}</select></div></div>
+    ${s.unitId?'':`<div class="row">${inp('rental.property','Rental address','text',s.rental.property)}</div>`}`;
+}
+// All purposes recorded: one line, with the full panel (withdrawals, a new form) folded away.
+function consentSummaryHtml(s){
+  const st=consentStatus(s), all=CONSENT_PURPOSES.every(p=>st[p.key]&&st[p.key].given);
+  if(!all) return consentPanelHtml(s);
+  const dates=[...new Set(CONSENT_PURPOSES.map(p=>st[p.key].date).filter(Boolean))];
+  return `<p style="margin:0" class="ok-line">✓ Consent recorded for all ${CONSENT_PURPOSES.length} purposes${dates.length===1?' on '+esc(fmtDate(dates[0])):''}.</p>
+    <details class="unit-more"><summary>See each purpose, record a withdrawal, or download the form</summary>${consentPanelHtml(s)}</details>`;
+}
+function pickScreeningUnit(id){
+  const s=cur(); if(!s||s.criteria.lockedAt) return; const u=(data.units||[]).find(x=>x.id===id);
+  if(u){ s.unitId=u.id; s.rental.property=unitAddress(u); applyUnitPolicy(data,s); } else { delete s.unitId; }
+  s.updatedAt=nowISO(); save(); render();
+}
 function renderEditor(el){
   const s=cur(); const locked=!!s.criteria.lockedAt;
-  if(!ui.step) ui.step=smartStep(s); if(!ui.dim) ui.dim='identity'; if(!DOC_ST.docTab) DOC_ST.docTab='all';
+  if(!ui.step) ui.step=smartStep(s); if(!DOC_ST.docTab) DOC_ST.docTab='all';
   el.innerHTML = `
   ${screeningHeaderHtml(s)}
   <div class="stepper noprint"><div id="stepper">${stepperHtml(s)}</div></div>
 
-  <div class="stp ${stp(1)}" data-step="1"><div class="panel">
-    <div class="sec-no">1 · Setup</div><h2 class="panel-h">Applicant, property &amp; criteria</h2>
-
-    ${/* ── A: Applicant ─────────────────────────────── */``}
-    <div style="border-left:3px solid var(--accent);padding-left:12px;margin:14px 0 10px">
-      <div style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:8px">A · Applicant</div>
+  <div class="stp ${stp(1)}" data-step="1">
+    <section class="panel card-sec"><h2 class="panel-h">Who is applying, for which rental</h2>
       <div class="row">${inp('applicant.name','Full name','text',s.applicant.name)}${inp('applicant.email','Email','email',s.applicant.email)}${inp('applicant.phone','Phone','tel',s.applicant.phone)}</div>
-      <p class="hint" style="margin:4px 0 0">Do not record age, family status, disability, source of income, or other protected grounds.</p>
-    </div>
-
-    ${/* ── B: Rental Property & Owner ────────────────── */``}
-    <div style="border-left:3px solid var(--ink);padding-left:12px;margin:14px 0 10px">
-      <div style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:8px">B · Rental property &amp; owner</div>
-      ${(()=>{
-        const profs=data.ownerProfiles; const activeId=data.owner._id||null;
-        const pickerHtml=profs.length?`<div style="margin-bottom:10px">
-          <div style="font-size:12px;font-weight:600;color:var(--muted);margin-bottom:6px">SELECT OWNER PROFILE</div>
-          <div style="display:flex;flex-direction:column;gap:5px">${profs.map(p=>{
-            const isActive=activeId&&activeId===p.id;
-            return `<div style="display:flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid ${isActive?'var(--ink)':'var(--line)'};border-left:3px solid ${isActive?'var(--ink)':'var(--line)'};border-radius:3px;background:${isActive?'#fff':'var(--raised)'}">
-              <div style="flex:1;min-width:0"><div style="font-weight:600;font-size:14px">${esc(p.name||'(unnamed)')}${isActive?` <span style="font-family:'IBM Plex Mono',monospace;font-size:12px;color:var(--green);font-weight:700">✓ Active</span>`:''}</div><div style="font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(p.address||'—')}</div></div>
-              ${isActive?'':`<button class="small primary" data-onclick="useOwnerForScreening('${p.id}')">Use</button>`}
-            </div>`;
-          }).join('')}</div>
-        </div>`:`<p class="hint" style="margin:0 0 8px">No saved owner profiles. <button class="small" data-onclick="ui.view='settings';ui.ownerTab='saved';render()">Add a profile →</button></p>`;
-        return pickerHtml;
-      })()}
-      <div class="row">${inp('rental.property','Rental property / unit address','text',s.rental.property)}${inp('rental.rent','Asking monthly rent ($)','number',s.rental.rent,'min="0" step="0.01"')}${inp('rental.moveIn','Intended move-in','date',s.rental.moveIn)}</div>
-    </div>
-
-    ${/* ── C: Screening Criteria ─────────────────────── */``}
-    <div style="border-left:3px solid ${locked?'var(--green)':'var(--red)'};padding-left:12px;margin:14px 0 0">
-      <div style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:8px">C · Screening criteria</div>
-      ${criteriaSectionHtml(s)}
-    </div>
-
-    ${/* ── D: Applicant consent (ADR-005 5f) ─────────── */``}
-    <div style="border-left:3px solid var(--accent);padding-left:12px;margin:14px 0 0">
-      <div style="font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:.07em;text-transform:uppercase;color:var(--muted);margin-bottom:8px">D · Applicant consent</div>
-      ${consentPanelHtml(s)}
-    </div>
-  </div></div>
+      ${rentalPickerHtml(s)}
+      <div class="row">${inp('rental.rent','Monthly rent ($)','number',s.rental.rent,'min="0" step="0.01"')}${inp('rental.moveIn','Intended move-in','date',s.rental.moveIn)}</div>
+      <p class="hint" style="margin:4px 0 0">Do not record age, family status, disability, source of income, or other protected grounds. Landlord on the lease: <b>${esc(data.owner.name||'not set')}</b> · <a href="#/settings/edit">change in Settings</a></p>
+    </section>
+    <section class="panel card-sec"><h2 class="panel-h">What every applicant is asked for</h2>${criteriaSectionHtml(s)}</section>
+    <section class="panel card-sec"><h2 class="panel-h">The applicant's consent</h2>${consentSummaryHtml(s)}</section>
+  </div>
 
   ${stepWrap(2,docsPanelHtml(s))}
-  <div class="stp ${stp(3)}" data-step="3"><div class="panel"><div class="sec-no">3 · Checks</div><h2 class="panel-h">Checks, one at a time</h2>
-    <p class="hint">${locked?'Record each check. Tick the consent first where one is needed.':'Lock the criteria in Setup to unlock the checks.'}</p>
+  <div class="stp ${stp(3)}" data-step="3"><div class="panel card-sec"><h2 class="panel-h">Check each item, then mark it</h2>
     ${locked?'':`<div class="note">Criteria are not locked yet. <button class="small" data-onclick="goStep(1)">Go to Setup</button></div>`}
-    ${dimNavHtml(s)}
-    <fieldset ${locked?'':'disabled'}>${dimCardsHtml(s)}</fieldset>${dimNextHtml(s)}</div></div>
+    <fieldset ${locked?'':'disabled'}>${stagesHtml(s)}</fieldset></div></div>
 
-  <div class="stp ${stp(4)}" data-step="4">${riskCardHtml(s)}<div class="panel"><div class="sec-no">4 · Result</div><h2 class="panel-h">Evidence and your decision</h2><div id="evidence"></div></div></div>
+  <div class="stp ${stp(4)}" data-step="4">${riskCardHtml(s)}<div class="panel card-sec"><h2 class="panel-h">How the checks went</h2><div id="evidence"></div></div></div>
   ${stepFootHtml()}
   ${screeningToolsHtml(s)}`;
   refreshLive();
@@ -505,26 +491,24 @@ function screeningToolsHtml(s){
 }
 // ADR-005 5a: evidence status, never a verdict. The decision and its reason are the landlord's own words.
 function evidenceStatusHtml(s){
-  const e=evaluate(s); const dec=s.decision||{};
-  const tiles=DIMS.map(d=>{ const st=dimStatus(s,d.key); return `<div class="tile c-${st}">${d.short}<small>${STATUS_LABEL[st]}</small></div>`; }).join('');
-  let h=`<div class="tiles">${tiles}</div><div class="outcome o-evidence"><div style="font-size:12px;color:var(--muted)">Evidence status. LEASE does not decide; you do.</div>
-    <div style="font-family:var(--sans);font-size:22px;font-weight:600">${esc(evidenceText(e))}</div>`;
-  if(e.missing.length) h+=`<p style="margin:6px 0 0">Still needed: ${e.missing.map(esc).join(', ')}</p>`;
-  if(e.flags.length) h+=`<p style="margin:6px 0 0">To review: ${e.flags.map(esc).join(', ')}</p>`;
+  const e=evaluate(s); const dec=s.decision||{}; const ch=dec.choice||'';
+  const tiles=STAGES.map(st=>{ const m=stageMark(s,st.key); return `<button class="rtile ${m?'rt-'+m:''}" data-onclick="ui.stage='${st.key}';goStep(3)"><span>${m==='pass'?'Pass':m==='fail'?'Fail':'To check'}</span><b>${esc(st.name)}</b></button>`; }).join('');
+  const fails=STAGES.filter(st=>stageMark(s,st.key)==='fail').map(st=>{ const ck=s.checks[st.dim]||{}; return st.name+(ck.reason||ck.note?': "'+(ck.reason||ck.note)+'"':''); });
+  let h=`<div class="rtiles">${tiles}</div>`;
+  if(fails.length) h+=`<p style="margin:10px 0 0">Marked Fail: ${fails.map(esc).join('; ')}. Give the applicant a chance to explain before you decide.</p>`;
+  h+=`<p class="hint" style="margin:8px 0 0">${esc(evidenceText(e))}${e.missing.length?' · still needed: '+e.missing.map(esc).join(', '):''}${e.flags.length?' · to review: '+e.flags.map(esc).join(', '):''}</p>`;
   if(e.docSignals) h+=`<p style="margin:6px 0 0">${e.docSignals} point${e.docSignals===1?'':'s'} to verify in the documents (listed above).</p>`;
-  if(s.credit&&s.credit.score!==''&&s.credit.score!=null) h+=`<p style="margin:6px 0 0">Credit: ${esc(creditFactLine(s))}</p>`;
-  h+=`</div>`;
-  if(e.signalsToReview) h+=`<div class="field" style="margin-top:12px"><label>Applicant's response to the points above (offer them a chance to explain before deciding)</label><textarea rows="2" data-onchange="setv('applicantResponse',this.value)">${esc(s.applicantResponse)}</textarea></div>`;
-  h+=`<div style="margin-top:12px"><div class="field"><label>Landlord's decision and reason (yours, in your own words)</label><textarea rows="3" data-onchange="setDecision('decision.text',this.value)">${esc(dec.text||'')}</textarea></div>
-    <div class="row"><div class="field"><label>Date of your decision</label><input type="date" value="${esc(dec.date||'')}" data-onchange="setDecision('decision.date',this.value)"></div></div>
-    <p class="hint" style="margin:2px 0 0">This is your decision, not LEASE's. Apply the same criteria to every applicant and record facts only. It appears in the report labelled as yours.</p></div>`;
-  if(!e.missing.length){
+  if(e.signalsToReview||fails.length) h+=`<div class="field" style="margin-top:12px"><label for="app-resp">Applicant's response to the points above</label><textarea id="app-resp" rows="2" data-onchange="setv('applicantResponse',this.value)">${esc(s.applicantResponse)}</textarea></div>`;
+  const opt=(k,l)=>`<label class="check-row${ch===k?' on':''}"><input type="radio" name="dec-choice" value="${k}" ${ch===k?'checked':''} data-onchange="setDecision('decision.choice','${k}')">${l}</label>`;
+  h+=`<section class="panel card-sec" style="margin-top:16px"><h3 class="panel-h">Your decision</h3>
+    <div class="seg seg-radio" role="radiogroup" aria-label="Your decision">${opt('offer','Offer the unit')}${opt('decline',"Don't offer")}${opt('wait','Wait for the applicant')}</div>
+    <div class="field"><label for="dec-text">Landlord's decision and reason (yours, in your own words)</label><textarea id="dec-text" rows="3" data-onchange="setDecision('decision.text',this.value)">${esc(dec.text||'')}</textarea></div>
+    <div class="row"><div class="field" style="max-width:240px"><label for="dec-date">Date of your decision</label><input id="dec-date" type="date" value="${esc(dec.date||'')}" data-onchange="setDecision('decision.date',this.value)"></div></div>
+    <p class="hint" style="margin:2px 0 0">This is your decision, not LEASE's. Use the same rules for every applicant and record facts only. It appears in the report labelled as yours.</p></section>`;
+  if(ch==='offer'){
     const ag=s.agreement; const hasLease=!!(ag&&ag.generatedAt);
-    h+=`<div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line)"><div class="sec-no">Next step</div>
-      <h4 style="margin:4px 0 6px;font-family:var(--sans)">If you offer the unit: prepare the lease</h4>
-      <p class="hint">Generate the Ontario Standard Lease (Form 2229E) pre-filled with applicant and property details.</p>
-      ${hasLease?`<span class="hint">Lease generated ${esc(fmtDT(ag.generatedAt))}. </span>`:''}
-      <div class="actions"><button class="${e.signalsToReview?'':'primary'}" data-onclick="ui.view='agreement';render();window.scrollTo(0,0)">${hasLease?'Edit lease agreement':'Generate lease agreement →'}</button></div></div>`;
+    h+=`<section class="next-row"><div><b>Next: the Ontario Standard Lease</b><div class="hint" style="margin:0">${hasLease?'Lease generated '+esc(fmtDT(ag.generatedAt))+'.':'Filled in from this screening. Everyone signs on a phone or laptop.'}</div></div>
+      <button class="primary" data-onclick="ui.view='agreement';render();window.scrollTo(0,0)">${hasLease?'Open the lease →':'Prepare the lease →'}</button></section>`;
   }
   return h;
 }

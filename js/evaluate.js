@@ -10,6 +10,7 @@ function incomeAllowed(s){
   const c=s.criteria||{}; return !!(c.lockedAt && c.refRequired!==false);
 }
 function dimStatus(s,key){
+  const ck=s.checks&&s.checks[key]; if(ck&&ck.mark) return ck.status; // the landlord's Pass / Fail (js/stages.js)
   if(key==='credit'){ const v=s.credit&&s.credit.score; return (v===''||v==null||!s.criteria.lockedAt)?'unchecked':'recorded'; }
   if(key==='income'){ const v=s.income&&s.income.monthly; return (!incomeAllowed(s)||v===''||v==null)?'unchecked':'recorded'; }
   return (s.checks&&s.checks[key]&&s.checks[key].status)||'unchecked';
