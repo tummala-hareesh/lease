@@ -41,9 +41,9 @@ function unitApp() {
   return { a, u };
 }
 
-test('unit page: rent-increase guideline sits inside a Unit details panel', () => {
+test('unit page: rent-increase guideline sits in the Unit details section at the end (redesign)', () => {
   const { a, u } = unitApp();
-  assert.match(a.unitPageHtml(u), /class="panel"[^>]*>\s*<div class="sec-no">Unit details<\/div>[\s\S]*Rent-increase guideline/);
+  assert.match(a.unitPageHtml(u), /<details class="unit-more"[^>]*><summary>Unit details and what you ask every applicant for<\/summary>[\s\S]*Rent-increase guideline/);
 });
 
 test('unit page: "Add the tenant" is hidden while its form is open', () => {

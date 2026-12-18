@@ -15,7 +15,7 @@ const ACTION_CALLS=new Set([
   'commitProfileEdit','copyApplicantCopy','copyMail','copyPack','correctPipelineField','deleteOwnerProfile',
   'downloadApplicantCopyPdf','downloadConsentForm','downloadEvidenceJson','downloadLeasePdf','downloadNoticePdf',
   'downloadPdf','downloadRealtorPdf','downloadResultFile','duplicateScreening','exportAuditLog','exportBackup',
-  'exportEncryptedBackup','exportStoredRaw','go','toggleMoreChecks','openStage','passStage','confirmStageFail','clearStage','copyEmployerSearch','openEmployerSearch','setContact','addContact','removeContact','goDocTab','goStep','importBackup','importEncryptedBackup','loadLtbFile','packAddFiles','readDocFilesTab','reclassifyDoc','runDocCheck','loadLtbUrl',
+  'exportEncryptedBackup','exportStoredRaw','go','setApplicantsTab','toggleMoreChecks','openStage','passStage','confirmStageFail','clearStage','copyEmployerSearch','openEmployerSearch','setContact','addContact','removeContact','goDocTab','goStep','importBackup','importEncryptedBackup','loadLtbFile','packAddFiles','readDocFilesTab','reclassifyDoc','runDocCheck','loadLtbUrl',
   'loadOwnerProfile','lockCriteria','markMailSent','markPaid','newScreening','onDocDrop','openAddRental','openMail',
   'openScreening','openSearch','openTenancyLease','readDocFiles','recordConsentFromForm','removeDoc','removeScreening',
   'render','renderList','resetDocField','runLtbCheck','runPrelim','runRetentionNow','sampleScreening','saveEndTenancy',

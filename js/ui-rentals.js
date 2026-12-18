@@ -18,18 +18,17 @@ function rentalsPageHtml(){
       <div class="field"><label for="nr-label">Unit (leave blank for a whole house)</label><input id="nr-label" type="text" placeholder="Unit 2, Basement, Upper…"></div>
       <div class="field"><label for="nr-ex">Rent-increase guideline</label><select id="nr-ex"><option value="">Not sure yet</option><option value="no">Applies (lived in before Nov 15, 2018)</option><option value="yes">Exempt (first lived in after Nov 15, 2018)</option></select></div>
       <div class="actions"><button class="primary" data-onclick="saveNewRental()">Add rental</button><button data-onclick="ui.unitForm=null;render()">Cancel</button></div></div>`:'';
-  const addBtn=`<div class="actions" style="margin-bottom:12px"><button class="primary" data-onclick="openAddRental()">+ Add a rental</button></div>`;
-  if(!units.length) return `<h1 class="page-h">Rentals</h1>${addBtn}<p class="hint">No rentals yet. Add each unit you rent out: its rent, tenants, deadlines and notices then live here.</p>${addForm}`;
-  const row=u=>{
+  if(!units.length) return `<div class="page-top"><div><div class="kicker">Your properties</div><h1 class="page-h">Rentals</h1></div><button class="primary" data-onclick="openAddRental()">+ Add a rental</button></div><p class="hint">No rentals yet. Add each unit you rent out: its rent, tenants, deadlines and notices then live here.</p>${addForm}`;
+  const card=u=>{
     const t=currentTenancy(data,u.id,today); const st=t?tenancyStatus(t,today):null;
-    const who=t?t.tenants.map(x=>x.name).filter(Boolean).join(', ')||'Tenant':'Vacant';
-    let meta=t?(st==='upcoming'?'Starts '+fmtDate(t.start):'Rent '+money2(rentOn(t,today))):'No tenancy';
-    const a=t?arrears(t,data.ledger||[],today):null;
-    const chipHtml=a&&a.rentOwing>0?`<span class="chip c-concern">${money2(a.rentOwing)} unpaid</span>`:(t&&st==='current'?'<span class="chip c-clear">Up to date</span>':t?'<span class="chip c-review">Upcoming</span>':'<span class="chip c-unchecked">Vacant</span>');
-    return `<a class="r" href="#/rentals/${esc(u.id)}" style="color:inherit;text-decoration:none"><div><div class="t">${esc(u.label)} · ${esc(who)}</div><div class="m">${esc(meta)}</div></div><div>${chipHtml}</div></a>`;
+    const who=t?t.tenants.map(x=>x.name).filter(Boolean).join(', ')||'Tenant':'';
+    const a=t?arrears(t,data.ledger||[],today):null; const late=a&&a.rentOwing>0;
+    const kind=!t?'Vacant':st==='upcoming'?'Starting '+fmtDate(t.start):'Rented';
+    const apps=(data.screenings||[]).filter(s=>s.unitId===u.id&&!s.leaseOnly).length;
+    const foot=t?`<span>${esc(who)}</span>${late?`<span class="bad">${money2(a.rentOwing)} unpaid</span>`:`<span>${money2(rentOn(t,today))} a month</span>`}`:`<span>${apps?apps+' applicant'+(apps===1?'':'s'):'No applicants yet'}</span><span><b>Open →</b></span>`;
+    return `<a class="rcard ${late?'r-late':!t?'r-vacant':'r-ok'}" href="#/rentals/${esc(u.id)}"><span class="sec-no">${esc(kind)}</span><b>${esc(unitAddress(u)||u.label)}</b><span class="rfoot">${foot}</span></a>`;
   };
-  return `<h1 class="page-h">Rentals</h1>${addBtn}${addForm}`+props.map(p=>{ const us=units.filter(u=>u.propertyId===p.id); if(!us.length) return '';
-    return `<div class="sec-no" style="margin:16px 0 4px">${esc(p.address)}</div><div class="rowlist">${us.map(row).join('')}</div>`; }).join('');
+  return `<div class="page-top"><div><div class="kicker">Your properties</div><h1 class="page-h">Rentals</h1></div><button class="primary" data-onclick="openAddRental()">+ Add a rental</button></div>${addForm}<div class="rcards">${units.map(card).join('')}</div>`;
 }
 function openAddRental(){ ui.unitForm='add-rental'; render(); const f=document.getElementById('nr-addr'); if(f) f.focus(); }
 function saveNewRental(){
@@ -99,8 +98,12 @@ function ledgerHtml(t){
 function unitPageHtml(u){
   const today=todayISO(), t=currentTenancy(data,u.id,today);
   const past=(data.tenancies||[]).filter(x=>x.unitId===u.id&&x!==t).sort((a,b)=>a.start<b.start?1:-1);
-  const head=`<p style="margin:0 0 8px"><a class="tap-link" href="#/rentals">← Rentals</a></p><h1 class="page-h">${esc(u.label)} · ${esc(propertyOf(u).address)}</h1>
-    <div class="panel"><div class="sec-no">Unit details</div><div style="margin-top:8px;max-width:420px">${exemptSelect(u)}</div></div>`;
+  const who=t?t.tenants.map(x=>x.name).filter(Boolean).join(', '):'';
+  const meta=t?[ (tenancyStatus(t,today)==='upcoming'?'Starts ':'Rented to '+who+' since ')+fmtDate(t.start), money2(rentOn(t,today))+' a month, due on day '+t.rentDueDay]:['Vacant'];
+  const a0=t?arrears(t,data.ledger||[],today):null;
+  const banner=a0&&a0.rentOwing>0?`<section class="alert-row"><div><div class="sec-no" style="color:var(--accent-dark)">Rent</div><b>${money2(a0.rentOwing)} rent unpaid</b><div class="hint" style="margin:0">You can serve an N4 now, or mark the payment below if it came in.</div></div><button class="primary" data-onclick="startN4ForTenancy('${esc(t.id)}')">Draft an N4</button></section>`:'';
+  const head=`<nav class="crumbs noprint" aria-label="Breadcrumb"><a class="tap-link" href="#/rentals">Rentals</a> <span aria-hidden="true">›</span> <span>${esc(u.label)}</span></nav><h1 class="page-h">${esc(unitAddress(u)||u.label)}</h1><p class="hint" style="margin:-8px 0 14px">${meta.map(esc).join(' · ')}</p>${banner}`;
+  const details=`<details class="unit-more"${currentPolicy(u)?'':' open'}><summary>Unit details and what you ask every applicant for</summary><div style="margin-top:8px;max-width:420px">${exemptSelect(u)}</div>${policyPanelHtml(u)}</details>`;
   let ten;
   if(!t){
     ten=`<div class="panel"><div class="sec-no">Tenancy</div><p style="margin:6px 0 10px">Vacant.</p>
@@ -126,7 +129,7 @@ function unitPageHtml(u){
     ten+=`<div class="panel"><div class="sec-no">Notices drafted</div>${ns.length?`<div class="rowlist">${ns.slice().reverse().map(n=>`<div class="r"><div class="t">${esc(n.form.toUpperCase())}</div><div class="m">Dated ${esc(fmtDate(n.noticeDate))}${n.terminationDate?' · termination '+esc(fmtDate(n.terminationDate)):''}</div></div>`).join('')}</div>`:'<p class="hint">None yet.</p>'}</div>`;
   }
   const hist=past.length?`<details class="panel"><summary class="sec-no" style="cursor:pointer">History (${past.length})</summary><div class="rowlist" style="margin-top:6px">${past.map(x=>`<div class="r"><div><div class="t">${esc(x.tenants.map(y=>y.name).join(', '))}</div><div class="m">${esc(fmtDate(x.start))} – ${x.endedOn?esc(fmtDate(x.endedOn)):'(upcoming)'}</div></div></div>`).join('')}</div></details>`:'';
-  return head+policyPanelHtml(u)+ten+(t?'':unitApplicantsHtml(u))+hist;
+  return head+ten+(t?'':unitApplicantsHtml(u))+hist+details;
 }
 // Applicants for one vacant unit, side by side (#19; ADR-004, ADR-005 5a/5b). Per applicant: the policy version,
 // evidence n of m complete and what is missing, each check's recorded status, and the signals to review by name.
