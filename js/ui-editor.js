@@ -41,7 +41,7 @@ function criteriaSectionHtml(s){
 }
 function renderEditor(el){
   const s=cur(); const locked=!!s.criteria.lockedAt;
-  if(!ui.step) ui.step=smartStep(s); if(!ui.dim) ui.dim='identity'; if(!DOC_ST.docTab) DOC_ST.docTab='all';
+  if(!ui.step) ui.step=smartStep(s); if(!DOC_ST.docTab) DOC_ST.docTab='all';
   el.innerHTML = `
   ${screeningHeaderHtml(s)}
   <div class="stepper noprint"><div id="stepper">${stepperHtml(s)}</div></div>
@@ -90,11 +90,9 @@ function renderEditor(el){
   </div></div>
 
   ${stepWrap(2,docsPanelHtml(s))}
-  <div class="stp ${stp(3)}" data-step="3"><div class="panel"><div class="sec-no">3 · Checks</div><h2 class="panel-h">Checks, one at a time</h2>
-    <p class="hint">${locked?'Record each check. Tick the consent first where one is needed.':'Lock the criteria in Setup to unlock the checks.'}</p>
+  <div class="stp ${stp(3)}" data-step="3"><div class="panel"><div class="sec-no">3 · Checks</div><h2 class="panel-h">Check each item, then mark it</h2>
     ${locked?'':`<div class="note">Criteria are not locked yet. <button class="small" data-onclick="goStep(1)">Go to Setup</button></div>`}
-    ${dimNavHtml(s)}
-    <fieldset ${locked?'':'disabled'}>${dimCardsHtml(s)}</fieldset>${dimNextHtml(s)}</div></div>
+    <fieldset ${locked?'':'disabled'}>${stagesHtml(s)}</fieldset></div></div>
 
   <div class="stp ${stp(4)}" data-step="4">${riskCardHtml(s)}<div class="panel"><div class="sec-no">4 · Result</div><h2 class="panel-h">Evidence and your decision</h2><div id="evidence"></div></div></div>
   ${stepFootHtml()}
@@ -506,7 +504,7 @@ function screeningToolsHtml(s){
 // ADR-005 5a: evidence status, never a verdict. The decision and its reason are the landlord's own words.
 function evidenceStatusHtml(s){
   const e=evaluate(s); const dec=s.decision||{};
-  const tiles=DIMS.map(d=>{ const st=dimStatus(s,d.key); return `<div class="tile c-${st}">${d.short}<small>${STATUS_LABEL[st]}</small></div>`; }).join('');
+  const tiles=DIMS.filter(d=>STAGES.some(x=>x.dim===d.key)||dimStatus(s,d.key)!=='unchecked').map(d=>{ const st=dimStatus(s,d.key); return `<div class="tile c-${st}">${d.short}<small>${STATUS_LABEL[st]}</small></div>`; }).join('');
   let h=`<div class="tiles">${tiles}</div><div class="outcome o-evidence"><div style="font-size:12px;color:var(--muted)">Evidence status. LEASE does not decide; you do.</div>
     <div style="font-family:var(--sans);font-size:22px;font-weight:600">${esc(evidenceText(e))}</div>`;
   if(e.missing.length) h+=`<p style="margin:6px 0 0">Still needed: ${e.missing.map(esc).join(', ')}</p>`;

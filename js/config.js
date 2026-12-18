@@ -16,6 +16,8 @@ const DIMS = [
   {key:'income', short:'Income', name:'Income', req:true, desc:'Collected only together with a credit check, references and rental history (O. Reg. 290/98). Record the monthly amount from the documents. LEASE does not compare income with the rent, and no source of income (wages, ODSP, Ontario Works, EI, self-employment) counts against an applicant.',
    sources:['Recent paystubs','Employment letter','CRA Notice of Assessment','Bank statements']},
   {key:'employment', short:'Employer', name:'Employment verification', consent:'employment', desc:'Part 1 (always): employer, role, and salary read automatically from documents. Part 2 (optional): contact the employer directly — requires applicant consent.', sources:['Employment letter (auto-read)','Paystubs (auto-read)','Preliminary: payslip analysis and public web search','Employer contacted by phone/email']},
+  {key:'contacts', short:'Contacts', name:'Emergency contacts', desc:'Call or text each emergency contact the applicant gave and confirm the details are real.',
+   sources:['Called the contact','Texted the contact']},
   {key:'references', short:'Refs', name:'Rental history and landlord references', consent:'reference', refDim:true, desc:'Part 1 (always): tenancy details read automatically from uploaded lease. Part 2 (optional): contact the previous landlord — requires applicant consent.',
    sources:['Previous lease (auto-read)','Current landlord contacted','Previous landlord contacted']},
   {key:'ltb', short:'LTB', name:'LTB decisions (public record)', consent:'public', desc:'Look for Landlord and Tenant Board orders against the applicant. A confirmed arrears order is a point for you to review, never automatic, and the applicant should get a chance to respond.',

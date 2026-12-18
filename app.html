@@ -88,6 +88,31 @@ a{color:var(--ink)}
 .stbtn.part{border-bottom-color:var(--amber)}
 .stp{display:none}.stp.on{display:block}
 .stfoot{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:6px 0 24px}
+.stages{display:flex;flex-direction:column;gap:8px}
+.stage{border:1px solid var(--line);background:#fff;transition:border-color 150ms ease-out}
+.stage.open{border-color:var(--ink)}
+.stage-h{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;background:transparent;padding:12px 14px;min-height:56px}
+.stage-h:hover:not(:disabled){background:var(--raised);color:var(--ink)}
+.stage-n{flex:none;width:28px;height:28px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--ink);font-family:var(--mono);font-size:13px}
+.stage.open .stage-n{background:var(--ink);color:var(--paper)}
+.stage-t{flex:1;min-width:0;display:flex;flex-direction:column}.stage-t b{font-family:var(--sans);font-size:16px}.stage-t small{color:var(--muted);font-size:13px}
+.pill{flex:none;font-family:var(--mono);font-size:12px;letter-spacing:.04em;text-transform:uppercase;padding:3px 10px;border:1px solid var(--line);color:var(--muted)}
+.pill.p-pass{background:var(--green);border-color:var(--green);color:#fff}.pill.p-fail{background:var(--red);border-color:var(--red);color:#fff}
+.stage-b{padding:0 14px 14px 54px}
+.facts{margin:0 0 10px;border-top:1px solid var(--line)}
+.fact{display:grid;grid-template-columns:150px 1fr;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}
+.fact dt{color:var(--muted);display:flex;gap:8px;align-items:center}.fact dd{margin:0}
+.fi{flex:none;width:18px;height:18px;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff;background:#8a8576}
+.f-ok .fi{background:var(--green)}.f-warn .fi{background:var(--amber)}.f-bad .fi{background:var(--red)}.f-info .fi{background:var(--muted)}
+.stage-act{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}.stage-act .grow{flex:1}
+a.btn{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:1px solid var(--ink);color:var(--ink);text-decoration:none}
+a.btn:hover{background:var(--accent);border-color:var(--accent);color:#fff}
+.ok-btn.on{background:var(--green);border-color:var(--green);color:#fff}.fail-btn.on{background:var(--red);border-color:var(--red);color:#fff}
+.stage-more{margin-top:12px}.stage-more summary,.more-checks summary{cursor:pointer;font-size:14px;color:var(--muted);min-height:44px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.more-checks{margin-top:14px;border-top:1px solid var(--line);padding-top:4px}.more-checks summary{color:var(--ink);font-weight:600}.more-checks summary .hint{font-weight:400;margin:0}
+.contact{border-top:1px dashed var(--line);padding-top:8px;margin-bottom:8px}
+.stage-top{display:flex;justify-content:flex-end;margin:-4px 0 8px}
+@media (max-width:640px){.stage-b{padding:0 12px 12px}.fact{grid-template-columns:1fr;gap:2px}}
 .dimnav{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 8px}.dimgrp{margin:10px 0 12px}
 .dimnav button{padding:6px 12px;font-size:14px;min-height:44px;border-radius:14px;background:var(--raised);border-color:var(--line);display:inline-flex;align-items:center;gap:6px}
 .dimnav button.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
@@ -225,6 +250,8 @@ summary:not(.panel-sum){min-height:44px;padding:10px 0;cursor:pointer}
 <script src="js/agreement.js"></script>
 <script src="js/esign.js"></script>
 <script src="js/ui-esign.js"></script>
+<script src="js/stages.js"></script>
+<script src="js/ui-stages.js"></script>
 <script src="js/notice-rules.js"></script>
 <script src="js/notices.js"></script>
 <script src="js/pulse-rules.js"></script>

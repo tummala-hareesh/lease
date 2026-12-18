@@ -12,7 +12,7 @@ a file above it. `js/main.js` is last and starts the app.
 |---|---|
 | Libraries (CDN) | jsPDF, pdf.js |
 | Core | `config.js` (labels, consent purposes) · `pdf-unicode.js` · `state.js` (ui state, stepper, ids, dates) · `store.js` (saved data) · `audit.js` · `consent.js` · `evaluate.js` |
-| Screens and documents | `ui-list.js` · `ui-editor.js` · `doc-authenticity.js` · `ltb-data.js` · `report.js` · `extract.js` (legacy readers) · `doc-reader.js` |
+| Screens and documents | `ui-list.js` · `ui-editor.js` · `stages.js` · `ui-stages.js` (step 3, the five screening stages) · `doc-authenticity.js` · `ltb-data.js` · `report.js` · `extract.js` (legacy readers) · `doc-reader.js` |
 | Pipeline (`js/pipeline/`) | `constants` · `classify-rules` · `admit` · `classify` · `layout` · `extract` · `normalize` · `resolve` · `per-doc-signals` · `cross-doc-signals` · `assess` · `report` · `ocr-layer` · `ocr` · `barcode` · `run` · `pdfjs-textlayer` |
 | Lease, notices, extras | `employment.js` · `rentroll-link.js` · `agreement.js` (Standard Lease 2229E) · `esign.js` · `ui-esign.js` (e-signing, [E-signing](e-signing.md)) · `notice-rules.js` · `notices.js` · `pulse-rules.js` · `pulse.js` · `backup.js` · `selfhost-client.js` · `ui-selfhost.js` |
 | Rentals | `deadlines.js` · `rentals.js` · `policy.js` · `retention.js` · `ledger.js` · `ui-rentals.js` |
@@ -105,3 +105,22 @@ one shared scope, like the browser). Examples: `extract.js`, `notice-rules.js`, 
 | Backup, retention, audit log | `backup.js`, `retention.js`, `audit.js` |
 | Self-host connection (opt-in) | `selfhost-client.js`, `ui-selfhost.js` |
 | Anonymous usage counts (opt-out) | `pulse.js`, `pulse-rules.js` → `api/pulse.js` |
+
+## ✅ Step 3 · Checks: five stages
+
+The checks a small landlord needs, one card each, one open at a time (`js/stages.js` is pure, `js/ui-stages.js`
+draws it):
+
+| Stage | Facts shown (read from the documents) | Online check |
+|---|---|---|
+| Identity | Licence authenticity, name, expiry | Opens ServiceOntario's licence page |
+| Credit report | Name, bureau, date pulled, score | None exists; the PDF is checked on the device |
+| Employment | Employer, online search, bank deposits | Copy the search text, or open web, maps or LinkedIn search |
+| Payslips | Name, pay period, monthly pay | None needed |
+| Emergency contacts | Name, relationship, phone (format checked on the device) | Call or text links |
+
+Each stage takes the landlord's **Pass** or **Fail** (a Fail needs a reason). The mark is stored as the check's
+result (`s.checks[dim]` with `mark`, `reason`, `date`) and overrides LEASE's own signals for that stage. Results
+recorded before stages existed (Clear / Concern) count as Pass / Fail. References, LTB, courts, bankruptcy and police
+are under one collapsed **More checks**. The stepper is the only way between steps; the footer only offers
+"Next". Tests: `tests/stages.test.js`, `tests/ux-stages.test.js`.
