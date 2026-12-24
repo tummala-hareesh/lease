@@ -9,7 +9,7 @@ function stepInfo(s){
   return {
     1:{c:(a&&s.criteria.lockedAt)?'done':(a?'part':''),t:s.criteria.lockedAt?'Criteria locked':(a?'Lock criteria':'Applicant needed')},
     2:{c:docs?'done':(done?'skip':''),t:docs?docs+' read':(done?'Skipped':'Optional')},
-    3:{c:DIMS.filter(d=>isMust(s,d)).every(d=>dimStatus(s,d.key)!=='unchecked')?(anyConcern?'warn':'done'):(done?'part':''),t:STAGES.filter(st=>stageMark(s,st.key)).length+' of '+STAGES.length+' marked'+(anyConcern?' · a Fail':'')},
+    3:{c:DIMS.filter(d=>isMust(s,d)).every(d=>dimStatus(s,d.key)!=='unchecked')?(anyConcern?'warn':'done'):(done?'part':''),t:STAGES.filter(st=>stageMark(s,st.key)).length+' of '+STAGES.length+' marked'+(anyConcern?' · Not Cleared':'')},
     4:{c:(s.decision&&s.decision.choice&&s.decision.choice!=='wait')?'done':(s.decision&&s.decision.choice==='wait'?'part':''),t:(s.decision&&DECISION_LABEL[s.decision.choice])||'Not decided'}
   };
 }

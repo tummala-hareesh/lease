@@ -1,4 +1,4 @@
-// The ON | OFF local fraud check and the PASS | FAIL switches, clicked in the real app under the real CSP. The service is
+// The ON | OFF local fraud check and the Clear | Not Cleared switches, clicked in the real app under the real CSP. The service is
 // a stub answering GET /health (the server itself: selfhost/tests); everything else outside is blocked.
 'use strict';
 const { test, expect } = require('@playwright/test');
@@ -35,18 +35,18 @@ test('local fraud check: off, on and connected, then on with the service down', 
   await expect(page.locator('.fraud-sw')).toContainText('Not connected.');
 });
 
-test('PASS | FAIL switches and Apply to all; the screen fits a phone', async ({ page }) => {
+test('Clear | Not Cleared switches and Apply to all; the screen fits a phone', async ({ page }) => {
   await page.evaluate(() => { cur().criteria.lockedAt = nowISO(); ui.step = 3; render(); }); // checks wait for locked criteria
   const sw = (n) => page.getByRole('group', { name: n, exact: true });
-  await sw('Employment').getByRole('button', { name: 'Pass' }).click();
-  await expect(sw('Employment').getByRole('button', { name: 'Pass' })).toHaveAttribute('aria-pressed', 'true');
-  await expect(sw('Credit report').getByRole('button', { name: 'Pass' })).toBeDisabled();
-  await sw('Apply to all checks').getByRole('button', { name: 'Fail' }).click();
+  await sw('Employment').getByRole('button', { name: 'Clear', exact: true }).click();
+  await expect(sw('Employment').getByRole('button', { name: 'Clear', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(sw('Credit report').getByRole('button', { name: 'Clear', exact: true })).toBeDisabled();
+  await sw('Apply to all checks').getByRole('button', { name: 'Not Cleared', exact: true }).click();
   await page.locator('#fail-all').fill('Documents withdrawn');
-  await page.getByRole('button', { name: 'Fail all' }).click();
-  await expect(sw('Identity').getByRole('button', { name: 'Fail' })).toHaveAttribute('aria-pressed', 'true');
-  await sw('Apply to all checks').getByRole('button', { name: 'Pass' }).click();
-  await expect(sw('Identity').getByRole('button', { name: 'Pass' })).toHaveAttribute('aria-pressed', 'true');
+  await page.getByRole('button', { name: 'Mark all Not Cleared' }).click();
+  await expect(sw('Identity').getByRole('button', { name: 'Not Cleared', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await sw('Apply to all checks').getByRole('button', { name: 'Clear', exact: true }).click();
+  await expect(sw('Identity').getByRole('button', { name: 'Clear', exact: true })).toHaveAttribute('aria-pressed', 'true');
   if (process.env.LEASE_SHOTS) await page.screenshot({ path: process.env.LEASE_SHOTS + '/checks.png', fullPage: true });
   await page.setViewportSize({ width: 375, height: 800 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);

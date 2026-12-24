@@ -7,7 +7,7 @@ const CONSENTS = {
   police:'Police record check (obtained by the applicant)'
 };
 // 'recorded' = a fact on file with no colour judgement (credit score, income amount: ADR-005 5b, 5c).
-const STATUS_LABEL = {unchecked:'Not checked', clear:'Clear', concern:'Concern', na:'Not provided', recorded:'Recorded'};
+const STATUS_LABEL = {unchecked:'Not Yet Started', clear:'Clear', concern:'Not Cleared', na:'Not provided', recorded:'Recorded'};
 // The landlord's own decision (step 4), never LEASE's.
 const DECISION_LABEL={offer:'Offered the unit', decline:'Not offered', wait:'Waiting for the applicant'};
 const DIMS = [

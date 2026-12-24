@@ -1,5 +1,5 @@
 // Simplified screening stages (js/stages.js, pure): five stages, each showing only the facts that matter, with the
-// landlord's own Pass / Fail mark. A Fail needs a reason. The mark overrides LEASE's own signals for that stage.
+// landlord's own Clear / Not Cleared mark (stored as pass / fail). Not Cleared needs a reason. The mark overrides LEASE's own signals for that stage.
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
@@ -100,9 +100,23 @@ test('marking: Pass, or Fail with a reason; the mark becomes the check\'s result
   assert.equal(s.checks.income, undefined);
 });
 
+test('stage status: Not Yet Started until something is on file, then Pending, then the landlord\'s Clear / Not Cleared', () => {
+  const s = base(); s.docs = []; s.contacts = []; s.credit = {}; s.income = {}; s.checks = {};
+  for (const st of S.STAGES) assert.equal(S.stageStatus(s, st.key, H), 'todo', st.key);
+  s.income = { monthly: 6400 }; assert.equal(S.stageStatus(s, 'payslips', H), 'pending', 'income typed in, no payslip'); s.income = {};
+  s.docs = [{ type: 'id', f: {} }, { type: 'letter', f: {} }, { type: 'credit', f: {} }, { type: 'paystub', f: {} }]; // added, nothing read
+  s.contacts = [{ name: 'Mo Friend' }];
+  for (const st of S.STAGES) assert.equal(S.stageStatus(s, st.key, H), 'pending', st.key);
+  S.markStage(s, 'identity', 'pass', '', 'T'); S.markStage(s, 'credit', 'fail', 'Old report', 'T');
+  assert.equal(S.STAGE_STATUS_LABEL[S.stageStatus(s, 'identity', H)], 'Clear');
+  assert.equal(S.STAGE_STATUS_LABEL[S.stageStatus(s, 'credit', H)], 'Not Cleared');
+  assert.equal(S.STAGE_STATUS_LABEL.todo, 'Not Yet Started'); assert.equal(S.STAGE_STATUS_LABEL.pending, 'Pending');
+});
+
 test('stage summary: marked, else how many facts look fine', () => {
-  const s = base(); s.docs = [{ type: 'id', f: { name: 'Ana Tenant', expiry: '2027-05-01' } }];
-  assert.equal(S.stageSummary(s, 'identity', H), '3 of 3 look fine · not marked');
+  const s = base(); s.docs = []; assert.equal(S.stageSummary(s, 'identity', H), 'Not Yet Started');
+  s.docs = [{ type: 'id', f: { name: 'Ana Tenant', expiry: '2027-05-01' } }];
+  assert.equal(S.stageSummary(s, 'identity', H), 'Pending · 3 of 3 look fine');
   S.markStage(s, 'identity', 'pass', '', '2026-12-17T10:00:00Z');
-  assert.equal(S.stageSummary(s, 'identity', H), 'Pass · 2026-12-17');
+  assert.equal(S.stageSummary(s, 'identity', H), 'Clear · 2026-12-17');
 });

@@ -25,7 +25,7 @@ test('Applicants: five stage squares per row, the next step, and In progress / D
   let h = a.applicantsPageHtml();
   assert.equal((h.split('sq-key')[0].match(/class="sq[ "]/g) || []).length, 5);
   assert.match(h, /In progress · 1/); assert.match(h, /Decided · 0/);
-  assert.match(h, /aria-label="Identity: pass, Credit report: to check/);
+  assert.match(h, /aria-label="Identity: Clear, Credit report: (Pending|Not Yet Started)/);
   s.decision = { choice: 'offer', text: 'First complete application' };
   h = a.applicantsPageHtml();
   assert.match(h, /Decided · 1/);

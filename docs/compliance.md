@@ -14,8 +14,9 @@ intentions: **each one has a test that fails if it regresses** (`tests/complianc
   complete · k signals to review". The landlord may record their own decision and reason, labelled as theirs. Old
   saved override data is ignored.
 - **5b Credit minimum is a fact, not a status.** "Score 612 · your stated minimum 650". LEASE never turns it into a
-  pass or a fail. The landlord may mark the Credit report and Payslips stages Pass or Fail themselves (decided
-  2026-12-17); that mark is theirs, a Fail needs a reason, and the audit log records the stage and the mark only.
+  pass or a fail. The landlord may mark the Credit report and Payslips stages Clear or Not Cleared themselves (decided
+  2026-12-17, renamed from Pass / Fail 2026-12-24); that mark is theirs, Not Cleared needs a reason, and the audit
+  log records the stage and the mark only.
   The applicant comparison still shows no pass/fail wording.
 - **5c Income only alongside other evidence.** Income is recorded only when the unit's policy also asks for a credit
   check and references / rental history. **No rent-to-income figure** and no "income covers rent" yes/no, anywhere.

@@ -33,7 +33,7 @@ function agentPanelHtml(){
 function setAgent(k,v){ if(!data.settings) data.settings={}; data.settings.agent=Object.assign({},agentOf(),{[k]:String(v).trim().slice(0,120)}); save(); }
 function realtorInput(s){
   const e=evaluate(s);
-  const checks=DIMS.filter(d=>d.req||dimStatus(s,d.key)!=='unchecked').map(d=>({name:d.name, status:STATUS_LABEL[dimStatus(s,d.key)]||dimStatus(s,d.key)}));
+  const checks=DIMS.filter(d=>d.req||dimStatus(s,d.key)!=='unchecked').map(d=>({name:d.name, status:dimLabel(s,d.key)}));
   return {applicantName:s.applicant.name, property:s.rental.property, evidence:evidenceText(e), today:todayISO(), checks, risk:riskOf(s), agent:agentOf(),
     ruleset:RULESET_VERSION, policyVersion:s.policyVersion!=null?s.policyVersion:null, signalsDisclaimer:EVIDENCE_DISCLAIMER};
 }

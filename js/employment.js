@@ -93,7 +93,7 @@ function webLinks(inp){
 }
 function prelimPanelHtml(s){
   const inp=prelimInputs(s), pr=s.prelim, D=s.docs||[]; const hasDocs=D.some(d=>d.type==='paystub'||d.type==='letter');
-  const chipCls={pass:'c-clear',inconclusive:'c-review',fail:'c-concern'}; const lab={pass:'Preliminary pass',inconclusive:'Inconclusive: email the employer',fail:'Fail: documents disagree'};
+  const chipCls={pass:'c-clear',inconclusive:'c-review',fail:'c-concern'}; const lab={pass:'Preliminary pass',inconclusive:'Inconclusive: email the employer',fail:'Documents disagree'};
   const p='prelimIn.';
   return `<div style="margin:12px 0;padding:12px;border:1px solid var(--line);background:var(--raised);border-radius:4px">
     <b>Step 1: preliminary check (payslip data + public web search)</b>
