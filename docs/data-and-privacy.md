@@ -99,6 +99,7 @@ One model behind the report screen, its PDF and its JSON export:
 | Header | Unit, applicant, policy version, ruleset version (`ON-2026.12`), generated at |
 | Disclaimer (fixed) | "Automated signals for review. Not a determination of authenticity." |
 | Completeness | "n of m complete", what is missing, what to collect |
+| Checks (screen and PDF) | Each check's status, source and date; for Issue Found, the landlord's own reason. The reason is not in the realtor summary |
 | Signals | Fired signals with their evidence and a question each |
 | Rules | One line: how many ran, fired, passed, abstained |
 | Decision | The **landlord's own** decision and reason, labelled as theirs |

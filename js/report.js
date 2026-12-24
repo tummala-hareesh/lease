@@ -13,7 +13,7 @@ function reportModel(s){
       if(d.key==='credit') detail = creditFactLine(s);
       if(d.key==='income'){ if(!incomeAllowed(s)) detail='Not recorded: criteria were locked without references and rental history.'; else if(st==='recorded') detail=`Monthly income ${money(s.income.monthly)}`+(s.income.basis?` (${s.income.basis})`:'')+'. Recorded as evidence; not compared with the rent.'; }
       const src = d.key==='credit' ? (ck.source||'') : (ck.source||'');
-      return {key:d.key, short:d.short, name:d.name, status:st, label:dimLabel(s,d.key), tone:dimTone(s,d.key), source:src, date:ck.date||'', note:[detail, ck.note].filter(Boolean).join(' ').trim(), awaitingConsent:!consentOK(s,d)};
+      return {key:d.key, short:d.short, name:d.name, status:st, label:dimLabel(s,d.key), tone:dimTone(s,d.key), source:src, date:ck.date||'', note:[detail, ck.note].filter(Boolean).join(' ').trim(), reason:ck.mark==='fail'&&ck.reason?'Landlord\'s reason: '+ck.reason:'', awaitingConsent:!consentOK(s,d)};
     }),
     consents:CONSENT_PURPOSES.map(p=>{ const c=cs[p.key]; return {label:p.label, given:!!c.given, at:c.date||null, how:c.how?(CONSENT_HOW[c.how]||''):(c.legacy?'before per-purpose consent':'')}; })
       .concat(s.consents&&s.consents.police&&s.consents.police.given?[{label:CONSENTS.police, given:true, at:s.consents.police.at, how:''}]:[]),
@@ -53,7 +53,7 @@ function renderReport(el){
     <p>${m.criteria.lockedAt?`Locked ${esc(fmtDT(m.criteria.lockedAt))} | Stated minimum credit score ${esc(m.criteria.minCredit)} (a preference, recorded next to the score) | References and rental history: ${m.criteria.refRequired!==false?'Required':'Not required'}`:'Not locked.'}</p>
     <h3 style="margin-top:18px">Checks</h3>
     <div class="tablewrap"><table><thead><tr><th>Dimension</th><th>Result</th><th>Source and date</th><th>Details</th></tr></thead><tbody>
-      ${m.dims.map(d=>`<tr><td>${esc(d.name)}</td><td>${chip(d.tone,d.label)}</td><td>${esc(d.source||'-')}<br><span class="hint">${esc(d.date?fmtDate(d.date):'')}</span></td><td>${d.awaitingConsent?'<i>Consent not given</i>':esc(d.note||'')}</td></tr>`).join('')}
+      ${m.dims.map(d=>`<tr><td>${esc(d.name)}</td><td>${chip(d.tone,d.label)}</td><td>${esc(d.source||'-')}<br><span class="hint">${esc(d.date?fmtDate(d.date):'')}</span></td><td>${[esc(d.reason),d.awaitingConsent?'<i>Consent not given</i>':esc(d.note||'')].filter(Boolean).join('<br>')}</td></tr>`).join('')}
     </tbody></table></div>
     ${m.ltbAuto?`<h3 style="margin-top:18px">LTB open-data check</h3>
       <p><span class="chip ${m.ltbAuto.flagged?'c-concern':'c-clear'}">${m.ltbAuto.flagged?'Flagged':'No adverse match'}</span> <span class="hint">${esc(fmtDT(m.ltbAuto.ranAt))}</span></p><p>${esc(m.ltbAuto.summary)}</p>
@@ -156,7 +156,7 @@ function buildPdf(m, JsPDF){
     doc.setFont('helvetica','normal'); doc.setFontSize(8.5);
     const a=doc.splitTextToSize(pdfClean(d.name),colW[0]);
     const b=doc.splitTextToSize(pdfClean([d.source||'-', d.date?fmtDate(d.date):''].filter(Boolean).join('\n')),colW[2]);
-    const c=doc.splitTextToSize(pdfClean(d.awaitingConsent?'Consent not given':(d.note||'')),colW[3]);
+    const c=doc.splitTextToSize(pdfClean([d.reason,d.awaitingConsent?'Consent not given':d.note].filter(Boolean).join('\n')),colW[3]);
     const rows=Math.max(a.length,b.length,c.length,2); const rh=rows*11+8; need(rh);
     doc.setTextColor.apply(doc,INK); doc.setFont('helvetica','bold'); doc.text(a,cols[0],y+9); doc.setFont('helvetica','normal');
     const st=d.label; const cwid=doc.getTextWidth(st)+12;
