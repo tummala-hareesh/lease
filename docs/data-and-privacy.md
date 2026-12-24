@@ -69,7 +69,7 @@ changed, removed or reordered after it was sealed, but cannot stop someone rewri
 
 - **Events:** consent recorded or withdrawn, policy fixed or versioned, document admitted (file hash and type),
   signals run (ruleset and rule ids), value corrected (field name only), decision recorded (that a reason exists,
-  not its text), a stage marked Clear or Not Cleared (stage and mark, never the reason), exports, retention receipts.
+  not its text), a stage marked Verified or Issue Found (stage and mark, never the reason), exports, retention receipts.
 - **No personal data**, so it doubles as the 1-year minimal record.
 - Callers append synchronously; hashing (WebCrypto, async) runs right after each save and before every export.
   Entries written before the chain existed are sealed once on load and never rewritten.

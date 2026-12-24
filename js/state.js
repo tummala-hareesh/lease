@@ -9,7 +9,7 @@ function stepInfo(s){
   return {
     1:{c:(a&&s.criteria.lockedAt)?'done':(a?'part':''),t:s.criteria.lockedAt?'Criteria locked':(a?'Lock criteria':'Applicant needed')},
     2:{c:docs?'done':(done?'skip':''),t:docs?docs+' read':(done?'Skipped':'Optional')},
-    3:{c:DIMS.filter(d=>isMust(s,d)).every(d=>dimStatus(s,d.key)!=='unchecked')?(anyConcern?'warn':'done'):(done?'part':''),t:STAGES.filter(st=>stageMark(s,st.key)).length+' of '+STAGES.length+' marked'+(anyConcern?' · Not Cleared':'')},
+    3:{c:DIMS.filter(d=>isMust(s,d)).every(d=>dimStatus(s,d.key)!=='unchecked')?(anyConcern?'warn':'done'):(done?'part':''),t:STAGES.filter(st=>stageMark(s,st.key)).length+' of '+STAGES.length+' marked'+(DIMS.some(d=>dimStatus(s,d.key)==='concern'&&!dimAuto(s,d.key))?' · Issue Found':'')},
     4:{c:(s.decision&&s.decision.choice&&s.decision.choice!=='wait')?'done':(s.decision&&s.decision.choice==='wait'?'part':''),t:(s.decision&&DECISION_LABEL[s.decision.choice])||'Not decided'}
   };
 }
@@ -78,6 +78,7 @@ function setv(path,val){ const s=cur(); if(!s) return; setPath(s,path,val); s.up
 function setvR(path,val){
   const s=cur(); if(!s) return; setPath(s,path,val);
   const m=path.match(/^checks\.(\w+)\.status$/); if(m && val!=='unchecked' && !(s.checks[m[1]].date)) s.checks[m[1]].date=todayISO();
+  if(m) s.checks[m[1]].auto=false; // the landlord's own result from here on
   s.updatedAt=nowISO(); save(); render();
 }
 function toggleConsent(type,on){ const s=cur(); toggleV1Consent(data,s,type,on,nowISO()); s.updatedAt=nowISO(); save(); render(); }

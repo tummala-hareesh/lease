@@ -1,7 +1,7 @@
 /* ======================= SCREENING STAGES (pure) ======================= */
 // The five stages a landlord works through. Each shows only the facts that matter, read from the documents, and
-// takes the landlord's own Clear / Not Cleared mark (stored as pass / fail). The mark is the landlord's decision for that stage, not LEASE's: it
-// overrides LEASE's own signals for the stage and is stored as the check's result (s.checks[dim]). Not Cleared needs a
+// takes the landlord's own Verified / Issue Found mark (stored as pass / fail). The mark is the landlord's decision for that stage, not LEASE's: it
+// overrides LEASE's own signals for the stage and is stored as the check's result (s.checks[dim]). Issue Found needs a
 // reason; the audit event records the stage and the mark only, never the reason or a name.
 // Facts: [{label, value, st}] with st ok | warn | bad | todo | info (the same marks as the section checklists).
 const STAGES=[
@@ -97,25 +97,34 @@ function stageFacts(s,key,h){
   });
 }
 
-// A result recorded before stages existed (Clear / Concern) counts as the landlord's Clear / Not Cleared.
-function stageMark(s,key){ const ck=s.checks&&s.checks[stageOf(key).dim]; return ck?(ck.mark||({clear:'pass',concern:'fail'})[ck.status]||null):null; }
+// A result LEASE worked out itself (document reader, employer check, LTB search) stays Pending until the landlord marks it
+// or sets the result. `auto` says who set it; results saved before the tag are told apart by the note LEASE writes.
+function autoResult(ck){
+  if(!ck||ck.mark||(ck.status!=='clear'&&ck.status!=='concern')) return false;
+  if(ck.auto!==undefined) return !!ck.auto;
+  const note=String(ck.note||'');
+  return ck.source==='LTB Open Data Catalogue (Order Catalogue CSV)'||(/^Auto-read/.test(note)&&!/Confirmed directly by the owner/.test(note));
+}
+// A result the landlord recorded before stages existed (clear / concern) counts as Verified / Issue Found.
+function stageMark(s,key){ const ck=s.checks&&s.checks[stageOf(key).dim]; return ck&&!autoResult(ck)?(ck.mark||({clear:'pass',concern:'fail'})[ck.status]||null):null; }
 function markStage(s,key,mark,reason,at){
   const st=stageOf(key);
   if(!STAGE_MARK_STATUS[mark]){ const e=new Error('Mark must be pass or fail'); e.code='bad_mark'; throw e; }
   const why=String(reason||'').trim();
-  if(mark==='fail'&&why.length<3){ const e=new Error('Give a short reason for Not Cleared'); e.code='reason_required'; throw e; }
+  if(mark==='fail'&&why.length<3){ const e=new Error('Give a short reason for Issue Found'); e.code='reason_required'; throw e; }
   s.checks=s.checks||{};
   s.checks[st.dim]={status:STAGE_MARK_STATUS[mark], mark, reason:why, date:String(at).slice(0,10), at, source:'Marked by the landlord'};
   return {type:'stage_marked', ref:'screening:'+s.id, stage:key, mark};
 }
 // The same mark on every stage in `keys` (the caller leaves out the ones that cannot be marked yet). One audit event per
-// stage, as if each were marked by hand; the reason for Not Cleared is shared.
+// stage, as if each were marked by hand; the reason for Issue Found is shared.
 function markAllStages(s,keys,mark,reason,at){ return keys.map(k=>{ const ev=markStage(s,k,mark,reason,at); s.checks[stageOf(k).dim].source='Marked by the landlord (applied to all)'; return ev; }); }
 function clearStageMark(s,key){ const st=stageOf(key); if(s.checks) delete s.checks[st.dim]; }
 // The status shown everywhere: Not Yet Started until something is on file for the stage, Pending until the landlord marks
 // it, then their mark. Worked out, never stored.
-const STAGE_STATUS_LABEL={todo:'Not Yet Started', pending:'Pending', pass:'Clear', fail:'Not Cleared'};
+const STAGE_STATUS_LABEL={todo:'Not Yet Started', pending:'Pending', pass:'Verified', fail:'Issue Found'};
 function stageStarted(s,key,h){
+  if(autoResult(s.checks&&s.checks[stageOf(key).dim])) return true;
   if(key==='payslips'&&s.income&&s.income.monthly!==''&&s.income.monthly!=null) return true; // typed in
   return stageFacts(s,key,h).some(f=>f.st!=='todo')||(key==='employment'&&(s.docs||[]).some(d=>d&&(d.type==='letter'||d.type==='paystub')));
 }
@@ -128,4 +137,4 @@ function stageSummary(s,key,h){
 }
 
 // Node tests load this file directly; in the browser `module` is undefined and this line does nothing.
-if (typeof module !== 'undefined' && module.exports) module.exports = { STAGES, phoneCheck, stageFacts, stageMark, markStage, markAllStages, clearStageMark, STAGE_STATUS_LABEL, stageStatus, stageSummary };
+if (typeof module !== 'undefined' && module.exports) module.exports = { STAGES, autoResult, phoneCheck, stageFacts, stageMark, markStage, markAllStages, clearStageMark, STAGE_STATUS_LABEL, stageStatus, stageSummary };

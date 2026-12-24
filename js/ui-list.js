@@ -122,7 +122,7 @@ function applicantsPageHtml(){
   const body=rows.length?`<div class="tablewrap app-table"><table><thead><tr><th>Applicant</th><th>Rental</th><th>ID · Credit · Job · Pay · Contacts</th><th>Next</th></tr></thead><tbody>${rows.map(s=>{ const n=nextStepOf(s);
       return `<tr><td><a class="app-name" href="#/applicants/${esc(s.id)}">${esc(s.applicant.name||'Unnamed applicant')}</a><div class="hint" style="margin:0">Evidence ${esc(evidenceText(evaluate(s),true))}</div></td><td>${esc(s.rental.property||'No rental yet')}</td><td>${stageSquaresHtml(s)}</td><td><a href="${n.href}">${esc(n.label)} →</a></td></tr>`; }).join('')}</tbody></table></div>`
     :`<p class="hint">${tab==='decided'?'No decisions recorded yet.':'Nothing in progress.'}</p>`;
-  const key=`<div class="sq-key"><span><span class="sq sq-pass" aria-hidden="true"></span>Clear</span><span><span class="sq sq-fail" aria-hidden="true"></span>Not Cleared</span><span><span class="sq sq-pending" aria-hidden="true"></span>Pending</span><span><span class="sq" aria-hidden="true"></span>Not Yet Started</span></div>`;
+  const key=`<div class="sq-key"><span><span class="sq sq-pass" aria-hidden="true"></span>Verified</span><span><span class="sq sq-fail" aria-hidden="true"></span>Issue Found</span><span><span class="sq sq-pending" aria-hidden="true"></span>Pending</span><span><span class="sq" aria-hidden="true"></span>Not Yet Started</span></div>`;
   return head+seg+body+key+(ss.some(s=>s.sample)?'':sample);
 }
 function privacyLineHtml(){ return `<p class="privacy-line">${lineIcon('lock',18)}<span>Stored in this browser only. Files you upload are read on this device and never sent anywhere.</span></p>`; }

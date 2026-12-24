@@ -13,7 +13,7 @@ function reportModel(s){
       if(d.key==='credit') detail = creditFactLine(s);
       if(d.key==='income'){ if(!incomeAllowed(s)) detail='Not recorded: criteria were locked without references and rental history.'; else if(st==='recorded') detail=`Monthly income ${money(s.income.monthly)}`+(s.income.basis?` (${s.income.basis})`:'')+'. Recorded as evidence; not compared with the rent.'; }
       const src = d.key==='credit' ? (ck.source||'') : (ck.source||'');
-      return {key:d.key, short:d.short, name:d.name, status:st, label:dimLabel(s,d.key), source:src, date:ck.date||'', note:[detail, ck.note].filter(Boolean).join(' ').trim(), awaitingConsent:!consentOK(s,d)};
+      return {key:d.key, short:d.short, name:d.name, status:st, label:dimLabel(s,d.key), tone:dimTone(s,d.key), source:src, date:ck.date||'', note:[detail, ck.note].filter(Boolean).join(' ').trim(), awaitingConsent:!consentOK(s,d)};
     }),
     consents:CONSENT_PURPOSES.map(p=>{ const c=cs[p.key]; return {label:p.label, given:!!c.given, at:c.date||null, how:c.how?(CONSENT_HOW[c.how]||''):(c.legacy?'before per-purpose consent':'')}; })
       .concat(s.consents&&s.consents.police&&s.consents.police.given?[{label:CONSENTS.police, given:true, at:s.consents.police.at, how:''}]:[]),
@@ -34,7 +34,7 @@ function renderReport(el){
     <div class="hint">${esc(H.unit||m.rental.property||'')} ${m.rental.rent?'· '+money(m.rental.rent)+'/month':''} · ${H.policyVersion!=null?'Unit policy v'+esc(H.policyVersion)+' · ':''}Rules ${esc(H.ruleset)} · Generated ${esc(fmtDT(H.generatedAt))}</div>
     <div class="note" style="margin:10px 0 0"><b>${esc(ef.disclaimer)}</b></div>
     ${m.evidence.missing.length?'<span class="stamp">DRAFT · EVIDENCE INCOMPLETE</span>':''}
-    <div class="tiles">${m.dims.map(d=>`<div class="tile c-${d.status}">${d.short}<small>${d.label}</small></div>`).join('')}</div>
+    <div class="tiles">${m.dims.map(d=>`<div class="tile c-${d.tone}">${d.short}<small>${d.label}</small></div>`).join('')}</div>
     <div class="outcome o-evidence"><div style="font-size:12px;color:var(--muted)">Evidence status. LEASE does not decide; the landlord does.</div>
       <div style="font-family:var(--sans);font-size:22px;font-weight:600">${esc(m.evidence.text)}</div>
       ${m.evidence.missing.length?`<p style="margin:6px 0 0">Still needed: ${m.evidence.missing.map(esc).join(', ')}</p>`:''}
@@ -53,7 +53,7 @@ function renderReport(el){
     <p>${m.criteria.lockedAt?`Locked ${esc(fmtDT(m.criteria.lockedAt))} | Stated minimum credit score ${esc(m.criteria.minCredit)} (a preference, recorded next to the score) | References and rental history: ${m.criteria.refRequired!==false?'Required':'Not required'}`:'Not locked.'}</p>
     <h3 style="margin-top:18px">Checks</h3>
     <div class="tablewrap"><table><thead><tr><th>Dimension</th><th>Result</th><th>Source and date</th><th>Details</th></tr></thead><tbody>
-      ${m.dims.map(d=>`<tr><td>${esc(d.name)}</td><td>${chip(d.status,d.label)}</td><td>${esc(d.source||'-')}<br><span class="hint">${esc(d.date?fmtDate(d.date):'')}</span></td><td>${d.awaitingConsent?'<i>Consent not given</i>':esc(d.note||'')}</td></tr>`).join('')}
+      ${m.dims.map(d=>`<tr><td>${esc(d.name)}</td><td>${chip(d.tone,d.label)}</td><td>${esc(d.source||'-')}<br><span class="hint">${esc(d.date?fmtDate(d.date):'')}</span></td><td>${d.awaitingConsent?'<i>Consent not given</i>':esc(d.note||'')}</td></tr>`).join('')}
     </tbody></table></div>
     ${m.ltbAuto?`<h3 style="margin-top:18px">LTB open-data check</h3>
       <p><span class="chip ${m.ltbAuto.flagged?'c-concern':'c-clear'}">${m.ltbAuto.flagged?'Flagged':'No adverse match'}</span> <span class="hint">${esc(fmtDT(m.ltbAuto.ranAt))}</span></p><p>${esc(m.ltbAuto.summary)}</p>
@@ -85,7 +85,7 @@ function pdfClean(s){ return String(s==null?'':s).replace(/[—–]/g,'-').repla
 function buildPdf(m, JsPDF){
   const doc=new JsPDF({unit:'pt',format:'letter'}); const W=612,H=792,M=44,CW=W-2*M; let y=0;
   const INK=[28,43,57], MUT=[107,102,89], LINE=[201,194,179];
-  const COL={clear:[63,107,84],concern:[154,51,36],unchecked:[138,133,118],na:[154,138,102],recorded:[28,43,57],good:[63,107,84],bad:[154,51,36],warn:[184,134,63],muted:[138,133,118]};
+  const COL={clear:[63,107,84],concern:[154,51,36],unchecked:[138,133,118],na:[154,138,102],review:[184,134,63],recorded:[28,43,57],good:[63,107,84],bad:[154,51,36],warn:[184,134,63],muted:[138,133,118]};
   const need=h=>{ if(y+h>H-56){ doc.addPage(); y=M; } };
   const newPage=()=>{ doc.addPage(); y=M; };
   function txt(str,o){ o=o||{}; const size=o.size||10, lh=o.lh||1.35, x=o.x==null?M:o.x, w=o.w||CW;
@@ -115,7 +115,7 @@ function buildPdf(m, JsPDF){
   txt(m.ef.disclaimer,{size:10,bold:true,gap:8});
   // §1 scorecard tiles
   const n=m.dims.length, gap=4, tw=(CW-gap*(n-1))/n; need(48);
-  m.dims.forEach((d,i)=>{ const x=M+i*(tw+gap); const c=COL[d.status]; doc.setFillColor.apply(doc,c); doc.roundedRect(x,y,tw,40,3,3,'F');
+  m.dims.forEach((d,i)=>{ const x=M+i*(tw+gap); const c=COL[d.tone]; doc.setFillColor.apply(doc,c); doc.roundedRect(x,y,tw,40,3,3,'F');
     doc.setTextColor(255,255,255); doc.setFont('helvetica','bold'); doc.setFontSize(8); doc.text(pdfClean(d.short),x+tw/2,y+17,{align:'center'});
     doc.setFont('helvetica','normal'); doc.setFontSize(6.5); doc.text(pdfClean(d.label),x+tw/2,y+30,{align:'center'}); });
   y+=52;
@@ -160,7 +160,7 @@ function buildPdf(m, JsPDF){
     const rows=Math.max(a.length,b.length,c.length,2); const rh=rows*11+8; need(rh);
     doc.setTextColor.apply(doc,INK); doc.setFont('helvetica','bold'); doc.text(a,cols[0],y+9); doc.setFont('helvetica','normal');
     const st=d.label; const cwid=doc.getTextWidth(st)+12;
-    doc.setFillColor.apply(doc,COL[d.status]); doc.roundedRect(cols[1],y+1,Math.max(cwid,50),12,6,6,'F');
+    doc.setFillColor.apply(doc,COL[d.tone]); doc.roundedRect(cols[1],y+1,Math.max(cwid,50),12,6,6,'F');
     doc.setTextColor(255,255,255); doc.setFont('helvetica','bold'); doc.setFontSize(7.5); doc.text(pdfClean(st),cols[1]+Math.max(cwid,50)/2,y+9.5,{align:'center'});
     doc.setFont('helvetica','normal'); doc.setFontSize(8.5); doc.setTextColor.apply(doc,INK); doc.text(b,cols[2],y+9); doc.text(c,cols[3],y+9);
     y+=rh; doc.setDrawColor.apply(doc,LINE); doc.setLineWidth(0.5); doc.line(M,y-3,W-M,y-3);

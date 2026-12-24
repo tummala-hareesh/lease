@@ -119,11 +119,12 @@ draws it):
 | Payslips | Name, pay period, monthly pay | None needed |
 | Emergency contacts | Name, relationship, phone (format checked on the device) | Call or text links |
 
-Each stage has a **Clear | Not Cleared** switch on its header (Not Cleared needs a reason); **Apply to all** sets the same mark on
+Each stage has a **Verified | Issue Found** switch on its header (Issue Found needs a reason); **Apply to all** sets the same mark on
 every stage that can be marked and names the ones that cannot yet (credit without consent). The mark is stored as the check's
 result (`s.checks[dim]` with `mark`, `reason`, `date`) and overrides LEASE's own signals for that stage. Results
-recorded before stages existed (Clear / Concern) count as Clear / Not Cleared. Until it is marked, a stage reads **Not Yet Started** (nothing on file) or **Pending** (something
-to review); both are worked out by `stageStatus()`, never stored. Marks are still stored as `pass` / `fail`. References, LTB, courts, bankruptcy and police
+recorded before stages existed (clear / concern) count as Verified / Issue Found. Until it is marked, a stage reads **Not Yet Started** (nothing on file) or **Pending** (something
+to review); both are worked out by `stageStatus()`, never stored. A result LEASE worked out itself (`auto: true` on the check) also
+reads Pending, but an automatic concern is still counted under "to review". Marks are still stored as `pass` / `fail`. References, LTB, courts, bankruptcy and police
 are under one collapsed **More checks**. The stepper is the only way between steps; the footer only offers
 "Next". Tests: `tests/stages.test.js`, `tests/ux-stages.test.js`.
 

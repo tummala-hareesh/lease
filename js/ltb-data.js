@@ -130,7 +130,7 @@ async function runLtbCheck(){
   if(r.error){ toast(r.error); return; }
   const sum=ltbSummary(r.matches,LTB.meta);
   s.ltbAuto={ranAt:nowISO(),dataset:Object.assign({},LTB.meta),total:r.matches.length,matches:r.matches.slice(0,25),status:sum.status,flagged:sum.flagged,summary:sum.text};
-  s.checks=s.checks||{}; s.checks.ltb={status:sum.status,source:'LTB Open Data Catalogue (Order Catalogue CSV)',date:todayISO(),note:sum.text};
+  s.checks=s.checks||{}; s.checks.ltb={status:sum.status,source:'LTB Open Data Catalogue (Order Catalogue CSV)',date:todayISO(),note:sum.text,auto:true};
   s.updatedAt=nowISO(); save(); render(); toast(sum.flagged?'Flagged: review the matches below':'LTB check complete');
 }
 function searchLinksHtml(){ return `<div style="margin-top:6px">${SEARCH_LINKS.map(l=>`<div class="finding"><a href="${esc(l.url)}" target="_blank" rel="noopener"><b style="text-transform:none;font-family:inherit;font-size:14px">${esc(l.name)} ↗</b></a> <span style="color:var(--muted)">${esc(l.note)}</span></div>`).join('')}</div>`; }
