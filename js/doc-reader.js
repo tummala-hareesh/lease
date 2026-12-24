@@ -403,8 +403,8 @@ async function applyDocs(){
     const nm=nameMatch(s.applicant.name,idd.f.name), exp=idd.f.expiry, expired=!!exp&&exp<today, bad=idd.f.mrzValid===false;
     const ok=nm==='match'&&!!exp&&!expired&&!bad;
     const status=(nm==='mismatch'||bad)?'concern':(ok&&conf.idPhoto?'clear':'unchecked');
-    s.checks.identity={status,source:'ID copy supplied by applicant',date:today,note:'Auto-read from '+(idd.f.kind||'ID')+' copy ('+docScore(s,idd)+'% confidence'+(dimAccepted(s,'identity')&&dimLowDocs(s,'identity').length?', accepted by owner':'')+'): name '+(nm||'not read')+', '+(exp?'expires '+exp+(expired?' (expired: ask for a current ID)':''):'expiry not read')+(bad?'; machine-readable zone failed its check digits':'')+'.'+(ok&&!conf.idPhoto?' Tick "I compared the ID photo with the applicant" to mark this clear.':'')};
-    log.push('Identity: '+(status==='clear'?'clear':status==='concern'?'concern':expired?'the ID has expired, ask for a current one':'noted, waiting for your photo comparison'));
+    s.checks.identity={status,auto:true,source:'ID copy supplied by applicant',date:today,note:'Auto-read from '+(idd.f.kind||'ID')+' copy ('+docScore(s,idd)+'% confidence'+(dimAccepted(s,'identity')&&dimLowDocs(s,'identity').length?', accepted by owner':'')+'): name '+(nm||'not read')+', '+(exp?'expires '+exp+(expired?' (expired: ask for a current ID)':''):'expiry not read')+(bad?'; machine-readable zone failed its check digits':'')+'.'+(ok&&!conf.idPhoto?' Tick "I compared the ID photo with the applicant" to mark this clear.':'')};
+    log.push('Identity: '+(status==='clear'?'no issue found, waiting for your mark':status==='concern'?'to review, name or machine-readable zone':expired?'the ID has expired, ask for a current one':'noted, waiting for your photo comparison'));
   }
   const cr=by('credit')[0];
   if(cr){
@@ -436,7 +436,7 @@ async function applyDocs(){
     else if(!blocked('employment','Employment')){
       setBusy('Checking the employer online...'); try{ await computePrelim(s); }catch(e){ console.error(e); }
       const ev=employmentEvidence(s); const emp=(lt&&lt.f.employer)||(ps&&ps.f.employer)||'';
-      s.checks.employment={status:ev.status,source:ev.source,date:today,note:ev.note,prelim:ev.prelim};
+      s.checks.employment={status:ev.status,source:ev.source,date:today,note:ev.note,prelim:ev.prelim,auto:!ev.confirmed};
       s.mail=s.mail||{}; const e0=s.mail.employer||(s.mail.employer={}); if(!e0.org&&emp) e0.org=emp; if(!e0.title&&lt&&lt.f.title) e0.title=lt.f.title; if(!e0.start&&lt&&lt.f.start) e0.start=lt.f.start;
       log.push('Employment: '+ev.log+(s.prelim?' (preliminary score '+s.prelim.score+'/100)':''));
     }
@@ -445,8 +445,8 @@ async function applyDocs(){
     const d=by(ty)[0]; if(!d) return; if(!cons(cn)) { log.push(lab+': skipped, record the matching consent first'); return; } if(blocked(key,lab)) return;
     const sn=d.f.subject?nameMatch(s.applicant.name,d.f.subject):(d.nameHit===true?'match':d.nameHit===false?'notfound':null); const fresh=d.f.date&&ageDays(d.f.date)<=30;
     const status=d.f.result==='found'?'concern':(d.f.result==='none'&&(sn==='match')&&fresh?'clear':'unchecked');
-    s.checks[key]={status,source:src,date:d.f.date||today,note:'Auto-read from the uploaded document ('+docScore(s,d)+'% confidence): '+(RESULT_LABEL[d.f.result]||'result not read')+(sn&&sn!=='match'?'; name '+(sn==='partial'?'partly matches':'does not match or was not found'):'')+(d.f.date&&!fresh?'; dated '+d.f.date+' (over 30 days)':'')+'.'};
-    log.push(lab+': '+(status==='clear'?'clear':status==='concern'?'concern, a record is reported: review it':'noted, not cleared (name or date needs your check)'));
+    s.checks[key]={status,auto:true,source:src,date:d.f.date||today,note:'Auto-read from the uploaded document ('+docScore(s,d)+'% confidence): '+(RESULT_LABEL[d.f.result]||'result not read')+(sn&&sn!=='match'?'; name '+(sn==='partial'?'partly matches':'does not match or was not found'):'')+(d.f.date&&!fresh?'; dated '+d.f.date+' (over 30 days)':'')+'.'};
+    log.push(lab+': '+(status==='clear'?'no record reported, waiting for your review':status==='concern'?'a record is reported: review it':'noted, pending (name or date needs your check)'));
   });
   const ls=by('lease')[0];
   if(ls){ const prev=s.checks.references||{}; if(autoNote(prev)) s.checks.references=Object.assign({status:'unchecked'},prev,{source:'Previous lease supplied by applicant',date:ls.f.end||today,note:'Auto-read from the previous lease ('+docScore(s,ls)+'% confidence): landlord '+(ls.f.landlord||'not read')+', '+(ls.f.address||'address not read')+(ls.f.rent?', rent '+fmtMoney(ls.f.rent):'')+(ls.f.start?', from '+ls.f.start:'')+(ls.f.end?' to '+ls.f.end:'')+'. A lease shows tenancy, not conduct: contact the landlord to confirm.'}); }

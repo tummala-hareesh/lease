@@ -9,8 +9,8 @@ notice. It keeps up with Ontario rules.
 ## ✨ What it does
 
 - 🧾 **Screening, in 4 steps:** drop the applicant's files in once; LEASE reads them on your device (PDFs and photos,
-  with OCR). You check five things (ID, credit report, employment, payslips, emergency contacts) and mark each Pass or
-  Fail, then record your own decision: offer, don't offer, or wait. LEASE never decides for you.
+  with OCR). You check five things (ID, credit report, employment, payslips, emergency contacts) and mark each Verified or
+  Issue Found, then record your own decision: offer, don't offer, or wait. LEASE never decides for you.
 - 📝 **Standard Lease (2229E):** the official Ontario form, filled in from the unit and one or more screened applicants, then signed by everyone on one device (draw or type).
   The signed PDF stays with the tenancy.
 - 🏘️ **Rentals:** units, tenancies, rent ledger, rent increases with Ontario dates.

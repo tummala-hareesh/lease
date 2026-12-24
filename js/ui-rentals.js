@@ -174,7 +174,7 @@ function unitApplicantsHtml(u){
     signals:r=>r.signals.length?`<b>${r.signals.length}</b>${list(r.signals)}`:'None',
   };
   const lines=[['Policy',cells.policy],['Evidence',cells.evidence],['Missing',cells.missing]]
-    .concat(DIMS.map(d=>[d.short,r=>chip(r.st[d.key])]))
+    .concat(DIMS.map(d=>[d.short,r=>chip(dimTone(r.s,d.key),dimLabel(r.s,d.key))]))
     .concat([['Signals to review',cells.signals]]);
   const name=r=>`<a href="#/applicants/${esc(r.s.id)}">${esc(r.s.applicant.name||'Unnamed applicant')}</a>`;
   const table=`<div class="tablewrap cmp-table"><table><thead><tr><th></th>${rows.map(r=>`<th>${name(r)}</th>`).join('')}</tr></thead><tbody>

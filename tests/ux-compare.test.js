@@ -61,7 +61,7 @@ test('each applicant shows the signals to review by name, and the count', () => 
 
 test('check rows use the recorded status chips; credit and income are "Recorded", never pass/fail', () => {
   const { a, u } = setup(); const h = a.unitApplicantsHtml(u);
-  for (const t of ['ID', 'Credit', 'Income', 'Refs', 'LTB', 'Clear', 'Concern', 'Not checked', 'Recorded']) assert.match(h, new RegExp(t));
+  for (const t of ['ID', 'Credit', 'Income', 'Refs', 'LTB', 'Verified', 'Issue Found', 'Not Yet Started', 'Recorded']) assert.match(h, new RegExp(t));
   assert.doesNotMatch(h, /class="chip "/);
 });
 

@@ -81,19 +81,19 @@ function employmentEvidence(s){
   const nameR=lt?nameMatch(s.applicant.name,lt.f.employee):null; const same=(lt&&ps)?orgSame(lt.f.employer,ps.f.employer):null; const emp=(lt&&lt.f.employer)||(ps&&ps.f.employer)||'';
   const base='Auto-read: '+(emp?emp:'employer not read')+(lt&&lt.f.title?', '+lt.f.title:'')+(lt&&lt.f.type?' ('+lt.f.type+')':'')+(lt&&lt.f.start?', since '+lt.f.start:'')+'.';
   const conflict=nameR==='mismatch'||same===false||(pr&&pr.result==='fail');
-  if(conflict) return {status:'concern',source:lt?'Employment letter':'Preliminary: payslip analysis and public web search',note:base+' Documents or payslip checks disagree: see the cross-checks.',prelim:false,log:'concern (documents or payslip checks disagree)'};
-  if(conf.employer) return {status:'clear',source:'Employer contacted by phone/email',note:base+' Confirmed directly by the owner.',prelim:false,log:'clear (confirmed directly by you)'};
-  if(pr&&pr.result==='pass') return {status:'clear',source:'Preliminary: payslip analysis and public web search',note:base+' PRELIMINARY: payslip checks consistent and employer found online (score '+pr.score+'/100). Not confirmed with the employer. Use the email below to confirm if you want certainty.',prelim:true,log:'clear (preliminary, not confirmed with the employer)'};
-  return {status:'unchecked',source:lt?'Employment letter':'Employer contacted by phone/email',note:base+' Preliminary check '+(pr?pr.result:'not run')+(pr?' (score '+pr.score+'/100)':'')+'. Next step: email the employer (panel below), or tick "I confirmed the employer directly".',prelim:false,log:'not cleared, '+(pr?'preliminary check '+pr.result:'preliminary check not run')+'. Next step: email the employer'};
+  if(conflict) return {status:'concern',source:lt?'Employment letter':'Preliminary: payslip analysis and public web search',note:base+' Documents or payslip checks disagree: see the cross-checks.',prelim:false,log:'to review (documents or payslip checks disagree)'};
+  if(conf.employer) return {status:'clear',source:'Employer contacted by phone/email',note:base+' Confirmed directly by the owner.',prelim:false,confirmed:true,log:'verified (confirmed directly by you)'};
+  if(pr&&pr.result==='pass') return {status:'clear',source:'Preliminary: payslip analysis and public web search',note:base+' PRELIMINARY: payslip checks consistent and employer found online (score '+pr.score+'/100). Not confirmed with the employer. Use the email below to confirm if you want certainty.',prelim:true,log:'no issue found (preliminary, not confirmed with the employer)'};
+  return {status:'unchecked',source:lt?'Employment letter':'Employer contacted by phone/email',note:base+' Preliminary check '+(pr?pr.result:'not run')+(pr?' (score '+pr.score+'/100)':'')+'. Next step: email the employer (panel below), or tick "I confirmed the employer directly".',prelim:false,log:'pending, '+(pr?'preliminary check '+pr.result:'preliminary check not run')+'. Next step: email the employer'};
 }
-function applyPrelim(){ const s=cur(); if(!s) return; const ev=employmentEvidence(s); s.checks=s.checks||{}; s.checks.employment={status:ev.status,source:ev.source,date:todayISO(),note:ev.note,prelim:ev.prelim}; s.updatedAt=nowISO(); save(); render(); toast('Employment check: '+ev.log); }
+function applyPrelim(){ const s=cur(); if(!s) return; const ev=employmentEvidence(s); s.checks=s.checks||{}; s.checks.employment={status:ev.status,source:ev.source,date:todayISO(),note:ev.note,prelim:ev.prelim,auto:!ev.confirmed}; s.updatedAt=nowISO(); save(); render(); toast('Employment check: '+ev.log); }
 function webLinks(inp){
   const q=encodeURIComponent('"'+inp.name+'"'+(inp.city?' '+inp.city:'')); const L=[['Web search','https://www.google.com/search?q='+q],['Maps','https://www.google.com/maps/search/'+q],['LinkedIn company page','https://www.linkedin.com/search/results/companies/?keywords='+encodeURIComponent(inp.name)],['Federal corporation records','https://www.google.com/search?q='+encodeURIComponent('"'+inp.name+'" site:ised-isde.canada.ca')],['Ontario business listings','https://www.google.com/search?q='+encodeURIComponent('"'+inp.name+'" Ontario corporation profile')]];
   if(inp.phone) L.push(['Search the letter\'s phone number','https://www.google.com/search?q='+encodeURIComponent('"'+inp.phone+'"')]); return L;
 }
 function prelimPanelHtml(s){
   const inp=prelimInputs(s), pr=s.prelim, D=s.docs||[]; const hasDocs=D.some(d=>d.type==='paystub'||d.type==='letter');
-  const chipCls={pass:'c-clear',inconclusive:'c-review',fail:'c-concern'}; const lab={pass:'Preliminary pass',inconclusive:'Inconclusive: email the employer',fail:'Fail: documents disagree'};
+  const chipCls={pass:'c-clear',inconclusive:'c-review',fail:'c-concern'}; const lab={pass:'Preliminary pass',inconclusive:'Inconclusive: email the employer',fail:'Documents disagree'};
   const p='prelimIn.';
   return `<div style="margin:12px 0;padding:12px;border:1px solid var(--line);background:var(--raised);border-radius:4px">
     <b>Step 1: preliminary check (payslip data + public web search)</b>

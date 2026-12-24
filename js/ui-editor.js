@@ -140,7 +140,7 @@ function refsBodyHtml(s){
     <p class="hint" style="margin:0 0 6px"><b>Your call</b> — record what the reference check found, after reviewing the lease and any landlord contact:</p>
     <div class="row"><div class="field"><label>Reference check result</label>
       <select data-onchange="setvR('checks.references.status',this.value)">
-        ${['unchecked','clear','concern','na'].map(v=>`<option value="${v}" ${(ck.status||'unchecked')===v?'selected':''}>${STATUS_LABEL[v]}</option>`).join('')}
+        ${['unchecked','clear','concern','na'].map(v=>`<option value="${v}" ${(autoResult(ck)?'unchecked':ck.status||'unchecked')===v?'selected':''}>${v==='unchecked'?uncheckedLabel(s,'references'):STATUS_LABEL[v]}</option>`).join('')}
       </select>
     </div></div>
   </div>`;
@@ -408,7 +408,7 @@ function dimCard(s,d){
   let common='';
   if(ok && !['credit','income','references','employment'].includes(d.key)){
     common=`<div class="row"><div class="field"><label>Result</label><select data-onchange="setvR('checks.${d.key}.status',this.value)">
-      ${['unchecked','clear','concern','na'].map(v=>`<option value="${v}" ${(ck.status||'unchecked')===v?'selected':''}>${STATUS_LABEL[v]}</option>`).join('')}</select></div></div>`;
+      ${['unchecked','clear','concern','na'].map(v=>`<option value="${v}" ${(autoResult(ck)?'unchecked':ck.status||'unchecked')===v?'selected':''}>${v==='unchecked'?uncheckedLabel(s,d.key):STATUS_LABEL[v]}</option>`).join('')}</select></div></div>`;
   }
   const srcRow = ok ? `<div class="row"><div class="field"><label>Source used</label><input list="src-${d.key}" value="${esc(ck.source)}" data-onchange="setv('checks.${d.key}.source',this.value)"><datalist id="src-${d.key}">${d.sources.map(x=>`<option value="${esc(x)}">`).join('')}</datalist></div>
     ${inp('checks.'+d.key+'.date','Date checked','date',ck.date)}</div>
@@ -466,8 +466,8 @@ function searchPackHtml(s,key){
 }
 function refreshLive(){
   const s=cur(); if(!s) return;
-  document.querySelectorAll('[data-chip]').forEach(n=>{ n.innerHTML=chip(dimStatus(s,n.dataset.chip)); });
-  document.querySelectorAll('[data-dimdot]').forEach(n=>{ n.className='dot c-'+dimStatus(s,n.dataset.dimdot); });
+  document.querySelectorAll('[data-chip]').forEach(n=>{ n.innerHTML=chip(dimTone(s,n.dataset.chip),dimLabel(s,n.dataset.chip)); });
+  document.querySelectorAll('[data-dimdot]').forEach(n=>{ n.className='dot c-'+dimTone(s,n.dataset.dimdot); });
   const sp=document.getElementById('stepper'); if(sp) sp.innerHTML=stepperHtml(s);
   const o=document.getElementById('evidence'); if(o) o.innerHTML=evidenceStatusHtml(s);
   renderList();
@@ -492,10 +492,10 @@ function screeningToolsHtml(s){
 // ADR-005 5a: evidence status, never a verdict. The decision and its reason are the landlord's own words.
 function evidenceStatusHtml(s){
   const e=evaluate(s); const dec=s.decision||{}; const ch=dec.choice||'';
-  const tiles=STAGES.map(st=>{ const m=stageMark(s,st.key); return `<button class="rtile ${m?'rt-'+m:''}" data-onclick="ui.stage='${st.key}';goStep(3)"><span>${m==='pass'?'Pass':m==='fail'?'Fail':'To check'}</span><b>${esc(st.name)}</b></button>`; }).join('');
+  const tiles=STAGES.map(st=>{ const m=stageStatusOf(s,st.key); return `<button class="rtile rt-${m}" data-onclick="ui.stage='${st.key}';goStep(3)"><span>${STAGE_STATUS_LABEL[m]}</span><b>${esc(st.name)}</b></button>`; }).join('');
   const fails=STAGES.filter(st=>stageMark(s,st.key)==='fail').map(st=>{ const ck=s.checks[st.dim]||{}; return st.name+(ck.reason||ck.note?': "'+(ck.reason||ck.note)+'"':''); });
   let h=`<div class="rtiles">${tiles}</div>`;
-  if(fails.length) h+=`<p style="margin:10px 0 0">Marked Fail: ${fails.map(esc).join('; ')}. Give the applicant a chance to explain before you decide.</p>`;
+  if(fails.length) h+=`<p style="margin:10px 0 0">Marked Issue Found: ${fails.map(esc).join('; ')}. Give the applicant a chance to explain before you decide.</p>`;
   h+=`<p class="hint" style="margin:8px 0 0">${esc(evidenceText(e))}${e.missing.length?' · still needed: '+e.missing.map(esc).join(', '):''}${e.flags.length?' · to review: '+e.flags.map(esc).join(', '):''}</p>`;
   if(e.docSignals) h+=`<p style="margin:6px 0 0">${e.docSignals} point${e.docSignals===1?'':'s'} to verify in the documents (listed above).</p>`;
   if(e.signalsToReview||fails.length) h+=`<div class="field" style="margin-top:12px"><label for="app-resp">Applicant's response to the points above</label><textarea id="app-resp" rows="2" data-onchange="setv('applicantResponse',this.value)">${esc(s.applicantResponse)}</textarea></div>`;
