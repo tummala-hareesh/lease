@@ -1,6 +1,7 @@
 # LEASE one-click local tooling (ADR-003 "Local Python ecosystem"). Run from the repo root.
 #   make bench          uv venv + pytest for selfhost/ (no Docker)
 #   make selfhost       build + start the self-host API in Docker, wait for /health
+#   make fraud-check    the same with OCRia-nano reading photos (weights pulled under their own licence)
 #   make selfhost-down  stop it
 #   make selfhost-smoke POST one persona to the running self-host, compare with its golden evidence file
 #   make test           browser-app node tests + Python tests
@@ -22,7 +23,7 @@ URL      ?= http://localhost:8000
 # After `uv sync`, call the venv directly (works even where a sandboxed uv cannot write to stdout).
 VENV_BIN := .venv/bin
 
-.PHONY: barcode-fixtures ocr-fixtures bench bench-report selfhost selfhost-down selfhost-smoke test schema fixtures fixtures-check goldens goldens-check e2e
+.PHONY: fraud-check barcode-fixtures ocr-fixtures bench bench-report selfhost selfhost-down selfhost-smoke test schema fixtures fixtures-check goldens goldens-check e2e
 
 bench:
 	cd selfhost && $(UV) sync --inexact && $(VENV_BIN)/pytest -q
@@ -47,6 +48,10 @@ selfhost:
 	  fi; sleep 2; \
 	done; \
 	echo "LEASE self-host did not become healthy in 120 s; logs:"; $(COMPOSE) logs --tail=50; exit 1
+
+# The same server with OCRia-nano reading the photos (its weights are pulled at build time, under their own licence).
+fraud-check:
+	LEASE_OCR_ENGINE=ocria-nano $(MAKE) selfhost
 
 selfhost-down:
 	$(COMPOSE) down

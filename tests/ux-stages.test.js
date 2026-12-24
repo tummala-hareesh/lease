@@ -73,3 +73,38 @@ test('the stepper is the one way between steps: the footer only goes forward', (
   const f = a.stepFootHtml();
   assert.doesNotMatch(f, /← /); assert.match(f, /Next: Decision →/);
 });
+
+test('every stage has a PASS | FAIL switch on its header, usable without opening the card', () => {
+  const { a, app, s } = setup(); const h = a.stagesHtml(s);
+  for (const st of ['identity', 'credit', 'employment', 'payslips', 'contacts']) {
+    assert.match(h, new RegExp(`data-onclick="passStage\\('${st}'\\)"`)); assert.match(h, new RegExp(`data-onclick="failStage\\('${st}'\\)"`));
+  }
+  a.failStage('contacts');
+  assert.equal(app.ui.stage, 'contacts');
+  assert.match(a.stagesHtml(s), /id="fail-contacts"/, 'a Fail still asks for its reason');
+  assert.equal(a.stageMark(s, 'contacts'), null, 'and marks nothing until it has one');
+});
+
+test('apply Pass to all: every stage that can be marked, one audit event each; the blocked ones are named', () => {
+  const { a, app, s } = setup(); const said = []; a.toast = (m) => said.push(m);
+  a.applyAllStages('pass');
+  const marks = () => ['identity', 'credit', 'employment', 'payslips', 'contacts'].map(k => a.stageMark(s, k));
+  const blocked = ['credit', 'payslips'];
+  assert.equal(a.stageMark(s, 'identity'), 'pass'); assert.equal(a.stageMark(s, 'contacts'), 'pass');
+  assert.equal(a.stageMark(s, 'credit'), null, 'no consent recorded: not marked');
+  assert.match(said.at(-1), /Not marked.*Credit report/);
+  const n = marks().filter(Boolean).length;
+  assert.equal(app.data.auditLog.filter(e => e.type === 'stage_marked').length, n);
+  assert.match(s.checks.identity.source, /applied to all/);
+});
+
+test('apply Fail to all asks for one reason, then uses it on each stage', () => {
+  const { a, app, s } = setup(); app.ui.failing = 'all'; a.toast = () => {};
+  assert.match(a.stagesHtml(s), /id="fail-all"/);
+  a.document.getElementById = () => ({ value: '' });
+  a.applyAllStages('fail'); assert.equal(a.stageMark(s, 'identity'), null, 'no reason, no mark');
+  a.document.getElementById = () => ({ value: 'Documents withdrawn' });
+  a.applyAllStages('fail');
+  assert.equal(s.checks.identity.reason, 'Documents withdrawn'); assert.equal(s.checks.contacts.mark, 'fail');
+  assert.equal(app.ui.failing, null);
+});

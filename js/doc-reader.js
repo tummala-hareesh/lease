@@ -602,7 +602,8 @@ function docsPanelHtml(s){
       <label class="file-btn ds-add">${mine.length?'Add another':'Add'}<input type="file" multiple accept="${ACCEPT}" style="display:none" data-onchange="readDocFilesTab(this.files,'${r.type}');this.value=''"></label></div>`; };
   const others=rows.filter(r=>!main.includes(r.type)&&r.count);
   return `<div class="panel card-sec">
-    <div class="dropzone" data-ondragover="event.preventDefault()" data-ondrop="onDocDrop(event)"><b>Drop all the applicant's files here</b><span>PDFs or phone photos. LEASE sorts them and reads them in this browser. Nothing is uploaded.</span><label class="file-btn primary">Choose files<input type="file" multiple accept="${ACCEPT}" style="display:none" data-onchange="readAnyDocFiles(this.files);this.value=''"></label></div>
+    ${fraudCheckSwitchHtml()}
+    <div class="dropzone" data-ondragover="event.preventDefault()" data-ondrop="onDocDrop(event)"><b>Drop all the applicant's files here</b><span>PDFs or phone photos. ${selfHostTarget()?'LEASE sorts them here and your own service reads them. They go nowhere else.':'LEASE sorts them and reads them in this browser. Nothing is uploaded.'}</span><label class="file-btn primary">Choose files<input type="file" multiple accept="${ACCEPT}" style="display:none" data-onchange="readAnyDocFiles(this.files);this.value=''"></label></div>
     <div id="docBusy" class="hint" style="min-height:18px">${DOC_ST.busy?'Reading...':''}</div>
     <div class="dslots">${main.map(k=>rows.find(r=>r.type===k)).filter(Boolean).map(slot).join('')}
       <div class="dslot ds-typed"><span class="sec-no">Emergency contacts</span><b>Typed in, not a file</b><button class="link-btn ds-add" data-onclick="ui.stage='contacts';goStep(3)">Add them in Checks →</button></div></div>

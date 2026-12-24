@@ -158,8 +158,8 @@ const settingsHtml = (prep) => { const a = loadApp(); a.__app.ui.view = 'setting
 
 test('Settings has a self-host panel, off and collapsed by default', () => {
   const [a, h] = settingsHtml();
-  assert.match(h, /Use my self-host server/);
-  assert.doesNotMatch(h, /id="sh-on"[^>]*\schecked\s/, 'checkbox not checked');
+  assert.match(h, /Local fraud check/);
+  assert.match(h, /aria-pressed="false" data-onclick="setFraudCheck\(true\)"/, 'switch is off');
   assert.doesNotMatch(h, /<details class="panel" id="selfhost"[^>]*open/);
   assert.deepEqual(JSON.parse(JSON.stringify(a.selfHostSettings())), { on: false, url: '', token: '' });
   assert.equal(a.selfHostTarget(), null, 'nothing is sent anywhere by default');
@@ -182,7 +182,7 @@ test('setSelfHost stores the choice in data.settings; the target needs on + a va
   assert.deepEqual(JSON.parse(JSON.stringify(a.selfHostTarget())), { url: 'http://localhost:8000', token: 'tok' });
   const h = a.settingsPageHtml();
   assert.match(h, /<details class="panel" id="selfhost"[^>]*open/);
-  assert.match(h, /id="sh-on"[^>]*\schecked\s/);
+  assert.match(h, /aria-pressed="true" data-onclick="setFraudCheck\(true\)"/);
   assert.match(h, /testSelfHost\(\)/, 'Test connection button');
   a.setSelfHost('url', 'ftp://nope');
   assert.equal(a.selfHostTarget(), null, 'an invalid address is never used');

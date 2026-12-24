@@ -108,6 +108,9 @@ function markStage(s,key,mark,reason,at){
   s.checks[st.dim]={status:STAGE_MARK_STATUS[mark], mark, reason:why, date:String(at).slice(0,10), at, source:'Marked by the landlord'};
   return {type:'stage_marked', ref:'screening:'+s.id, stage:key, mark};
 }
+// The same mark on every stage in `keys` (the caller leaves out the ones that cannot be marked yet). One audit event per
+// stage, as if each were marked by hand; a Fail's reason is shared.
+function markAllStages(s,keys,mark,reason,at){ return keys.map(k=>{ const ev=markStage(s,k,mark,reason,at); s.checks[stageOf(k).dim].source='Marked by the landlord (applied to all)'; return ev; }); }
 function clearStageMark(s,key){ const st=stageOf(key); if(s.checks) delete s.checks[st.dim]; }
 function stageSummary(s,key,h){
   const m=stageMark(s,key);
@@ -116,4 +119,4 @@ function stageSummary(s,key,h){
 }
 
 // Node tests load this file directly; in the browser `module` is undefined and this line does nothing.
-if (typeof module !== 'undefined' && module.exports) module.exports = { STAGES, phoneCheck, stageFacts, stageMark, markStage, clearStageMark, stageSummary };
+if (typeof module !== 'undefined' && module.exports) module.exports = { STAGES, phoneCheck, stageFacts, stageMark, markStage, markAllStages, clearStageMark, stageSummary };

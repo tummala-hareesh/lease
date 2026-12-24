@@ -8,6 +8,7 @@ import os
 
 from fastapi import FastAPI
 
+from lease_pipeline import ocr
 from lease_pipeline.rules import RULESET_VERSION
 from lease_pipeline.stages import stage_versions
 
@@ -42,8 +43,9 @@ def create_app() -> FastAPI:
 
     @app.get("/health", tags=["meta"])
     def health():
-        """Liveness plus what would run: the ruleset version and every pipeline stage version."""
-        return {"status": "ok", "rulesetVersion": RULESET_VERSION, "stageVersions": stage_versions()}
+        """Liveness plus what would run: the ruleset version, every pipeline stage version and the photo reader."""
+        return {"status": "ok", "rulesetVersion": RULESET_VERSION, "stageVersions": stage_versions(),
+                "ocrEngine": ocr.engine_name()}
 
     return app
 

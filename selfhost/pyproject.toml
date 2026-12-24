@@ -17,6 +17,9 @@ dependencies = [
 [project.optional-dependencies]
 barcode = ["zxing-cpp==3.2.2"]                  # Apache-2.0 (Ontario DL PDF417; pinned: fixtures/**/barcode)
 ocr = ["rapidocr==3.10.1", "onnxruntime>=1.18"]  # Apache-2.0 / MIT (PP-OCRv5 ONNX models; pinned: fixtures/**/ocr)
+# Apache-2.0, runs OCRia-nano. The OCRia weights are NOT permissive (OpenRAIL-M: free under US$2M revenue and funding, no
+# competing document-parsing service): never commit or publish them; whoever runs the server pulls them.
+ocria = ["liteparse==2.26.0"]
 
 [dependency-groups]
 dev = [
