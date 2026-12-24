@@ -153,3 +153,22 @@ test('the employer check: automatic until the landlord confirms the employer', (
   a.applyPrelim(); assert.equal(a.dimLabel(s, 'employment'), 'Pending');
   s.docConfirm = { employer: true }; a.applyPrelim(); assert.equal(a.dimLabel(s, 'employment'), 'Verified');
 });
+
+test('the reason for Issue Found is in the evidence file, on screen and in the PDF, labelled as the landlord\'s; not in the realtor summary', () => {
+  const { a, s } = setup(); const why = 'Report is <b>90 days</b> old';
+  s.consents = { credit: { given: true, at: 'x' } }; s.credit.score = '702';
+  a.markStage(s, 'credit', 'fail', why, '2026-12-24T10:00:00Z');
+  a.markStage(s, 'employment', 'fail', 'Employer has closed', '2026-12-24T10:00:00Z'); // no employer-contact consent recorded
+  a.markStage(s, 'identity', 'pass', '', '2026-12-24T10:00:00Z');
+  const el = {}; a.renderReport(el);
+  assert.match(el.innerHTML, /Landlord&#39;s reason: Report is &lt;b&gt;90 days&lt;\/b&gt; old/); assert.match(el.innerHTML, /Score 702/);
+  assert.match(el.innerHTML, /Landlord&#39;s reason: Employer has closed/, 'missing consent does not hide it');
+  assert.equal((el.innerHTML.match(/Landlord&#39;s reason:/g) || []).length, 2, 'none for a Verified check');
+  const out = []; const doc = new Proxy({ internal: { pageSize: { getWidth: () => 612, getHeight: () => 792 } } }, {
+    get: (t, k) => k in t ? t[k] : k === 'text' ? (x) => { out.push([].concat(x).join(' ')); } : k === 'splitTextToSize' ? (x) => [String(x)]
+      : k === 'getTextWidth' ? () => 40 : /^get.*Pages$/.test(String(k)) ? () => 1 : () => doc });
+  a.buildPdf(a.reportModel(s), function () { return doc; });
+  assert.ok(out.some(x => x.includes("Landlord's reason: Report is <b>90 days</b> old")), 'PDF: credit');
+  assert.ok(out.some(x => x.includes("Landlord's reason: Employer has closed")), 'PDF: employment');
+  assert.doesNotMatch(JSON.stringify(a.realtorInput(s)), /90 days|has closed/);
+});
