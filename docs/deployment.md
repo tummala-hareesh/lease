@@ -75,12 +75,20 @@ For landlords and property managers who want the pipeline on their own machine. 
 make selfhost          # build + start, waits for /health, then http://localhost:8000/docs
 make selfhost-smoke    # one persona end to end against the running server
 make selfhost-down
+make fraud-check       # the same server, with OCRia-nano reading the photos
 ```
 
 | Variable | Default | Meaning |
 |---|---|---|
 | `LEASE_SELFHOST_TOKEN` | unset (open) | Require `Authorization: Bearer <token>`; set it before exposing the server beyond `127.0.0.1` |
 | `LEASE_ALLOWED_ORIGINS` | `https://lease-ontario.vercel.app`, the old `https://tenant-screening-rose.vercel.app` during the switch, and `localhost` / `127.0.0.1` on any port | Browser origins allowed by CORS; replaces the default; no wildcards |
+
+**Local fraud check ON | OFF** (Documents step and Settings) sends documents to this server. OCRia-nano only reads text;
+the fraud signals are LEASE's own rules, and passport MRZ lines are still read by RapidOCR. On the synthetic photos the
+pair reads 334 of 388 fields exactly, RapidOCR alone 340. The OCRia weights are pulled at build time under LlamaIndex's
+licence (free under US$2M revenue and funding, not for a competing document-parsing service): do not publish that image.
+`make selfhost-smoke` compares with RapidOCR's output, engine name and box positions included, so it reports a photo
+mismatch against this image; run it on `make selfhost`.
 
 In the app: Settings, self-host connection (URL and token; off by default, `js/ui-selfhost.js`). Full details: [selfhost/README.md](../selfhost/README.md).
 

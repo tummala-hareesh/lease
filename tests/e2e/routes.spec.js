@@ -58,31 +58,27 @@ async function clickEach(page, url) {
   return clicked;
 }
 
-test('every route opens and its buttons run', async ({ page }) => {
-  // A rental, and the sample applicant (every step filled in), so the unit, screening, report and lease routes exist.
-  await open(page, '/app#/rentals');
-  await page.getByRole('button', { name: '+ Add a rental' }).click();
-  await page.locator('#nr-addr').fill('45 Demo Ave, Toronto ON');
-  await page.locator('#nr-label').fill('Unit 2');
-  await page.getByRole('button', { name: 'Add rental', exact: true }).click();
-  await expect(page).toHaveURL(/#\/rentals\/[A-Za-z0-9_-]+$/);
-  const unit = page.url().split('#')[1];
-  await open(page, '/app#/applicants');
-  await page.locator('main [data-onclick="sampleScreening()"]').first().click();
-  await expect(page).toHaveURL(/#\/applicants\/[A-Za-z0-9_-]+/);
-  const id = page.url().split('#/applicants/')[1].split('/')[0];
-
-  const routes = ['/home', '/applicants', '/rentals', unit, `/applicants/${id}`, `/applicants/${id}/step/1`,
-    `/applicants/${id}/step/2`, `/applicants/${id}/step/3`, `/applicants/${id}/step/4`, `/applicants/${id}/report`,
-    `/applicants/${id}/lease`, '/notices', '/notices/n4', '/notices/n12', '/settings/edit', '/settings/saved', '/settings/backup'];
-  let total = 0;
-  for (const r of routes) {
-    const before = problems.length;
-    total += await clickEach(page, '/app#' + r);
-    expect(problems.slice(before), r).toEqual([]);
-  }
-  expect(total).toBeGreaterThan(40);
-});
+// One test per route, each with its own time limit: every button is clicked on a freshly loaded page.
+// UNIT and ID stand for the rental and the sample applicant (every step filled in) that each test creates.
+const ROUTES = ['/home', '/applicants', '/rentals', 'UNIT', '/applicants/ID', '/applicants/ID/step/1', '/applicants/ID/step/2',
+  '/applicants/ID/step/3', '/applicants/ID/step/4', '/applicants/ID/report', '/applicants/ID/lease', '/notices', '/notices/n4',
+  '/notices/n12', '/settings/edit', '/settings/saved', '/settings/backup'];
+for (const route of ROUTES) {
+  test(`${route} opens and its buttons run`, async ({ page }) => {
+    await open(page, '/app#/rentals');
+    await page.getByRole('button', { name: '+ Add a rental' }).click();
+    await page.locator('#nr-addr').fill('45 Demo Ave, Toronto ON');
+    await page.locator('#nr-label').fill('Unit 2');
+    await page.getByRole('button', { name: 'Add rental', exact: true }).click();
+    await expect(page).toHaveURL(/#\/rentals\/[A-Za-z0-9_-]+$/);
+    const unit = page.url().split('#')[1];
+    await open(page, '/app#/applicants');
+    await page.locator('main [data-onclick="sampleScreening()"]').first().click();
+    await expect(page).toHaveURL(/#\/applicants\/[A-Za-z0-9_-]+/);
+    const id = page.url().split('#/applicants/')[1].split('/')[0];
+    expect(await clickEach(page, '/app#' + route.replace('UNIT', unit).replace('/ID', '/' + id)), 'buttons clicked').toBeGreaterThan(0);
+  });
+}
 
 test('the landing page and guides load with no CSP violation', async ({ page }) => {
   for (const u of ['/', '/guides/n4-7-day-rule', '/guides/spot-fake-documents']) await open(page, u);

@@ -6,11 +6,16 @@
 FROM python:3.12-slim
 
 ARG EXTRAS=barcode,ocr
+# rapidocr (default) or ocria-nano (`make fraud-check`): building with ocria-nano downloads the OCRia weights from
+# LlamaIndex under their own licence. Do not publish that image.
+ARG OCR_ENGINE=rapidocr
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1 \
-    LEASE_OCR_MODELS=/srv/lease/models
+    LEASE_OCR_MODELS=/srv/lease/models \
+    LITEPARSE_MODEL_DIR=/srv/lease/liteparse \
+    LEASE_OCR_ENGINE=${OCR_ENGINE}
 
 # Tesseract (Apache-2.0) with English and French. PDF417 uses the zxing-cpp pip wheel (no system barcode library).
 RUN apt-get update \
@@ -22,7 +27,8 @@ COPY pyproject.toml ./
 COPY lease_pipeline ./lease_pipeline
 COPY api ./api
 RUN pip install ".[${EXTRAS}]" \
- && if echo "${EXTRAS}" | grep -q ocr; then python -m lease_pipeline.ocr --fetch; fi
+ && if echo "${EXTRAS}" | grep -q ocr; then python -m lease_pipeline.ocr --fetch; fi \
+ && if [ "${OCR_ENGINE}" = ocria-nano ]; then pip install ".[ocria]" && lit models pull ocria-nano; fi
 
 RUN useradd --create-home --uid 10001 --shell /usr/sbin/nologin lease
 USER lease

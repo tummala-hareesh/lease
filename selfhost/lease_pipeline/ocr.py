@@ -12,6 +12,11 @@ the same model files the browser runner loads (spike 08, sha256-pinned in MODELS
 `uv sync --extra ocr`. Models live in $LEASE_OCR_MODELS or ~/.cache/lease/ocr (the Docker image bakes them in).
 LEASE_OCR=off disables OCR (photos abstain, as before B6b).
 
+Optional second engine, LEASE_OCR_ENGINE=ocria-nano: LlamaIndex's OCRia-nano (CPU) through LiteParse
+(`uv sync --extra ocr --extra ocria`, then `lit models pull ocria-nano`; weights under their own licence, never shipped
+with LEASE). It only reads text: the document checks stay LEASE's rules. It loses most passport MRZ lines, and D-MRZ-01
+depends on them, so RapidOCR reads those (OcriaEngine). Not installed: RapidOCR alone, and /health says so.
+
 Line boxes: PP-OCR's detector grows each text box by d = unclip * w * h / (2 (w + h)) on every side (unclip 1.6), so
 neighbouring label and value lines overlap; layer_from_lines takes d off again (the smaller root of
 4(1+k) d^2 - (1+2k)(W+H) d + k W H = 0, k = unclip/2, for the W x H box it got). unclip=0 keeps boxes as given
@@ -33,8 +38,11 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import json
+import logging
 import math
 import os
+import statistics
 import sys
 from pathlib import Path
 
@@ -224,6 +232,88 @@ class RapidEngine:
         return img.width, img.height, out
 
 
+# ---------------------------------------------------------------- OCRia-nano (optional)
+
+def slope(items) -> float:
+    """Page angle (radians, y down) from the centres of each long line's first and last word: OCRia's boxes are
+    axis-aligned, so the tilt shows only in how the words climb. 0 when nothing is long enough."""
+    angles = []
+    for t in items:
+        ws = t.words or []
+        if len(ws) < 2:
+            continue
+        a, b = ws[0], ws[-1]
+        dx = (b.x + b.width / 2) - (a.x + a.width / 2)
+        if dx > 12 and dx >= LONG * min(a.height, b.height) / 2:
+            angles.append(math.atan2((b.y + b.height / 2) - (a.y + a.height / 2), dx))
+    return statistics.median(angles) if angles else 0.0
+
+
+def ocria_lines(items, scale: float) -> list[dict]:
+    """OCRia text items (axis-aligned boxes, points) -> the line shape layer_from_lines takes (quads, image pixels)."""
+    th = slope(items)
+    if abs(th) < math.radians(MIN_DESKEW):
+        th = 0.0
+    c, s = math.cos(th), math.sin(th)
+    k = c * c - s * s
+    out = []
+    for t in items:
+        w, h = t.width * scale, t.height * scale
+        cx, cy = t.x * scale + w / 2, t.y * scale + h / 2
+        if th:  # the tilted line's own width and height, from the box around it
+            w, h = (w * c - h * abs(s)) / k, (h * c - w * abs(s)) / k
+            h = h if h >= 4 else max(4.0, 0.4 * t.height * scale)  # a line tilted less than the page
+        out.append({"text": t.text, "score": float(t.confidence or 0.0),
+                    "box": [[cx + a * w / 2 * c - b * h / 2 * s, cy + a * w / 2 * s + b * h / 2 * c]
+                            for a, b in ((-1, -1), (1, -1), (1, 1), (-1, 1))]})
+    return out
+
+
+def is_mrz(text: str) -> bool:
+    return text.count("<") >= 2
+
+
+def ocria_dir() -> Path:
+    root = os.environ.get("LITEPARSE_MODEL_DIR")
+    return (Path(root) if root else Path.home() / ".cache" / "liteparse" / "models") / "ocria-nano"
+
+
+def ocria_available() -> bool:
+    try:
+        import liteparse  # noqa: F401
+    except ImportError:
+        return False
+    return (ocria_dir() / "manifest.json").is_file()
+
+
+class OcriaEngine:
+    """OCRia-nano for the page; `mrz` (RapidOCR) for a passport's machine-readable lines."""
+    unclip = 0.0  # tight boxes
+
+    def __init__(self, mrz):
+        from liteparse import LiteParse
+        v = json.loads((ocria_dir() / "manifest.json").read_text(encoding="utf-8")).get("version", "?")
+        self._mrz = mrz
+        self.name = f"ocr/ocria-nano@{v}" + (f"(mrz:{mrz.name.removeprefix('ocr/')})" if mrz else "")
+        self._eng = LiteParse(ocr_backend="ocria-nano", emit_word_boxes=True, quiet=True)
+
+    def lines(self, content: bytes):
+        import io
+
+        from PIL import Image, ImageOps
+        img = ImageOps.exif_transpose(Image.open(io.BytesIO(content))).convert("RGB")
+        buf = io.BytesIO()
+        img.save(buf, "PNG", compress_level=1)
+        page = self._eng.parse(buf.getvalue()).pages[0]
+        out = ocria_lines(page.text_items, img.width / page.width)
+        text = " ".join(ln["text"] for ln in out).upper()
+        if self._mrz and (is_mrz(text) or "PASSPORT" in text or "PASSEPORT" in text):
+            mrz = [{**ln, "box": _inset(ln["box"], UNCLIP)} for ln in self._mrz.lines(content)[2] if is_mrz(ln["text"])]
+            if mrz:
+                out = [ln for ln in out if not is_mrz(ln["text"])] + mrz
+        return img.width, img.height, out
+
+
 _engine = UNSET
 
 
@@ -239,9 +329,24 @@ def engine():
     """The process-wide engine (built on first use), or None: LEASE_OCR=off, RapidOCR missing or models missing."""
     global _engine
     if _engine is UNSET:
-        _engine = None if os.environ.get("LEASE_OCR", "").lower() == "off" or not available() \
-            else RapidEngine(model_dir())
+        if os.environ.get("LEASE_OCR", "").lower() == "off":
+            _engine = None
+            return _engine
+        eng = RapidEngine(model_dir()) if available() else None
+        if os.environ.get("LEASE_OCR_ENGINE", "").lower() == "ocria-nano":
+            if ocria_available():
+                eng = OcriaEngine(eng)
+            else:
+                logging.getLogger(__name__).warning("LEASE_OCR_ENGINE=ocria-nano, but LiteParse or its models are not "
+                                                    "installed; using %s", eng.name if eng else "no OCR")
+        _engine = eng
     return _engine
+
+
+def engine_name() -> str | None:
+    """The engine that reads photos here ("ocria-nano@1.5.2(mrz:rapidocr@3.10.1)"), or None."""
+    eng = _engine if _engine is not UNSET else engine()
+    return eng.name.removeprefix("ocr/") if eng else None
 
 
 def read(doc_id: str, content: bytes) -> dict | None:
@@ -249,7 +354,8 @@ def read(doc_id: str, content: bytes) -> dict | None:
     if eng is None:
         return None
     w, h, lines = eng.lines(content)
-    return layer_from_lines(doc_id, hashlib.sha256(content).hexdigest(), w, h, lines, eng.name)
+    return layer_from_lines(doc_id, hashlib.sha256(content).hexdigest(), w, h, lines, eng.name,
+                            unclip=getattr(eng, "unclip", UNCLIP))
 
 
 def main(argv: list[str] | None = None) -> int:

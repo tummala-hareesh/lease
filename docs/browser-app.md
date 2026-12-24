@@ -119,7 +119,8 @@ draws it):
 | Payslips | Name, pay period, monthly pay | None needed |
 | Emergency contacts | Name, relationship, phone (format checked on the device) | Call or text links |
 
-Each stage takes the landlord's **Pass** or **Fail** (a Fail needs a reason). The mark is stored as the check's
+Each stage has a **PASS | FAIL** switch on its header (a Fail needs a reason); **Apply to all** sets the same mark on
+every stage that can be marked and names the ones that cannot yet (credit without consent). The mark is stored as the check's
 result (`s.checks[dim]` with `mark`, `reason`, `date`) and overrides LEASE's own signals for that stage. Results
 recorded before stages existed (Clear / Concern) count as Pass / Fail. References, LTB, courts, bankruptcy and police
 are under one collapsed **More checks**. The stepper is the only way between steps; the footer only offers
